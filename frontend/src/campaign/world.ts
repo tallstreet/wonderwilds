@@ -14,6 +14,7 @@ import { PairedPanel, profileLabel } from '../paired/panel.ts';
 import fieldGuide from '../../../content/campaign/field-guide.v1.json';
 import { characterSprite, campaignCharacterArt, characterFrame } from '../character-sprites.ts';
 import './campaign.css';
+import { chapterPlay, chapterStarts, discoveryTarget } from './exploration.ts';
 import { projectBoard } from './projects.ts';
 import { challengeStory, storySoFar } from './story.ts';
 import { surveyJournal } from './surveys.ts';
@@ -68,6 +69,8 @@ export class CampaignWorld {
   private guided = false;
   private projectPiece = 'short';
   private exploring = false;
+  private destination?: string;
+  private chosenChapter?: string;
   private savingAge = false;
   private refreshNeeded = false;
   private pairing?: PairedPanel;
@@ -186,10 +189,8 @@ export class CampaignWorld {
           this.commands.hasPending ||
           this.commands.needsRefresh ||
           this.refreshNeeded,
-        blocked: (x) =>
-          this.campaign.state.location === 'bridge_bank' &&
-          !this.campaign.state.flags.includes('world_bridge_restored') &&
-          x > 600,
+        openPaths: true,
+        blocked: () => false,
       },
     );
     this.hud();
@@ -244,6 +245,11 @@ export class CampaignWorld {
       bloom_trial: { x: 650, y: 430, shape: 'lantern' },
       bloom_restore: { x: 650, y: 430, shape: 'leaf' },
     };
+    for (const chapter of chapterPlay) {
+      for (const find of chapter.finds)
+        sites[`explore_find_${find.id}`] = { x: find.x, y: find.y, shape: 'hollow' };
+      sites[`explore_study_${chapter.key}`] = { x: 480, y: 430 };
+    }
     const speakerAction = this.campaign.legal_actions.find((action) =>
       action.dialogue.some((d) => d.speaker === 'Rowan'),
     );
@@ -350,6 +356,7 @@ export class CampaignWorld {
         action.id !== 'bridge_gather' &&
         (action === objective ||
           action.id.startsWith('find_branch_') ||
+          action.id.startsWith('explore_') ||
           action.kind === 'observe' ||
           action.kind === 'recruit' ||
           (action.puzzle && !action.id.startsWith('survey:'))),
@@ -398,6 +405,9 @@ export class CampaignWorld {
           : {}),
         ...(action.kind === 'recruit' ? { sprite: action.recruit ?? 'pip' } : {}),
         ...(action.id === 'bridge_planks' ? { sprite: 'woodcutter' } : {}),
+        ...(action.id.startsWith('explore_study_')
+          ? { sprite: speaker?.toLowerCase() ?? 'hazel' }
+          : {}),
       });
     }
     const laterProps: Record<string, string[]> = {
@@ -499,6 +509,7 @@ export class CampaignWorld {
   }
   private apply() {
     const state = this.campaign.state;
+    if (this.destination === state.location) this.destination = undefined;
     const location = this.snapshot.locations.find((p) => p.id === state.location);
     if (this.location !== state.location) {
       this.state.position = { x: 200, y: 530 };
@@ -586,14 +597,21 @@ export class CampaignWorld {
             )?.mission,
           ).title,
     );
+    const selectedRoute = this.destination
+      ? nextTrail([], this.campaign.state.location, this.campaign.travel, this.destination)
+      : undefined;
     set(
       '#quest-direction',
-      nextObjective(
-        this.campaign.legal_actions,
-        this.campaign.state.grants,
-        this.campaign.state.flags,
-        this.campaign.state.starter,
-      )?.label ?? 'Open your mission for the next path',
+      (selectedRoute
+        ? `Walk to ${name(selectedRoute.step)} towards ${name(selectedRoute.target)}`
+        : undefined) ??
+        nextObjective(
+          this.campaign.legal_actions,
+          this.campaign.state.grants,
+          this.campaign.state.flags,
+          this.campaign.state.starter,
+        )?.label ??
+        'Open your mission for the next path',
     );
   }
   private canPair() {
@@ -608,6 +626,27 @@ export class CampaignWorld {
     );
   }
   handle(button: HTMLButtonElement) {
+    if (button.dataset.campaignDestination) {
+      const target = button.dataset.campaignDestination;
+      if (!this.snapshot.locations.some((place) => place.id === target)) return;
+      this.destination = target;
+      this.chosenChapter =
+        button.dataset.campaignChapter ?? chapterStarts[target]?.chapter ?? this.chosenChapter;
+      this.exploring = true;
+      const route = nextTrail([], this.campaign.state.location, this.campaign.travel, target);
+      if (route) {
+        const marker = this.markers().find((item) => item.id === `travel:${route.step}`);
+        if (marker) {
+          this.hooks.close();
+          this.game?.events.emit('visit', marker);
+        }
+      } else {
+        this.panel = 'missions';
+        this.render();
+      }
+      return;
+    }
+
     if (button.dataset.projectPiece) {
       this.projectPiece = button.dataset.projectPiece;
       this.render();
@@ -760,7 +799,7 @@ export class CampaignWorld {
       void this.run({ type: 'action', action_id: id });
       return;
     }
-    if (id.startsWith('find_branch_')) {
+    if (id.startsWith('find_branch_') || id.startsWith('explore_find_')) {
       this.exploring = true;
       void this.run({ type: 'action', action_id: id });
       return;
@@ -866,7 +905,8 @@ export class CampaignWorld {
     );
     if (!this.campaign.state.encounter && this.campaign.state.flags.includes('bridge_complete'))
       tabs.push(['surveys', 'Trail surveys']);
-    if (!this.campaign.state.starter || this.campaign.state.encounter) this.panel = 'missions';
+    if (!this.campaign.state.starter) this.panel = 'missions';
+    if (this.campaign.state.encounter && this.panel !== 'map') this.panel = 'missions';
     const titles: Record<string, string> = {
       team: 'Your friends',
       bag: 'Your supplies',
@@ -876,9 +916,10 @@ export class CampaignWorld {
       guide: 'Discover new friends',
       paired: 'Play together on this device',
       more: 'Friends & more',
+      map: 'Choose your own trail',
     };
     this.hooks.open(
-      `<section class="campaign-panel"><span class="campaign-eyebrow">The Missing Moonlight</span><nav class="campaign-tabs" aria-label="Adventure pages">${tabs.map(([id, label]) => `<button id="campaign-${id}" data-campaign-tab="${id}" ${this.panel === id ? 'aria-current="page"' : ''}>${label}</button>`).join('')}</nav><h2 id="dialog-title">${this.campaign.state.encounter ? escape(challengeStory(this.campaign.state.encounter.id).title) : (titles[this.panel] ?? 'Your mission')}</h2>${this.formPresentation()}${this.confirmedEffect && !this.campaign.state.encounter ? `<div class="campaign-confirmed-effect" role="status">${portrait(this.confirmedEffect.id)}<p>${escape(this.confirmedEffect.text)}</p></div>` : ''}${this.commands.hasPending ? '<div class="campaign-hazard"><strong>Your last move needs confirmation</strong><p>Retry your saved move to continue from the same place.</p><div class="campaign-actions"><button id="campaign-retry">Retry saved move</button></div></div>' : this.commands.needsRefresh || this.refreshNeeded ? '<div class="campaign-hazard"><strong>Your move is saved. Let’s refresh the adventure.</strong><p>Load the latest saved world before choosing another move.</p><div class="campaign-actions"><button id="campaign-refresh">Refresh adventure</button></div></div>' : this.body()}<p class="campaign-status" role="status">${escape(this.status)}</p></section>`,
+      `<section class="campaign-panel"><span class="campaign-eyebrow">The Missing Moonlight</span><nav class="campaign-tabs" aria-label="Adventure pages">${tabs.map(([id, label]) => `<button id="campaign-${id}" data-campaign-tab="${id}" ${this.panel === id ? 'aria-current="page"' : ''}>${label}</button>`).join('')}</nav><h2 id="dialog-title">${this.campaign.state.encounter && this.panel !== 'map' ? escape(challengeStory(this.campaign.state.encounter.id).title) : (titles[this.panel] ?? 'Your mission')}</h2>${this.formPresentation()}${this.confirmedEffect && !this.campaign.state.encounter ? `<div class="campaign-confirmed-effect" role="status">${portrait(this.confirmedEffect.id)}<p>${escape(this.confirmedEffect.text)}</p></div>` : ''}${this.commands.hasPending ? '<div class="campaign-hazard"><strong>Your last move needs confirmation</strong><p>Retry your saved move to continue from the same place.</p><div class="campaign-actions"><button id="campaign-retry">Retry saved move</button></div></div>' : this.commands.needsRefresh || this.refreshNeeded ? '<div class="campaign-hazard"><strong>Your move is saved. Let’s refresh the adventure.</strong><p>Load the latest saved world before choosing another move.</p><div class="campaign-actions"><button id="campaign-refresh">Refresh adventure</button></div></div>' : this.body()}<p class="campaign-status" role="status">${escape(this.status)}</p></section>`,
     );
     document.querySelector<HTMLElement>('#dialog-title')?.setAttribute('tabindex', '-1');
     document.querySelector<HTMLElement>('#dialog-title')?.focus();
@@ -932,6 +973,8 @@ export class CampaignWorld {
         this.pairing?.render() ??
         '<p>Shared-device play is unavailable. Your solo adventure stays saved.</p>'
       );
+    if (this.panel === 'map')
+      return `<p>Every place is open. Follow any path, meet someone new, or return to a project later. Completed discoveries stay saved; leaving a project keeps its placed pieces.</p><div class="campaign-map">${this.snapshot.locations.map((place) => `<article><h3>${escape(place.name)}</h3><p>${escape(chapterStarts[place.id]?.title ?? 'Explore for clues, supplies and friends.')}</p><p>${chapterStarts[place.id] && s.flags.includes(`${chapterStarts[place.id]!.chapter}_seal`) ? 'Project completed — you can revisit.' : 'Visit whenever you like. Your unfinished work stays saved.'}</p><div class="campaign-actions"><button class="campaign-primary" data-campaign-destination="${escape(place.id)}">${place.id === s.location ? 'Explore here' : 'Walk towards ' + escape(place.name)}</button></div></article>`).join('')}</div>`;
     if (s.encounter) return this.encounter();
     if (this.panel === 'surveys') return this.surveyPanel();
     if (!s.starter) {
@@ -1002,7 +1045,13 @@ export class CampaignWorld {
               `<article class="campaign-seal">${portrait(id + '-seal')}<strong>${escape(name(id))}</strong></article>`,
           )
           .join('') || '<p>Your first keeper light is waiting.</p>'
-      }</div><h3>Our trail so far</h3><ul>${
+      }</div><h3>Discoveries in your notebook</h3><ul>${
+        chapterPlay
+          .flatMap((chapter) => chapter.finds)
+          .filter((find) => s.flags.includes(`explore_find_${find.id}`))
+          .map((find) => `<li><strong>${escape(find.label)}</strong> — ${escape(find.clue)}</li>`)
+          .join('') || '<li>Explore the world to find clues to bring back to local friends.</li>'
+      }</ul><h3>Our trail so far</h3><ul>${
         journalHistory(s.flags)
           .map((text) => `<li>${escape(text)}</li>`)
           .join('') || '<li>Your first chapter is waiting.</li>'
@@ -1015,7 +1064,9 @@ export class CampaignWorld {
       )
       .join('');
     const objective = nextObjective(c.legal_actions, s.grants, s.flags, s.starter);
-    const brief = missionBrief(s.flags, objective?.mission);
+    const chapter = this.chosenChapter ?? chapterStarts[s.location]?.chapter;
+    const search = discoveryTarget(chapter, s.flags);
+    const brief = missionBrief(s.flags, objective?.mission ?? chapter);
     if (
       objective?.id === 'bridge_gather' ||
       (s.location === 'picnic_clearing' &&
@@ -1038,7 +1089,9 @@ export class CampaignWorld {
               .join('')
       }</div></section>`;
     }
-    const trail = !objective ? nextTrail(s.flags, s.location, c.travel) : undefined;
+    const target =
+      this.destination ?? (search?.location !== s.location ? search?.location : undefined);
+    const trail = target ? nextTrail(s.flags, s.location, c.travel, target) : undefined;
     const placeName = (id: string) =>
       this.snapshot.locations.find((p) => p.id === id)?.name ?? name(id);
     const choices = objective?.puzzle
@@ -1055,7 +1108,7 @@ export class CampaignWorld {
         action !== objective &&
         !choices.includes(action),
     );
-    return `${storySoFar(s.flags) ? `<section class="campaign-dialogue" aria-label="Story so far"><strong>The story so far</strong><p>${escape(storySoFar(s.flags)!)}</p></section>` : ''}<section class="campaign-objective" aria-label="Current mission"><span class="campaign-eyebrow">Our mission</span><h3>${escape(brief.title)}</h3><p>${escape(brief.story)}</p><p><strong>What we’re trying to do:</strong> ${escape(brief.goal)}</p><div class="campaign-actions"><button id="campaign-explore" class="campaign-primary">Explore this place</button></div><h3>Where to look next</h3>${choices.length ? `<p>${objective?.puzzle ? 'Try the controls below, then check your arrangement. You can change it and try again.' : 'Choose how you would like to finish this part of the adventure.'}</p><div class="campaign-actions">${choices.map((action) => `<button data-campaign-command="${escape(action.id)}">${escape(action.label)}</button>`).join('')}</div>` : objective ? `<p>${escape(objective.label)}${objective.learning ? ' — a short activity will help us finish this step. Help is always available.' : '.'}</p><div class="campaign-actions"><button data-campaign-command="${escape(objective.id)}">${escape(objective.label)}</button></div>` : trail ? `<p>Head towards ${escape(placeName(trail.target))}. Take the path to ${escape(placeName(trail.step))} next.</p><div class="campaign-actions">${this.button('Go to ' + placeName(trail.step), { type: 'travel', location_id: trail.step })}</div>` : '<p>Explore the open paths or your friends’ invitations below.</p>'}</section>${waterStatus}${c.travel.length ? '<h3>Where to go</h3><p>These paths take you to another place. Your progress here stays saved.</p>' : ''}<div class="campaign-actions">${c.travel
+    return `${search ? `<section class="campaign-dialogue"><strong>Something to discover</strong><p>${escape(search.label)}. ${escape(search.reason)}</p>${search.location !== s.location ? `<div class="campaign-actions"><button data-campaign-destination="${escape(search.location)}" data-campaign-chapter="${escape(chapter ?? '')}">Walk towards ${escape(search.location.replaceAll('_', ' '))}</button></div>` : ''}</section>` : ''}${storySoFar(s.flags, chapter) ? `<section class="campaign-dialogue" aria-label="Story so far"><strong>The story so far</strong><p>${escape(storySoFar(s.flags, chapter)!)}</p></section>` : ''}<section class="campaign-objective" aria-label="Current mission"><span class="campaign-eyebrow">Our mission</span><h3>${escape(brief.title)}</h3><p>${escape(brief.story)}</p><p><strong>What we’re trying to do:</strong> ${escape(brief.goal)}</p><div class="campaign-actions"><button id="campaign-explore" class="campaign-primary">Explore this place</button></div><h3>Where to look next</h3>${choices.length ? `<p>${objective?.puzzle ? 'Try the controls below, then check your arrangement. You can change it and try again.' : 'Choose how you would like to finish this part of the adventure.'}</p><div class="campaign-actions">${choices.map((action) => `<button data-campaign-command="${escape(action.id)}">${escape(action.label)}</button>`).join('')}</div>` : objective ? `<p>${escape(objective.label)}${objective.learning ? ' — a short activity will help us finish this step. Help is always available.' : '.'}</p><div class="campaign-actions"><button data-campaign-command="${escape(objective.id)}">${escape(objective.label)}</button></div>` : trail ? `<p>Head towards ${escape(placeName(trail.target))}. Take the path to ${escape(placeName(trail.step))} next.</p><div class="campaign-actions">${this.button('Go to ' + placeName(trail.step), { type: 'travel', location_id: trail.step })}</div>` : '<p>Explore the open paths or your friends’ invitations below.</p>'}</section>${trail ? `<div class="campaign-actions">${this.button('Continue towards ' + placeName(trail.target) + ' via ' + placeName(trail.step), { type: 'travel', location_id: trail.step })}</div>` : ''}${waterStatus}${c.travel.length ? '<h3>Where to go</h3><p>These paths take you to another place. Your progress here stays saved.</p>' : ''}<div class="campaign-actions">${c.travel
       .filter((id) => id !== trail?.step)
       .map((id) =>
         this.button(
@@ -1093,11 +1146,20 @@ export class CampaignWorld {
         label,
         { type: 'encounter_turn', companion_id: s.team[0]!, movement },
         disabled,
-        ['bridge_cross', 'garden_check'].includes(movement),
+        [
+          'bridge_cross',
+          'garden_check',
+          'echo_send',
+          'mill_run',
+          'raft_land',
+          'refuge_check',
+          'beam_send',
+          'share_send',
+        ].includes(movement),
       ),
     );
     if (project)
-      return `${project}<div class="campaign-actions">${this.button('Help with one step', { type: 'encounter_turn', companion_id: s.team[0]!, movement: 'guided' })}${this.button('Return to camp', { type: 'encounter_turn', companion_id: s.team[0]!, movement: 'retreat' })}</div>`;
+      return `${project}<div class="campaign-actions">${this.button('Help with one step', { type: 'encounter_turn', companion_id: s.team[0]!, movement: 'guided' })}${this.button('Leave this mission for now', { type: 'encounter_turn', companion_id: s.team[0]!, movement: 'pause' })}<button data-campaign-tab="map">Map & missions</button></div>`;
     const relay = d.relay
       ? `<div class="campaign-hazard"><strong>Relay round ${1 + Math.min(d.relay.round_targets.length - 1, d.relay.round_targets.filter((target) => e.progress >= target).length)} of ${d.relay.round_targets.length}</strong><p>Round goals: ${d.relay.round_targets.join(' → ')} progress. Bring ${d.relay.required_affinities} different affinities.</p><p>Contributed affinities: ${
           s.flags
@@ -1166,7 +1228,7 @@ export class CampaignWorld {
         return `<div class="campaign-move">${button}<p id="move-${movement}-help">${escape(descriptions[movement]!)}${reason ? `<strong>${escape(reason)}</strong>` : ''}</p></div>`;
       })
       .join('');
-    return `<div class="campaign-trial-art" aria-hidden="true">${portrait(this.friendSprite(actor))}<span>✦ · ✦ · ✦</span>${portrait('collector-cart')}${this.confirmedEffect ? `<div class="campaign-effect-bitmap" aria-hidden="true">${portrait(this.confirmedEffect.id)}</div>` : ''}</div>${this.confirmedEffect ? `<p role="status">${escape(this.confirmedEffect.text)}</p>` : ''}${relay}<p>${escape(story.goal)} You can take your time choosing each move.</p><div class="campaign-stat"><span>${escape(story.progress)}</span><strong>${e.progress} / ${d.target}</strong></div><progress aria-label="${escape(story.progress)}" class="campaign-meter" value="${e.progress}" max="${d.target}">${e.progress} / ${d.target}</progress><div class="campaign-stat"><span>Pressure</span><strong>${e.pressure} / ${d.pressure_limit}</strong></div><div class="campaign-stat"><span>Turns</span><strong>${e.turns} / ${d.turn_limit}</strong></div><div class="campaign-hazard">${portrait('affinity-' + phase.affinity)}<strong>Helpful approach: ${escape(name(phase.affinity))}</strong><p>${phase.next ? `At ${phase.next.threshold} progress, the challenge changes to ${escape(name(phase.next.affinity))}.` : 'This is the final phase.'}</p><strong>Next hazard: ${d.hazards[e.turns % d.hazards.length] ?? 0} pressure</strong>${s.flags.includes(`encounter_reveal:${e.id}:${e.turns}`) ? `<p>Gleam reveals the following hazard too: ${d.hazards[(e.turns + 1) % d.hazards.length] ?? 0} pressure.</p>` : ''}<p>Each move takes one turn, then the next hazard adds pressure. Finish the goal before pressure or turns run out.</p></div><div class="campaign-actions">${this.button('Return to camp', { type: 'encounter_turn', companion_id: actor, movement: 'retreat' })}${this.button(
+    return `<div class="campaign-trial-art" aria-hidden="true">${portrait(this.friendSprite(actor))}<span>✦ · ✦ · ✦</span>${portrait('collector-cart')}${this.confirmedEffect ? `<div class="campaign-effect-bitmap" aria-hidden="true">${portrait(this.confirmedEffect.id)}</div>` : ''}</div>${this.confirmedEffect ? `<p role="status">${escape(this.confirmedEffect.text)}</p>` : ''}${relay}<p>${escape(story.goal)} You can take your time choosing each move.</p><div class="campaign-stat"><span>${escape(story.progress)}</span><strong>${e.progress} / ${d.target}</strong></div><progress aria-label="${escape(story.progress)}" class="campaign-meter" value="${e.progress}" max="${d.target}">${e.progress} / ${d.target}</progress><div class="campaign-stat"><span>Pressure</span><strong>${e.pressure} / ${d.pressure_limit}</strong></div><div class="campaign-stat"><span>Turns</span><strong>${e.turns} / ${d.turn_limit}</strong></div><div class="campaign-hazard">${portrait('affinity-' + phase.affinity)}<strong>Helpful approach: ${escape(name(phase.affinity))}</strong><p>${phase.next ? `At ${phase.next.threshold} progress, the challenge changes to ${escape(name(phase.next.affinity))}.` : 'This is the final phase.'}</p><strong>Next hazard: ${d.hazards[e.turns % d.hazards.length] ?? 0} pressure</strong>${s.flags.includes(`encounter_reveal:${e.id}:${e.turns}`) ? `<p>Gleam reveals the following hazard too: ${d.hazards[(e.turns + 1) % d.hazards.length] ?? 0} pressure.</p>` : ''}<p>Each move takes one turn, then the next hazard adds pressure. Finish the goal before pressure or turns run out.</p></div><div class="campaign-actions">${this.button('Leave this mission for now', { type: 'encounter_turn', companion_id: actor, movement: 'pause' })}${this.button(
       'Let’s do this together',
       { type: 'encounter_turn', companion_id: actor, movement: 'guided' },
     )
@@ -1196,6 +1258,20 @@ export class CampaignWorld {
     document
       .querySelectorAll<HTMLButtonElement>('#dialog button:not(.close)')
       .forEach((b) => (b.disabled = true));
+    if (payload.type === 'travel' && this.learning.snapshot?.activeActivity) {
+      try {
+        await this.learningCommand({
+          type: 'abandon',
+          encounterId: this.learning.snapshot.activeActivity.id,
+        });
+        await this.learning.refresh();
+        this.learningActivity?.destroy();
+      } catch {
+        this.status = 'Your activity could not be put aside yet. Retry before leaving.';
+        this.render();
+        return;
+      }
+    }
     const before = this.campaign.state;
     if (
       payload.type === 'care' &&
@@ -1266,6 +1342,17 @@ export class CampaignWorld {
             ? 'Three fallen branches found! Bring them back to Bridge Bank and meet the woodcutter.'
             : `Found a fallen branch: ${count} of 3. Keep exploring the clearing.`;
       }
+      if (payload.type === 'action' && payload.action_id.startsWith('explore_find_')) {
+        const find = chapterPlay
+          .flatMap((chapter) => chapter.finds)
+          .find((item) => `explore_find_${item.id}` === payload.action_id);
+        this.status = find?.clue ?? 'Discovery saved. Keep exploring.';
+      }
+      if (payload.type === 'encounter_turn' && payload.movement === 'pause')
+        this.status =
+          'Mission put aside. Your discoveries and project pieces are saved. Choose any path or another mission.';
+      if (payload.type === 'travel')
+        this.status = `Arrived at ${name(after.location)}. Choose a person, a discovery or a new path.${before.encounter ? ' Your unfinished project is saved.' : ''}`;
       if (payload.type === 'care') {
         const friend = fieldGuide.friends.find((friend) => friend.id === payload.companion_id);
         const labels: Record<string, string> = {

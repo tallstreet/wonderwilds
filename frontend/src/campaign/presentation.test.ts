@@ -145,8 +145,11 @@ test('mission context explains the problem and goal without exposing future answ
   assert.match(missionBrief(['welcome_complete', 'bridge_seal']).title, /garden/);
   assert.match(missionBrief(['welcome_complete'], 'current-clue').title, /river/);
   assert.equal(campaignPages(false, false).length, 1);
-  assert.deepEqual(campaignPages(true, true), [['missions', 'Current trial']]);
-  assert.equal(campaignPages(true, false).length, 2);
+  assert.deepEqual(campaignPages(true, true), [
+    ['missions', 'Current project'],
+    ['map', 'Map & missions'],
+  ]);
+  assert.equal(campaignPages(true, false).length, 3);
   assert.match(openingDialogue('welcome_depart')!.at(-1)!.text, /First inspect/);
 });
 
@@ -161,4 +164,21 @@ test('directions use an available path towards the next story destination', asyn
     { step: 'flower_garden', target: 'echo_hollow' },
   );
   assert.equal(nextTrail([], 'bridge_bank', []), undefined);
+});
+
+test('chosen destinations override the story order without teleporting', async () => {
+  const { nextTrail } = await import('./presentation.ts');
+  assert.deepEqual(
+    nextTrail(
+      [],
+      'bridge_bank',
+      ['picnic_clearing', 'flower_garden', 'bridge_island'],
+      'observatory',
+    ),
+    { step: 'flower_garden', target: 'observatory' },
+  );
+  assert.deepEqual(nextTrail([], 'observatory', ['harbour_lookout'], 'bridge_bank'), {
+    step: 'harbour_lookout',
+    target: 'bridge_bank',
+  });
 });

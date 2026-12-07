@@ -1,0 +1,181 @@
+import { ART_BASE, CLUB } from './content.ts';
+
+const encoded: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+export function htmlText(value: unknown) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => encoded[character]!);
+}
+
+const paw = `<g fill="currentColor" stroke="none">
+  <ellipse cx="4.9" cy="10.3" rx="2.1" ry="2.9" transform="rotate(-24 4.9 10.3)"/>
+  <ellipse cx="9.4" cy="6.3" rx="2.2" ry="3.1" transform="rotate(-9 9.4 6.3)"/>
+  <ellipse cx="14.9" cy="6.3" rx="2.2" ry="3.1" transform="rotate(10 14.9 6.3)"/>
+  <ellipse cx="19.3" cy="10.3" rx="2.1" ry="2.9" transform="rotate(24 19.3 10.3)"/>
+  <path d="M12 10.7c2.5 0 3.1 2.4 5.2 4.3 1.7 1.5 2.1 3.7.5 5-1.6 1.3-3.8-.3-5.7-.3s-4.1 1.6-5.7.3c-1.6-1.3-1.2-3.5.5-5 2.1-1.9 2.7-4.3 5.2-4.3Z"/>
+</g>`;
+
+const speaker =
+  '<path d="M3.9 9h3.4l4.3-3.7c.7-.6 1.5-.3 1.5.7v12c0 1-.8 1.3-1.5.7L7.3 15H3.9c-.7 0-1.3-.6-1.3-1.3v-3.4c0-.7.6-1.3 1.3-1.3Z"/>';
+
+const glyphs: Record<string, string> = {
+  paw,
+  compass:
+    '<circle cx="12" cy="12" r="9.1"/><path fill="currentColor" stroke-width="1.2" d="m16.5 7.5-2.8 6.2-6.2 2.8 2.8-6.2Z"/>',
+  bag: '<path d="M8.3 7V5.9c0-4 7.4-4 7.4 0V7M6.2 7.3h11.6a2.6 2.6 0 0 1 2.6 2.4l.8 8.7c.1 1.5-.9 2.5-2.4 2.5H5.2c-1.5 0-2.5-1-2.4-2.5l.8-8.7a2.6 2.6 0 0 1 2.6-2.4Z"/><path d="M3.8 11.5c2.3 1.2 4.9 1.7 7 1.8m2.4 0c2.3-.1 4.9-.6 7-1.8"/><rect x="10.5" y="11.7" width="3" height="3.4" rx=".9" fill="currentColor" stroke="none"/>',
+  book: '<path d="M12 6.8C9.6 5 6.9 4.4 3.8 4.7c-.7.1-1.1.5-1.1 1.2v11.9c0 .7.5 1.1 1.2 1 3.1-.3 5.8.3 8.1 1.9 2.3-1.6 5-2.2 8.1-1.9.7.1 1.2-.3 1.2-1V5.9c0-.7-.4-1.1-1.1-1.2-3.1-.3-5.8.3-8.2 2.1Zm0 0v13.5"/>',
+  map: '<path d="m8.8 4.4 6.4 2.5 4.4-2c.8-.4 1.5.1 1.5 1v12.8l-5.9 2.7-6.4-2.6-4.4 2c-.8.4-1.5-.1-1.5-1V7.1Z"/><path d="M8.8 4.9v13.4m6.4-10.9v13.4"/>',
+  pin: '<path d="M19.4 9.9c0 5.2-6 10.3-7.1 11.1a.5.5 0 0 1-.6 0c-1.1-.8-7.1-5.9-7.1-11.1a7.4 7.4 0 1 1 14.8 0Z"/><circle cx="12" cy="9.6" r="2.5"/>',
+  sun: '<circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/><path d="M12 2.1v2.1m0 15.6v2.1M2.1 12h2.1m15.6 0h2.1M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/>',
+  moon: '<path fill="currentColor" stroke-width="1.2" d="M20 15.4a8.9 8.9 0 0 1-11.5-12c.2-.5-.1-.8-.6-.6A9.6 9.6 0 1 0 20.7 16c.2-.5-.2-.8-.7-.6Z"/>',
+  wind: '<path d="M3 8.2h10.2a2.8 2.8 0 1 0-2.5-4.1M2 12.4h16.7a2.8 2.8 0 1 0-2.5-4.1M5.1 16.7h8.1a2.5 2.5 0 1 1-2.2 3.6"/>',
+  volume: speaker + '<path d="M16.3 8.6a5.2 5.2 0 0 1 0 6.8m2.7-9.6a9.3 9.3 0 0 1 0 12.4"/>',
+  muted: speaker + '<path d="m16.5 9.2 4.8 5.6m0-5.6-4.8 5.6"/>',
+  help: '<path stroke-width="2.6" d="M7.5 8c.5-2.2 2.2-3.6 4.7-3.6 2.8 0 4.6 1.6 4.6 3.8 0 1.7-1.1 2.8-2.8 3.9-1.5.9-2.2 1.7-2.2 3.2"/><circle cx="11.8" cy="19.5" r="1.4" fill="currentColor" stroke="none"/>',
+  leaf: '<path d="M5.8 16.7c-3.3-6.8 1.5-10.4 7.1-11.2 3.4-.5 5.5-1.3 7.4-2.4.5 8.4-3.4 15.8-10 15.8-1.6 0-3.2-.6-4.5-2.2Z"/><path d="M3 21c2.7-4.4 6.4-7.6 11.7-11.1"/>',
+  heart:
+    '<path fill="currentColor" stroke-width="1.3" d="M12 20.2c-.2 0-.5-.1-.8-.3-2.2-1.7-8.6-6-8.6-11 0-2.8 2.2-5 5.1-5 1.9 0 3.5.9 4.3 2.4.8-1.5 2.4-2.4 4.3-2.4 2.9 0 5.1 2.2 5.1 5 0 5-6.4 9.3-8.6 11-.3.2-.6.3-.8.3Z"/>',
+  star: '<path fill="currentColor" stroke-width="1.2" d="M11.2 3.7c.3-.7 1.3-.7 1.6 0L15 8.3l5 .7c.8.1 1.1 1.1.5 1.7L16.9 14l.8 5.1c.1.8-.7 1.4-1.4 1l-4.3-2.4-4.3 2.4c-.7.4-1.5-.2-1.4-1l.8-5.1-3.6-3.3c-.6-.6-.3-1.6.5-1.7l5-.7Z"/>',
+  spark:
+    '<path d="M10 3.5c1.1 4.6 2.9 6.5 7.5 7.6-4.6 1.1-6.4 3-7.5 7.6-1.1-4.6-3-6.5-7.5-7.6 4.5-1.1 6.4-3 7.5-7.6Z" fill="currentColor" stroke-width="1.2"/><path d="M18.6 2.9v4.6m-2.3-2.3h4.6m-1.8 10.7v3.3m-1.7-1.7h3.4" stroke-width="1.7"/>',
+  drop: '<path d="M12 2.8c1.4 2.2 7 7.8 7 12a7 7 0 0 1-14 0c0-4.2 5.6-9.8 7-12Z"/><path d="M8.3 14.8c.1 1.7 1 2.8 2.6 3.2"/>',
+  flag: '<path d="M4.4 21V4.1c2.8-1.6 5.3-1.3 8 .2 2.5 1.3 4.9 1.5 7.3.4v9c-2.7 1-5 .8-7.6-.6-2.4-1.3-4.9-1.5-7.7.1"/>',
+  arrow: '<path stroke-width="2.4" d="M3.5 12h16.7m-6.3-6.3 6.3 6.3-6.3 6.3"/>',
+  next: '<path stroke-width="2.6" d="m9 5.6 6.4 6.4L9 18.4"/>',
+  expand: '<path d="M8.6 3.8H3.8v4.8m11.6-4.8h4.8v4.8M3.8 15.4v4.8h4.8m11.6-4.8v4.8h-4.8"/>',
+  shrink: '<path d="M8.6 3.8v4.8H3.8m11.6-4.8v4.8h4.8M3.8 15.4h4.8v4.8m11.6-4.8h-4.8v4.8"/>',
+  pointer:
+    '<path d="M5.2 3.7c0-.6.6-.9 1.1-.5L19 13.3c.5.4.3 1.1-.3 1.2l-5.3.7 2.6 5-2.8 1.3-2.6-5.1-3.7 3.5c-.5.4-1.1.1-1.1-.5Z"/>',
+  cross: '<path stroke-width="2.5" d="m5.8 5.8 12.4 12.4m0-12.4L5.8 18.2"/>',
+  check: '<path stroke-width="2.8" d="m3.8 12.3 5.4 5.4 11-11.3"/>',
+  lock: '<rect x="4.5" y="10" width="15" height="11" rx="2.7"/><path d="M7.8 9.7V7a4.2 4.2 0 0 1 8.4 0v2.7m-4.2 4.1v3.1"/>',
+  talk: '<path d="M20.8 11.1c0 4.7-3.8 7.6-8.9 7.6-.9 0-1.7-.1-2.5-.3l-4.6 2.1.9-4.2c-1.6-1.4-2.5-3-2.5-5.2 0-4.6 3.8-7.7 8.7-7.7 5.1 0 8.9 3.1 8.9 7.7Z"/><g fill="currentColor" stroke="none"><circle cx="8" cy="11.1" r="1"/><circle cx="12" cy="11.1" r="1"/><circle cx="16" cy="11.1" r="1"/></g>',
+  loop: '<path d="M20.4 10.1A8.6 8.6 0 1 0 20 16m.5-11v5.4h-5.4"/>',
+  crest:
+    '<path d="M12 2.8c2.9 1.7 5.4 2.4 8.1 2.8v6.1c0 4.6-3.9 7.9-8.1 9.8-4.2-1.9-8.1-5.2-8.1-9.8V5.6c2.7-.4 5.2-1.1 8.1-2.8Z"/><path d="m8.5 11.8 2.4 2.4 4.6-4.6"/>',
+};
+
+export function icon(name: string, classes = '') {
+  return `<svg class="icon ${classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${glyphs[name] ?? paw}</svg>`;
+}
+
+export const typeIcons: Record<string, string> = { Grove: 'leaf', Dream: 'star', Tide: 'drop' };
+
+export function artImage(file: string, classes = '', alt = '', format = 'png') {
+  return `<img class="game-art ${classes}" src="${ART_BASE}${file}.${format}" alt="${htmlText(alt)}" draggable="false">`;
+}
+
+export function portrait(friend: { id: string; name: string; art?: string }, classes = '') {
+  return artImage('portrait-' + (friend.art ?? friend.id), classes, friend.name, 'webp');
+}
+
+export function itemImage(id: string, classes = '') {
+  const item = CLUB.items[id];
+  if (item?.art) return artImage('item-' + item.art, classes);
+  return patchIcon(id === CLUB.patchItem ? 'berries' : 'crest', true, classes);
+}
+
+type PatchPalette = {
+  edge: string;
+  ribbon: string;
+  stitch: string;
+  ring: string;
+  face: string;
+  mark: string;
+  accent: string;
+};
+const patchColors: Record<string, PatchPalette> = {
+  berries: {
+    edge: '#874658',
+    ribbon: '#ec7791',
+    stitch: '#ffe0ba',
+    ring: '#ffba55',
+    face: '#fff0c8',
+    mark: '#f47770',
+    accent: '#64ad79',
+  },
+  chimes: {
+    edge: '#635085',
+    ribbon: '#a087d6',
+    stitch: '#f3dbff',
+    ring: '#c299ea',
+    face: '#f8e8ff',
+    mark: '#ad78db',
+    accent: '#ffc967',
+  },
+  lantern: {
+    edge: '#3d697e',
+    ribbon: '#4fabb9',
+    stitch: '#d5f6e5',
+    ring: '#78c9c4',
+    face: '#dcf8ee',
+    mark: '#70b9d1',
+    accent: '#ffd575',
+  },
+  crest: {
+    edge: '#886037',
+    ribbon: '#f59865',
+    stitch: '#fff2b3',
+    ring: '#ffcc55',
+    face: '#fff3ad',
+    mark: '#ac6a43',
+    accent: '#f5ac4f',
+  },
+};
+
+const quietPatch: PatchPalette = {
+  edge: '#81788b',
+  ribbon: '#b5aebd',
+  stitch: '#f1ecf1',
+  ring: '#c7c0cd',
+  face: '#eae5ed',
+  mark: '#b4a8bd',
+  accent: '#d2c6d6',
+};
+
+function patchEmblem(id: string, colors: PatchPalette) {
+  const { edge, mark, accent, face } = colors;
+  if (id === 'berries')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <path fill="${mark}" d="M27.9 23c4.4-3.3 11-1.1 10.2 4.5-.6 4.9-5.8 10.6-10.1 10.6s-9.5-5.7-10.1-10.6c-.8-5.4 5.8-7.8 10-4.5Z"/>
+    <path fill="${accent}" d="M27.4 23.7c-3.5.9-6.6-.4-8.2-2.5 2.1-1 4.7-.9 6.5-.4-.8-1.4-1.1-3-.7-4.5 2.4.6 4 2.5 4.4 4.6 1.8-1.4 4.1-2 6.5-1.6-.6 2.5-3.1 4.4-6.1 4.6l-1 2.4Z"/>
+    <path d="m23 28.8.5 1m5.1 1.5.1 1.1m4.4-4.6-.5 1" stroke="${face}" stroke-width="1.7"/>
+  </g>`;
+  if (id === 'chimes')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <path d="M27.7 20c-.3-2.7 1.3-4.8 4.2-5.1" fill="none"/>
+    <path d="M25.8 32.4c-.5 2.2.9 4 3 4s3.5-1.8 3-4" fill="${accent}"/>
+    <path d="M19.1 29.5c3-2.4 2.4-5.5 4.3-8.1 1.2-1.6 2.7-2.2 4.7-2.2 3.5 0 5.7 2.6 6.3 6.6.3 1.6 1.1 2.9 2.6 4.2.8.7.6 1.7-.4 2.3-1.5.9-3.1.8-4.6 0-1.2 1.6-3.3 2.1-5.2.7-1.5.9-3.4.7-4.6-.5-1.3.5-2.6.3-3.5-.4-.8-.7-.6-1.7.4-2.6Z" fill="${mark}"/>
+    <path d="M25.6 23.1c-1.4 1.3-1.6 3.2-1.9 4.2" fill="none" stroke="${face}" stroke-width="1.8"/>
+  </g>`;
+  if (id === 'lantern')
+    return `<g stroke="${edge}" stroke-width="1.6">
+    <path d="M24.8 20.9v-2.3a3.2 3.2 0 0 1 6.4 0v2.3" fill="none"/>
+    <path d="M21.8 23.5h12.4l-1.4 10.2h-9.5Z" fill="${accent}"/>
+    <path d="M23.9 20.6h8.2l3.8 3c.7.6.3 1.6-.5 1.6H20.6c-.8 0-1.2-1-.5-1.6Zm-.6 12.6h9.4l1.6 2.3c.5.7 0 1.3-.8 1.3h-11c-.8 0-1.3-.6-.8-1.3Z" fill="${mark}"/>
+    <path d="m28 26.6.7 1.1 1.4.4-1 .9-.1 1.4-1-.7-1.1.7.1-1.4-.9-.9 1.3-.4Z" fill="${edge}" stroke-width=".6"/>
+  </g>`;
+  return `<g color="${mark}" transform="translate(14.7 13.8) scale(1.1)">${paw}</g>`;
+}
+
+const ribbonTails =
+  'M14.8 32.6 9.1 54.1c-.3 1.1.4 1.7 1.4 1.3l6.9-2.6 4.3 5.2c.6.8 1.6.6 1.9-.4l5-20.3Zm26.4 0 5.7 21.5c.3 1.1-.4 1.7-1.4 1.3l-6.9-2.6-4.3 5.2c-.6.8-1.6.6-1.9-.4l-5-20.3Z';
+const rosette =
+  'M28 3.6c2.7 0 4.1 1.8 6.3 2.4 2.4.6 4.6-.1 6.8 1.5 2.2 1.5 2.1 3.8 3.6 5.7 1.4 1.8 3.7 2.4 4.5 5 .8 2.5-.7 4.4-.7 6.8 0 2.3 1.5 4.2.7 6.8-.8 2.6-3.1 3.2-4.5 5-1.5 1.9-1.4 4.2-3.6 5.8-2.2 1.5-4.4.8-6.8 1.4-2.2.6-3.6 2.4-6.3 2.4s-4.1-1.8-6.3-2.4c-2.4-.6-4.6.1-6.8-1.4-2.2-1.6-2.1-3.9-3.6-5.8-1.4-1.8-3.7-2.4-4.5-5-.8-2.6.7-4.5.7-6.8 0-2.4-1.5-4.3-.7-6.8.8-2.6 3.1-3.2 4.5-5 1.5-1.9 1.4-4.2 3.6-5.7 2.2-1.6 4.4-.9 6.8-1.5 2.2-.6 3.6-2.4 6.3-2.4Z';
+
+export function patchIcon(id: string, earned: boolean, classes = '') {
+  const colors = earned ? (patchColors[id] ?? patchColors.crest!) : quietPatch;
+  const { edge, ribbon, stitch, ring, face } = colors;
+  return `<svg class="patch-art ${classes}" viewBox="0 0 56 62" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="${ribbonTails}" fill="${ribbon}" stroke="${edge}" stroke-width="2"/>
+    <path d="m17.9 38.7-3.2 11.7 3.1-1.2 2.7 3.2 2.7-10.6m14.9-3.1 3.2 11.7-3.1-1.2-2.7 3.2-2.7-10.6" fill="none" stroke="${stitch}" stroke-width="1.1" stroke-dasharray="1.9 2.2"/>
+    <path d="${rosette}" fill="${ring}" stroke="${edge}" stroke-width="2.1"/>
+    <circle cx="28" cy="25" r="16.4" fill="${face}" stroke="${edge}" stroke-width="1.35"/>
+    <circle cx="28" cy="25" r="18.8" fill="none" stroke="${stitch}" stroke-width="1.35" stroke-dasharray="2.2 2.7"/>
+    ${patchEmblem(id, colors)}
+  </svg>`;
+}

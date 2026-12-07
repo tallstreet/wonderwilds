@@ -1,0 +1,498 @@
+{
+  "version": "1.0.0",
+  "startScene": "village",
+  "starterFriend": "pip",
+  "patchItem": "badge",
+  "pickupXp": 2,
+  "giftXp": 8,
+  "levelXp": [
+    0,
+    20,
+    48,
+    84,
+    128,
+    180,
+    240,
+    308,
+    384,
+    468
+  ],
+  "stages": [
+    {
+      "level": 1,
+      "name": "Rookie"
+    },
+    {
+      "level": 2,
+      "name": "Scout"
+    },
+    {
+      "level": 5,
+      "name": "Guardian"
+    }
+  ],
+  "companions": {
+    "pip": {
+      "id": "pip",
+      "art": "pip",
+      "name": "Pip",
+      "type": "Grove",
+      "home": "village",
+      "color": "#558357",
+      "description": "A bright-eyed garden scout with a nose for sunberries and a very swishy tail.",
+      "ability": "Leaf leap",
+      "hint": "Your first rescue club friend."
+    },
+    "mochi": {
+      "id": "mochi",
+      "art": "mochi",
+      "name": "Mochi",
+      "type": "Dream",
+      "home": "meadow",
+      "color": "#9275ab",
+      "description": "A soft-footed daydreamer who hears a different note in every moonflower.",
+      "ability": "Dream chime",
+      "hint": "Help Mochi play the flower chimes in Honeybell Meadow."
+    },
+    "skipper": {
+      "id": "skipper",
+      "art": "skipper",
+      "name": "Skipper",
+      "type": "Tide",
+      "home": "cove",
+      "color": "#48869b",
+      "description": "A little harbor guide with a brave heart and a talent for reading the waves.",
+      "ability": "Tide signal",
+      "hint": "Light the harbor lantern with Skipper at Starfall Cove."
+    }
+  },
+  "items": {
+    "sunberry": {
+      "id": "sunberry",
+      "name": "Sunberry",
+      "art": "sunberry",
+      "icon": "berry",
+      "area": "village",
+      "description": "A sweet red berry for Juniper’s picnic jam.",
+      "giftText": "{friend} enjoys the sweet sunberry and earns {xp} friendship XP."
+    },
+    "bellflower": {
+      "id": "bellflower",
+      "name": "Moonflower",
+      "art": "moonflower",
+      "icon": "flower",
+      "area": "meadow",
+      "description": "A soft-petaled flower that chimes in a breeze.",
+      "giftText": "{friend} tucks the moonflower behind one ear and earns {xp} friendship XP."
+    },
+    "shell": {
+      "id": "shell",
+      "name": "Star Shell",
+      "art": "starshell",
+      "icon": "shell",
+      "area": "cove",
+      "description": "A pearly shell that catches the harbor lantern’s light.",
+      "giftText": "{friend} polishes the star shell with a soft paw and earns {xp} friendship XP."
+    },
+    "badge": {
+      "id": "badge",
+      "name": "Rescue patch",
+      "icon": "badge",
+      "description": "Each patch remembers a neighbor your club has helped."
+    },
+    "crest": {
+      "id": "crest",
+      "name": "Clover Crest",
+      "icon": "star",
+      "description": "A golden clover for the scouts who brought the village together."
+    }
+  },
+  "training": {
+    "xp": 12,
+    "title": "Pawprint practice"
+  },
+  "scenes": {
+    "cove": {
+      "id": "cove",
+      "name": "Starfall Cove",
+      "region": "Clover Valley",
+      "spawn": [
+        47,
+        133
+      ],
+      "arrivals": {
+        "meadow": [
+          37,
+          136
+        ]
+      },
+      "entities": [
+        {
+          "id": "skipper",
+          "kind": "person",
+          "x": 296,
+          "y": 144,
+          "label": "Meet Skipper",
+          "name": "Skipper",
+          "role": "Harbor friend",
+          "sprite": "skipper",
+          "dialogue": "There’s our lantern! I could find my way home by that glow with my eyes half closed."
+        },
+        {
+          "id": "finn",
+          "kind": "person",
+          "x": 114,
+          "y": 122,
+          "label": "Talk to Finn",
+          "name": "Finn",
+          "role": "Lighthouse keeper",
+          "sprite": "finn",
+          "dialogue": "Skipper’s ready to light the harbor lantern. Its flashes repeat in a pattern. Follow the pattern and the boats will see you."
+        },
+        {
+          "id": "shell1",
+          "kind": "shell",
+          "x": 163,
+          "y": 101,
+          "label": "Gather a Star Shell",
+          "item": "shell"
+        },
+        {
+          "id": "shell2",
+          "kind": "shell",
+          "x": 248,
+          "y": 116,
+          "label": "Gather a Star Shell",
+          "item": "shell"
+        },
+        {
+          "id": "shell3",
+          "kind": "shell",
+          "x": 177,
+          "y": 183,
+          "label": "Gather a Star Shell",
+          "item": "shell"
+        },
+        {
+          "id": "trail-meadow-return",
+          "kind": "west",
+          "x": 23,
+          "y": 130,
+          "label": "Visit Honeybell Meadow",
+          "to": "meadow"
+        },
+        {
+          "id": "practice-cove",
+          "kind": "practice",
+          "x": 140,
+          "y": 192,
+          "label": "Train together"
+        }
+      ]
+    },
+    "meadow": {
+      "id": "meadow",
+      "name": "Honeybell Meadow",
+      "region": "Clover Valley",
+      "spawn": [
+        61,
+        137
+      ],
+      "arrivals": {
+        "village": [
+          38,
+          140
+        ],
+        "cove": [
+          378,
+          109
+        ]
+      },
+      "entities": [
+        {
+          "id": "mochi",
+          "kind": "person",
+          "x": 149,
+          "y": 111,
+          "label": "Meet Mochi",
+          "name": "Mochi",
+          "role": "Meadow friend",
+          "sprite": "mochi",
+          "dialogue": "Listen! Even the smallest breeze can play our picnic song."
+        },
+        {
+          "id": "willow",
+          "kind": "person",
+          "x": 239,
+          "y": 108,
+          "label": "Talk to Willow",
+          "name": "Willow",
+          "role": "Meadow neighbor",
+          "sprite": "willow",
+          "dialogue": "Hear that little clink? Mochi wants to make a wind chime. Look for moonflowers along the meadow path."
+        },
+        {
+          "id": "flower1",
+          "kind": "flower",
+          "x": 93,
+          "y": 160,
+          "label": "Pick a Moonflower",
+          "item": "bellflower"
+        },
+        {
+          "id": "flower2",
+          "kind": "flower",
+          "x": 203,
+          "y": 165,
+          "label": "Pick a Moonflower",
+          "item": "bellflower"
+        },
+        {
+          "id": "flower3",
+          "kind": "flower",
+          "x": 325,
+          "y": 153,
+          "label": "Pick a Moonflower",
+          "item": "bellflower"
+        },
+        {
+          "id": "trail-village",
+          "kind": "west",
+          "x": 21,
+          "y": 132,
+          "label": "Visit Cloverbrook Village",
+          "to": "village"
+        },
+        {
+          "id": "trail-cove",
+          "kind": "east",
+          "x": 393,
+          "y": 100,
+          "label": "Visit Starfall Cove",
+          "to": "cove"
+        },
+        {
+          "id": "practice-meadow",
+          "kind": "practice",
+          "x": 204,
+          "y": 194,
+          "label": "Train together"
+        }
+      ]
+    },
+    "village": {
+      "id": "village",
+      "name": "Cloverbrook Village",
+      "region": "Clover Valley",
+      "spawn": [
+        192,
+        136
+      ],
+      "arrivals": {
+        "meadow": [
+          379,
+          115
+        ]
+      },
+      "entities": [
+        {
+          "id": "juniper",
+          "kind": "person",
+          "x": 168,
+          "y": 131,
+          "label": "Talk to Juniper",
+          "name": "Juniper",
+          "role": "Village gardener",
+          "sprite": "juniper",
+          "dialogue": "The chimes are ringing, the boats are home, and there’s jam on Pip’s whiskers. Our scouts have earned a picnic!"
+        },
+        {
+          "id": "berry1",
+          "kind": "berry",
+          "x": 92,
+          "y": 172,
+          "label": "Pick a Sunberry",
+          "item": "sunberry"
+        },
+        {
+          "id": "berry2",
+          "kind": "berry",
+          "x": 113,
+          "y": 172,
+          "label": "Pick a Sunberry",
+          "item": "sunberry"
+        },
+        {
+          "id": "berry3",
+          "kind": "berry",
+          "x": 139,
+          "y": 172,
+          "label": "Pick a Sunberry",
+          "item": "sunberry"
+        },
+        {
+          "id": "sign-village",
+          "kind": "sign",
+          "x": 150,
+          "y": 118,
+          "label": "Read village sign",
+          "name": "Village sign",
+          "dialogue": "Honeybell Meadow lies along the village trail. The practice post welcomes rescue scouts and their friends."
+        },
+        {
+          "id": "trail-meadow",
+          "kind": "east",
+          "x": 389,
+          "y": 107,
+          "label": "Visit Honeybell Meadow",
+          "to": "meadow"
+        },
+        {
+          "id": "practice-village",
+          "kind": "practice",
+          "x": 251,
+          "y": 194,
+          "label": "Train together"
+        }
+      ]
+    }
+  },
+  "missions": [
+    {
+      "id": "berries",
+      "kind": "errand",
+      "order": 10,
+      "title": "A berry good start",
+      "area": "village",
+      "resident": "juniper",
+      "description": "Help Juniper make sunberry jam for the rescue club picnic.",
+      "item": "sunberry",
+      "nodes": [
+        "berry1",
+        "berry2",
+        "berry3"
+      ],
+      "steps": [
+        "Talk to Juniper",
+        "Gather 3 sunberries",
+        "Bring the sunberries to Juniper"
+      ],
+      "dialogue": {
+        "intro": "Hello, scout! Three sunberry bushes have ripened around the village. Bring me a berry from each and we’ll make jam for our picnic.",
+        "progress": "I’ve set the jam pot on the stove. You’ve gathered {current} of the {total} sunberries we need.",
+        "completeTitle": "Garden patch earned!",
+        "complete": "Three plump sunberries! That’s enough jam for the whole picnic. Take a garden patch and a spare berry for your friend.",
+        "after": "The jam smells lovely! Follow the village trail to see what’s happening in the meadow.",
+        "finishedObjective": "Rescue patch earned"
+      },
+      "reward": {
+        "xp": 14,
+        "patch": "berries",
+        "patchName": "Garden patch",
+        "gift": "sunberry"
+      }
+    },
+    {
+      "id": "chimes",
+      "kind": "errand",
+      "order": 20,
+      "title": "Honeybell harmony",
+      "area": "meadow",
+      "resident": "mochi",
+      "description": "Build a singing wind chime with Mochi in Honeybell Meadow.",
+      "item": "bellflower",
+      "nodes": [
+        "flower1",
+        "flower2",
+        "flower3"
+      ],
+      "steps": [
+        "Meet Mochi in the meadow",
+        "Gather 3 moonflowers",
+        "Play the chimes with Mochi"
+      ],
+      "dialogue": {
+        "intro": "The breeze wants a song. Bring me three moonflowers from the meadow and we can make a chime.",
+        "progress": "You’ve found {current} of the {total} moonflowers. Soon we can teach the breeze its song!",
+        "completeTitle": "Mochi joined your club!",
+        "complete": "The wind takes up your tune. Mochi pins a meadow patch to your satchel and joins the rescue club!",
+        "after": "Listen! Even the smallest breeze can play our picnic song.",
+        "finishedObjective": "Rescue patch earned"
+      },
+      "reward": {
+        "xp": 14,
+        "patch": "chimes",
+        "patchName": "Meadow patch",
+        "recruit": "mochi",
+        "gift": "bellflower"
+      }
+    },
+    {
+      "id": "lantern",
+      "kind": "errand",
+      "order": 30,
+      "title": "A light on the tide",
+      "area": "cove",
+      "resident": "skipper",
+      "description": "Help Skipper light the harbor lantern to guide the picnic boats home.",
+      "item": "shell",
+      "nodes": [
+        "shell1",
+        "shell2",
+        "shell3"
+      ],
+      "steps": [
+        "Meet Skipper at the cove",
+        "Gather 3 star shells",
+        "Light the lantern with Skipper"
+      ],
+      "dialogue": {
+        "intro": "The picnic boats will be here soon! Three star shells from the cove will make our lantern shine bright enough to guide them.",
+        "progress": "You’ve gathered {current} of the {total} star shells. Bring them back when the satchel sparkles!",
+        "completeTitle": "Skipper joined your club!",
+        "complete": "A little boat answers the lantern. Skipper gives you a harbor patch and bounds aboard your rescue club!",
+        "after": "There’s our lantern! I could find my way home by that glow with my eyes half closed.",
+        "finishedObjective": "Rescue patch earned"
+      },
+      "reward": {
+        "xp": 14,
+        "patch": "lantern",
+        "patchName": "Harbor patch",
+        "recruit": "skipper",
+        "gift": "shell"
+      }
+    },
+    {
+      "id": "crest",
+      "kind": "finale",
+      "order": 40,
+      "title": "The Clover Crest",
+      "area": "village",
+      "resident": "juniper",
+      "description": "Bring the whole rescue club to Juniper’s village picnic.",
+      "requires": [
+        "berries",
+        "chimes",
+        "lantern"
+      ],
+      "trainingSessions": 1,
+      "steps": [
+        "Earn all 3 rescue patches",
+        "Finish a practice run with a friend",
+        "Meet Juniper for the picnic"
+      ],
+      "dialogue": {
+        "blocked": "The picnic is coming together! Help the neighbors listed in your journal to earn all three patches.",
+        "progress": "All three patches! Finish a practice run with one of your friends, then meet me here for our picnic.",
+        "completeTitle": "The Clover Crest!",
+        "complete": "Pip, Mochi, Skipper… all here! The bells sing, the boats are home, and the jam is ready. This golden Clover Crest belongs to your rescue club.",
+        "after": "The chimes are ringing, the boats are home, and there’s jam on Pip’s whiskers. Our scouts have earned a picnic!",
+        "finishedObjective": "The picnic is in full swing!"
+      },
+      "reward": {
+        "xp": 20,
+        "item": "crest"
+      }
+    }
+  ]
+}

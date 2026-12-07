@@ -167,6 +167,18 @@ relevant field tool as well as licensing the companion ability. Companion use
 adds personality, optional discoveries and convenient routes; it cannot strand a
 player who chose another starter.
 
+## Open-world chapter play
+
+[chapter-play.v1.json](chapter-play.v1.json) supplies twelve positioned discoveries,
+six character learning invitations and independent chapter arrival dialogue. The
+domain's `chapters.rs` projects these additions and local dependencies onto retained
+runtime definitions. Adjacent routes are no longer gated by seals; chapters may be
+interleaved. Gear and lens alternatives require the ridge/canal or beach/tunnel
+locations respectively. All eight main trials use hands-on project controls;
+Rowan and optional post-game boards still use tactical rules. Academic progress
+comes from the existing verified learning pipeline, not from project clicks.
+Human narrative and curriculum reviews remain pending.
+
 ## Opening exploration and hands-on projects
 
 The development client now exposes the Bridge and Bloom finales as distinct

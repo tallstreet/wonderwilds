@@ -1,0 +1,32 @@
+{
+  "id": "crest",
+  "kind": "finale",
+  "order": 40,
+  "title": "The Clover Crest",
+  "area": "village",
+  "resident": "juniper",
+  "description": "Bring the whole rescue club to Juniper’s village picnic.",
+  "requires": [
+    "berries",
+    "chimes",
+    "lantern"
+  ],
+  "trainingSessions": 1,
+  "steps": [
+    "Earn all 3 rescue patches",
+    "Finish a practice run with a friend",
+    "Meet Juniper for the picnic"
+  ],
+  "dialogue": {
+    "blocked": "The picnic is coming together! Help the neighbors listed in your journal to earn all three patches.",
+    "progress": "All three patches! Finish a practice run with one of your friends, then meet me here for our picnic.",
+    "completeTitle": "The Clover Crest!",
+    "complete": "Pip, Mochi, Skipper… all here! The bells sing, the boats are home, and the jam is ready. This golden Clover Crest belongs to your rescue club.",
+    "after": "The chimes are ringing, the boats are home, and there’s jam on Pip’s whiskers. Our scouts have earned a picnic!",
+    "finishedObjective": "The picnic is in full swing!"
+  },
+  "reward": {
+    "xp": 20,
+    "item": "crest"
+  }
+}

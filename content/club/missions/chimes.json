@@ -1,0 +1,56 @@
+{
+  "id": "chimes",
+  "kind": "errand",
+  "order": 20,
+  "title": "Honeybell harmony",
+  "area": "meadow",
+  "resident": "mochi",
+  "description": "Build a singing wind chime with Mochi in Honeybell Meadow.",
+  "item": "bellflower",
+  "nodes": [
+    "flower1",
+    "flower2",
+    "flower3"
+  ],
+  "steps": [
+    "Meet Mochi in the meadow",
+    "Gather 3 moonflowers",
+    "Play the chimes with Mochi"
+  ],
+  "dialogue": {
+    "intro": "The breeze wants a song. Bring me three moonflowers from the meadow and we can make a chime.",
+    "progress": "You’ve found {current} of the {total} moonflowers. Soon we can teach the breeze its song!",
+    "completeTitle": "Mochi joined your club!",
+    "complete": "The wind takes up your tune. Mochi pins a meadow patch to your satchel and joins the rescue club!",
+    "after": "Listen! Even the smallest breeze can play our picnic song.",
+    "finishedObjective": "Rescue patch earned"
+  },
+  "activity": {
+    "mode": "sequence",
+    "title": "Honeybell harmony",
+    "prompt": "Watch the bells light up, then play Mochi’s tune in the same order.",
+    "options": [
+      {
+        "label": "Sun bell",
+        "icon": "sun"
+      },
+      {
+        "label": "Moon bell",
+        "icon": "moon"
+      },
+      {
+        "label": "Star bell",
+        "icon": "star"
+      }
+    ],
+    "length": 3,
+    "feedback": "Almost! Watch the bells once more, then try the same order."
+  },
+  "reward": {
+    "xp": 14,
+    "patch": "chimes",
+    "patchName": "Meadow patch",
+    "recruit": "mochi",
+    "gift": "bellflower"
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "cove",
+  "name": "Starfall Cove",
+  "region": "Clover Valley",
+  "theme": "cove",
+  "seed": 87,
+  "guide": {
+    "landmark": "The harbor lantern",
+    "text": "Walk out on the pier to meet Skipper. Star shells glimmer along the shore. The western trail leads back to the meadow.",
+    "weather": "Sea breeze",
+    "weatherIcon": "wind"
+  },
+  "thumbnail": "art/world/cove.png",
+  "spawn": [47, 133],
+  "arrivals": {
+    "meadow": [37, 136]
+  },
+  "water": {
+    "kind": "coast",
+    "rows": [
+      [0, 235],
+      [21, 250],
+      [46, 275],
+      [65, 284],
+      [83, 280],
+      [108, 275],
+      [134, 263],
+      [156, 258],
+      [176, 251],
+      [197, 234],
+      [218, 216],
+      [239, 205]
+    ]
+  },
+  "bridges": [
+    [259, 130, 80, 19]
+  ],
+  "roads": [
+    {"width": 24, "points": [[-12, 137], [22, 139], [50, 136], [83, 130], [108, 121], [139, 120], [164, 126], [192, 133], [214, 143], [239, 144], [264, 140], [281, 140]]},
+    {"width": 16, "points": [[87, 130], [85, 112], [86, 96], [93, 85]]},
+    {"width": 16, "points": [[198, 136], [201, 117], [212, 98], [224, 86], [239, 75]]},
+    {"width": 16, "points": [[166, 128], [161, 151], [158, 169], [168, 187], [180, 203], [187, 225], [192, 243]]}
+  ],
+  "props": [
+    {"kind": "tree", "x": -4, "y": 28, "variant": 1},
+    {"kind": "tree", "x": 23, "y": 20, "variant": 2},
+    {"kind": "tree", "x": 49, "y": 20},
+    {"kind": "tree", "x": 78, "y": 15, "variant": 2},
+    {"kind": "tree", "x": 104, "y": 15, "variant": 1},
+    {"kind": "tree", "x": 129, "y": 15, "variant": 2},
+    {"kind": "tree", "x": 152, "y": 13, "variant": 1},
+    {"kind": "tree", "x": 177, "y": 13, "variant": 2},
+    {"kind": "tree", "x": 2, "y": 55},
+    {"kind": "tree", "x": 22, "y": 47, "variant": 1},
+    {"kind": "tree", "x": 46, "y": 42, "variant": 2},
+    {"kind": "tree", "x": 68, "y": 32, "variant": 1},
+    {"kind": "tree", "x": 108, "y": 33, "variant": 1},
+    {"kind": "tree", "x": 137, "y": 35, "variant": 2},
+    {"kind": "tree", "x": 166, "y": 31, "variant": 1},
+    {"kind": "tree", "x": -3, "y": 85, "variant": 2},
+    {"kind": "tree", "x": 20, "y": 80},
+    {"kind": "tree", "x": 40, "y": 66, "variant": 1},
+    {"kind": "tree", "x": 141, "y": 59, "variant": 1},
+    {"kind": "tree", "x": -4, "y": 111, "variant": 1},
+    {"kind": "tree", "x": -4, "y": 186},
+    {"kind": "tree", "x": 14, "y": 203, "variant": 2},
+    {"kind": "tree", "x": 30, "y": 220, "variant": 1},
+    {"kind": "tree", "x": 53, "y": 235},
+    {"kind": "tree", "x": 85, "y": 252, "variant": 1},
+    {"kind": "tree", "x": 116, "y": 252, "variant": 2},
+    {"kind": "tree", "x": 138, "y": 252},
+    {"kind": "shed", "x": 80, "y": 89, "variant": 1},
+    {"kind": "lighthouse", "x": 241, "y": 81},
+    {"kind": "bench", "x": 209, "y": 86},
+    {"kind": "barrel", "x": 96, "y": 97},
+    {"kind": "crates", "x": 108, "y": 95},
+    {"kind": "pot", "x": 64, "y": 91, "variant": 2},
+    {"kind": "fence", "x": 52, "y": 99},
+    {"kind": "endpost", "x": 64, "y": 99},
+    {"kind": "fence", "x": 207, "y": 76},
+    {"kind": "endpost", "x": 219, "y": 76},
+    {"kind": "lantern", "x": 119, "y": 102},
+    {"kind": "bush", "x": 45, "y": 105},
+    {"kind": "bush", "x": 139, "y": 87},
+    {"kind": "bush", "x": 24, "y": 170, "variant": 1},
+    {"kind": "bush", "x": 92, "y": 207},
+    {"kind": "reeds", "x": 167, "y": 68},
+    {"kind": "reeds", "x": 200, "y": 46},
+    {"kind": "reeds", "x": 266, "y": 97},
+    {"kind": "reeds", "x": 250, "y": 175},
+    {"kind": "reeds", "x": 203, "y": 223},
+    {"kind": "stone", "x": 191, "y": 57},
+    {"kind": "stone", "x": 182, "y": 60, "variant": 1},
+    {"kind": "stone", "x": 259, "y": 85, "variant": 1},
+    {"kind": "stone", "x": 251, "y": 82},
+    {"kind": "stone", "x": 223, "y": 193},
+    {"kind": "stone", "x": 215, "y": 198, "variant": 1},
+    {"kind": "stump", "x": 128, "y": 174},
+    {"kind": "flag", "x": 152, "y": 202, "variant": 2},
+    {"kind": "log", "x": 110, "y": 213},
+    {"kind": "umbrella", "x": 222, "y": 169},
+    {"kind": "beachmat", "x": 215, "y": 177},
+    {"kind": "basket", "x": 229, "y": 170},
+    {"kind": "dockpost", "x": 273, "y": 128},
+    {"kind": "dockpost", "x": 299, "y": 128},
+    {"kind": "dockpost", "x": 332, "y": 128},
+    {"kind": "dockpost", "x": 274, "y": 151},
+    {"kind": "dockpost", "x": 303, "y": 151},
+    {"kind": "dockpost", "x": 332, "y": 151},
+    {"kind": "boat", "x": 340, "y": 167},
+    {"kind": "barrel", "x": 268, "y": 135},
+    {"kind": "buoy", "x": 348, "y": 103},
+    {"kind": "buoy", "x": 376, "y": 112}
+  ],
+  "entities": [
+    {
+      "id": "skipper",
+      "kind": "person",
+      "x": 296,
+      "y": 144,
+      "label": "Meet Skipper",
+      "name": "Skipper",
+      "role": "Harbor friend",
+      "sprite": "skipper",
+      "dialogue": "There’s our lantern! I could find my way home by that glow with my eyes half closed."
+    },
+    {
+      "id": "finn",
+      "kind": "person",
+      "x": 114,
+      "y": 122,
+      "label": "Talk to Finn",
+      "name": "Finn",
+      "role": "Lighthouse keeper",
+      "sprite": "finn",
+      "dialogue": "Skipper’s ready to light the harbor lantern. Its flashes repeat in a pattern. Follow the pattern and the boats will see you.",
+      "afterMission": {
+        "id": "lantern",
+        "text": "All the boats made it home. That lantern works a treat!"
+      }
+    },
+    {
+      "id": "shell1",
+      "kind": "shell",
+      "x": 163,
+      "y": 101,
+      "label": "Gather a Star Shell",
+      "item": "shell"
+    },
+    {
+      "id": "shell2",
+      "kind": "shell",
+      "x": 248,
+      "y": 116,
+      "label": "Gather a Star Shell",
+      "item": "shell"
+    },
+    {
+      "id": "shell3",
+      "kind": "shell",
+      "x": 177,
+      "y": 183,
+      "label": "Gather a Star Shell",
+      "item": "shell"
+    },
+    {
+      "id": "trail-meadow-return",
+      "kind": "west",
+      "x": 23,
+      "y": 130,
+      "label": "Visit Honeybell Meadow",
+      "to": "meadow"
+    },
+    {
+      "id": "practice-cove",
+      "kind": "practice",
+      "x": 140,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

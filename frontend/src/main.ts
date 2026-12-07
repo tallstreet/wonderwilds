@@ -26,11 +26,19 @@ let game: Phaser.Game;
 let story: StoryWorld | CampaignWorld | undefined;
 let returnFocus: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-$('#app').innerHTML =
-  `<main class="game-shell"><div id="game" role="application" aria-label="Clover Meadow. Tap to walk or use arrow keys and WASD. Press Space near a friend. Open Missions to find an activity."></div>
+// The Pawbound Rescue Club is the default backend adventure. The Missing
+// Moonlight campaign stays available at ?campaign=1, and the earlier story at
+// ?adventure=earlier.
+const clubDefault =
+  !earlierAdventureRequested(location.href) &&
+  new URL(location.href).searchParams.get('campaign') !== '1';
+if (!clubDefault)
+  $('#app').innerHTML =
+    `<main class="game-shell"><div id="game" role="application" aria-label="Clover Meadow. Tap to walk or use arrow keys and WASD. Press Space near a friend. Open Missions to find an activity."></div>
 <header class="game-hud"><div class="location-badge"><img class="app-logo" src="/assets/starwhisker-logo-v1.png" width="64" height="64" alt=""/><div><small>WONDERWILDS</small><h1>Clover Meadow</h1></div><button class="location-customize" id="character" aria-label="Customize my character" title="Customize my character"></button></div><nav aria-label="Game tools"><div class="hud-stars" aria-label="Hero stars"><span>✦</span><strong id="star-count">0 / 3</strong></div><button class="hud-button" id="bag" aria-label="Open my bag" title="My bag"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V6a4 4 0 0 1 8 0v1M6 7h12l2 14H4L6 7Z"/><path d="M9 12a3 3 0 0 0 6 0"/></svg><span>Bag</span></button><button class="hud-button fullscreen-button" id="fullscreen" aria-label="Enter full screen" title="Enter full screen">⛶</button></nav></header>
 <footer class="game-dock"><button class="mission-button" id="missions"><span class="mission-symbol">✦</span><span><small>YOUR ADVENTURE</small><strong id="mission-status">Three ways to be a hero</strong></span><span class="mission-open">Missions ↗</span></button><div class="game-guidance"><span id="quest-direction" role="status"></span><button id="quest-guide" class="secondary" hidden>Follow path</button><span>Tap to explore <b>·</b> Arrows to walk <b>·</b> Space to chat</span><small id="story-source-status" role="status">Preauthored story</small><small id="save-status" role="status"></small></div></footer></main><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" role="status"></div>`;
-const dialog = $<HTMLDialogElement>('#dialog');
+const dialog =
+  document.querySelector<HTMLDialogElement>('#dialog') ?? document.createElement('dialog');
 async function toggleFullscreen() {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -216,4 +224,39 @@ async function boot() {
     $('#reconnect-story').onclick = () => location.reload();
   }
 }
-void boot();
+async function bootClub() {
+  try {
+    const response = await fetch('/__demo/bootstrap', {
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error('Session unavailable');
+    const bootstrap: unknown = await response.json();
+    if (
+      !bootstrap ||
+      typeof bootstrap !== 'object' ||
+      !('profileId' in bootstrap) ||
+      !('csrf' in bootstrap) ||
+      typeof bootstrap.profileId !== 'string' ||
+      typeof bootstrap.csrf !== 'string'
+    )
+      throw new Error('Invalid session');
+    const { startClubApp } = await import('./club/app.ts');
+    startClubApp({ root: $('#app'), profileId: bootstrap.profileId, csrf: bootstrap.csrf });
+  } catch (error) {
+    console.error(
+      'Rescue club startup failed',
+      error instanceof Error ? error.message : 'Unknown error',
+    );
+    const wrongLocalAddress = location.hostname === 'localhost';
+    const localAddress = new URL(location.href);
+    localAddress.hostname = '127.0.0.1';
+    const fallback = document.createElement('dialog');
+    fallback.innerHTML = `<h2 id="dialog-title">Reconnect the rescue club</h2>${wrongLocalAddress ? `<p>The demo session cannot connect through localhost. Open the same adventure at 127.0.0.1.</p><p><a class="primary" href="${escape(localAddress.href)}">Open the local address</a></p>` : '<p>The local session could not be loaded. Check that the local demo is running, then reconnect.</p>'}<button class="primary" id="reconnect-club">Reconnect</button>`;
+    document.body.append(fallback);
+    fallback.showModal();
+    fallback.querySelector('#reconnect-club')!.addEventListener('click', () => location.reload());
+  }
+}
+if (clubDefault) void bootClub();
+else void boot();

@@ -1,0 +1,141 @@
+{
+  "startScene": "village",
+  "starterFriend": "pip",
+  "patchItem": "badge",
+  "pickupXp": 2,
+  "giftXp": 8,
+  "levelXp": [
+    0,
+    20,
+    48,
+    84,
+    128,
+    180,
+    240,
+    308,
+    384,
+    468
+  ],
+  "stages": [
+    {
+      "level": 1,
+      "name": "Rookie"
+    },
+    {
+      "level": 2,
+      "name": "Scout"
+    },
+    {
+      "level": 5,
+      "name": "Guardian"
+    }
+  ],
+  "companions": {
+    "pip": {
+      "id": "pip",
+      "art": "pip",
+      "name": "Pip",
+      "type": "Grove",
+      "home": "village",
+      "color": "#558357",
+      "description": "A bright-eyed garden scout with a nose for sunberries and a very swishy tail.",
+      "ability": "Leaf leap",
+      "hint": "Your first rescue club friend."
+    },
+    "mochi": {
+      "id": "mochi",
+      "art": "mochi",
+      "name": "Mochi",
+      "type": "Dream",
+      "home": "meadow",
+      "color": "#9275ab",
+      "description": "A soft-footed daydreamer who hears a different note in every moonflower.",
+      "ability": "Dream chime",
+      "hint": "Help Mochi play the flower chimes in Honeybell Meadow."
+    },
+    "skipper": {
+      "id": "skipper",
+      "art": "skipper",
+      "name": "Skipper",
+      "type": "Tide",
+      "home": "cove",
+      "color": "#48869b",
+      "description": "A little harbor guide with a brave heart and a talent for reading the waves.",
+      "ability": "Tide signal",
+      "hint": "Light the harbor lantern with Skipper at Starfall Cove."
+    }
+  },
+  "items": {
+    "sunberry": {
+      "id": "sunberry",
+      "name": "Sunberry",
+      "art": "sunberry",
+      "icon": "berry",
+      "area": "village",
+      "description": "A sweet red berry for Juniper’s picnic jam.",
+      "giftText": "{friend} enjoys the sweet sunberry and earns {xp} friendship XP."
+    },
+    "bellflower": {
+      "id": "bellflower",
+      "name": "Moonflower",
+      "art": "moonflower",
+      "icon": "flower",
+      "area": "meadow",
+      "description": "A soft-petaled flower that chimes in a breeze.",
+      "giftText": "{friend} tucks the moonflower behind one ear and earns {xp} friendship XP."
+    },
+    "shell": {
+      "id": "shell",
+      "name": "Star Shell",
+      "art": "starshell",
+      "icon": "shell",
+      "area": "cove",
+      "description": "A pearly shell that catches the harbor lantern’s light.",
+      "giftText": "{friend} polishes the star shell with a soft paw and earns {xp} friendship XP."
+    },
+    "badge": {
+      "id": "badge",
+      "name": "Rescue patch",
+      "icon": "badge",
+      "description": "Each patch remembers a neighbor your club has helped."
+    },
+    "crest": {
+      "id": "crest",
+      "name": "Clover Crest",
+      "icon": "star",
+      "description": "A golden clover for the scouts who brought the village together."
+    }
+  },
+  "training": {
+    "mode": "sequence",
+    "title": "Pawprint practice",
+    "prompt": "Watch {friend}’s trail, then tap the marks in the same order.",
+    "options": [
+      {
+        "label": "Leaf",
+        "icon": "leaf"
+      },
+      {
+        "label": "Star",
+        "icon": "star"
+      },
+      {
+        "label": "Heart",
+        "icon": "heart"
+      }
+    ],
+    "length": 3,
+    "levels": [
+      {
+        "level": 3,
+        "length": 4
+      },
+      {
+        "level": 6,
+        "length": 5
+      }
+    ],
+    "feedback": "Almost! Watch the marks once more, then try the same order.",
+    "xp": 12
+  }
+}

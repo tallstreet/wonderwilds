@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pawbound rescue club",
+  "description": "The adventure's starting point, collectible items, companions, training and friendship progression.",
+  "type": "object", "additionalProperties": false,
+  "required": ["startScene", "starterFriend", "patchItem", "pickupXp", "giftXp", "levelXp", "stages", "companions", "items", "training"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "startScene": {"$ref": "#/definitions/id"}, "starterFriend": {"$ref": "#/definitions/id"}, "patchItem": {"$ref": "#/definitions/id"},
+    "playerSprite": {"$ref": "#/definitions/id"},
+    "pickupXp": {"type": "integer", "minimum": 0}, "giftXp": {"type": "integer", "minimum": 0},
+    "levelXp": {
+      "description": "Lifetime XP at the start of each level. Begin with zero and increase each threshold.",
+      "type": "array", "minItems": 2, "items": {"type": "integer", "minimum": 0}
+    },
+    "stages": {
+      "description": "Friendship ranks in level order. The first stage starts at level one.",
+      "type": "array", "minItems": 1, "items": {
+        "type": "object", "additionalProperties": false, "required": ["level", "name"],
+        "properties": {"level": {"$ref": "mission.schema.json#/definitions/positiveInt"}, "name": {"$ref": "#/definitions/text"}}
+      }
+    },
+    "companions": {
+      "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/definitions/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "type", "home", "color", "description", "ability", "hint"],
+        "properties": {
+          "id": {"$ref": "#/definitions/id"}, "art": {"$ref": "#/definitions/id"}, "name": {"$ref": "#/definitions/text"},
+          "type": {"$ref": "#/definitions/text"}, "home": {"$ref": "#/definitions/id"},
+          "color": {"type": "string", "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"},
+          "description": {"$ref": "#/definitions/text"}, "ability": {"$ref": "#/definitions/text"}, "hint": {"$ref": "#/definitions/text"}
+        }
+      }
+    },
+    "items": {
+      "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/definitions/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["id", "name", "icon", "description"],
+        "properties": {
+          "id": {"$ref": "#/definitions/id"}, "art": {"$ref": "#/definitions/id"}, "name": {"$ref": "#/definitions/text"},
+          "area": {"$ref": "#/definitions/id"}, "icon": {"$ref": "#/definitions/id"},
+          "description": {"$ref": "#/definitions/text"}, "giftText": {"$ref": "#/definitions/text"}
+        }
+      }
+    },
+    "training": {
+      "allOf": [{"$ref": "mission.schema.json#/definitions/activity"}, {"type": "object", "required": ["xp"]}]
+    }
+  },
+  "definitions": {
+    "id": {"$ref": "scene.schema.json#/definitions/id"},
+    "text": {"$ref": "scene.schema.json#/definitions/text"}
+  }
+}

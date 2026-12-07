@@ -1,0 +1,68 @@
+{
+  "id": "lantern",
+  "kind": "errand",
+  "order": 30,
+  "title": "A light on the tide",
+  "area": "cove",
+  "resident": "skipper",
+  "description": "Help Skipper light the harbor lantern to guide the picnic boats home.",
+  "item": "shell",
+  "nodes": [
+    "shell1",
+    "shell2",
+    "shell3"
+  ],
+  "steps": [
+    "Meet Skipper at the cove",
+    "Gather 3 star shells",
+    "Light the lantern with Skipper"
+  ],
+  "dialogue": {
+    "intro": "The picnic boats will be here soon! Three star shells from the cove will make our lantern shine bright enough to guide them.",
+    "progress": "You’ve gathered {current} of the {total} star shells. Bring them back when the satchel sparkles!",
+    "completeTitle": "Skipper joined your club!",
+    "complete": "A little boat answers the lantern. Skipper gives you a harbor patch and bounds aboard your rescue club!",
+    "after": "There’s our lantern! I could find my way home by that glow with my eyes half closed.",
+    "finishedObjective": "Rescue patch earned"
+  },
+  "activity": {
+    "mode": "choice",
+    "title": "Light the lantern",
+    "options": [
+      {
+        "label": "Star",
+        "icon": "star"
+      },
+      {
+        "label": "Moon",
+        "icon": "moon"
+      },
+      {
+        "label": "Sun",
+        "icon": "sun"
+      }
+    ],
+    "questions": [
+      {
+        "prompt": "The lantern flashes star, moon, moon, star, moon, moon. Which light comes next?",
+        "answer": 0
+      },
+      {
+        "prompt": "The lantern flashes moon, sun, star, moon, sun, star. Which light comes next?",
+        "answer": 1
+      },
+      {
+        "prompt": "The lantern flashes sun, star, sun, star, sun, star. Which light comes next?",
+        "answer": 2
+      }
+    ],
+    "feedback": "Look for the repeating group of lights. Try the next signal again."
+  },
+  "reward": {
+    "xp": 14,
+    "patch": "lantern",
+    "patchName": "Harbor patch",
+    "recruit": "skipper",
+    "gift": "shell"
+  }
+}

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { campaignUrl } from './campaign-ui.mjs';
 const origin = process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -31,7 +32,7 @@ try {
   await action('welcome_meet'); await action('practice_pip');
   while ((await get()).campaign.state.encounter) await command({ type: 'encounter_turn', companion_id: 'pip', movement: 'guided' });
   for (const id of ['welcome_supplies','welcome_depart','bridge_mounts','bridge_record']) await action(id);
-  await page.goto(origin);
+  await page.goto(campaignUrl(origin));
   await page.getByRole('heading', { name: 'Search the clearing for fallen branches' }).waitFor();
   const uiCommand = async (locator, match, status = 200) => {
     const response = page.waitForResponse(r => r.url().endsWith('/campaign/commands') && match(r.request().postDataJSON()?.payload));

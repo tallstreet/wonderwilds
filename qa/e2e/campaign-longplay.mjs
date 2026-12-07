@@ -1,4 +1,4 @@
-import { openCampaignPage } from './campaign-ui.mjs';
+import { campaignUrl, openCampaignPage } from './campaign-ui.mjs';
 // Disposable campaign API progression with real supported activity controls in Chromium.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -52,7 +52,7 @@ try {
   state = await post('campaign', state.revision, { type: 'adopt' });
   state = await post('campaign', state.revision, { type: 'choose_starter', companion_id: starter });
   if (useLearningUi) {
-    await page.goto(origin);
+    await page.goto(campaignUrl(origin));
     await page.locator('#game canvas').waitFor();
     await page.locator('#campaign-missions').waitFor();
   }
@@ -214,7 +214,7 @@ try {
     await restarted;
     assert.deepEqual(await get('campaign'), beforeRestart, 'API restart preserves full save');
   }
-  if (useLearningUi) await page.reload(); else await page.goto(origin);
+  if (useLearningUi) await page.reload(); else await page.goto(campaignUrl(origin));
   await page.locator('#game canvas').waitFor();
   assert.deepEqual(await get('campaign'), beforeRestart, 'Browser reload preserves full save');
   await page.locator('#campaign-missions').waitFor();

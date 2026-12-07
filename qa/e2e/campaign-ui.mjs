@@ -1,4 +1,10 @@
 // Shared UI navigation for disposable campaign checks.
+export function campaignUrl(origin) {
+  const url = new URL(origin);
+  url.searchParams.set('campaign', '1');
+  return url.href;
+}
+
 export async function finishLearningSetup(page, age = '8') {
   await page.locator('#campaign-age, #campaign-missions').first().waitFor();
   if (await page.locator('#campaign-age').count()) {
