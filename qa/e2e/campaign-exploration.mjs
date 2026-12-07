@@ -149,6 +149,11 @@ try {
   await command({ type: 'travel', location_id: 'picnic_clearing' });
   await page.reload();
   await openSurveys();
+  await bridgeSurvey.getByText('Mapped route: Stone steps').waitFor();
+  await bridgeSurvey.getByText('The low bank floods after rain.').waitFor();
+  await bridgeSurvey.getByText('The lantern bend has a loose railing.').waitFor();
+  await bridgeSurvey.getByText('Map published. You earned a berry.').waitFor();
+  assert.equal(await bridgeSurvey.getByRole('button').count(), 0);
   await readPost('picnic', 'first');
   await readPost('picnic', 'second');
   await publishSurvey('picnic', 3, 'Fern path', page.getByRole('region', { name: 'Room for the clearing' }));

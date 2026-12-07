@@ -61,3 +61,12 @@ export function surveyJournal(flags: string[], legal: CampaignAction[]) {
     };
   });
 }
+
+export function publishedSurvey(
+  survey: ReturnType<typeof surveyJournal>[number],
+  escape: (text: string) => string,
+): string | undefined {
+  if (!survey.complete) return;
+  const notes = survey.notes.filter((note) => note !== null);
+  return `<p>Map published. You earned ${escape(survey.reward)}.</p>${survey.selected ? `<p><strong>Mapped route:</strong> ${escape(survey.selected)}</p>` : ''}${notes.length ? `<ul>${notes.map((note) => `<li>${escape(note)}</li>`).join('')}</ul>` : ''}`;
+}

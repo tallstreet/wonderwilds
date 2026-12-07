@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { CampaignAction } from '../../../contracts/generated/contracts.ts';
-import { surveyJournal } from './surveys.ts';
+import { publishedSurvey, surveyJournal } from './surveys.ts';
 
 const action = (data: Partial<CampaignAction>) => data as CampaignAction;
 
@@ -46,4 +46,29 @@ test('publishing a report remains complete away from the site and unlocks the ne
   assert.equal(garden!.available, true);
   assert.equal(garden!.solved, true);
   assert.equal(garden!.report?.id, 'survey:garden:report');
+});
+
+test('a published map renders its saved route, both clues and reward without controls', () => {
+  const [bridge, picnic] = surveyJournal(
+    [
+      'bridge_complete',
+      'survey:bridge:first',
+      'survey:bridge:second',
+      'puzzle:survey_bridge:first:Stone steps',
+      'puzzle:survey_bridge:solved',
+      'survey:bridge:reported',
+    ],
+    [],
+  );
+  const html = publishedSurvey(bridge!, (text) => text);
+  assert.ok(html);
+  assert.match(html, /Mapped route:<\/strong> Stone steps/);
+  assert.match(html, /The low bank floods after rain\./);
+  assert.match(html, /The lantern bend has a loose railing\./);
+  assert.match(html, /You earned a berry\./);
+  assert.doesNotMatch(html, /<button|Publish this trail map/);
+  assert.equal(
+    publishedSurvey(picnic!, (text) => text),
+    undefined,
+  );
 });
