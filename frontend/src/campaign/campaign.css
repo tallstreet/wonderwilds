@@ -403,6 +403,10 @@
   background: #3d6138;
   color: white;
 }
+.campaign-surveys button[aria-pressed='true'] {
+  outline: 3px solid #263e24;
+  outline-offset: 2px;
+}
 .campaign-optional {
   margin: 1.5rem 0;
 }

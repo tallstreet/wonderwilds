@@ -1,5 +1,6 @@
 // Disposable real-API exploration + construction + irrigation regression.
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 const origin = process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -62,6 +63,35 @@ try {
     while (await page.getByRole('button', { name: 'Next', exact: true }).count()) await page.getByRole('button', { name: 'Next', exact: true }).click();
     await uiCommand(page.locator(`[data-campaign-payload='${JSON.stringify({ type: 'action', action_id: id })}']`), p => p?.action_id === id);
   };
+  const openSurveys = async () => {
+    await page.locator('#missions:enabled').waitFor();
+    await openMission();
+    await page.locator('#campaign-surveys').click();
+    await page.getByRole('heading', { name: 'Trail surveys', exact: true }).waitFor();
+  };
+  const surveyStep = async (id, button) => {
+    const revision = Number(await page.locator('#game').getAttribute('data-campaign-revision'));
+    const response = page.waitForResponse(r => r.url().endsWith('/campaign/commands') && r.request().postDataJSON()?.payload?.action_id === id);
+    await button.click();
+    assert.equal((await response).status(), 200);
+    await page.waitForFunction(before => Number(document.querySelector('#game')?.getAttribute('data-campaign-revision')) > before, revision);
+  };
+  const readPost = async (survey, step) => {
+    const id = `survey:${survey}:${step}`;
+    await surveyStep(id, page.locator(`[data-campaign-command="${id}"]`));
+    await page.waitForFunction(flag => JSON.parse(document.querySelector('#game')?.getAttribute('data-campaign-flags') ?? '[]').includes(flag), id);
+  };
+  const publishSurvey = async (survey, route, label, region) => {
+    await surveyStep(`survey:${survey}:route-${route}`, region.getByRole('button', { name: label }));
+    await region.getByRole('button', { name: label, pressed: true }).waitFor();
+    await surveyStep(`survey:${survey}:check`, region.getByRole('button', { name: 'Check this route' }));
+    await surveyStep(`survey:${survey}:report`, region.getByRole('button', { name: 'Publish this trail map' }));
+    await region.getByText('Map published.', { exact: false }).waitFor();
+  };
+  const captureSurvey = async name => {
+    if (process.env.WW_SURVEY_SCREENSHOTS)
+      await page.screenshot({ path: join(process.env.WW_SURVEY_SCREENSHOTS, name) });
+  };
   for (const id of ['find_branch_3','find_branch_1','find_branch_2']) await visit(id);
   const gathered = await get();
   assert.equal(gathered.campaign.state.items.quest_branch, 3);
@@ -92,6 +122,35 @@ try {
   await move('bridge_cross');
   assert.ok((await get()).campaign.state.flags.includes('bridge_seal'));
   await action('bridge_celebrate');
+  await page.reload();
+  await page.getByRole('button', { name: 'Explore this place' }).click();
+  const canvas = page.locator('#game canvas');
+  const bounds = await canvas.boundingBox();
+  await canvas.click({ position: { x: bounds.width * 480 / 1120, y: bounds.height * 490 / 690 } });
+  await page.waitForFunction(() => Number(document.querySelector('#game')?.getAttribute('data-campaign-player-x')) > 400);
+  await page.keyboard.press('Space');
+  await page.getByRole('heading', { name: 'Trail surveys', exact: true }).waitFor();
+  const bridgeSurvey = page.getByRole('region', { name: 'A dry crossing' });
+  await readPost('bridge', 'second');
+  await bridgeSurvey.getByText('Posts read: 1 / 2').waitFor();
+  await page.reload();
+  await openSurveys();
+  await bridgeSurvey.getByText('Posts read: 1 / 2').waitFor();
+  await readPost('bridge', 'first');
+  await surveyStep('survey:bridge:route-1', bridgeSurvey.getByRole('button', { name: 'Low bank' }));
+  await bridgeSurvey.getByRole('button', { name: 'Low bank', pressed: true }).waitFor();
+  await surveyStep('survey:bridge:check', bridgeSurvey.getByRole('button', { name: 'Check this route' }));
+  await bridgeSurvey.getByRole('status').filter({ hasText: 'Compare your notes' }).waitFor();
+  await captureSurvey('wonderwilds-trail-survey-bridge.png');
+  const berries = (await get()).campaign.state.items.berry ?? 0;
+  await publishSurvey('bridge', 2, 'Stone steps', bridgeSurvey);
+  assert.equal((await get()).campaign.state.items.berry, berries + 1);
+  await command({ type: 'travel', location_id: 'picnic_clearing' });
+  await page.reload();
+  await openSurveys();
+  await readPost('picnic', 'first');
+  await readPost('picnic', 'second');
+  await publishSurvey('picnic', 3, 'Fern path', page.getByRole('region', { name: 'Room for the clearing' }));
   await command({ type: 'travel', location_id: 'flower_garden' });
   for (const id of ['bloom_beds','bloom_record','water_near_garden','water_far_seedlings','water_check','garden_wild','bloom_shelter','bloom_prepare','bloom_trial']) await action(id);
   await page.reload(); await page.getByRole('region', { name: 'Garden irrigation' }).waitFor();
@@ -106,6 +165,18 @@ try {
   await page.screenshot({ path: '/tmp/wonderwilds-garden-irrigation-phone.png', fullPage: true });
   await move('garden_check');
   assert.ok((await get()).campaign.state.flags.includes('bloom_seal'));
+  await openSurveys();
+  await readPost('garden', 'first');
+  await readPost('garden', 'second');
+  await publishSurvey('garden', 1, 'Hedge walk', page.getByRole('region', { name: 'A quiet garden walk' }));
+  await page.reload();
+  await openSurveys();
+  await page.getByText('3 of 3 maps published').waitFor();
+  await page.getByRole('region', { name: 'A quiet garden walk' }).getByText('Map published. You earned a glow pebble.').waitFor();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 1280, height: 1080 });
+  await captureSurvey('wonderwilds-trail-surveys-published.png');
+  console.log('Trail surveys: walked to six posts, recovered a saved note after reload, corrected a wrong route, and published all three maps.');
   assert.deepEqual(errors, []);
   console.log('Exploration: walked to three saved finds and woodcutter; bridge placement and garden routing completed; reload and phone layout passed.');
 } catch (e) {

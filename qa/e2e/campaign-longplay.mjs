@@ -58,6 +58,7 @@ try {
   }
   const useful = (action, c) => {
     const s = c.state, flags = s.flags;
+    if (action.mission.startsWith('side-survey-')) return false;
     if (action.encounter && s.grants.includes(`win:${action.encounter}`)) return false;
     // A supported retreat must let exploration continue. Retry an unbeaten
     // board only after the team or its available abilities have improved.
