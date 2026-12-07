@@ -5,6 +5,42 @@ Six subagents implemented distinct scopes; the integration owner reviewed and
 validated the combined changes. Existing source, guest saves and art are preserved.
 No release, deployment, curriculum approval or learning-efficacy claim is made.
 
+## Open adventure and later chapter projects — 16 November 2026
+
+Every authored adjacent map route is available after choosing a companion. The
+Map & missions page offers all sixteen places and walks along connected paths;
+it does not teleport or grant completion. Each main chapter can begin locally
+without completing earlier chapters. Within a chapter, discoveries, preparation,
+learning and project dependencies still have to be completed. Multiple unfinished
+chapters can coexist. Moving away or choosing Leave this mission for now preserves
+project pieces/settings; returning to its invitation resumes them. The existing
+Put this task aside control abandons an unfinished learning item without falsely
+completing its story step. Completed learning evidence is retained.
+
+The six later main trials now use distinct finite interactions: watchtower signal
+sequencing, mill gears and delivery sorting, raft navigation around rocks, refuge
+habitat placement and tide protection, mirror rotation, and conserved distribution
+of a six-unit reserve. The Rust domain validates the interactions and supplies
+one-step assistance. Optional Rowan contests and post-game variants retain tactics.
+
+`chapter-play.v1.json` adds twelve once-only discoveries across the maps and six
+additional contextual learning activities with Orla, Cleo, Patter, Marina, Sail
+and Vell. These use the normal age/adaptive curriculum selector and supported or
+independent assessment path; puzzle moves alone cannot establish academic mastery.
+The gear and lens alternatives require visiting their actual collection locations.
+The new exploration rules project retained definitions at runtime; no persistent
+save or immutable content hash is rewritten. Narrative/educator review is pending.
+
+Verification: all six later chapters completed in a non-linear real-browser run
+starting at the Observatory without the early seals. It walked to all twelve
+finds, completed six real supported learning joins, abandoned and restarted one
+learning activity, switched chapters mid-project and resumed saved settings, and
+checked every new board at desktop and phone sizes. Domain tests cover route
+reachability, illegal teleports, distinct project constraints, resume and verified
+learning gates. The complete disposable PostgreSQL suite passed. Frontend strict
+checks/build and domain Clippy passed. Existing demo data is preserved; no reset
+is required. No educator approval or measured learning-effectiveness claim is made.
+
 ## Exploration and distinct opening projects — 15 November 2026
 
 The opening now sends the player to Picnic Clearing to find three fallen branches

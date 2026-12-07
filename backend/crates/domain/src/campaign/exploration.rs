@@ -1,10 +1,8 @@
 use super::*;
 
-pub(super) fn route_open(s: &CampaignState, route: &RouteDefinition) -> bool {
-    has(&s.flags, &route.requires_flags)
-        || (s.location == "bridge_bank"
-            && route.to == "picnic_clearing"
-            && s.flags.contains("bridge_clue_complete"))
+pub(super) fn route_open(_s: &CampaignState, _route: &RouteDefinition) -> bool {
+    // Geography, not chapter completion, determines where the player can walk.
+    true
 }
 
 pub(super) fn finds(def: &CampaignDefinition) -> Vec<ActionDefinition> {
@@ -35,7 +33,12 @@ pub(super) fn project_move(
     board: &EncounterDefinition,
     movement: &str,
 ) -> Result<bool, CampaignError> {
-    if !movement.starts_with("bridge_") && !movement.starts_with("garden_") {
+    if ![
+        "bridge_", "garden_", "echo_", "mill_", "raft_", "refuge_", "beam_", "share_",
+    ]
+    .iter()
+    .any(|prefix| movement.starts_with(prefix))
+    {
         return Ok(false);
     }
     let prefix = format!("project:{}:", e.id);
@@ -105,7 +108,7 @@ pub(super) fn project_move(
             _ => return Err(CampaignError::IllegalAction),
         }
     } else {
-        return Err(CampaignError::IllegalAction);
+        complete = super::projects::play(s, &e.id, movement)?;
     }
     e.progress = if complete {
         board.target
@@ -127,6 +130,9 @@ pub(super) fn project_move(
 
 pub(super) fn project_hint(s: &CampaignState) -> Option<String> {
     let e = s.encounter.as_ref()?;
+    if let Some(command) = super::projects::hint(s, &e.id) {
+        return Some(command);
+    }
     let has = |part: &str| s.flags.contains(&format!("project:{}:{part}", e.id));
     let steps: &[(&str, &str)] = match e.id.as_str() {
         "trial_bridge" => &[

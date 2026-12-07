@@ -1,0 +1,701 @@
+import type { ClubSnapshot } from '../../../contracts/generated/contracts.ts';
+import { ApiFailure } from '../api/client.ts';
+import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
+import { mountMissionActivity } from '../mission-learning/activity.ts';
+import { ClubClient, ClubSession, type ClubPayload } from './client.ts';
+import { CLUB, SCENES, firstTrail } from './content.ts';
+import { clubStepPayload } from './learning.ts';
+import { artImage, htmlText, icon, itemImage, patchIcon, portrait } from './ui-art.ts';
+import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
+import { viewFor, type ClubView } from './view.ts';
+import { playSound, soundEnabled, toggleSound } from './sound.ts';
+import type { ClubWorld } from './world.ts';
+import './club.css';
+
+type Effect = NonNullable<ClubSnapshot['effect']>;
+const POSITION_SAVE_MS = 8000;
+
+export interface ClubAppOptions {
+  root: HTMLElement;
+  profileId: string;
+  csrf: string;
+  fetcher?: typeof fetch;
+}
+
+export interface ClubApp {
+  ready: Promise<void>;
+  destroy(): void;
+}
+
+/**
+ * Mount the Pawbound Rescue Club shell against the club API. Game state is the
+ * server snapshot; local state is only presentation (panels, toast, walking).
+ */
+export function startClubApp(options: ClubAppOptions): ClubApp {
+  const { root, profileId } = options;
+  document.body.classList.add('club-page');
+  root.classList.add('club');
+  root.innerHTML = `
+  <header class="masthead"><div class="mast-inner">
+    <a class="brand" href="#" data-panel="explore" aria-label="Pawbound Rescue Club, explore">
+      <span class="brand-art"><img src="${import.meta.env.BASE_URL}assets/club/club-mark.svg" alt=""></span><span class="brand-type"><strong>Pawbound</strong><small>RESCUE CLUB</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
+    <section id="companion" aria-label="Trail companion"></section>
+    <div class="header-tools">
+      <button class="sound-button" data-action="sound"></button>
+      <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
+      <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
+    </div>
+  </div></header>
+  <main class="playfield" aria-label="Game world">
+    <div id="world"></div>
+    <div id="world-loading"><span class="loading-paw">${icon('paw')}</span> Opening the trail…</div>
+    <div class="top-hud">
+      <div class="location-stack">
+        <button class="location-badge hud-paper" data-panel="map" aria-label="Region map" title="Open region map">
+          <span class="location-symbol">${icon('map')}</span>
+          <span class="location-copy"><small id="region-name"></small><strong id="location-name"></strong></span>
+          <span id="weather" class="weather"></span>
+        </button>
+        <button class="nearby is-hidden" id="nearby" data-action="interact"><kbd>E</kbd><span></span></button>
+      </div>
+      <section id="quest" class="quest-badge hud-paper" aria-label="Current quest"></section>
+      <button class="restore-button" data-action="expand" aria-label="Restore game controls" title="Restore game controls">${icon('shrink')}</button>
+    </div>
+    <div class="message-dock">
+      <div id="dialogue" class="dialogue hud-paper" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="world-toast" class="world-toast" role="status"></div>
+    </div>
+    <span id="save-status" class="save-alert" role="status" hidden></span>
+  </main>`;
+  const panel = document.createElement('dialog');
+  panel.className = 'field-panel';
+  panel.setAttribute('aria-labelledby', 'panel-title');
+  root.append(panel);
+
+  const $ = <T extends HTMLElement = HTMLElement>(selector: string): T => {
+    const element = root.querySelector<T>(selector);
+    if (!element) throw new Error('Missing club element: ' + selector);
+    return element;
+  };
+  const client = new ClubClient(profileId, options.csrf, options.fetcher);
+  const session = new ClubSession(client, profileId, localStorage);
+  const learning = new MissionLearningSession(
+    new MissionLearningClient(profileId, options.csrf, options.fetcher),
+    profileId,
+    localStorage,
+  );
+
+  let snapshot: ClubSnapshot | null = null;
+  let world: ClubWorld | null = null;
+  let returnFocus: Element | null = null;
+  let nearby: { id: string; label: string } | null = null;
+  let expanded = false;
+  let navigation: { area: string; quest: boolean } | null = null;
+  let toastTimer = 0;
+  let learningActivity: { destroy(): void; focus(): void } | null = null;
+  let lastMove: { x: number; y: number } | null = null;
+  let positionSavedAt = 0;
+  let positionSaving = false;
+  let destroyed = false;
+
+  const view = (): ClubView => viewFor(snapshot!);
+  const aborters = new Set<AbortController>();
+  const on = (
+    target: Window | Document | HTMLElement,
+    type: string,
+    fn: EventListenerOrEventListenerObject,
+    opts?: AddEventListenerOptions,
+  ) => {
+    const controller = new AbortController();
+    aborters.add(controller);
+    target.addEventListener(type, fn, { ...opts, signal: controller.signal });
+  };
+
+  function renderSound() {
+    const isOn = soundEnabled();
+    const button = $('.sound-button');
+    button.setAttribute('aria-label', isOn ? 'Mute game sounds' : 'Enable game sounds');
+    button.setAttribute('aria-pressed', String(isOn));
+    button.title = isOn ? 'Mute game sounds' : 'Enable game sounds';
+    button.innerHTML = `${icon(isOn ? 'volume' : 'muted')}<span>Sound ${isOn ? 'on' : 'off'}</span>`;
+  }
+  function renderNear(target: { id: string; label: string } | null) {
+    nearby = target;
+    const button = $('#nearby');
+    button.classList.toggle('is-hidden', !target);
+    if (target) {
+      button.querySelector('span')!.textContent = target.label;
+      button.setAttribute('aria-label', target.label);
+    }
+  }
+  function renderHud() {
+    if (!snapshot) return;
+    const v = view();
+    $('#location-name').textContent = v.area.name;
+    $('#region-name').textContent = v.area.region;
+    document.title = `${v.area.name} · Pawbound`;
+    const notes = regionNotes[v.area.id]!;
+    $('#weather').innerHTML = icon(notes.weatherIcon);
+    $('#weather').title = notes.weather;
+    $('.location-badge').title = `${v.area.name} · ${notes.weather} · Open region map`;
+    $('#companion').innerHTML = companionCard(v);
+    $('#quest').innerHTML = questCard(v);
+    if (world) {
+      world.setCollected(snapshot.club?.harvested?.[v.area.id] ?? []);
+      world.setCompanion(v.activeFriend.id, v.activeFriend.stage);
+      world.setObjective(targetForQuest(v));
+    }
+  }
+  function renderMessage(m: {
+    speaker?: string;
+    title: string;
+    text: string;
+    portrait?: string;
+    item?: string;
+    collected?: string;
+    type?: string;
+  }) {
+    $('#dialogue').hidden = false;
+    const v = view();
+    let picture = '';
+    const resident = SCENES[v.area.id]?.entities.find(
+      (e) => e.name === m.speaker && e.sprite === m.portrait,
+    );
+    const friend = v.friends.find((f) => (f.art ?? f.id) === m.portrait);
+    let label = resident?.role ?? 'Rescue Club';
+    if (m.collected || (!m.portrait && m.item)) {
+      picture = itemImage(m.item ?? 'badge');
+      label = 'Field satchel';
+    } else if (friend) {
+      picture = portrait(friend);
+      if (friend.active) label = 'Trail companion';
+    } else if (m.portrait) {
+      picture = artImage('sprite-' + m.portrait, 'resident-portrait');
+    } else {
+      picture = icon(m.type === 'travel' ? 'map' : 'book');
+    }
+    $('#dialogue').innerHTML = `<div class="dialogue-art">${picture}</div>
+      <div class="dialogue-copy"><div class="dialogue-speaker"><h2>${htmlText(m.title)}</h2><small>${htmlText(label)}</small></div><p>${htmlText(m.text)}</p></div>
+      <button class="message-close" data-action="dismiss-message" aria-label="Dismiss message" title="Dismiss message">${icon('cross')}</button>`;
+  }
+  function toast(text: string, glyph = 'check') {
+    const el = $('#world-toast');
+    window.clearTimeout(toastTimer);
+    el.innerHTML = `${icon(glyph)}<span>${htmlText(text)}</span>`;
+    el.classList.add('visible');
+    toastTimer = window.setTimeout(() => {
+      el.classList.remove('visible');
+      el.replaceChildren();
+    }, 2400);
+  }
+  function highlightNav(name: string) {
+    const selected = ['friends', 'satchel', 'journal'].includes(name)
+      ? name
+      : name === 'patches'
+        ? 'satchel'
+        : 'explore';
+    for (const btn of root.querySelectorAll('.nav-item')) {
+      const current = (btn as HTMLElement).dataset.panel === selected;
+      btn.classList.toggle('selected', current);
+      if (current) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    }
+  }
+  function displayPanel(name: string, title: string, glyph: string, html: string) {
+    navigation = null;
+    world?.setPaused(true);
+    if (!panel.open) returnFocus = document.activeElement;
+    panel.dataset.screen = name;
+    panel.innerHTML = `<div class="panel-heading"><div class="panel-heading-icon">${icon(glyph)}</div><h2 id="panel-title">${htmlText(title)}</h2>
+      <button class="panel-close" data-action="close" aria-label="Close panel">${icon('cross')}</button></div>
+      <div class="panel-body">${html}</div>`;
+    if (!panel.open) panel.showModal();
+    panel.querySelector<HTMLElement>('.panel-close')?.focus({ preventScroll: true });
+    panel.querySelector<HTMLElement>('.panel-body')!.scrollTop = 0;
+    highlightNav(name);
+  }
+  function openPanel(name: string) {
+    if (name === 'explore') {
+      closePanel();
+      return;
+    }
+    const page = panels[name];
+    if (page && snapshot) {
+      playSound('select');
+      displayPanel(name, page.title, page.glyph, page.body(view()));
+      if (name === 'map') void fillPostcards();
+    }
+  }
+  async function fillPostcards() {
+    const images = [...panel.querySelectorAll<HTMLImageElement>('[data-postcard]')];
+    if (!images.length) return;
+    const { scenePostcard } = await import('./world-postcard.ts');
+    await Promise.all(
+      images.map(async (img) => {
+        const url = await scenePostcard(img.dataset.postcard!);
+        if (img.isConnected) img.src = url;
+      }),
+    );
+  }
+  function closePanel(focusWorld = false) {
+    learningActivity?.destroy();
+    learningActivity = null;
+    if (panel.open) panel.close();
+    world?.setPaused(false);
+    highlightNav('explore');
+    if (!focusWorld && returnFocus instanceof HTMLElement && returnFocus.isConnected)
+      returnFocus.focus({ preventScroll: true });
+    else world?.focus();
+    returnFocus = null;
+  }
+  function showResult(effect: Extract<Effect, { type: 'reward' }>) {
+    const v = view();
+    const subject = effect.joined || effect.growth?.friend || v.activeFriend.id;
+    const friend = v.friends.find((f) => f.id === subject);
+    const isPractice = Boolean(effect.training);
+    const glyph = effect.finale ? 'crest' : effect.joined ? 'paw' : effect.quest ? 'flag' : 'spark';
+    const art = effect.finale
+      ? patchIcon('crest', true)
+      : effect.quest && !effect.joined
+        ? patchIcon(effect.patch || 'crest', true)
+        : portrait(friend ?? v.activeFriend);
+    const badge = effect.finale
+      ? `${v.area.region} Rescue Club`
+      : effect.joined
+        ? 'New rescue club friend'
+        : effect.quest
+          ? 'Quest complete'
+          : isPractice
+            ? 'Training complete'
+            : 'Friendship';
+    displayPanel(
+      'result',
+      badge,
+      glyph,
+      `<div class="result-body"><div class="result-art">${art}</div><h3>${htmlText(effect.title)}</h3><p>${htmlText(effect.text)}</p>
+      ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP</div>` : ''}
+      <div class="result-buttons"><button class="button primary" data-action="back">Back to adventure ${icon('arrow')}</button></div></div>`,
+    );
+  }
+
+  function navigate(targetArea: string, quest = false) {
+    if (panel.open) closePanel(true);
+    $('#dialogue').hidden = true;
+    navigation = { area: targetArea, quest };
+    world?.focus();
+    continueRoute();
+  }
+  function continueRoute() {
+    if (!navigation || panel.open || !world || !snapshot) return;
+    const v = view();
+    if (v.area.id !== navigation.area) {
+      const sign = firstTrail(v.area.id, navigation.area);
+      if (!sign || !world.walkToEntity(sign)) navigation = null;
+      return;
+    }
+    const follow = navigation.quest;
+    navigation = null;
+    if (!follow) return;
+    const targets = targetForQuest(v);
+    const target = targets?.[0];
+    if (target) world.walkToEntity(target);
+  }
+
+  function handleEffect(effect: Effect | undefined) {
+    if (!effect) return;
+    if (effect.type === 'travel') {
+      world?.setArea(effect.area, { from: effect.from });
+      playSound('travel');
+      toast(effect.title, 'pin');
+    }
+    renderHud();
+    if (effect.type === 'learning') {
+      void beginLearning(effect);
+      return;
+    }
+    $('#dialogue').hidden = true;
+    if (effect.type === 'reward') {
+      playSound(effect.collected ? 'collect' : 'reward');
+      if (effect.collected) {
+        const item = view().items.find((i) => i.id === effect.item);
+        toast(`+1 ${item?.name ?? effect.item ?? 'item'}`, 'bag');
+      } else showResult(effect);
+    } else if (effect.type === 'dialogue') {
+      renderMessage(effect);
+      playSound('talk');
+    } else if (effect.type === 'notice') {
+      playSound('select');
+      toast(effect.title);
+    }
+    if (effect.type === 'travel' && navigation) requestAnimationFrame(continueRoute);
+  }
+
+  async function command(payload: ClubPayload): Promise<void> {
+    if (destroyed || session.busy) return;
+    if (!snapshot?.adopted && payload.type !== 'adopt') return;
+    // Position saves run in the background; failures surface on the next real action.
+    const background = payload.type === 'set_position';
+    try {
+      if (session.needsRefresh) await session.refresh();
+      if (session.hasPending) {
+        await session.retry();
+        await session.refresh();
+      }
+      const result = await session.choose(payload);
+      applySnapshot(result);
+      if (!background) handleEffect(result.effect);
+    } catch (error) {
+      if (error instanceof ApiFailure && error.code === 'REVISION_CONFLICT') {
+        try {
+          applySnapshot(await session.refresh());
+          if (!background) toast('Your adventure caught up with the saved trail.');
+        } catch {
+          /* reported below on next action */
+        }
+      } else if (background) {
+        /* retried with the next action */
+      } else if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') {
+        toast('Your session ended. Reconnect to keep playing.', 'lock');
+      } else if (!(error instanceof ApiFailure && error.code === 'CONTEXT_CHANGED')) {
+        toast('That did not go through. Your trail is saved.', 'pin');
+      }
+    }
+  }
+  function applySnapshot(next: ClubSnapshot) {
+    snapshot = next;
+    renderHud();
+  }
+  function entityInteract(id: string) {
+    const point = world?.getPosition();
+    const position =
+      point && point.area === view().area.id ? { x: point.x, y: point.y } : undefined;
+    void command(
+      position
+        ? { type: 'interact', entity_id: id, position }
+        : { type: 'interact', entity_id: id },
+    );
+  }
+
+  async function learningCommand(payload: Parameters<MissionLearningSession['choose']>[0]) {
+    if (learning.needsRefresh) await learning.refresh();
+    return learning.choose(payload);
+  }
+  async function beginLearning(effect: Extract<Effect, { type: 'learning' }>) {
+    try {
+      await learning.refresh();
+      if (learning.hasPending) {
+        await learning.retry();
+        await learning.refresh();
+      }
+      if (!learning.snapshot?.activeActivity) {
+        const payload = clubStepPayload(effect, snapshot!.revision);
+        if (!payload) return;
+        await learningCommand(payload);
+      }
+      showLearning();
+    } catch {
+      toast('Practice could not connect. Your adventure is saved. Try again.', 'spark');
+    }
+  }
+  function showLearning(next = learning.snapshot) {
+    const activity = next?.activeActivity;
+    if (!activity || !next) return closePanel(true);
+    learningActivity?.destroy();
+    world?.setPaused(true);
+    if (!panel.open) returnFocus = document.activeElement;
+    panel.dataset.screen = 'activity';
+    panel.innerHTML = `<div class="panel-heading"><div class="panel-heading-icon">${icon('spark')}</div><h2 id="panel-title">${htmlText(activity.presentation.title)}</h2>
+      <button class="panel-close" data-action="close" aria-label="Close panel">${icon('cross')}</button></div>
+      <div class="panel-body"><div id="mission-practice"></div></div>`;
+    if (!panel.open) panel.showModal();
+    learningActivity = mountMissionActivity(
+      panel.querySelector<HTMLElement>('#mission-practice')!,
+      activity,
+      next,
+      {
+        onReplace: (updated) => showLearning(updated),
+        onAttempt: (answer) =>
+          learningCommand({
+            type: 'answer',
+            encounterId: activity.id,
+            variantId: activity.variantId,
+            answer,
+          }),
+        onSupport: (kind) => learningCommand({ type: 'support', encounterId: activity.id, kind }),
+        onRetry: () => learning.retry(),
+        onRefresh: () => learning.refresh(),
+        hasPending: () => learning.hasPending,
+        onAbandon: async () => {
+          await learningCommand({ type: 'abandon', encounterId: activity.id });
+        },
+        onFinishTogether: () =>
+          learningCommand({
+            type: 'finish_together',
+            encounterId: activity.id,
+            variantId: activity.variantId,
+          }),
+        onContinue: () => {
+          learningActivity?.destroy();
+          learningActivity = null;
+          void session
+            .refresh()
+            .then((updated) => {
+              applySnapshot(updated);
+              closePanel(true);
+              handleEffect(updated.effect);
+            })
+            .catch(() => {
+              closePanel(true);
+              toast('Your practice is saved. Refresh the adventure to continue.', 'pin');
+            });
+        },
+      },
+    );
+    learningActivity.focus();
+  }
+
+  function toggleExpand() {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    } else if (
+      document.fullscreenEnabled &&
+      document.documentElement.requestFullscreen &&
+      !expanded
+    ) {
+      void document.documentElement
+        .requestFullscreen()
+        .then(updateFullscreen)
+        .catch(toggleFocusMode);
+    } else {
+      toggleFocusMode();
+    }
+  }
+  function toggleFocusMode() {
+    expanded = !expanded;
+    root.classList.toggle('focus-view', expanded);
+    updateFullscreen();
+  }
+  function updateFullscreen() {
+    const isFull = Boolean(document.fullscreenElement) || expanded;
+    const button = $('.expand-button');
+    button.innerHTML = icon(isFull ? 'shrink' : 'expand');
+    button.setAttribute('aria-label', isFull ? 'Exit fullscreen' : 'Enter fullscreen');
+    button.title = button.getAttribute('aria-label') ?? '';
+    world?.focus();
+  }
+
+  on(document, 'fullscreenchange', updateFullscreen);
+  on(document, 'click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const button = event.target.closest('button, a[data-panel]');
+    if (!(button instanceof HTMLElement) || !root.contains(button)) return;
+    const data = button.dataset;
+    if (data.panel) {
+      event.preventDefault();
+      openPanel(data.panel);
+      return;
+    }
+    if (data.selectFriend) {
+      closePanel(true);
+      void command({ type: 'select_friend', friend_id: data.selectFriend });
+      return;
+    }
+    if (data.gift) {
+      void command({ type: 'feed', item_id: data.gift });
+      return;
+    }
+    if (data.track) {
+      closePanel(true);
+      void command({ type: 'track', mission_id: data.track });
+      return;
+    }
+    if (data.route) {
+      navigate(data.route);
+      return;
+    }
+    if (data.adopt !== undefined) {
+      void command({ type: 'adopt' }).then(() => {
+        if (panel.dataset.screen === 'adopt') closePanel(true);
+      });
+      return;
+    }
+    switch (data.action) {
+      case 'sound':
+        toggleSound();
+        renderSound();
+        break;
+      case 'close':
+        closePanel();
+        break;
+      case 'back':
+        closePanel(true);
+        break;
+      case 'train': {
+        playSound('select');
+        const post = SCENES[view().area.id]?.entities.find((e) => e.kind === 'practice');
+        if (post && world?.walkToEntity(post.id))
+          toast('Follow the pawprints to practice.', 'spark');
+        else toast('Look for a practice post to train together.', 'spark');
+        break;
+      }
+      case 'interact':
+        if (nearby) {
+          world?.focus();
+          world?.interact();
+        }
+        break;
+      case 'expand':
+        toggleExpand();
+        break;
+      case 'follow':
+        navigate(view().quest.area || view().area.id, true);
+        break;
+      case 'dismiss-message':
+        $('#dialogue').hidden = true;
+        world?.focus();
+        break;
+      case 'retry-world':
+        window.location.reload();
+        break;
+    }
+  });
+  on(panel, 'cancel', (event) => {
+    event.preventDefault();
+    closePanel();
+  });
+  on(panel, 'click', (event) => {
+    if (event.target !== panel) return;
+    const box = panel.getBoundingClientRect();
+    const mouse = event as MouseEvent;
+    if (
+      mouse.clientX < box.left ||
+      mouse.clientX > box.right ||
+      mouse.clientY < box.top ||
+      mouse.clientY > box.bottom
+    )
+      closePanel();
+  });
+  on(window, 'keydown', (event) => {
+    if (!(event instanceof KeyboardEvent)) return;
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.repeat)
+      return;
+    if (
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(
+        event.code,
+      )
+    )
+      navigation = null;
+    if (panel.open) return;
+    if (event.key === 'Escape' && expanded) {
+      event.preventDefault();
+      toggleExpand();
+    } else if (event.key.toLowerCase() === 'm') {
+      event.preventDefault();
+      openPanel('map');
+    } else if (event.key === '?') {
+      event.preventDefault();
+      openPanel('help');
+    }
+  });
+  const worldHost = $('#world');
+  on(
+    worldHost,
+    'pointerdown',
+    () => {
+      navigation = null;
+      $('#dialogue').hidden = true;
+    },
+    { capture: true },
+  );
+
+  function persistPosition(force = false) {
+    if (!snapshot || !world || positionSaving) return;
+    const point = world.getPosition();
+    if (point.area !== view().area.id || !lastMove) return;
+    if (!force && Date.now() - positionSavedAt < POSITION_SAVE_MS) return;
+    positionSaving = true;
+    positionSavedAt = Date.now();
+    lastMove = null;
+    void command({ type: 'set_position', position: { x: point.x, y: point.y } })
+      .catch(() => {})
+      .finally(() => {
+        positionSaving = false;
+      });
+  }
+  on(window, 'pagehide', () => persistPosition(true));
+  on(document, 'visibilitychange', () => {
+    if (document.hidden) persistPosition(true);
+  });
+
+  renderSound();
+  let resolveReady!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    resolveReady = resolve;
+  });
+
+  async function boot() {
+    await session.refresh();
+    if (session.hasPending) {
+      await session.retry();
+      await session.refresh();
+    }
+    applySnapshot(session.snapshot!);
+    const v = view();
+    if (!snapshot!.adopted) {
+      displayPanel(
+        'adopt',
+        'Pawbound Rescue Club',
+        'paw',
+        `<div class="result-body"><div class="result-art">${portrait({ id: CLUB.starterFriend, name: CLUB.companions[CLUB.starterFriend]!.name, art: CLUB.companions[CLUB.starterFriend]!.art })}</div>
+        <h3>A new friend is waiting</h3><p>${htmlText(CLUB.companions[CLUB.starterFriend]!.description)} Adopt ${htmlText(CLUB.companions[CLUB.starterFriend]!.name)} to open your rescue club.</p>
+        <div class="result-buttons"><button class="button primary" data-adopt>Adopt ${htmlText(CLUB.companions[CLUB.starterFriend]!.name)} ${icon('arrow')}</button></div></div>`,
+      );
+    }
+    const { createWorld } = await import('./world.ts');
+    const position = snapshot!.club?.position ?? null;
+    world = createWorld(worldHost, {
+      initial: { area: snapshot!.club?.scene ?? v.area.id, position },
+      companion: v.activeFriend.id,
+      stage: v.activeFriend.stage,
+      collected: snapshot!.club?.harvested?.[v.area.id] ?? [],
+      objective: targetForQuest(v),
+      onMove: (point) => {
+        if (point.area === view().area.id) {
+          lastMove = { x: point.x, y: point.y };
+          persistPosition();
+        }
+      },
+      onNear: renderNear,
+      onReady: () => {
+        $('#world-loading').hidden = true;
+        world?.setPaused(panel.open);
+        if (navigation) continueRoute();
+      },
+      onInteract: entityInteract,
+    });
+    resolveReady();
+  }
+  const booted = boot().catch((error) => {
+    console.error('Could not open Clover Valley', error);
+    $('#world-loading').innerHTML =
+      `The world could not load.<button class="button small" data-action="retry-world">Reload game</button>`;
+    resolveReady();
+  });
+  void booted;
+
+  return {
+    ready,
+    destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      persistPosition(true);
+      for (const controller of aborters) controller.abort();
+      learningActivity?.destroy();
+      world?.destroy();
+      client.destroy();
+      document.body.classList.remove('club-page');
+    },
+  };
+}

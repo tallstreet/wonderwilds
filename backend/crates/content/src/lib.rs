@@ -27,3 +27,13 @@ pub fn campaign_version(
         _ => Err("unsupported campaign content version".into()),
     }
 }
+
+/// Load the bundled Rescue Club definition and reject unsupported references.
+pub fn club() -> Result<wonderwilds_domain::club::ClubDefinition, String> {
+    let definition: wonderwilds_domain::club::ClubDefinition =
+        serde_json::from_str(include_str!("../../../../content/club/bundled.v1.json"))
+            .map_err(|error| format!("club JSON: {error}"))?;
+    wonderwilds_domain::club::validate(&definition)
+        .map_err(|error| format!("club validation: {error:?}"))?;
+    Ok(definition)
+}

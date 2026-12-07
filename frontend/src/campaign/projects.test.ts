@@ -29,5 +29,43 @@ test('garden gates follow the saved channel and mulch follows watering', () => {
   )!;
   assert.match(wet, /data-move="garden_mulch:north" >Spread/);
   assert.match(wet, /data-move="garden_check" disabled/);
-  assert.equal(projectBoard('trial_echo', [], 'short', move), undefined);
+  assert.equal(projectBoard('rowan_first_board', [], 'short', move), undefined);
+});
+
+test('each later chapter has a distinct interactive board', () => {
+  for (const [id, label, control] of [
+    ['echo', 'Watchtower signal', 'echo_ring'],
+    ['harvest', 'Mill delivery sorter', 'mill_sort'],
+    ['current', 'River raft route', 'raft_move'],
+    ['tide', 'Beach refuge planner', 'refuge_place'],
+    ['beacon', 'Lighthouse mirror alignment', 'beam_turn'],
+    ['accord', 'Shared moonlight network', 'share_adjust'],
+  ]) {
+    const html = projectBoard(`trial_${id}`, [], 'short', move)!;
+    assert.ok(html.includes(`aria-label="${label}"`));
+    assert.ok(html.includes(control!));
+    assert.ok(!html.includes('data-move="focus"'));
+  }
+});
+test('raft position and moonlight allocation reflect saved state', () => {
+  const raft = projectBoard(
+    'trial_current',
+    ['project:trial_current:x:2', 'project:trial_current:y:0', 'project:trial_current:rope'],
+    'short',
+    move,
+  )!;
+  assert.match(raft, /column 3, row 1/);
+  assert.match(raft, /data-move="raft_board" >Welcome/);
+  const share = projectBoard(
+    'trial_accord',
+    [
+      'project:trial_accord:meadow:3',
+      'project:trial_accord:orchard:2',
+      'project:trial_accord:cove:1',
+    ],
+    'short',
+    move,
+  )!;
+  assert.match(share, /Reserve remaining: <strong>0 \/ 6/);
+  assert.match(share, /data-move="share_send" disabled/);
 });

@@ -1,5 +1,7 @@
 //! Version-pinned deterministic campaign authority. Ownership is supplied by the API.
+mod chapters;
 mod exploration;
+mod projects;
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -221,9 +223,6 @@ pub struct CampaignSnapshot {
     pub companions: Vec<CompanionProjection>,
     pub encounter_definition: Option<EncounterDefinition>,
 }
-fn has(flags: &BTreeSet<String>, required: &[String]) -> bool {
-    required.iter().all(|x| flags.contains(x))
-}
 fn maximum(level: u8) -> u32 {
     match level {
         0 | 1 => 3,
@@ -313,7 +312,7 @@ fn legal(s: &CampaignState, a: &ActionDefinition) -> bool {
             "wayfinder" => ("beacon_complete", Some("personal_project")),
             _ => return false,
         };
-        s.flags.contains(unlock)
+        (s.flags.contains(unlock) || (a.id == "bridge_plan" && s.starter.is_some()))
             && prior.is_none_or(|p| {
                 recipient.is_some_and(|id| s.flags.contains(&format!("milestone:{id}:{p}")))
             })
@@ -395,8 +394,7 @@ pub fn snapshot(
     check(def, s)?;
     Ok(CampaignSnapshot {
         state: s.clone(),
-        legal_actions: def
-            .actions
+        legal_actions: chapters::actions(def)
             .iter()
             .chain(exploration::finds(def).iter())
             .filter(|a| {
@@ -426,7 +424,7 @@ pub fn snapshot(
                 a
             })
             .collect(),
-        travel: if s.encounter.is_some() || s.starter.is_none() {
+        travel: if s.starter.is_none() {
             vec![]
         } else {
             def.locations
@@ -505,7 +503,12 @@ pub fn apply(
     let mut s = state.clone();
     let mut recruit = vec![];
     let mut grants = vec![];
-    if s.encounter.is_some() && !matches!(command, CampaignCommand::EncounterTurn { .. }) {
+    if s.encounter.is_some()
+        && !matches!(
+            command,
+            CampaignCommand::EncounterTurn { .. } | CampaignCommand::Travel { .. }
+        )
+    {
         return Err(CampaignError::IllegalAction);
     }
     match command {
@@ -535,6 +538,12 @@ pub fn apply(
             {
                 return Err(CampaignError::IllegalAction);
             }
+            if let Some(encounter) = s.encounter.take() {
+                s.flags.insert(format!("project_paused:{}", encounter.id));
+                if s.flags.contains("practice_active") {
+                    finish_practice(&mut s);
+                }
+            }
             s.location = location_id.clone();
             if def.locations.iter().any(|l| l.id == s.location && l.camp) {
                 s.flags.retain(|f| !f.starts_with("last_camp:"));
@@ -559,8 +568,8 @@ pub fn apply(
                 });
             }
             let finds = exploration::finds(def);
-            let a = def
-                .actions
+            let chapter_actions = chapters::actions(def);
+            let a = chapter_actions
                 .iter()
                 .chain(finds.iter())
                 .find(|a| &a.id == action_id)
@@ -647,8 +656,10 @@ pub fn apply(
                         && !f.starts_with(&format!("encounter_action:{id}:"))
                 });
                 s.flags.insert(format!("encounter_action:{id}:{}", a.id));
-                s.flags
-                    .retain(|flag| !flag.starts_with(&format!("project:{id}:")));
+                if !s.flags.remove(&format!("project_paused:{id}")) {
+                    s.flags
+                        .retain(|flag| !flag.starts_with(&format!("project:{id}:")));
+                }
                 if id == "trial_bloom" && s.flags.contains("puzzle:garden_water:solved") {
                     s.flags.insert("project:trial_bloom:north:beds".into());
                     s.flags.insert("project:trial_bloom:south:beds".into());
@@ -871,6 +882,21 @@ pub fn apply(
             companion_id,
             movement,
         } => {
+            if movement == "pause" {
+                if !s.team.contains(companion_id) {
+                    return Err(CampaignError::IllegalAction);
+                }
+                let encounter = s.encounter.take().ok_or(CampaignError::IllegalAction)?;
+                s.flags.insert(format!("project_paused:{}", encounter.id));
+                if s.flags.contains("practice_active") {
+                    finish_practice(&mut s);
+                }
+                return Ok(CampaignOutcome {
+                    state: s,
+                    recruit,
+                    grants,
+                });
+            }
             if movement == "retreat" {
                 if s.encounter.is_none() || !s.team.contains(companion_id) {
                     return Err(CampaignError::IllegalAction);

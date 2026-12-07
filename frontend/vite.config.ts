@@ -118,7 +118,7 @@ export default defineConfig(({ command }) => {
                   return;
                 }
                 if (
-                  !/^\/api\/v1\/(game|commands|campaign|campaign\/commands|paired|paired\/commands|household\/profiles|story|story\/commands|mission-learning|mission-learning\/commands|encounters\/[a-zA-Z0-9-]+)$/.test(
+                  !/^\/api\/v1\/(game|commands|campaign|campaign\/commands|paired|paired\/commands|club|club\/commands|household\/profiles|story|story\/commands|mission-learning|mission-learning\/commands|encounters\/[a-zA-Z0-9-]+)$/.test(
                     path,
                   )
                 )

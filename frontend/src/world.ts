@@ -50,6 +50,7 @@ export function createWorld(
     decorations?(): WorldDecoration[];
     allowExits?: boolean;
     blocked?(x: number, y: number): boolean;
+    openPaths?: boolean;
     inputLocked?(): boolean;
     observe?(point: Point, followers: { x: number; y: number; sprite: string }[]): void;
   },
@@ -373,7 +374,13 @@ export function createWorld(
         const startX = pos.x + (companion.offsetX ?? -offset);
         const start = !this.blocked(startX, pos.y) ? { x: startX, y: pos.y } : pos;
         const actor = this.makeActor(start.x, start.y, companion.sprite, 78, 87);
-        const trail = findRoute(start, pos, fixed, s.region, backend?.blocked);
+        const trail = findRoute(
+          start,
+          pos,
+          Boolean(backend?.openPaths) || fixed,
+          s.region,
+          backend?.blocked,
+        );
         trail.push({ x: pos.x, y: pos.y });
         this.followers.push({
           actor,
@@ -554,8 +561,12 @@ export function createWorld(
     }
     blocked(x: number, y: number) {
       return (
-        isBlocked(x, y, getState().done.includes('meadow-bridge'), getState().region) ||
-        Boolean(backend?.blocked?.(x, y))
+        isBlocked(
+          x,
+          y,
+          Boolean(backend?.openPaths) || getState().done.includes('meadow-bridge'),
+          getState().region,
+        ) || Boolean(backend?.blocked?.(x, y))
       );
     }
     walkTo(point: Point, pending: WorldEncounter | 'portal' | null = null, scripted = false) {
@@ -564,7 +575,7 @@ export function createWorld(
       this.route = findRoute(
         this.player,
         point,
-        getState().done.includes('meadow-bridge'),
+        Boolean(backend?.openPaths) || getState().done.includes('meadow-bridge'),
         getState().region,
         backend?.blocked,
       );

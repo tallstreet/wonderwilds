@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pawbound mission",
+  "description": "A neighbor's errand or a finale. Each collection node belongs to one errand.",
+  "type": "object", "additionalProperties": false,
+  "required": ["id", "kind", "order", "title", "area", "resident", "description", "steps", "dialogue", "reward"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"$ref": "#/definitions/id"}, "kind": {"enum": ["errand", "finale"]}, "order": {"type": "integer"},
+    "title": {"$ref": "#/definitions/text"}, "area": {"$ref": "#/definitions/id"}, "resident": {"$ref": "#/definitions/id"},
+    "description": {"$ref": "#/definitions/text"},
+    "item": {"$ref": "#/definitions/id"}, "nodes": {"$ref": "#/definitions/idList"},
+    "requires": {"$ref": "#/definitions/idList"}, "trainingSessions": {"type": "integer", "minimum": 0},
+    "steps": {
+      "description": "The three journal objectives for starting, progressing and completing this mission.",
+      "type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/definitions/text"}
+    },
+    "dialogue": {
+      "type": "object", "additionalProperties": false, "required": ["completeTitle", "complete"],
+      "properties": {
+        "intro": {"$ref": "#/definitions/text"}, "progress": {"$ref": "#/definitions/text"}, "blocked": {"$ref": "#/definitions/text"},
+        "completeTitle": {"$ref": "#/definitions/text"}, "complete": {"$ref": "#/definitions/text"},
+        "after": {"$ref": "#/definitions/text"}, "finishedObjective": {"$ref": "#/definitions/text"}
+      }
+    },
+    "activity": {"$ref": "#/definitions/activity"},
+    "reward": {
+      "type": "object", "additionalProperties": false, "required": ["xp"],
+      "properties": {
+        "xp": {"type": "integer", "minimum": 0},
+        "patch": {"$ref": "#/definitions/id"}, "patchName": {"$ref": "#/definitions/text"},
+        "recruit": {"$ref": "#/definitions/id"}, "gift": {"$ref": "#/definitions/id"}, "item": {"$ref": "#/definitions/id"}
+      },
+      "dependencies": {"patchName": ["patch"]}
+    }
+  },
+  "allOf": [
+    {"if": {"required": ["nodes"], "properties": {"nodes": {"type": "array", "minItems": 1}}}, "then": {"required": ["item"]}},
+    {"if": {"required": ["item"]}, "then": {"required": ["nodes"], "properties": {"nodes": {"type": "array", "minItems": 1}}}},
+    {"if": {"properties": {"kind": {"const": "finale"}}}, "then": {"properties": {"nodes": false, "item": false}}, "else": {"properties": {"trainingSessions": false}}}
+  ],
+  "definitions": {
+    "id": {"$ref": "scene.schema.json#/definitions/id"},
+    "text": {"$ref": "scene.schema.json#/definitions/text"},
+    "idList": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/id"}},
+    "positiveInt": {"type": "integer", "minimum": 1},
+    "activity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "title", "options", "feedback"],
+      "properties": {
+        "mode": {"enum": ["sequence", "choice"]}, "title": {"$ref": "#/definitions/text"},
+        "prompt": {"$ref": "#/definitions/text"}, "feedback": {"$ref": "#/definitions/text"},
+        "options": {
+          "type": "array", "minItems": 2, "items": {
+            "type": "object", "additionalProperties": false, "required": ["label", "icon"],
+            "properties": {"label": {"$ref": "#/definitions/text"}, "icon": {"$ref": "#/definitions/id"}}
+          }
+        },
+        "length": {"$ref": "#/definitions/positiveInt"},
+        "levels": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false, "required": ["level", "length"],
+            "properties": {"level": {"$ref": "#/definitions/positiveInt"}, "length": {"$ref": "#/definitions/positiveInt"}}
+          }
+        },
+        "questions": {
+          "type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false, "required": ["prompt", "answer"],
+            "properties": {"prompt": {"$ref": "#/definitions/text"}, "answer": {"description": "Zero-based index of the correct option.", "type": "integer", "minimum": 0}}
+          }
+        },
+        "xp": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [
+        {"if": {"properties": {"mode": {"const": "sequence"}}}, "then": {"required": ["prompt", "length"], "properties": {"questions": false}}},
+        {"if": {"properties": {"mode": {"const": "choice"}}}, "then": {"required": ["questions"], "properties": {"length": false, "levels": false}}}
+      ]
+    }
+  }
+}

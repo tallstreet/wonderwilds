@@ -47,6 +47,8 @@ struct ActiveActivity {
     inline_step: Option<InlineStep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     campaign_step: Option<crate::campaign::repository::LearningStep>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    club_step: Option<wonderwilds_domain::club::ClubLearningStep>,
     id: String,
     skill_id: String,
     seed: u64,
@@ -290,7 +292,10 @@ impl PostgresRepository {
 
     fn active_activity(active: &ActiveActivity) -> Result<(MissionActivity, Value), Error> {
         let context_id = format!("{}:{}", active.mission_id, active.location_id);
-        let context_text = if active.inline_step.is_some() || active.campaign_step.is_some() {
+        let context_text = if active.inline_step.is_some()
+            || active.campaign_step.is_some()
+            || active.club_step.is_some()
+        {
             "Organise discovery markers for the next mission step.".to_owned()
         } else {
             let invite =
@@ -316,6 +321,9 @@ impl PostgresRepository {
                 json!({"label":step.label,"introduction":"Pip has a little challenge for you."});
         }
         if let Some(step) = &active.campaign_step {
+            view["storyStep"] = json!({"label":step.label,"introduction":step.introduction});
+        }
+        if let Some(step) = &active.club_step {
             view["storyStep"] = json!({"label":step.label,"introduction":step.introduction});
         }
         view["support"] = json!({"hintCount":active.hint_count,"workedExample":active.worked_example,"readAloud":active.read_aloud});
@@ -625,7 +633,7 @@ impl Repository for PostgresRepository {
                 }
                 state.learner_age = Some(payload["age"].as_u64().ok_or(Error::InvalidInput)? as u8);
             }
-            "begin" | "begin_step" | "begin_campaign_step" => {
+            "begin" | "begin_step" | "begin_campaign_step" | "begin_club_step" => {
                 if state.active.is_some() {
                     return Err(Error::RevisionConflict);
                 }
@@ -653,6 +661,37 @@ impl Repository for PostgresRepository {
                 } else {
                     None
                 };
+                let club_step = if payload["type"] == "begin_club_step" {
+                    let target = match payload["targetKind"].as_str().ok_or(Error::InvalidInput)? {
+                        "mission" => wonderwilds_domain::club::LearningTarget::Mission {
+                            mission_id: payload["missionId"]
+                                .as_str()
+                                .ok_or(Error::InvalidInput)?
+                                .to_owned(),
+                        },
+                        "practice" => wonderwilds_domain::club::LearningTarget::Practice {
+                            scene: payload["sceneId"]
+                                .as_str()
+                                .ok_or(Error::InvalidInput)?
+                                .to_owned(),
+                            entity_id: payload["entityId"]
+                                .as_str()
+                                .ok_or(Error::InvalidInput)?
+                                .to_owned(),
+                        },
+                        _ => return Err(Error::InvalidInput),
+                    };
+                    Some(crate::club::repository::club_learning_step(
+                        &mut tx,
+                        identity,
+                        &target,
+                        payload["clubRevision"]
+                            .as_u64()
+                            .ok_or(Error::InvalidInput)?,
+                    )?)
+                } else {
+                    None
+                };
                 let campaign_context = campaign_step.as_ref().map(|s| MissionLearningContext {
                     mission_id: s.mission.clone(),
                     location_id: s.location.clone(),
@@ -663,12 +702,25 @@ impl Repository for PostgresRepository {
                     location_id: s.location_id.clone(),
                     story_revision: s.revision,
                 });
+                let club_context = club_step.as_ref().map(|s| MissionLearningContext {
+                    mission_id: match &s.target {
+                        wonderwilds_domain::club::LearningTarget::Mission { mission_id } => {
+                            format!("club:{mission_id}")
+                        }
+                        wonderwilds_domain::club::LearningTarget::Practice { .. } => {
+                            "club:practice".to_owned()
+                        }
+                    },
+                    location_id: s.scene.clone(),
+                    story_revision: s.club_revision,
+                });
                 let context = inline_context
                     .as_ref()
                     .or(campaign_context.as_ref())
+                    .or(club_context.as_ref())
                     .or(context.as_ref())
                     .ok_or(Error::NotFound)?;
-                if step.is_none() && campaign_step.is_none() {
+                if step.is_none() && campaign_step.is_none() && club_step.is_none() {
                     invitation(&context.mission_id, &context.location_id).ok_or(Error::NotFound)?;
                 }
                 let selected = mission::select_for_age(
@@ -699,6 +751,7 @@ impl Repository for PostgresRepository {
                     exercise_id,
                     inline_step: step,
                     campaign_step,
+                    club_step,
                     id,
                     skill_id: selected.skill_id,
                     seed,
@@ -779,6 +832,14 @@ impl Repository for PostgresRepository {
                     }
                     if let Some(step) = &active.campaign_step {
                         crate::campaign::repository::complete_learning(
+                            &mut tx,
+                            identity,
+                            step,
+                            request["commandId"].as_str().ok_or(Error::InvalidInput)?,
+                        )?;
+                    }
+                    if let Some(step) = &active.club_step {
+                        crate::club::repository::complete_club_learning(
                             &mut tx,
                             identity,
                             step,
@@ -895,6 +956,14 @@ impl Repository for PostgresRepository {
                 }
                 if together && let Some(step) = &active.campaign_step {
                     crate::campaign::repository::complete_learning(
+                        &mut tx,
+                        identity,
+                        step,
+                        request["commandId"].as_str().ok_or(Error::InvalidInput)?,
+                    )?;
+                }
+                if together && let Some(step) = &active.club_step {
+                    crate::club::repository::complete_club_learning(
                         &mut tx,
                         identity,
                         step,

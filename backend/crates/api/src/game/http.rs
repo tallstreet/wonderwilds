@@ -116,6 +116,7 @@ impl crate::mission_learning::repository::Repository for DisabledMissionLearning
 pub struct AppState {
     pub(crate) paired_repository: crate::paired::repository::Repository,
     pub(crate) campaign_repository: crate::campaign::repository::Repository,
+    pub(crate) club_repository: crate::club::repository::Repository,
     repository: Arc<dyn Repository>,
     pub(crate) auth: Arc<dyn Authenticator>,
     pub(crate) story_provider:
@@ -165,6 +166,8 @@ impl AppState {
             "HouseholdProfilesSnapshot",
             "CampaignCommand",
             "CampaignSnapshot",
+            "ClubCommand",
+            "ClubSnapshot",
             "GameCommand",
             "GameSnapshot",
             "StoryCommand",
@@ -183,6 +186,7 @@ impl AppState {
             wonderwilds_contracts::prepare(contract).map_err(|_| Error::Unavailable)?;
         }
         wonderwilds_content::campaign().map_err(|_| Error::Unavailable)?;
+        wonderwilds_content::club().map_err(|_| Error::Unavailable)?;
         wonderwilds_learning::mission::all_skill_projections(
             &wonderwilds_learning::mission::MissionState::default(),
         )
@@ -190,6 +194,7 @@ impl AppState {
         let content = development_content()?;
         let paired_repository = crate::paired::repository::Repository::new(connection.clone());
         let campaign_repository = crate::campaign::repository::Repository::new(connection.clone());
+        let club_repository = crate::club::repository::Repository::new(connection.clone());
         let story_repository: Arc<dyn crate::story::repository::Repository> = match &connection {
             Some(value) => Arc::new(crate::story::repository::PostgresRepository::new(
                 value.clone(),
@@ -227,6 +232,7 @@ impl AppState {
         Ok(Self {
             paired_repository,
             campaign_repository,
+            club_repository,
             repository,
             auth,
             story_repository,
@@ -271,6 +277,8 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/paired/commands",
             post(crate::paired::http::command),
         )
+        .route("/api/v1/club", get(crate::club::http::snapshot))
+        .route("/api/v1/club/commands", post(crate::club::http::command))
         .route("/api/v1/campaign", get(crate::campaign::http::snapshot))
         .route(
             "/api/v1/campaign/commands",

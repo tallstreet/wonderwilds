@@ -1,0 +1,179 @@
+{
+  "reviewStatus": "pending",
+  "chapters": [
+    {
+      "key": "echo",
+      "entry": "echo_tracks",
+      "home": "old_watchtower",
+      "gate": "echo_cradle",
+      "ready": "echo_clue_complete",
+      "person": "Orla",
+      "practice": "Repair the warning with Orla",
+      "context": "You found a clapper and a warning rubbing. Work through a learning activity together, then use what you found to finish the local project.",
+      "finds": [
+        {
+          "id": "echo_clapper",
+          "location": "echo_hollow",
+          "x": 310,
+          "y": 330,
+          "label": "Find the fallen chime clapper",
+          "clue": "The clapper matches the watchtower chimes. Take it to Orla."
+        },
+        {
+          "id": "echo_rubbing",
+          "location": "old_watchtower",
+          "x": 770,
+          "y": 480,
+          "label": "Copy the weathered warning marks",
+          "clue": "The marks show a repeating signal. Orla can help you read the pattern."
+        }
+      ],
+      "arrival": "The watchtower’s warning has fallen silent. You can help me find the missing pieces and send its signal again."
+    },
+    {
+      "key": "harvest",
+      "entry": "harvest_ledger",
+      "home": "old_mill",
+      "gate": "harvest_fit",
+      "ready": "mill_gear_recovered",
+      "person": "Cleo",
+      "practice": "Plan the deliveries with Cleo",
+      "context": "You recovered the gear and found delivery clues. Work through a learning activity together, then use what you found to finish the local project.",
+      "finds": [
+        {
+          "id": "harvest_tag",
+          "location": "orchard_hub",
+          "x": 300,
+          "y": 340,
+          "label": "Find the dropped delivery tag",
+          "clue": "This tag names the neighbours waiting for supplies. Bring it to Cleo at the mill."
+        },
+        {
+          "id": "harvest_belt",
+          "location": "old_mill",
+          "x": 770,
+          "y": 470,
+          "label": "Inspect the loose drive belt",
+          "clue": "The belt has slipped away from the gear. The machine needs fitting before it can sort deliveries."
+        }
+      ],
+      "arrival": "The mill is sending supplies to the reserve instead of our neighbours. Help me trace the deliveries and repair the sorter."
+    },
+    {
+      "key": "current",
+      "entry": "current_leaves",
+      "home": "courier_pond",
+      "gate": "current_relieve",
+      "ready": "current_clue_complete",
+      "person": "Patter",
+      "practice": "Plan a safe crossing with Patter",
+      "context": "You found a rope and a river marker. Work through a learning activity together, then use what you found to finish the local project.",
+      "finds": [
+        {
+          "id": "current_rope",
+          "location": "orchard_hub",
+          "x": 730,
+          "y": 490,
+          "label": "Find the rescue rope beside the landing",
+          "clue": "A sound rope will keep the raft from drifting. Bring it to Patter at Courier Pond."
+        },
+        {
+          "id": "current_marker",
+          "location": "courier_pond",
+          "x": 300,
+          "y": 330,
+          "label": "Read the floating river marker",
+          "clue": "The marker shows the shallow crossing. Patter can help you plan a safe route."
+        }
+      ],
+      "arrival": "The river is flowing backwards. Help Patter and Rowan investigate, then guide a raft safely around the rocks."
+    },
+    {
+      "key": "tide",
+      "entry": "tide_tracks",
+      "home": "shell_beach",
+      "gate": "tide_overflow",
+      "ready": "tide_clue_complete",
+      "person": "Marina",
+      "practice": "Compare the refuge clues with Marina",
+      "context": "You found footprints and a pipe fragment. Work through a learning activity together, then use what you found to finish the local project.",
+      "finds": [
+        {
+          "id": "tide_prints",
+          "location": "cove_hub",
+          "x": 310,
+          "y": 460,
+          "label": "Follow the small footprints in the sand",
+          "clue": "Small animals travelled towards the beach refuge. The glow may have been guiding them."
+        },
+        {
+          "id": "tide_pipe",
+          "location": "shell_beach",
+          "x": 770,
+          "y": 330,
+          "label": "Find the collector pipe fragment",
+          "clue": "The pipe points to an overflow, not an animal. Show Marina what you found."
+        }
+      ],
+      "arrival": "People blame a mysterious glow for the trouble at the refuge. Let’s follow tracks and pipes before we decide what happened."
+    },
+    {
+      "key": "beacon",
+      "entry": "beacon_store",
+      "home": "harbour_lookout",
+      "gate": "beacon_fit",
+      "ready": "lens_recovered",
+      "person": "Sail",
+      "practice": "Read the beam chart with Sail",
+      "context": "You recovered the lens and found its chart. Work through a learning activity together, then use what you found to finish the local project.",
+      "finds": [
+        {
+          "id": "beacon_chart",
+          "location": "cove_hub",
+          "x": 720,
+          "y": 340,
+          "label": "Find the folded beam chart",
+          "clue": "The chart marks two mirrors between the lamp and the Observatory. Bring it to Sail."
+        },
+        {
+          "id": "beacon_case",
+          "location": "harbour_lookout",
+          "x": 310,
+          "y": 470,
+          "label": "Inspect the empty lens case",
+          "clue": "The shaped case tells Sail how the recovered lens should face."
+        }
+      ],
+      "arrival": "The lighthouse has lost its lens. You can search along the beach ridge or the hidden garden tunnel, then help me guide its beam."
+    },
+    {
+      "key": "accord",
+      "entry": "accord_evidence",
+      "home": "observatory",
+      "gate": "accord_lines",
+      "ready": "vell_answered",
+      "person": "Vell",
+      "practice": "Plan shared supplies with Vell",
+      "context": "You found a return dial and a pressure label. Work through a learning activity together, then use what you found to finish the local project.",
+      "finds": [
+        {
+          "id": "accord_dial",
+          "location": "harbour_lookout",
+          "x": 760,
+          "y": 340,
+          "label": "Find the spare return-flow dial",
+          "clue": "This dial can open the return line. Take it to Vell at the Observatory."
+        },
+        {
+          "id": "accord_label",
+          "location": "observatory",
+          "x": 310,
+          "y": 470,
+          "label": "Read the reserve pressure label",
+          "clue": "The label says the reserve works best when the load is shared. Show Vell the return dial."
+        }
+      ],
+      "arrival": "I stored supplies here to protect everyone from another storm. Help me investigate whether sharing the reserve would work better."
+    }
+  ]
+}

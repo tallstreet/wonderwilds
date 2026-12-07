@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pawbound scene",
+  "description": "One playable 416 × 240 location. All coordinates use logical world units, with (0, 0) at the top left.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "region", "theme", "seed", "spawn", "guide", "entities"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"$ref": "#/definitions/id"},
+    "name": {"$ref": "#/definitions/text"},
+    "region": {"$ref": "#/definitions/text"},
+    "theme": {"enum": ["village", "meadow", "cove"]},
+    "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "guide": {
+      "type": "object", "additionalProperties": false,
+      "required": ["landmark", "text", "weather", "weatherIcon"],
+      "properties": {
+        "landmark": {"$ref": "#/definitions/text"}, "text": {"$ref": "#/definitions/text"},
+        "weather": {"$ref": "#/definitions/text"}, "weatherIcon": {"$ref": "#/definitions/id"}
+      }
+    },
+    "thumbnail": {
+      "description": "A local image path relative to public/, such as art/world/village.png.",
+      "type": "string", "pattern": "^(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.(?:png|jpe?g|webp|avif|svg)$"
+    },
+    "spawn": {"$ref": "#/definitions/spawn"},
+    "arrivals": {
+      "type": "object", "description": "Optional arrival positions keyed by the incoming scene ID. Unlisted trails use the spawn point.",
+      "propertyNames": {"$ref": "#/definitions/id"}, "additionalProperties": {"$ref": "#/definitions/spawn"}
+    },
+    "water": {"$ref": "#/definitions/water"},
+    "bridges": {
+      "type": "array", "items": {
+        "description": "[left, top, width, height]", "type": "array", "minItems": 4, "maxItems": 4,
+        "items": [{"type": "number"}, {"type": "number"}, {"$ref": "#/definitions/positive"}, {"$ref": "#/definitions/positive"}]
+      }
+    },
+    "roads": {
+      "type": "array", "items": {
+        "type": "object", "required": ["width", "points"], "additionalProperties": false,
+        "properties": {
+          "width": {"description": "Full width of the path in map units.", "$ref": "#/definitions/positive"},
+          "points": {"type": "array", "minItems": 2, "items": {"$ref": "#/definitions/point"}}
+        }
+      }
+    },
+    "props": {
+      "type": "array", "items": {
+        "type": "object", "required": ["kind", "x", "y"], "additionalProperties": false,
+        "properties": {
+          "kind": {"enum": ["tree", "cottage", "market", "well", "shed", "fence", "endpost", "lamppost", "mailbox", "villageFlags", "garden", "watercan", "basket", "table", "crates", "barrel", "pot", "bush", "stone", "reeds", "bench", "bunting", "stump", "log", "flag", "lantern", "gateNorth", "gateSouth", "tent", "hive", "lighthouse", "umbrella", "beachmat", "dockpost", "boat", "buoy", "berry", "flower", "shell", "sign", "east", "west", "practice"]},
+          "x": {"type": "number"}, "y": {"type": "number"}, "variant": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "entities": {"type": "array", "items": {"$ref": "#/definitions/entity"}}
+  },
+  "definitions": {
+    "id": {
+      "description": "A lowercase identifier. Hyphens and underscores may separate words.",
+      "type": "string", "pattern": "^(?!(?:constructor|prototype)$)[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$"
+    },
+    "text": {"type": "string", "pattern": "\\S"},
+    "positive": {"type": "number", "exclusiveMinimum": 0},
+    "point": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "spawn": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": [{"type": "number", "minimum": 5, "maximum": 411}, {"type": "number", "minimum": 7, "maximum": 237}]
+    },
+    "water": {
+      "description": "Omit water for dry land. River rows give [y, centerX, halfWidth]. Coast rows give [y, shoreX] with water to the east. Rows increase in y. Pond center and radii use [x, y].",
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["river", "coast", "pond"]}, "rows": {"type": "array", "minItems": 1},
+        "center": {"$ref": "#/definitions/point"},
+        "radii": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/definitions/positive"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "river"}}}, "then": {"required": ["rows"], "properties": {"rows": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3, "items": [{"type": "number"}, {"type": "number"}, {"$ref": "#/definitions/positive"}]}}, "center": false, "radii": false}}},
+        {"if": {"properties": {"kind": {"const": "coast"}}}, "then": {"required": ["rows"], "properties": {"rows": {"type": "array", "items": {"$ref": "#/definitions/point"}}, "center": false, "radii": false}}},
+        {"if": {"properties": {"kind": {"const": "pond"}}}, "then": {"required": ["center", "radii"], "properties": {"rows": false}}}
+      ]
+    },
+    "entity": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "x", "y", "label"],
+      "properties": {
+        "id": {"$ref": "#/definitions/id"},
+        "kind": {"enum": ["person", "east", "west", "berry", "flower", "shell", "sign", "practice"]},
+        "x": {"type": "number", "minimum": 0, "maximum": 416}, "y": {"type": "number", "minimum": 0, "maximum": 240},
+        "label": {"$ref": "#/definitions/text"}, "to": {"$ref": "#/definitions/id"}, "item": {"$ref": "#/definitions/id"},
+        "name": {"$ref": "#/definitions/text"}, "role": {"$ref": "#/definitions/text"}, "sprite": {"$ref": "#/definitions/id"},
+        "friend": {"$ref": "#/definitions/id"}, "companion": {"$ref": "#/definitions/id"},
+        "dialogue": {"$ref": "#/definitions/text"},
+        "afterMission": {"type": "object", "additionalProperties": false, "required": ["id", "text"], "properties": {"id": {"$ref": "#/definitions/id"}, "text": {"$ref": "#/definitions/text"}}}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"enum": ["east", "west"]}}}, "then": {"required": ["to"]}, "else": {"properties": {"to": false}}},
+        {"if": {"properties": {"kind": {"enum": ["berry", "flower", "shell"]}}}, "then": {"required": ["item"]}, "else": {"properties": {"item": false}}},
+        {"if": {"properties": {"kind": {"const": "person"}}}, "then": {"required": ["name", "role", "sprite", "dialogue"]}},
+        {"if": {"properties": {"kind": {"const": "sign"}}}, "then": {"required": ["name", "dialogue"]}}
+      ]
+    }
+  }
+}

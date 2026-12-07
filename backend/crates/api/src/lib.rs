@@ -8,4 +8,6 @@ mod persistence;
 
 pub mod campaign;
 
+pub mod club;
+
 pub mod paired;

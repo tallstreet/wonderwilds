@@ -139,7 +139,7 @@ try {
   assert.ok((await snapshot()).campaign.companions.find(friend => friend.id === starter).level >= 2, 'First-help training reaches level two');
   const turn = movement => clickPayload({ type: 'encounter_turn', companion_id: starter, movement });
   // Leave once: project recovery must preserve the invitation.
-  await turn('retreat');
+  await turn('pause');
   assert.equal((await snapshot()).campaign.state.encounter, null);
   assert.ok((await snapshot()).campaign.legal_actions.some(a => a.id === 'bridge_trial'));
   await action('bridge_trial');
@@ -228,7 +228,7 @@ try {
   await phone.screenshot({ path: `/tmp/wonderwilds-campaign-${starter}-mobile.png`, fullPage: true });
   await phone.close();
   assert.deepEqual(errors, [], 'No uncaught browser errors');
-  console.log(`Campaign ${starter}: Bridge/Bloom, support, retreat recovery, project reload, care, pair, revisit and mobile passed`);
+  console.log(`Campaign ${starter}: Bridge/Bloom, support, pause recovery, project reload, care, pair, revisit and mobile passed`);
 } catch (error) {
   await page.screenshot({ path: `/tmp/wonderwilds-campaign-${starter}-failure.png`, fullPage: true });
   console.error('Browser state:', (await page.locator('body').innerText()).slice(-6000));

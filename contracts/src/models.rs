@@ -90,6 +90,7 @@ pub enum MissionLearningPayload {
     Variant6(MissionLearningPayloadVariant6),
     Variant7(MissionLearningPayloadVariant7),
     Variant8(MissionLearningPayloadVariant8),
+    Variant9(MissionLearningPayloadVariant9),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -996,6 +997,31 @@ pub struct CampaignRelay {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommand {
+    pub schema_version: ClubCommandSchemaVersion,
+    pub command_id: String,
+    pub expected_revision: u64,
+    pub payload: ClubCommandPayload,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshot {
+    pub schema_version: ClubSnapshotSchemaVersion,
+    pub revision: u64,
+    pub adopted: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rules_version: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub club: Option<ClubSnapshotClub>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect: Option<ClubSnapshotEffect>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GeneratedNeighbourhoodSprite {
     #[serde(rename = "pip")]
     Pip,
@@ -1267,6 +1293,20 @@ pub struct MissionLearningPayloadVariant8 {
     pub r#type: MissionLearningPayloadVariant8Type,
     pub action_id: String,
     pub campaign_revision: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct MissionLearningPayloadVariant9 {
+    pub r#type: MissionLearningPayloadVariant9Type,
+    pub target_kind: MissionLearningPayloadVariant9TargetKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mission_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entity_id: Option<String>,
+    pub club_revision: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2442,6 +2482,61 @@ pub enum PairedCommandPayload {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandSchemaVersion {
+    #[serde(rename = "1.0")]
+    V10,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ClubCommandPayload {
+    Variant1(ClubCommandPayloadVariant1),
+    Variant2(ClubCommandPayloadVariant2),
+    Variant3(ClubCommandPayloadVariant3),
+    Variant4(ClubCommandPayloadVariant4),
+    Variant5(ClubCommandPayloadVariant5),
+    Variant6(ClubCommandPayloadVariant6),
+    Variant7(ClubCommandPayloadVariant7),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotSchemaVersion {
+    #[serde(rename = "1.0")]
+    V10,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClub {
+    pub scene: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<Option<ClubSnapshotClubPosition>>,
+    pub active_friend: String,
+    pub friends: Vec<ClubSnapshotClubFriendsItem>,
+    pub items: Vec<ClubSnapshotClubItemsItem>,
+    pub journal: Vec<ClubSnapshotClubJournalItem>,
+    pub quest: ClubSnapshotClubQuest,
+    pub patches: u64,
+    pub patch_total: u64,
+    pub harvested: std::collections::BTreeMap<String, Vec<String>>,
+    pub gifts: std::collections::BTreeMap<String, u64>,
+    pub training_sessions: u64,
+    pub finished: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tracked: Option<Option<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ClubSnapshotEffect {
+    Variant1(ClubSnapshotEffectVariant1),
+    Variant2(ClubSnapshotEffectVariant2),
+    Variant3(ClubSnapshotEffectVariant3),
+    Variant4(ClubSnapshotEffectVariant4),
+    Variant5(ClubSnapshotEffectVariant5),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum GeneratedNeighbourhoodStepsItemMechanic {
     #[serde(rename = "inspect")]
     Inspect,
@@ -2651,6 +2746,20 @@ pub enum MissionLearningPayloadVariant7Type {
 pub enum MissionLearningPayloadVariant8Type {
     #[serde(rename = "begin_campaign_step")]
     BeginCampaignStep,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MissionLearningPayloadVariant9Type {
+    #[serde(rename = "begin_club_step")]
+    BeginClubStep,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MissionLearningPayloadVariant9TargetKind {
+    #[serde(rename = "mission")]
+    Mission,
+    #[serde(rename = "practice")]
+    Practice,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -3373,6 +3482,214 @@ pub struct PairedCommandPayloadVariant8 {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant1 {
+    pub r#type: ClubCommandPayloadVariant1Type,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant2 {
+    pub r#type: ClubCommandPayloadVariant2Type,
+    pub to: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<ClubCommandPayloadVariant2Position>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant3 {
+    pub r#type: ClubCommandPayloadVariant3Type,
+    #[serde(rename = "entity_id")]
+    pub entity_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub position: Option<ClubCommandPayloadVariant3Position>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant4 {
+    pub r#type: ClubCommandPayloadVariant4Type,
+    #[serde(rename = "friend_id")]
+    pub friend_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant5 {
+    pub r#type: ClubCommandPayloadVariant5Type,
+    #[serde(rename = "item_id")]
+    pub item_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "friend_id")]
+    pub friend_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant6 {
+    pub r#type: ClubCommandPayloadVariant6Type,
+    #[serde(rename = "mission_id")]
+    pub mission_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant7 {
+    pub r#type: ClubCommandPayloadVariant7Type,
+    pub position: ClubCommandPayloadVariant7Position,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubPosition {
+    pub x: u64,
+    pub y: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubFriendsItem {
+    pub id: String,
+    pub name: String,
+    pub r#type: String,
+    pub description: String,
+    pub ability: String,
+    pub hint: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<String>,
+    pub joined: bool,
+    pub active: bool,
+    pub level: u64,
+    pub stage: String,
+    pub total_xp: u64,
+    pub xp: u64,
+    pub xp_needed: u64,
+    pub max_level: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubItemsItem {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub count: u64,
+    pub discovered: bool,
+    pub can_give: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubJournalItem {
+    pub id: String,
+    pub kind: ClubSnapshotClubJournalItemKind,
+    pub title: String,
+    pub area: String,
+    pub resident: String,
+    pub description: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_name: Option<String>,
+    pub status: ClubSnapshotClubJournalItemStatus,
+    pub objective: String,
+    pub current: u64,
+    pub total: u64,
+    pub steps: Vec<ClubSnapshotClubJournalItemStepsItem>,
+    pub target_ids: Vec<String>,
+    pub gathering: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubQuest {
+    pub id: String,
+    pub kind: ClubSnapshotClubQuestKind,
+    pub title: String,
+    pub area: String,
+    pub resident: String,
+    pub description: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_name: Option<String>,
+    pub status: ClubSnapshotClubQuestStatus,
+    pub objective: String,
+    pub current: u64,
+    pub total: u64,
+    pub steps: Vec<ClubSnapshotClubQuestStepsItem>,
+    pub target_ids: Vec<String>,
+    pub gathering: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant1 {
+    pub r#type: ClubSnapshotEffectVariant1Type,
+    pub speaker: String,
+    pub title: String,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portrait: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant2 {
+    pub r#type: ClubSnapshotEffectVariant2Type,
+    pub speaker: String,
+    pub title: String,
+    pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub portrait: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub item: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub joined: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gift: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quest: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finale: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub training: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub collected: Option<String>,
+    pub growth: ClubSnapshotEffectVariant2Growth,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant3 {
+    pub r#type: ClubSnapshotEffectVariant3Type,
+    pub area: String,
+    pub from: String,
+    pub title: String,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant4 {
+    pub r#type: ClubSnapshotEffectVariant4Type,
+    pub title: String,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant5 {
+    pub r#type: ClubSnapshotEffectVariant5Type,
+    pub target: ClubSnapshotEffectVariant5Target,
+    pub label: String,
+    pub introduction: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum StoryScenePresentationItemVariant1Type {
     #[serde(rename = "dialogue")]
     Dialogue,
@@ -3514,4 +3831,183 @@ pub enum PairedCommandPayloadVariant7Type {
 pub enum PairedCommandPayloadVariant8Type {
     #[serde(rename = "continue_solo")]
     ContinueSolo,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant1Type {
+    #[serde(rename = "adopt")]
+    Adopt,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant2Type {
+    #[serde(rename = "travel")]
+    Travel,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant2Position {
+    pub x: u64,
+    pub y: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant3Type {
+    #[serde(rename = "interact")]
+    Interact,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant3Position {
+    pub x: u64,
+    pub y: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant4Type {
+    #[serde(rename = "select_friend")]
+    SelectFriend,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant5Type {
+    #[serde(rename = "feed")]
+    Feed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant6Type {
+    #[serde(rename = "track")]
+    Track,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubCommandPayloadVariant7Type {
+    #[serde(rename = "set_position")]
+    SetPosition,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubCommandPayloadVariant7Position {
+    pub x: u64,
+    pub y: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotClubJournalItemKind {
+    #[serde(rename = "errand")]
+    Errand,
+    #[serde(rename = "finale")]
+    Finale,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotClubJournalItemStatus {
+    #[serde(rename = "locked")]
+    Locked,
+    #[serde(rename = "available")]
+    Available,
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "complete")]
+    Complete,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubJournalItemStepsItem {
+    pub text: String,
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotClubQuestKind {
+    #[serde(rename = "errand")]
+    Errand,
+    #[serde(rename = "finale")]
+    Finale,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotClubQuestStatus {
+    #[serde(rename = "locked")]
+    Locked,
+    #[serde(rename = "available")]
+    Available,
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "complete")]
+    Complete,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotClubQuestStepsItem {
+    pub text: String,
+    pub done: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotEffectVariant1Type {
+    #[serde(rename = "dialogue")]
+    Dialogue,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotEffectVariant2Type {
+    #[serde(rename = "reward")]
+    Reward,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant2Growth {
+    pub friend: String,
+    pub xp: u64,
+    pub level: u64,
+    pub level_up: bool,
+    pub stage_up: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotEffectVariant3Type {
+    #[serde(rename = "travel")]
+    Travel,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotEffectVariant4Type {
+    #[serde(rename = "notice")]
+    Notice,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotEffectVariant5Type {
+    #[serde(rename = "learning")]
+    Learning,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClubSnapshotEffectVariant5Target {
+    pub kind: ClubSnapshotEffectVariant5TargetKind,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "mission_id")]
+    pub mission_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "entity_id")]
+    pub entity_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ClubSnapshotEffectVariant5TargetKind {
+    #[serde(rename = "mission")]
+    Mission,
+    #[serde(rename = "practice")]
+    Practice,
 }

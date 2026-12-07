@@ -1,0 +1,34 @@
+{
+  "id": "berries",
+  "kind": "errand",
+  "order": 10,
+  "title": "A berry good start",
+  "area": "village",
+  "resident": "juniper",
+  "description": "Help Juniper make sunberry jam for the rescue club picnic.",
+  "item": "sunberry",
+  "nodes": [
+    "berry1",
+    "berry2",
+    "berry3"
+  ],
+  "steps": [
+    "Talk to Juniper",
+    "Gather 3 sunberries",
+    "Bring the sunberries to Juniper"
+  ],
+  "dialogue": {
+    "intro": "Hello, scout! Three sunberry bushes have ripened around the village. Bring me a berry from each and we’ll make jam for our picnic.",
+    "progress": "I’ve set the jam pot on the stove. You’ve gathered {current} of the {total} sunberries we need.",
+    "completeTitle": "Garden patch earned!",
+    "complete": "Three plump sunberries! That’s enough jam for the whole picnic. Take a garden patch and a spare berry for your friend.",
+    "after": "The jam smells lovely! Follow the village trail to see what’s happening in the meadow.",
+    "finishedObjective": "Rescue patch earned"
+  },
+  "reward": {
+    "xp": 14,
+    "patch": "berries",
+    "patchName": "Garden patch",
+    "gift": "sunberry"
+  }
+}
