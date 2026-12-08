@@ -5,6 +5,23 @@ Six subagents implemented distinct scopes; the integration owner reviewed and
 validated the combined changes. Existing source, guest saves and art are preserved.
 No release, deployment, curriculum approval or learning-efficacy claim is made.
 
+## Optional trail surveys
+
+After the Bridge trial, Hazel has three optional map-making missions: **A dry
+crossing** at Bridge Bank, **Room for the clearing** at Picnic Clearing, and **A
+quiet garden walk** at Flower Garden. Read two posts in each area, use their
+observations to rule out unsuitable paths, and check and publish the map for a
+small supply reward. Wrong routes can be revised without penalty. The Trail
+surveys journal records the clues and published maps without replacing the
+main-story objective.
+
+Rust validates the location, prerequisite missions, notes, route and one-time
+rewards. The surveys extend the existing campaign rules for both pinned 1.0.0
+and 1.1.0 saves without changing the static pack fingerprints, checkpoint
+shape, wire contract or review gates. They do not require model services or
+grant learning evidence. Technical tests do not constitute audience or educator
+approval.
+
 ## Open adventure and later chapter projects — 16 November 2026
 
 Every authored adjacent map route is available after choosing a companion. The

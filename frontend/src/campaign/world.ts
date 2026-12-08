@@ -17,6 +17,7 @@ import './campaign.css';
 import { chapterPlay, chapterStarts, discoveryTarget } from './exploration.ts';
 import { projectBoard } from './projects.ts';
 import { challengeStory, storySoFar } from './story.ts';
+import { publishedSurvey, surveyJournal } from './surveys.ts';
 import {
   beaconFlags,
   companionAffinities,
@@ -223,6 +224,12 @@ export class CampaignWorld {
       find_branch_1: { x: 290, y: 330, prop: 'plank' },
       find_branch_2: { x: 620, y: 510, prop: 'plank' },
       find_branch_3: { x: 780, y: 340, prop: 'plank' },
+      'survey:bridge:first': { x: 350, y: 270, shape: 'stones' },
+      'survey:bridge:second': { x: 520, y: 275, shape: 'lantern' },
+      'survey:picnic:first': { x: 340, y: 380, shape: 'stones' },
+      'survey:picnic:second': { x: 710, y: 405, shape: 'leaf' },
+      'survey:garden:first': { x: 335, y: 400, shape: 'stones' },
+      'survey:garden:second': { x: 740, y: 460, shape: 'leaf' },
       bridge_mounts: { x: 540, y: 325, shape: 'stones' },
       bridge_planks: { x: 330, y: 370, prop: 'plank' },
       bloom_beds: { x: 570, y: 330, shape: 'leaf' },
@@ -352,8 +359,18 @@ export class CampaignWorld {
           action.id.startsWith('explore_') ||
           action.kind === 'observe' ||
           action.kind === 'recruit' ||
-          action.puzzle),
+          (action.puzzle && !action.id.startsWith('survey:'))),
     );
+    if (this.campaign.legal_actions.some((action) => action.id.startsWith('survey:')))
+      markers.push({
+        id: 'survey-board',
+        region: this.state.region,
+        x: 480,
+        y: 490,
+        short: 'Trail survey board',
+        character: 'Trail survey board',
+        prop: 'arch',
+      });
     for (const [index, action] of worldActions.entries()) {
       const key = Object.keys(sites)
         .sort((a, b) => b.length - a.length)
@@ -654,6 +671,7 @@ export class CampaignWorld {
     }
     if (button.dataset.campaignTab) {
       window.speechSynthesis?.cancel();
+      if (button.dataset.campaignTab === 'surveys') this.exploring = false;
       this.panel = button.dataset.campaignTab;
       this.render();
       return;
@@ -763,10 +781,22 @@ export class CampaignWorld {
   private showAction(id: string, page = 0) {
     if (!this.learning.snapshot?.learnerAge) return this.render();
     window.speechSynthesis?.cancel();
+    if (id === 'survey-board') {
+      this.exploring = false;
+      this.panel = 'surveys';
+      this.render();
+      return;
+    }
     const action = this.campaign.legal_actions.find((a) => a.id === id);
     if (!action) {
       if (id.startsWith('npc:') || id.startsWith('object:')) return this.missions();
       if (id.startsWith('travel:')) void this.run({ type: 'travel', location_id: id.slice(7) });
+      return;
+    }
+    if (id.startsWith('survey:') && action.kind === 'observe') {
+      this.exploring = false;
+      this.panel = 'surveys';
+      void this.run({ type: 'action', action_id: id });
       return;
     }
     if (id.startsWith('find_branch_') || id.startsWith('explore_find_')) {
@@ -873,6 +903,8 @@ export class CampaignWorld {
       Boolean(this.campaign.state.starter),
       Boolean(this.campaign.state.encounter),
     );
+    if (!this.campaign.state.encounter && this.campaign.state.flags.includes('bridge_complete'))
+      tabs.push(['surveys', 'Trail surveys']);
     if (!this.campaign.state.starter) this.panel = 'missions';
     if (this.campaign.state.encounter && this.panel !== 'map') this.panel = 'missions';
     const titles: Record<string, string> = {
@@ -880,6 +912,7 @@ export class CampaignWorld {
       bag: 'Your supplies',
       care: 'Rest and care',
       journal: 'Your story so far',
+      surveys: 'Trail surveys',
       guide: 'Discover new friends',
       paired: 'Play together on this device',
       more: 'Friends & more',
@@ -943,6 +976,7 @@ export class CampaignWorld {
     if (this.panel === 'map')
       return `<p>Every place is open. Follow any path, meet someone new, or return to a project later. Completed discoveries stay saved; leaving a project keeps its placed pieces.</p><div class="campaign-map">${this.snapshot.locations.map((place) => `<article><h3>${escape(place.name)}</h3><p>${escape(chapterStarts[place.id]?.title ?? 'Explore for clues, supplies and friends.')}</p><p>${chapterStarts[place.id] && s.flags.includes(`${chapterStarts[place.id]!.chapter}_seal`) ? 'Project completed — you can revisit.' : 'Visit whenever you like. Your unfinished work stays saved.'}</p><div class="campaign-actions"><button class="campaign-primary" data-campaign-destination="${escape(place.id)}">${place.id === s.location ? 'Explore here' : 'Walk towards ' + escape(place.name)}</button></div></article>`).join('')}</div>`;
     if (s.encounter) return this.encounter();
+    if (this.panel === 'surveys') return this.surveyPanel();
     if (!s.starter) {
       const brief = missionBrief(s.flags, 'welcome');
       const meet = c.legal_actions.find((a) => a.id === 'welcome_meet');
@@ -1069,7 +1103,10 @@ export class CampaignWorld {
         : [];
     const others = c.legal_actions.filter(
       (action) =>
-        action.id !== 'bridge_gather' && action !== objective && !choices.includes(action),
+        action.id !== 'bridge_gather' &&
+        !action.id.startsWith('survey:') &&
+        action !== objective &&
+        !choices.includes(action),
     );
     return `${search ? `<section class="campaign-dialogue"><strong>Something to discover</strong><p>${escape(search.label)}. ${escape(search.reason)}</p>${search.location !== s.location ? `<div class="campaign-actions"><button data-campaign-destination="${escape(search.location)}" data-campaign-chapter="${escape(chapter ?? '')}">Walk towards ${escape(search.location.replaceAll('_', ' '))}</button></div>` : ''}</section>` : ''}${storySoFar(s.flags, chapter) ? `<section class="campaign-dialogue" aria-label="Story so far"><strong>The story so far</strong><p>${escape(storySoFar(s.flags, chapter)!)}</p></section>` : ''}<section class="campaign-objective" aria-label="Current mission"><span class="campaign-eyebrow">Our mission</span><h3>${escape(brief.title)}</h3><p>${escape(brief.story)}</p><p><strong>What we’re trying to do:</strong> ${escape(brief.goal)}</p><div class="campaign-actions"><button id="campaign-explore" class="campaign-primary">Explore this place</button></div><h3>Where to look next</h3>${choices.length ? `<p>${objective?.puzzle ? 'Try the controls below, then check your arrangement. You can change it and try again.' : 'Choose how you would like to finish this part of the adventure.'}</p><div class="campaign-actions">${choices.map((action) => `<button data-campaign-command="${escape(action.id)}">${escape(action.label)}</button>`).join('')}</div>` : objective ? `<p>${escape(objective.label)}${objective.learning ? ' — a short activity will help us finish this step. Help is always available.' : '.'}</p><div class="campaign-actions"><button data-campaign-command="${escape(objective.id)}">${escape(objective.label)}</button></div>` : trail ? `<p>Head towards ${escape(placeName(trail.target))}. Take the path to ${escape(placeName(trail.step))} next.</p><div class="campaign-actions">${this.button('Go to ' + placeName(trail.step), { type: 'travel', location_id: trail.step })}</div>` : '<p>Explore the open paths or your friends’ invitations below.</p>'}</section>${trail ? `<div class="campaign-actions">${this.button('Continue towards ' + placeName(trail.target) + ' via ' + placeName(trail.step), { type: 'travel', location_id: trail.step })}</div>` : ''}${waterStatus}${c.travel.length ? '<h3>Where to go</h3><p>These paths take you to another place. Your progress here stays saved.</p>' : ''}<div class="campaign-actions">${c.travel
       .filter((id) => id !== trail?.step)
@@ -1082,6 +1119,21 @@ export class CampaignWorld {
       .join(
         '',
       )}</div>${others.length ? `<details class="campaign-optional"><summary>Other things to try here (${others.length})</summary><p>Extra practice, discoveries and visits. You can come back to these.</p><div class="campaign-actions">${others.map((action) => `<button data-campaign-command="${escape(action.id)}">${escape(action.label)}</button>`).join('')}</div></details>` : ''}`;
+  }
+  private surveyPanel() {
+    const { state, legal_actions: actions } = this.campaign;
+    const surveys = surveyJournal(state.flags, actions);
+    const choice = (id: string, label: string, disabled = false) =>
+      this.button(label, { type: 'action', action_id: id }, disabled, true);
+    return `<p>Help Hazel make safer trail maps. Read two posts, rule out the unsuitable paths and check your route. These missions are optional.</p><p><strong>${surveys.filter((survey) => survey.complete).length} of ${surveys.length} maps published</strong></p><div class="campaign-surveys">${surveys
+      .map((survey) => {
+        const here = survey.visits.length || survey.routes.length || survey.report;
+        const notes = survey.notes.filter(
+          (note): note is NonNullable<typeof note> => note !== null,
+        );
+        return `<section class="campaign-objective" aria-labelledby="survey-${survey.id}"><span class="campaign-eyebrow">${survey.place} · ${survey.complete ? 'Published' : survey.available ? 'Available' : 'Not yet open'}</span><h3 id="survey-${survey.id}">${survey.title}</h3><p>${survey.goal}</p>${publishedSurvey(survey, escape) ?? (!survey.available ? `<p>${survey.waiting}</p>` : `${!here ? `<p>Visit ${survey.place} to continue.</p>` : ''}<p><strong>Posts read: ${notes.length} / 2</strong></p>${notes.length ? `<ul>${notes.map((note) => `<li>${note}</li>`).join('')}</ul>` : ''}${survey.visits.length ? `<div class="campaign-actions">${survey.visits.map((visit) => `<button data-campaign-command="${escape(visit.id)}">${escape(visit.label)}</button>`).join('')}</div>` : ''}${survey.routes.length ? `<h4>Which route should go on the map?</h4><div class="campaign-actions">${survey.routes.map((route) => `<button data-campaign-payload="${escape(JSON.stringify({ type: 'action', action_id: route.id }))}" aria-pressed="${route.puzzle?.value === survey.selected}">${escape(route.label)}</button>`).join('')}</div><div class="campaign-actions">${survey.check ? choice(survey.check.id, survey.check.label, !survey.selected) : ''}</div>` : ''}${survey.blocked ? '<p role="status">One of the posts warns about that route. Compare your notes and try another path.</p>' : ''}${survey.solved ? `<p role="status">${escape(survey.selected ?? 'Your route')} fits both clues.</p>` : ''}${survey.report ? `<div class="campaign-actions">${choice(survey.report.id, survey.report.label)}</div>` : ''}`)}</section>`;
+      })
+      .join('')}</div>`;
   }
   private encounter(): string {
     const s = this.campaign.state,

@@ -1,6 +1,7 @@
 // Actual authored campaign browser journey; run with campaign-run.mjs.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { campaignUrl } from './campaign-ui.mjs';
 
 const origin = process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
 const starter = process.env.WW_CAMPAIGN_STARTER ?? 'pip';
@@ -15,7 +16,7 @@ page.on('response', async response => {
   }
 });
 try {
-  await page.goto(origin);
+  await page.goto(campaignUrl(origin));
   await page.locator('#campaign-start').click();
   await page.locator('#game canvas').waitFor();
   const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
@@ -116,8 +117,8 @@ try {
       await page.locator('.ww-mission-activity').waitFor({ state: 'hidden', timeout: 30000 });
     } else {
       assert.equal((await saved).status(), 200);
-      await assertEventually(async () => Number(await page.locator('#game').getAttribute('data-campaign-revision')) > before, 'Action reconciled');
     }
+    await assertEventually(async () => Number(await page.locator('#game').getAttribute('data-campaign-revision')) > before, 'Action reconciled');
     await assertEventually(async () => (await snapshot()).revision > before, `action ${id}`);
     await ensureMission();
     await page.locator('#campaign-missions').waitFor();
@@ -170,12 +171,11 @@ try {
   await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
   await page.screenshot({ path: `/tmp/wonderwilds-campaign-${starter}-bridge-restored.png`, fullPage: true });
   const canvas = page.locator('#game canvas');
-  // The second server-legal route is an actual sign in Phaser at (900,490).
+  // Click the upper part of the Flower Garden sign, above the Bridge Island sign's hit area.
   const bounds = await canvas.boundingBox();
   assert.ok(bounds);
-  await canvas.click({ position: { x: bounds.width * 900 / 1120, y: bounds.height * 490 / 690 } });
+  await canvas.click({ position: { x: bounds.width * 900 / 1120, y: bounds.height * 410 / 690 } });
   await assertEventually(async () => Number(await page.locator('#game').getAttribute('data-campaign-player-x')) > 800, 'walk across repaired bridge');
-  await page.keyboard.press('Space');
   await assertEventually(async () => (await snapshot()).campaign.state.location === 'flower_garden', 'interact with garden trail sign');
   await ensureMission();
   assert.equal(await page.locator('#game').getAttribute('data-campaign-location'), 'flower_garden');
@@ -219,7 +219,7 @@ try {
   assert.equal(complete.team.length, 2);
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
   phone.on('pageerror', error => errors.push(error.message));
-  await phone.goto(origin);
+  await phone.goto(campaignUrl(origin));
   await phone.locator('#campaign-missions').waitFor();
   await phone.locator('#campaign-more').tap();
   await phone.locator('#campaign-journal').tap();

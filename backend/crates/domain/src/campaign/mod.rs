@@ -2,6 +2,7 @@
 mod chapters;
 mod exploration;
 mod projects;
+mod surveys;
 
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -392,11 +393,14 @@ pub fn snapshot(
     owned: &[CompanionProjection],
 ) -> Result<CampaignSnapshot, CampaignError> {
     check(def, s)?;
+    let extra_actions = exploration::finds(def);
+    let surveys = surveys::actions(s);
     Ok(CampaignSnapshot {
         state: s.clone(),
         legal_actions: chapters::actions(def)
             .iter()
-            .chain(exploration::finds(def).iter())
+            .chain(&extra_actions)
+            .chain(&surveys)
             .filter(|a| {
                 legal(s, a)
                     && a.discovery_for
@@ -568,10 +572,12 @@ pub fn apply(
                 });
             }
             let finds = exploration::finds(def);
+            let surveys = surveys::actions(&s);
             let chapter_actions = chapters::actions(def);
             let a = chapter_actions
                 .iter()
                 .chain(finds.iter())
+                .chain(&surveys)
                 .find(|a| &a.id == action_id)
                 .ok_or(CampaignError::IllegalAction)?;
             if !legal(&s, a)
@@ -1726,6 +1732,7 @@ mod tests {
                         continue;
                     }
                     let public = snapshot(&def, &state, &friends).unwrap();
+                    let survey_actions = surveys::actions(&state);
                     let next_action = public.legal_actions.iter().find(|a| {
                         !a.encounter
                             .as_ref()
@@ -1739,6 +1746,7 @@ mod tests {
                                         let goal = def
                                             .actions
                                             .iter()
+                                            .chain(&survey_actions)
                                             .filter_map(|a| a.puzzle.as_ref())
                                             .find(|other| {
                                                 other.id == p.id && other.operation == "check"

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { campaignUrl } from './campaign-ui.mjs';
 const definition=JSON.parse(await readFile(new URL('../../content/campaign/runtime.v1.json',import.meta.url)));
 const plans=JSON.parse(await readFile(new URL('../../content/campaign/chapter-play.v1.json',import.meta.url))).chapters;
 const origin=process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
@@ -31,7 +32,7 @@ try {
     assert.ok(path, target);
     for(const location_id of path){assert.ok(state.campaign.travel.includes(location_id),'Every adjacent path is open');state=await command({type:'travel',location_id});}
   };
-  const reload=async()=>{await page.goto(origin);await page.locator('#campaign-missions').waitFor();};
+  const reload=async()=>{await page.goto(campaignUrl(origin));await page.locator('#campaign-missions').waitFor();};
   const refresh=async()=>{await page.reload();await page.locator('#campaign-missions').waitFor();};
   const open=async id=>{
     const button=page.locator(`[data-campaign-command="${id}"]`);
