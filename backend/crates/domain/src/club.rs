@@ -1404,9 +1404,6 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
     if state.rules_version != RULES_VERSION {
         return Err(ClubError::VersionMismatch);
     }
-    if state.content_version == def.version {
-        return Ok(state.clone());
-    }
     if state.content_version.split('.').next() != def.version.split('.').next() {
         return Err(ClubError::VersionMismatch);
     }
@@ -1426,6 +1423,19 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
     }
     let mut upgraded = state.clone();
     upgraded.content_version = def.version.clone();
+    // Reopen any completed finale whose expanded prerequisites are not yet satisfied.
+    for mission in &def.missions {
+        if mission.kind == "finale"
+            && upgraded.completed.contains(&mission.id)
+            && !mission
+                .requires
+                .iter()
+                .all(|req| upgraded.completed.contains(req))
+        {
+            upgraded.completed.remove(&mission.id);
+            upgraded.started.remove(&mission.id);
+        }
+    }
     Ok(upgraded)
 }
 
@@ -1914,6 +1924,16 @@ mod tests {
         assert_eq!(upgraded.content_version, def.version);
         assert!(upgraded.completed.contains("berries"));
         assert!(snapshot(&def, &upgraded).is_ok());
+
+        // Returning Clover Crest holders without the new errands have the expanded finale reopened.
+        let mut prior_finale = started().1;
+        prior_finale.completed.insert("berries".into());
+        prior_finale.completed.insert("chimes".into());
+        prior_finale.completed.insert("lantern".into());
+        prior_finale.completed.insert("crest".into());
+        let reopened = upgrade_compatible(&def, &prior_finale).expect("prior finale upgrades");
+        assert!(!reopened.completed.contains("crest"));
+        assert!(reopened.completed.contains("berries"));
 
         let mut incompatible = state;
         incompatible.rules_version = "club-rules-999".into();
