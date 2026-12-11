@@ -84,6 +84,7 @@ export function viewFor(snapshot: ClubSnapshot): ClubView {
 export function targetForQuest(view: ClubView): string[] | null {
   const { quest, area } = view;
   if (!quest.id || quest.status === 'complete' || quest.status === 'locked') return null;
+  if (quest.gathering && quest.targetIds.length === 0) return null;
   if (quest.area === area.id) return quest.targetIds;
   const sign = firstTrail(area.id, quest.area);
   return sign ? [sign] : null;
