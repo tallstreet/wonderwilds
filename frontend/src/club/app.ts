@@ -371,7 +371,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (completed) {
       const authored = MISSIONS[completed.id];
       const friendName = activeAfter?.name ?? 'Your friend';
-      let text = authored?.dialogue?.complete ?? completed.description;
+      let text = (authored?.dialogue?.complete ?? completed.description).replaceAll(
+        '{friend}',
+        friendName,
+      );
       if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
       return {
         type: 'reward',
