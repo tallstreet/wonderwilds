@@ -1,4 +1,4 @@
-import { connectStoryWorld, type StoryWorld } from './story/world.ts';
+import { createStoryWorld, type StoryWorld } from './story/world.ts';
 import type Phaser from 'phaser';
 import { CampaignWorld, portrait } from './campaign/world.ts';
 import { MissionLearningClient } from './mission-learning/client.ts';
@@ -7,6 +7,7 @@ import { allowedProfile } from './paired/panel.ts';
 import type { HouseholdProfile } from '../../contracts/generated/contracts.ts';
 import { CampaignClient } from './campaign/client.ts';
 import { adventureUrl, earlierAdventureRequested } from './campaign/presentation.ts';
+import { isRecord } from './types.ts';
 import './style.css';
 import './redesign.css';
 import './fullscreen.css';
@@ -107,6 +108,26 @@ document.addEventListener('click', (event) => {
   if (button.id === 'fullscreen') return void toggleFullscreen();
   story?.handle(button);
 });
+async function fetchDemoBootstrap() {
+  const response = await fetch('/__demo/bootstrap', {
+    redirect: 'error',
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error('Session unavailable');
+  const bootstrap: unknown = await response.json();
+  if (
+    !isRecord(bootstrap) ||
+    typeof bootstrap.profileId !== 'string' ||
+    typeof bootstrap.csrf !== 'string'
+  )
+    throw new Error('Invalid session');
+  return {
+    profileId: bootstrap.profileId,
+    csrf: bootstrap.csrf,
+    voiceInput: bootstrap.voiceInput === true,
+    characterGeneration: bootstrap.characterGeneration === true,
+  };
+}
 async function boot() {
   let startupStage = 'session';
   const tools = document.querySelectorAll<HTMLButtonElement>('.game-hud button, .game-dock button');
@@ -116,21 +137,7 @@ async function boot() {
   try {
     $('#story-source-status').textContent = 'Checking story source…';
     const hooks = { open: openDialog, close: closeDialog, toast };
-    const response = await fetch('/__demo/bootstrap', {
-      redirect: 'error',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error('Session unavailable');
-    const bootstrap: unknown = await response.json();
-    if (
-      !bootstrap ||
-      typeof bootstrap !== 'object' ||
-      !('profileId' in bootstrap) ||
-      !('csrf' in bootstrap) ||
-      typeof bootstrap.profileId !== 'string' ||
-      typeof bootstrap.csrf !== 'string'
-    )
-      throw new Error('Invalid session');
+    const bootstrap = await fetchDemoBootstrap();
     let profiles: HouseholdProfile[] = [];
     const requestedPlayer = new URL(location.href).searchParams.get('player');
     if (!earlierAdventureRequested(location.href) || requestedPlayer) {
@@ -149,7 +156,7 @@ async function boot() {
     const selectedProfile = allowedProfile(requestedPlayer, bootstrap.profileId, profiles);
     if (earlierAdventureRequested(location.href)) {
       startupStage = 'earlier adventure';
-      story = await connectStoryWorld(hooks, selectedProfile);
+      story = createStoryWorld(hooks, { ...bootstrap, profileId: selectedProfile });
       const button = document.createElement('button');
       button.id = 'campaign-return';
       button.className = 'hud-button';
@@ -190,7 +197,7 @@ async function boot() {
           startupStage = 'campaign adoption';
           await campaign.adopt();
           story = campaign;
-        } else story = await connectStoryWorld(hooks, selectedProfile);
+        } else story = createStoryWorld(hooks, { ...bootstrap, profileId: selectedProfile });
       }
     }
     if (story instanceof CampaignWorld) {
@@ -226,21 +233,7 @@ async function boot() {
 }
 async function bootClub() {
   try {
-    const response = await fetch('/__demo/bootstrap', {
-      redirect: 'error',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error('Session unavailable');
-    const bootstrap: unknown = await response.json();
-    if (
-      !bootstrap ||
-      typeof bootstrap !== 'object' ||
-      !('profileId' in bootstrap) ||
-      !('csrf' in bootstrap) ||
-      typeof bootstrap.profileId !== 'string' ||
-      typeof bootstrap.csrf !== 'string'
-    )
-      throw new Error('Invalid session');
+    const bootstrap = await fetchDemoBootstrap();
     const { startClubApp } = await import('./club/app.ts');
     startClubApp({ root: $('#app'), profileId: bootstrap.profileId, csrf: bootstrap.csrf });
   } catch (error) {
