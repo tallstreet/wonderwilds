@@ -1,0 +1,187 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "glade",
+  "name": "Whispering Glade",
+  "region": "Clover Valley",
+  "theme": "glade",
+  "seed": 109,
+  "guide": {
+    "landmark": "The starlight brook",
+    "text": "Cross the wooden footbridge to meet Rowan by the glade camp. Glowblossoms shimmer near the brook. Take the eastern trail back to Sunbeam Orchard.",
+    "weather": "Starlit breeze",
+    "weatherIcon": "moon"
+  },
+  "spawn": [355, 130],
+  "arrivals": {
+    "orchard": [376, 130]
+  },
+  "water": {
+    "kind": "river",
+    "rows": [
+      [0, 204, 19],
+      [26, 200, 18],
+      [52, 196, 20],
+      [78, 192, 20],
+      [104, 190, 18],
+      [130, 192, 17],
+      [156, 196, 19],
+      [182, 202, 21],
+      [208, 210, 22],
+      [240, 218, 24]
+    ]
+  },
+  "bridges": [
+    [164, 118, 56, 20]
+  ],
+  "roads": [
+    {"width": 22, "points": [[426, 130], [380, 130], [336, 128], [292, 129], [248, 128], [218, 128], [164, 128], [126, 126], [92, 128], [66, 132]]},
+    {"width": 16, "points": [[118, 126], [116, 108], [114, 90]]},
+    {"width": 14, "points": [[292, 128], [292, 112], [292, 96]]},
+    {"width": 14, "points": [[268, 130], [268, 152], [266, 176]]},
+    {"width": 14, "points": [[94, 130], [88, 152], [84, 174]]},
+    {"width": 14, "points": [[126, 128], [126, 160], [126, 194]]}
+  ],
+  "props": [
+    {"kind": "tree", "x": -4, "y": 24, "variant": 1},
+    {"kind": "tree", "x": 24, "y": 20, "variant": 4},
+    {"kind": "tree", "x": 52, "y": 18, "variant": 1},
+    {"kind": "tree", "x": 82, "y": 16, "variant": 2},
+    {"kind": "tree", "x": 112, "y": 16, "variant": 1},
+    {"kind": "tree", "x": 144, "y": 18, "variant": 4},
+    {"kind": "tree", "x": 246, "y": 16, "variant": 1},
+    {"kind": "tree", "x": 276, "y": 16, "variant": 2},
+    {"kind": "tree", "x": 308, "y": 18, "variant": 1},
+    {"kind": "tree", "x": 340, "y": 18, "variant": 4},
+    {"kind": "tree", "x": 374, "y": 20, "variant": 1},
+    {"kind": "tree", "x": 408, "y": 24, "variant": 2},
+    {"kind": "tree", "x": 4, "y": 54, "variant": 1},
+    {"kind": "tree", "x": 32, "y": 50, "variant": 2},
+    {"kind": "tree", "x": 62, "y": 44, "variant": 1},
+    {"kind": "tree", "x": 152, "y": 46, "variant": 1},
+    {"kind": "tree", "x": 252, "y": 46, "variant": 2},
+    {"kind": "tree", "x": 338, "y": 48, "variant": 1},
+    {"kind": "tree", "x": 372, "y": 50, "variant": 3},
+    {"kind": "tree", "x": 406, "y": 56, "variant": 1},
+    {"kind": "tree", "x": -2, "y": 90, "variant": 4},
+    {"kind": "tree", "x": 24, "y": 86, "variant": 1},
+    {"kind": "tree", "x": 392, "y": 86, "variant": 1},
+    {"kind": "tree", "x": 416, "y": 94, "variant": 2},
+    {"kind": "tree", "x": -4, "y": 134, "variant": 1},
+    {"kind": "tree", "x": 18, "y": 136, "variant": 2},
+    {"kind": "tree", "x": -4, "y": 182, "variant": 1},
+    {"kind": "tree", "x": 20, "y": 196, "variant": 4},
+    {"kind": "tree", "x": 44, "y": 218, "variant": 1},
+    {"kind": "tree", "x": 74, "y": 238, "variant": 2},
+    {"kind": "tree", "x": 106, "y": 246, "variant": 1},
+    {"kind": "tree", "x": 144, "y": 244, "variant": 3},
+    {"kind": "tree", "x": 266, "y": 244, "variant": 1},
+    {"kind": "tree", "x": 298, "y": 242, "variant": 2},
+    {"kind": "tree", "x": 332, "y": 236, "variant": 1},
+    {"kind": "tree", "x": 364, "y": 224, "variant": 4},
+    {"kind": "tree", "x": 394, "y": 206, "variant": 1},
+    {"kind": "tree", "x": 416, "y": 184, "variant": 2},
+    {"kind": "tent", "x": 112, "y": 86},
+    {"kind": "shed", "x": 344, "y": 90},
+    {"kind": "crates", "x": 138, "y": 90},
+    {"kind": "lantern", "x": 92, "y": 94},
+    {"kind": "lantern", "x": 158, "y": 112},
+    {"kind": "lantern", "x": 226, "y": 112},
+    {"kind": "fence", "x": 54, "y": 98},
+    {"kind": "endpost", "x": 66, "y": 98},
+    {"kind": "bush", "x": 52, "y": 112, "variant": 1},
+    {"kind": "bush", "x": 154, "y": 86},
+    {"kind": "bush", "x": 254, "y": 88, "variant": 1},
+    {"kind": "bush", "x": 318, "y": 168},
+    {"kind": "bush", "x": 54, "y": 176, "variant": 1},
+    {"kind": "reeds", "x": 168, "y": 78},
+    {"kind": "reeds", "x": 218, "y": 74},
+    {"kind": "reeds", "x": 170, "y": 164},
+    {"kind": "reeds", "x": 224, "y": 166},
+    {"kind": "reeds", "x": 182, "y": 212},
+    {"kind": "stone", "x": 154, "y": 152},
+    {"kind": "stone", "x": 244, "y": 154, "variant": 1},
+    {"kind": "stone", "x": 324, "y": 100},
+    {"kind": "bench", "x": 296, "y": 166},
+    {"kind": "stump", "x": 96, "y": 204},
+    {"kind": "log", "x": 292, "y": 206},
+    {"kind": "flag", "x": 146, "y": 204, "variant": 2},
+    {"kind": "gateNorth", "x": 192, "y": 119},
+    {"kind": "gateSouth", "x": 192, "y": 138}
+  ],
+  "entities": [
+    {
+      "id": "luma",
+      "kind": "person",
+      "x": 118,
+      "y": 116,
+      "label": "Meet Luma",
+      "name": "Luma",
+      "role": "Glade friend",
+      "sprite": "luma",
+      "dialogue": "Every glowblossom shines a little brighter when our rescue club explores together."
+    },
+    {
+      "id": "rowan",
+      "kind": "person",
+      "x": 268,
+      "y": 114,
+      "label": "Talk to Rowan",
+      "name": "Rowan",
+      "role": "Glade ranger",
+      "sprite": "finn",
+      "dialogue": "Cross the footbridge to meet Luma by the camp! Three glowblossoms from the brook will light up Cloverbrook Village for the Starlight Picnic.",
+      "afterMission": {
+        "id": "glade-lights",
+        "text": "The starlight garlands are twinkling! Head back east to Cloverbrook Village — Juniper and the whole valley are waiting for the picnic."
+      }
+    },
+    {
+      "id": "glade1",
+      "kind": "flower",
+      "x": 292,
+      "y": 96,
+      "label": "Pick a Glowblossom",
+      "item": "glowblossom"
+    },
+    {
+      "id": "glade2",
+      "kind": "flower",
+      "x": 266,
+      "y": 176,
+      "label": "Pick a Glowblossom",
+      "item": "glowblossom"
+    },
+    {
+      "id": "glade3",
+      "kind": "flower",
+      "x": 84,
+      "y": 174,
+      "label": "Pick a Glowblossom",
+      "item": "glowblossom"
+    },
+    {
+      "id": "sign-glade",
+      "kind": "sign",
+      "x": 248,
+      "y": 116,
+      "label": "Read glade sign",
+      "name": "Glade sign",
+      "dialogue": "Cross the footbridge to Rowan’s camp. Glowblossoms shimmer beside the brook."
+    },
+    {
+      "id": "trail-orchard-return",
+      "kind": "east",
+      "x": 392,
+      "y": 123,
+      "label": "Visit Sunbeam Orchard",
+      "to": "orchard"
+    },
+    {
+      "id": "practice-glade",
+      "kind": "practice",
+      "x": 126,
+      "y": 194,
+      "label": "Train together"
+    }
+  ]
+}

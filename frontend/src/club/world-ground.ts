@@ -54,6 +54,28 @@ const terrain: Record<string, Terrain> = {
     hem: '#e6b78e',
     stone: '#e6ba98',
   },
+  orchard: {
+    turf: ['#8ed06b', '#bfe268', '#b0d95f'],
+    shade: '#78b865',
+    light: '#dff07c',
+    blade: '#73ab58',
+    tip: '#d8ef84',
+    clay: ['#ffe09a', '#f9cb7d', '#efb86c'],
+    seam: '#b9ba6c',
+    hem: '#dfa96b',
+    stone: '#e2b074',
+  },
+  glade: {
+    turf: ['#5fb888', '#7ecb8a', '#6fc285'],
+    shade: '#4c9c78',
+    light: '#a4e39e',
+    blade: '#4e9670',
+    tip: '#9fe2a8',
+    clay: ['#f0dcb0', '#e4ca9a', '#d7ba88'],
+    seam: '#8fa97e',
+    hem: '#c6a77c',
+    stone: '#c9ad84',
+  },
 };
 
 const flowerBeds: Record<string, [number, number, number, number][]> = {
@@ -107,6 +129,28 @@ const flowerBeds: Record<string, [number, number, number, number][]> = {
     [132, 210, 0, 5],
     [119, 57, 1, 5],
     [124, 72, 3, 4],
+  ],
+  orchard: [
+    [48, 114, 3, 7],
+    [132, 82, 0, 6],
+    [186, 154, 3, 8],
+    [84, 178, 1, 7],
+    [164, 198, 0, 6],
+    [276, 152, 3, 7],
+    [354, 152, 1, 6],
+    [340, 194, 0, 7],
+    [256, 206, 3, 6],
+  ],
+  glade: [
+    [66, 110, 2, 7],
+    [146, 100, 1, 6],
+    [144, 168, 2, 8],
+    [76, 192, 1, 6],
+    [252, 102, 2, 7],
+    [312, 112, 1, 6],
+    [298, 154, 2, 8],
+    [348, 178, 1, 6],
+    [244, 196, 2, 7],
   ],
 };
 

@@ -716,13 +716,17 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       }
     }
     if (!path.length && waypoint!.visible) waypoint!.setVisible(false);
-    if (wasMoving && !moved) reportPosition();
-    wasMoving = moved;
+    let interacted = false;
     if (!keyActive && !path.length && target) {
       const e = target;
       target = null;
-      if (Math.hypot(foot.x - e.x, foot.y - e.y) <= reach(e)) sendInteract(e);
+      if (Math.hypot(foot.x - e.x, foot.y - e.y) <= reach(e)) {
+        interacted = true;
+        sendInteract(e);
+      }
     }
+    if (wasMoving && !moved && !interacted) reportPosition();
+    wasMoving = moved;
   }
   function keyDown(event: KeyboardEvent) {
     if (

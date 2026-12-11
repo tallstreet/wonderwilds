@@ -63,7 +63,13 @@ export function icon(name: string, classes = '') {
   return `<svg class="icon ${classes}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${glyphs[name] ?? paw}</svg>`;
 }
 
-export const typeIcons: Record<string, string> = { Grove: 'leaf', Dream: 'star', Tide: 'drop' };
+export const typeIcons: Record<string, string> = {
+  Grove: 'leaf',
+  Dream: 'star',
+  Tide: 'drop',
+  Sun: 'sun',
+  Star: 'moon',
+};
 
 export function artImage(file: string, classes = '', alt = '', format = 'png') {
   return `<img class="game-art ${classes}" src="${ART_BASE}${file}.${format}" alt="${htmlText(alt)}" draggable="false">`;
@@ -116,6 +122,24 @@ const patchColors: Record<string, PatchPalette> = {
     mark: '#70b9d1',
     accent: '#ffd575',
   },
+  'orchard-harvest': {
+    edge: '#8a5524',
+    ribbon: '#f29e4c',
+    stitch: '#fff0c4',
+    ring: '#ffbe55',
+    face: '#fff6d6',
+    mark: '#f2a93b',
+    accent: '#63a96b',
+  },
+  'glade-lights': {
+    edge: '#364d85',
+    ribbon: '#5d84d4',
+    stitch: '#dceeff',
+    ring: '#7baef2',
+    face: '#e8f5ff',
+    mark: '#66a9e8',
+    accent: '#ff8cb3',
+  },
   crest: {
     edge: '#886037',
     ribbon: '#f59865',
@@ -158,6 +182,21 @@ function patchEmblem(id: string, colors: PatchPalette) {
     <path d="M21.8 23.5h12.4l-1.4 10.2h-9.5Z" fill="${accent}"/>
     <path d="M23.9 20.6h8.2l3.8 3c.7.6.3 1.6-.5 1.6H20.6c-.8 0-1.2-1-.5-1.6Zm-.6 12.6h9.4l1.6 2.3c.5.7 0 1.3-.8 1.3h-11c-.8 0-1.3-.6-.8-1.3Z" fill="${mark}"/>
     <path d="m28 26.6.7 1.1 1.4.4-1 .9-.1 1.4-1-.7-1.1.7.1-1.4-.9-.9 1.3-.4Z" fill="${edge}" stroke-width=".6"/>
+  </g>`;
+  if (id === 'orchard-harvest')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <circle cx="28" cy="27.5" r="9.2" fill="${mark}"/>
+    <path d="M27.6 18.2c-2.6-2.8-5.4-3-7.5-1.9 1.6 2.1 4.1 3 7.5 1.9Zm.8 0c2.6-2.8 5.4-3 7.5-1.9-1.6 2.1-4.1 3-7.5 1.9Z" fill="${accent}"/>
+    <path d="M24.2 24.5a4.8 4.8 0 0 1 3.6-2.2" fill="none" stroke="${face}" stroke-width="1.7"/>
+  </g>`;
+  if (id === 'glade-lights')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <circle cx="28" cy="18.5" r="4.5" fill="${mark}"/>
+    <circle cx="34.5" cy="23.5" r="4.5" fill="${mark}"/>
+    <circle cx="32" cy="31" r="4.5" fill="${mark}"/>
+    <circle cx="24" cy="31" r="4.5" fill="${mark}"/>
+    <circle cx="21.5" cy="23.5" r="4.5" fill="${mark}"/>
+    <circle cx="28" cy="25.5" r="4.2" fill="${accent}"/>
   </g>`;
   return `<g color="${mark}" transform="translate(14.7 13.8) scale(1.1)">${paw}</g>`;
 }

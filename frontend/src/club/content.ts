@@ -2,10 +2,14 @@ import club from '../../../content/club/club.v1.json';
 import village from '../../../content/club/scenes/village.json';
 import meadow from '../../../content/club/scenes/meadow.json';
 import cove from '../../../content/club/scenes/cove.json';
+import orchard from '../../../content/club/scenes/orchard.json';
+import glade from '../../../content/club/scenes/glade.json';
 import berries from '../../../content/club/missions/berries.json';
 import chimes from '../../../content/club/missions/chimes.json';
 import crest from '../../../content/club/missions/crest.json';
 import lantern from '../../../content/club/missions/lantern.json';
+import orchardHarvest from '../../../content/club/missions/orchard.json';
+import gladeLights from '../../../content/club/missions/glade.json';
 
 export const ART_BASE = (import.meta.env?.BASE_URL ?? '/') + 'assets/club/';
 
@@ -73,6 +77,7 @@ export interface ClubMission {
   area: string;
   resident: string;
   item?: string;
+  dialogue?: { completeTitle: string; complete: string };
   reward: { item?: string; patch?: string; patchName?: string; gift?: string; recruit?: string };
 }
 
@@ -91,11 +96,14 @@ export const CLUB = club as unknown as {
 };
 
 export const SCENES: Record<string, ClubScene> = Object.fromEntries(
-  ([village, meadow, cove] as unknown as ClubScene[]).map((scene) => [scene.id, scene]),
+  ([glade, orchard, village, meadow, cove] as unknown as ClubScene[]).map((scene) => [
+    scene.id,
+    scene,
+  ]),
 );
 
 export const MISSIONS: Record<string, ClubMission> = Object.fromEntries(
-  ([berries, chimes, crest, lantern] as unknown as ClubMission[])
+  ([berries, chimes, lantern, orchardHarvest, gladeLights, crest] as unknown as ClubMission[])
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
     .map((mission) => [mission.id, mission]),
 );

@@ -64,6 +64,28 @@
       "description": "A little harbor guide with a brave heart and a talent for reading the waves.",
       "ability": "Tide signal",
       "hint": "Light the harbor lantern with Skipper at Starfall Cove."
+    },
+    "maple": {
+      "id": "maple",
+      "art": "maple",
+      "name": "Maple",
+      "type": "Sun",
+      "home": "orchard",
+      "color": "#d48a28",
+      "description": "A cheerful golden sprinter who spots the ripest honeyplums from across the orchard.",
+      "ability": "Sunbeam pounce",
+      "hint": "Gather honeyplums with Maple in Sunbeam Orchard."
+    },
+    "luma": {
+      "id": "luma",
+      "art": "luma",
+      "name": "Luma",
+      "type": "Star",
+      "home": "glade",
+      "color": "#4d6fb5",
+      "description": "A calm twilight explorer whose whiskers shimmer whenever starlight blossoms open.",
+      "ability": "Starlight glow",
+      "hint": "Weave glowblossom garlands with Luma in Whispering Glade."
     }
   },
   "items": {
@@ -93,6 +115,24 @@
       "area": "cove",
       "description": "A pearly shell that catches the harbor lantern’s light.",
       "giftText": "{friend} polishes the star shell with a soft paw and earns {xp} friendship XP."
+    },
+    "honeyplum": {
+      "id": "honeyplum",
+      "name": "Honeyplum",
+      "art": "honeyplum",
+      "icon": "berry",
+      "area": "orchard",
+      "description": "A golden sun-warmed plum for the Starlight Picnic tarts.",
+      "giftText": "{friend} savors the sweet honeyplum and earns {xp} friendship XP."
+    },
+    "glowblossom": {
+      "id": "glowblossom",
+      "name": "Glowblossom",
+      "art": "glowblossom",
+      "icon": "flower",
+      "area": "glade",
+      "description": "A star-bright blossom that lights the twilight picnic tables.",
+      "giftText": "{friend} weaves the glowblossom into a little crown and earns {xp} friendship XP."
     },
     "badge": {
       "id": "badge",
@@ -190,6 +230,93 @@
         }
       ]
     },
+    "glade": {
+      "id": "glade",
+      "name": "Whispering Glade",
+      "region": "Clover Valley",
+      "spawn": [
+        355,
+        130
+      ],
+      "arrivals": {
+        "orchard": [
+          376,
+          130
+        ]
+      },
+      "entities": [
+        {
+          "id": "luma",
+          "kind": "person",
+          "x": 118,
+          "y": 116,
+          "label": "Meet Luma",
+          "name": "Luma",
+          "role": "Glade friend",
+          "sprite": "luma",
+          "dialogue": "Every glowblossom shines a little brighter when our rescue club explores together."
+        },
+        {
+          "id": "rowan",
+          "kind": "person",
+          "x": 268,
+          "y": 114,
+          "label": "Talk to Rowan",
+          "name": "Rowan",
+          "role": "Glade ranger",
+          "sprite": "finn",
+          "dialogue": "Cross the footbridge to meet Luma by the camp! Three glowblossoms from the brook will light up Cloverbrook Village for the Starlight Picnic."
+        },
+        {
+          "id": "glade1",
+          "kind": "flower",
+          "x": 292,
+          "y": 96,
+          "label": "Pick a Glowblossom",
+          "item": "glowblossom"
+        },
+        {
+          "id": "glade2",
+          "kind": "flower",
+          "x": 266,
+          "y": 176,
+          "label": "Pick a Glowblossom",
+          "item": "glowblossom"
+        },
+        {
+          "id": "glade3",
+          "kind": "flower",
+          "x": 84,
+          "y": 174,
+          "label": "Pick a Glowblossom",
+          "item": "glowblossom"
+        },
+        {
+          "id": "sign-glade",
+          "kind": "sign",
+          "x": 248,
+          "y": 116,
+          "label": "Read glade sign",
+          "name": "Glade sign",
+          "dialogue": "Cross the footbridge to Rowan’s camp. Glowblossoms shimmer beside the brook."
+        },
+        {
+          "id": "trail-orchard-return",
+          "kind": "east",
+          "x": 392,
+          "y": 123,
+          "label": "Visit Sunbeam Orchard",
+          "to": "orchard"
+        },
+        {
+          "id": "practice-glade",
+          "kind": "practice",
+          "x": 126,
+          "y": 194,
+          "label": "Train together"
+        }
+      ]
+    },
     "meadow": {
       "id": "meadow",
       "name": "Honeybell Meadow",
@@ -280,6 +407,105 @@
         }
       ]
     },
+    "orchard": {
+      "id": "orchard",
+      "name": "Sunbeam Orchard",
+      "region": "Clover Valley",
+      "spawn": [
+        355,
+        134
+      ],
+      "arrivals": {
+        "village": [
+          376,
+          134
+        ],
+        "glade": [
+          38,
+          134
+        ]
+      },
+      "entities": [
+        {
+          "id": "maple",
+          "kind": "person",
+          "x": 158,
+          "y": 112,
+          "label": "Meet Maple",
+          "name": "Maple",
+          "role": "Orchard friend",
+          "sprite": "maple",
+          "dialogue": "Ready for another sprint! My sunbeam pounce can spot ripe honeyplums anywhere."
+        },
+        {
+          "id": "bramble",
+          "kind": "person",
+          "x": 238,
+          "y": 110,
+          "label": "Talk to Bramble",
+          "name": "Bramble",
+          "role": "Orchard baker",
+          "sprite": "willow",
+          "dialogue": "Maple has been bouncing around the orchard all morning! Help gather three golden honeyplums for our Starlight Picnic tarts."
+        },
+        {
+          "id": "plum1",
+          "kind": "berry",
+          "x": 118,
+          "y": 174,
+          "label": "Pick a Honeyplum",
+          "item": "honeyplum"
+        },
+        {
+          "id": "plum2",
+          "kind": "berry",
+          "x": 230,
+          "y": 178,
+          "label": "Pick a Honeyplum",
+          "item": "honeyplum"
+        },
+        {
+          "id": "plum3",
+          "kind": "berry",
+          "x": 326,
+          "y": 168,
+          "label": "Pick a Honeyplum",
+          "item": "honeyplum"
+        },
+        {
+          "id": "sign-orchard",
+          "kind": "sign",
+          "x": 172,
+          "y": 118,
+          "label": "Read orchard sign",
+          "name": "Orchard sign",
+          "dialogue": "West to Whispering Glade and the starlight brook. East to Cloverbrook Village."
+        },
+        {
+          "id": "trail-glade",
+          "kind": "west",
+          "x": 21,
+          "y": 127,
+          "label": "Visit Whispering Glade",
+          "to": "glade"
+        },
+        {
+          "id": "trail-village-from-orchard",
+          "kind": "east",
+          "x": 392,
+          "y": 127,
+          "label": "Visit Cloverbrook Village",
+          "to": "village"
+        },
+        {
+          "id": "practice-orchard",
+          "kind": "practice",
+          "x": 282,
+          "y": 196,
+          "label": "Train together"
+        }
+      ]
+    },
     "village": {
       "id": "village",
       "name": "Cloverbrook Village",
@@ -292,6 +518,10 @@
         "meadow": [
           379,
           115
+        ],
+        "orchard": [
+          38,
+          135
         ]
       },
       "entities": [
@@ -337,7 +567,15 @@
           "y": 118,
           "label": "Read village sign",
           "name": "Village sign",
-          "dialogue": "Honeybell Meadow lies along the village trail. The practice post welcomes rescue scouts and their friends."
+          "dialogue": "East across the bridge to Honeybell Meadow and Starfall Cove. West along the lane to Sunbeam Orchard and Whispering Glade."
+        },
+        {
+          "id": "trail-orchard",
+          "kind": "west",
+          "x": 21,
+          "y": 127,
+          "label": "Visit Sunbeam Orchard",
+          "to": "orchard"
         },
         {
           "id": "trail-meadow",
@@ -378,11 +616,11 @@
         "Bring the sunberries to Juniper"
       ],
       "dialogue": {
-        "intro": "Hello, scout! Three sunberry bushes have ripened around the village. Bring me a berry from each and we’ll make jam for our picnic.",
+        "intro": "Welcome to Clover Valley’s Starlight Picnic prep, scout! Three sunberry bushes have ripened around the village. Bring me a berry from each for our picnic jam.",
         "progress": "I’ve set the jam pot on the stove. You’ve gathered {current} of the {total} sunberries we need.",
         "completeTitle": "Garden patch earned!",
-        "complete": "Three plump sunberries! That’s enough jam for the whole picnic. Take a garden patch and a spare berry for your friend.",
-        "after": "The jam smells lovely! Follow the village trail to see what’s happening in the meadow.",
+        "complete": "Three plump sunberries! That’s enough jam for the whole Starlight Picnic. Take a garden patch and a spare berry for your friend.",
+        "after": "The jam smells lovely! Cross the eastern bridge to meet Mochi in Honeybell Meadow, or head west to Sunbeam Orchard.",
         "finishedObjective": "Rescue patch earned"
       },
       "reward": {
@@ -451,7 +689,7 @@
         "progress": "You’ve gathered {current} of the {total} star shells. Bring them back when the satchel sparkles!",
         "completeTitle": "Skipper joined your club!",
         "complete": "A little boat answers the lantern. Skipper gives you a harbor patch and bounds aboard your rescue club!",
-        "after": "There’s our lantern! I could find my way home by that glow with my eyes half closed.",
+        "after": "There’s our lantern! The picnic boats are safe. Next, head back west through Cloverbrook Village to visit Maple in Sunbeam Orchard!",
         "finishedObjective": "Rescue patch earned"
       },
       "reward": {
@@ -463,34 +701,114 @@
       }
     },
     {
+      "id": "orchard-harvest",
+      "kind": "errand",
+      "order": 40,
+      "title": "Orchard harvest",
+      "area": "orchard",
+      "resident": "maple",
+      "description": "Gather golden honeyplums with Maple for Bramble’s Starlight Picnic tarts.",
+      "item": "honeyplum",
+      "nodes": [
+        "plum1",
+        "plum2",
+        "plum3"
+      ],
+      "requires": [
+        "berries"
+      ],
+      "steps": [
+        "Meet Maple in Sunbeam Orchard",
+        "Gather 3 honeyplums",
+        "Bake the tarts with Maple"
+      ],
+      "dialogue": {
+        "blocked": "Juniper is still starting the picnic jam in Cloverbrook Village! Help her with the sunberries first, then race me through the orchard.",
+        "intro": "Hey, scout! Bramble’s oven is warm for the Starlight Picnic tarts. Help me gather three golden honeyplums from the orchard!",
+        "progress": "My sunbeam pounce is ready! You’ve gathered {current} of the {total} honeyplums we need.",
+        "completeTitle": "Maple joined your club!",
+        "complete": "Three golden honeyplums! Bramble’s tarts smell amazing. Maple pins an orchard patch to your satchel and bounds into your rescue club!",
+        "after": "The tarts are packed for Juniper’s table! Follow the western path to Whispering Glade — Luma is weaving starlight garlands by the brook.",
+        "finishedObjective": "Rescue patch earned"
+      },
+      "reward": {
+        "xp": 16,
+        "patch": "orchard-harvest",
+        "patchName": "Orchard patch",
+        "recruit": "maple",
+        "gift": "honeyplum"
+      }
+    },
+    {
+      "id": "glade-lights",
+      "kind": "errand",
+      "order": 50,
+      "title": "Lanterns of the glade",
+      "area": "glade",
+      "resident": "luma",
+      "description": "Gather glowblossoms with Luma to light Clover Valley’s Starlight Picnic.",
+      "item": "glowblossom",
+      "nodes": [
+        "glade1",
+        "glade2",
+        "glade3"
+      ],
+      "requires": [
+        "orchard-harvest"
+      ],
+      "steps": [
+        "Meet Luma in Whispering Glade",
+        "Gather 3 glowblossoms",
+        "Weave the garlands with Luma"
+      ],
+      "dialogue": {
+        "blocked": "Maple is still gathering honeyplums in Sunbeam Orchard! Help out in the orchard first, then cross the brook for our twilight garlands.",
+        "intro": "You crossed the starlight brook! Three glowblossoms have opened near the water. Bring them back and we’ll weave glowing garlands for the Starlight Picnic.",
+        "progress": "The brook is humming softly. You’ve found {current} of the {total} glowblossoms.",
+        "completeTitle": "Luma joined your club!",
+        "complete": "Look at them shimmer! Every table in Cloverbrook Village will glow tonight. Luma pins a glade patch to your satchel and joins your rescue club!",
+        "after": "All five corners of Clover Valley are ready! Head back east to Cloverbrook Village whenever you’re ready for Juniper’s Starlight Picnic.",
+        "finishedObjective": "Rescue patch earned"
+      },
+      "reward": {
+        "xp": 16,
+        "patch": "glade-lights",
+        "patchName": "Glade patch",
+        "recruit": "luma",
+        "gift": "glowblossom"
+      }
+    },
+    {
       "id": "crest",
       "kind": "finale",
-      "order": 40,
+      "order": 60,
       "title": "The Clover Crest",
       "area": "village",
       "resident": "juniper",
-      "description": "Bring the whole rescue club to Juniper’s village picnic.",
+      "description": "Gather all five rescue club friends for Clover Valley’s Starlight Picnic.",
       "requires": [
         "berries",
         "chimes",
-        "lantern"
+        "lantern",
+        "orchard-harvest",
+        "glade-lights"
       ],
       "trainingSessions": 1,
       "steps": [
-        "Earn all 3 rescue patches",
+        "Earn all 5 rescue patches",
         "Finish a practice run with a friend",
-        "Meet Juniper for the picnic"
+        "Meet Juniper for the Starlight Picnic"
       ],
       "dialogue": {
-        "blocked": "The picnic is coming together! Help the neighbors listed in your journal to earn all three patches.",
-        "progress": "All three patches! Finish a practice run with one of your friends, then meet me here for our picnic.",
+        "blocked": "The Starlight Picnic is coming together! Help the friends across Clover Valley in your journal to earn all five patches.",
+        "progress": "All five patches and the whole club together! Finish a practice run with one of your friends, then meet me here for our Starlight Picnic.",
         "completeTitle": "The Clover Crest!",
-        "complete": "Pip, Mochi, Skipper… all here! The bells sing, the boats are home, and the jam is ready. This golden Clover Crest belongs to your rescue club.",
-        "after": "The chimes are ringing, the boats are home, and there’s jam on Pip’s whiskers. Our scouts have earned a picnic!",
-        "finishedObjective": "The picnic is in full swing!"
+        "complete": "Pip, Mochi, Skipper, Maple, and Luma… everyone is here! The chimes sing, the boats are home, the honeyplum tarts are warm, and the glowblossoms shine like stars. This golden Clover Crest belongs to your rescue club!",
+        "after": "The chimes are ringing, the garlands are glowing, and there’s jam on Pip’s whiskers. Our scouts have earned the finest Starlight Picnic in Clover Valley!",
+        "finishedObjective": "The Starlight Picnic is in full swing!"
       },
       "reward": {
-        "xp": 20,
+        "xp": 24,
         "item": "crest"
       }
     }

@@ -34,7 +34,8 @@ function portraitTile(friend: ClubFriend) {
 
 export function companionCard(view: ClubView) {
   const f = view.activeFriend;
-  return `<button class="companion-summary" data-panel="friends" aria-label="Open friend roster, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${f.xp} / ${f.xpNeeded} friendship XP">
+  const homeMatch = CLUB.companions[f.id]?.home === view.area.id;
+  return `<button class="companion-summary${homeMatch ? ' home-boost' : ''}" data-panel="friends" aria-label="Open friend roster, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP">
     <span class="tiny-portrait">${portrait(f)}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small></span>
     <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span></span></button>
     <button class="train-button" data-action="train" aria-label="Train together" title="Train with ${htmlText(f.name)}">${icon('spark')}<span>Train</span></button>`;
@@ -53,33 +54,49 @@ export function questCard(view: ClubView) {
 
 function friendsPanel(view: ClubView) {
   const count = view.friends.filter((f) => f.joined).length;
-  return `<div class="panel-summary">${icon('paw')} <span>${count} of ${view.friends.length} friends in your rescue club</span></div>
+  const favoriteFor = (friendId: string) => {
+    const home = CLUB.companions[friendId]?.home;
+    return Object.values(CLUB.items).find((item) => item.area && item.area === home);
+  };
+  const nextStageFor = (level: number) => CLUB.stages.find((stage) => stage.level > level);
+  return `<div class="panel-summary">${icon('paw')} <span>${count} of ${view.friends.length} friends collected in your rescue club</span></div>
     <div class="friend-list">${view.friends
-      .map(
-        (f) => `<article class="friend-entry">
+      .map((f) => {
+        const home = CLUB.companions[f.id]?.home ?? '';
+        const favorite = favoriteFor(f.id);
+        const nextStage = nextStageFor(f.level);
+        const shinesHere = f.joined && home === view.area.id;
+        return `<article class="friend-entry">
       ${portraitTile(f)}
-      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span></div>
+      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}</div>
         <p>${htmlText(f.joined ? f.description : f.hint)}</p>
-        ${f.joined ? `<div class="rank-detail"><b>Lv. ${f.level} · ${htmlText(f.stage)}</b><span>${f.xp} / ${f.xpNeeded} XP</span></div>` : `<span class="unmet">${icon('pin')}${htmlText(AREAS[CLUB.companions[f.id]?.home ?? '']?.name ?? '')}</span>`}
+        ${
+          f.joined
+            ? `<div class="friend-traits"><span>${icon('spark')} ${htmlText(f.ability)}</span>${favorite ? `<span>${icon('heart')} Loves ${htmlText(favorite.name)}</span>` : ''}</div>
+              <div class="rank-detail"><b>Lv. ${f.level} · ${htmlText(f.stage)}</b><span>${f.xp} / ${f.xpNeeded} XP${nextStage ? ` · ${htmlText(nextStage.name)} at Lv. ${nextStage.level}` : ' · Max rank'}</span></div>`
+            : `<span class="unmet">${icon('pin')}${htmlText(AREAS[home]?.name ?? '')}</span>`
+        }
       </div>
       <div class="entry-action">${f.active ? `<span class="active-label">${icon('check')} With you</span>` : f.joined ? `<button class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>` : `<span class="unmet compact">${icon('lock')} Unmet</span>`}</div>
-    </article>`,
-      )
+    </article>`;
+      })
       .join('')}</div>`;
 }
 
 function satchelPanel(view: ClubView) {
   const supplies = view.items.filter((i) => i.area);
-  return `<div class="panel-summary">${icon('bag')} <span>${view.bagCount} ${view.bagCount === 1 ? 'item' : 'items'} in your satchel</span></div>
+  const supplyCount = supplies.reduce((sum, item) => sum + item.count, 0);
+  const activeHome = CLUB.companions[view.activeFriend.id]?.home;
+  const favXp = CLUB.giftXp + Math.floor(CLUB.giftXp / 2);
+  return `<div class="panel-summary">${icon('bag')} <span>${supplyCount} ${supplyCount === 1 ? 'item' : 'items'} in your satchel</span></div>
     <div class="supply-list">${supplies
-      .map(
-        (
-          i,
-        ) => `<article class="supply-entry"><div class="item-tile">${itemImage(i.id)}<b>×${i.count}</b></div>
-      <div class="supply-body"><h3>${htmlText(i.name)}</h3><p>${htmlText(i.description)}</p>
-      ${i.canGive ? `<button class="text-button" data-gift="${htmlText(i.id)}">Give to ${htmlText(view.activeFriend.name)} ${icon('arrow')}</button>` : `<span class="unmet">${icon(i.count ? 'flag' : 'pin')}${htmlText(i.count ? 'Set aside for your errand' : (AREAS[i.area!]?.name ?? i.area))}</span>`}</div>
-      </article>`,
-      )
+      .map((i) => {
+        const favorite = Boolean(i.area && i.area === activeHome);
+        return `<article class="supply-entry"><div class="item-tile">${itemImage(i.id)}<b>×${i.count}</b></div>
+      <div class="supply-body"><h3>${htmlText(i.name)}${favorite ? ` <span class="favorite-chip">${icon('heart')} ${htmlText(view.activeFriend.name)}’s favorite</span>` : ''}</h3><p>${htmlText(i.description)}</p>
+      ${i.canGive ? `<button class="text-button" data-gift="${htmlText(i.id)}">Give to ${htmlText(view.activeFriend.name)} (+${favorite ? favXp : CLUB.giftXp} XP) ${icon('arrow')}</button>` : `<span class="unmet">${icon(i.count ? 'flag' : 'pin')}${htmlText(i.count ? 'Set aside for your errand' : (AREAS[i.area!]?.name ?? i.area))}</span>`}</div>
+      </article>`;
+      })
       .join('')}</div>
     <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>`;
 }

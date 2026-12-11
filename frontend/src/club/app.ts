@@ -3,7 +3,7 @@ import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
 import { ClubClient, ClubSession, type ClubPayload } from './client.ts';
-import { CLUB, SCENES, firstTrail } from './content.ts';
+import { CLUB, MISSIONS, SCENES, firstTrail } from './content.ts';
 import { clubStepPayload } from './learning.ts';
 import { artImage, htmlText, icon, itemImage, patchIcon, portrait } from './ui-art.ts';
 import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
@@ -275,6 +275,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       badge,
       glyph,
       `<div class="result-body"><div class="result-art">${art}</div><h3>${htmlText(effect.title)}</h3><p>${htmlText(effect.text)}</p>
+      ${effect.growth?.stageUp && friend ? `<div class="stage-banner">${icon('crest')} ${htmlText(friend.name)} grew into a ${htmlText(friend.stage)}!</div>` : ''}
       ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP</div>` : ''}
       <div class="result-buttons"><button class="button primary" data-action="back">Back to adventure ${icon('arrow')}</button></div></div>`,
     );
@@ -319,8 +320,15 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (effect.type === 'reward') {
       playSound(effect.collected ? 'collect' : 'reward');
       if (effect.collected) {
-        const item = view().items.find((i) => i.id === effect.item);
-        toast(`+1 ${item?.name ?? effect.item ?? 'item'}`, 'bag');
+        const v = view();
+        const item = v.items.find((i) => i.id === effect.item);
+        const homeMatch = CLUB.companions[v.activeFriend.id]?.home === v.area.id;
+        toast(
+          homeMatch
+            ? `+1 ${item?.name ?? effect.item ?? 'item'} · ${v.activeFriend.name} used ${v.activeFriend.ability}!`
+            : `+1 ${item?.name ?? effect.item ?? 'item'}`,
+          homeMatch ? 'spark' : 'bag',
+        );
       } else showResult(effect);
     } else if (effect.type === 'dialogue') {
       renderMessage(effect);
@@ -332,36 +340,112 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (effect.type === 'travel' && navigation) requestAnimationFrame(continueRoute);
   }
 
+  let backgroundCommand: Promise<void> | null = null;
+
+  function inferredLearningReward(
+    before: ClubSnapshot | null,
+    after: ClubSnapshot,
+  ): Extract<Effect, { type: 'reward' }> | undefined {
+    if (!before?.club || !after.club) return undefined;
+    const prevClub = before.club;
+    const nextClub = after.club;
+    const completed = nextClub.journal.find(
+      (entry) =>
+        entry.status === 'complete' &&
+        prevClub.journal.find((prev) => prev.id === entry.id)?.status !== 'complete',
+    );
+    const activeAfter = nextClub.friends.find((friend) => friend.active) ?? nextClub.friends[0];
+    const activeBefore = prevClub.friends.find((friend) => friend.id === activeAfter?.id);
+    const xpGain =
+      activeAfter && activeBefore ? Math.max(0, activeAfter.totalXp - activeBefore.totalXp) : 0;
+    const growth = {
+      friend: activeAfter?.id ?? prevClub.friends[0]?.id ?? CLUB.starterFriend,
+      xp: xpGain,
+      level: activeAfter?.level ?? 1,
+      levelUp: Boolean(activeBefore && activeAfter && activeAfter.level > activeBefore.level),
+      stageUp: Boolean(activeBefore && activeAfter && activeAfter.stage !== activeBefore.stage),
+    };
+    if (completed) {
+      const authored = MISSIONS[completed.id];
+      const friendName = activeAfter?.name ?? 'Your friend';
+      let text = authored?.dialogue?.complete ?? completed.description;
+      if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
+      return {
+        type: 'reward',
+        speaker: authored?.resident ?? completed.title,
+        title: authored?.dialogue?.completeTitle ?? `${completed.title} complete!`,
+        text,
+        patch: completed.patch ?? undefined,
+        joined: authored?.reward.recruit,
+        gift: authored?.reward.gift,
+        item: authored?.reward.item,
+        quest: completed.id,
+        finale: completed.kind === 'finale',
+        training: false,
+        growth,
+      };
+    }
+    if (nextClub.trainingSessions > prevClub.trainingSessions) {
+      const friendName = activeAfter?.name ?? 'Your friend';
+      let text = `${friendName} finished pawprint practice and grew stronger together with you!`;
+      if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
+      return {
+        type: 'reward',
+        speaker: friendName,
+        title: CLUB.training.title,
+        text,
+        training: true,
+        growth,
+      };
+    }
+    return undefined;
+  }
+
   async function command(payload: ClubPayload): Promise<void> {
-    if (destroyed || session.busy) return;
+    if (destroyed) return;
     if (!snapshot?.adopted && payload.type !== 'adopt') return;
     // Position saves run in the background; failures surface on the next real action.
     const background = payload.type === 'set_position';
-    try {
-      if (session.needsRefresh) await session.refresh();
-      if (session.hasPending) {
-        await session.retry();
-        await session.refresh();
-      }
-      const result = await session.choose(payload);
-      applySnapshot(result);
-      if (!background) handleEffect(result.effect);
-    } catch (error) {
-      if (error instanceof ApiFailure && error.code === 'REVISION_CONFLICT') {
-        try {
-          applySnapshot(await session.refresh());
-          if (!background) toast('Your adventure caught up with the saved trail.');
-        } catch {
-          /* reported below on next action */
-        }
-      } else if (background) {
-        /* retried with the next action */
-      } else if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') {
-        toast('Your session ended. Reconnect to keep playing.', 'lock');
-      } else if (!(error instanceof ApiFailure && error.code === 'CONTEXT_CHANGED')) {
-        toast('That did not go through. Your trail is saved.', 'pin');
-      }
+    if (background && session.busy) return;
+    if (!background && backgroundCommand) {
+      await backgroundCommand;
+      if (destroyed) return;
     }
+    if (session.busy) return;
+    const run = (async () => {
+      try {
+        if (session.needsRefresh) await session.refresh();
+        if (session.hasPending) {
+          await session.retry();
+          await session.refresh();
+        }
+        const result = await session.choose(payload);
+        applySnapshot(result);
+        if (!background) handleEffect(result.effect);
+      } catch (error) {
+        if (error instanceof ApiFailure && error.code === 'REVISION_CONFLICT') {
+          try {
+            applySnapshot(await session.refresh());
+            if (!background) toast('Your adventure caught up with the saved trail.');
+          } catch {
+            /* reported below on next action */
+          }
+        } else if (background) {
+          /* retried with the next action */
+        } else if (error instanceof ApiFailure && error.code === 'UNAUTHENTICATED') {
+          toast('Your session ended. Reconnect to keep playing.', 'lock');
+        } else if (!(error instanceof ApiFailure && error.code === 'CONTEXT_CHANGED')) {
+          toast('That did not go through. Your trail is saved.', 'pin');
+        }
+      }
+    })();
+    if (background) {
+      const tracked = run.finally(() => {
+        if (backgroundCommand === tracked) backgroundCommand = null;
+      });
+      backgroundCommand = tracked;
+    }
+    await run;
   }
   function applySnapshot(next: ClubSnapshot) {
     snapshot = next;
@@ -439,12 +523,13 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         onContinue: () => {
           learningActivity?.destroy();
           learningActivity = null;
+          const before = snapshot;
           void session
             .refresh()
             .then((updated) => {
               applySnapshot(updated);
               closePanel(true);
-              handleEffect(updated.effect);
+              handleEffect(updated.effect ?? inferredLearningReward(before, updated));
             })
             .catch(() => {
               closePanel(true);

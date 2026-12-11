@@ -910,39 +910,63 @@ fn feed(
             },
         });
     }
+    let companion = def
+        .companions
+        .get(&friend)
+        .ok_or_else(|| ClubError::InvalidContent(format!("missing friend {friend}")))?;
+    let favorite = item.area.as_deref() == Some(companion.home.as_str());
+    let base_xp = if favorite {
+        def.gift_xp.saturating_add(def.gift_xp / 2)
+    } else {
+        def.gift_xp
+    };
     let total = *s.friends.get(&friend).unwrap_or(&0);
-    let earned = def.gift_xp.min(xp_cap(def).saturating_sub(total));
+    let earned = base_xp.min(xp_cap(def).saturating_sub(total));
     if earned == 0 {
         let (level, ..) = profile_level(def, total);
-        let name = def
-            .companions
-            .get(&friend)
-            .map_or("Your friend", |c| c.name.as_str());
         return Ok(ClubEffect::Notice {
             title: "A seasoned friend".into(),
-            text: format!("{name} has reached level {level}. Your gift stays in the satchel."),
+            text: format!(
+                "{} has reached level {level}. Your gift stays in the satchel.",
+                companion.name
+            ),
         });
     }
     if let Some(entry) = s.gifts.get_mut(item_id) {
         *entry = entry.saturating_sub(1);
     }
-    let companion = def
-        .companions
-        .get(&friend)
-        .ok_or_else(|| ClubError::InvalidContent(format!("missing friend {friend}")))?;
     let growth = grow(def, s, earned, &friend)?;
-    let text = substitute(
-        item.gift_text
-            .as_deref()
-            .unwrap_or("{friend} treasures your gift and earns {xp} friendship XP."),
-        0,
-        0,
-        &companion.name,
-    )
-    .replace("{xp}", &earned.to_string());
+    let mut text = if favorite {
+        format!(
+            "{} purrs with delight — {} is their favorite treat! (+{} friendship XP)",
+            companion.name,
+            item.name.to_lowercase(),
+            earned
+        )
+    } else {
+        substitute(
+            item.gift_text
+                .as_deref()
+                .unwrap_or("{friend} treasures your gift and earns {xp} friendship XP."),
+            0,
+            0,
+            &companion.name,
+        )
+        .replace("{xp}", &earned.to_string())
+    };
+    if growth.level_up {
+        text.push_str(&format!(
+            " {} reached level {}!",
+            companion.name, growth.level
+        ));
+    }
     Ok(ClubEffect::Reward {
         speaker: companion.name.clone(),
-        title: format!("A gift for {}", companion.name),
+        title: if favorite {
+            format!("Favorite treat for {}!", companion.name)
+        } else {
+            format!("A gift for {}", companion.name)
+        },
         text,
         portrait: companion.art.clone(),
         item: Some(item_id.to_owned()),
@@ -1376,6 +1400,35 @@ pub fn inventory(def: &ClubDefinition, state: &ClubState) -> BTreeMap<String, u3
     stock
 }
 
+pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<ClubState, ClubError> {
+    if state.rules_version != RULES_VERSION {
+        return Err(ClubError::VersionMismatch);
+    }
+    if state.content_version == def.version {
+        return Ok(state.clone());
+    }
+    if state.content_version.split('.').next() != def.version.split('.').next() {
+        return Err(ClubError::VersionMismatch);
+    }
+    if !def.scenes.contains_key(&state.scene) || !def.companions.contains_key(&state.active_friend)
+    {
+        return Err(ClubError::VersionMismatch);
+    }
+    let has_mission = |id: &String| def.missions.iter().any(|m| m.id == *id);
+    if state
+        .friends
+        .keys()
+        .any(|id| !def.companions.contains_key(id))
+        || state.completed.iter().any(|id| !has_mission(id))
+        || state.started.iter().any(|id| !has_mission(id))
+    {
+        return Err(ClubError::VersionMismatch);
+    }
+    let mut upgraded = state.clone();
+    upgraded.content_version = def.version.clone();
+    Ok(upgraded)
+}
+
 pub fn snapshot(def: &ClubDefinition, state: &ClubState) -> Result<ClubProjection, ClubError> {
     if state.content_version != def.version || state.rules_version != RULES_VERSION {
         return Err(ClubError::VersionMismatch);
@@ -1757,6 +1810,8 @@ mod tests {
         state.completed.insert("berries".into());
         state.completed.insert("chimes".into());
         state.completed.insert("lantern".into());
+        state.completed.insert("orchard-harvest".into());
+        state.completed.insert("glade-lights".into());
         state.training_sessions = 1;
         let out = interact(&def, &state, "juniper");
         assert!(matches!(out.effect, ClubEffect::Learning { .. }));
@@ -1818,5 +1873,53 @@ mod tests {
         }
         finish_mission(&def, &mut state, "berries").expect("finish");
         assert!(finish_mission(&def, &mut state, "berries").is_err());
+    }
+
+    #[test]
+    fn favorite_treat_grants_bonus_friendship_xp() {
+        let (def, mut state) = started();
+        state.gifts.insert("sunberry".into(), 1);
+        state.gifts.insert("bellflower".into(), 1);
+        let fav = apply(
+            &def,
+            &state,
+            &ClubCommand::Feed {
+                item_id: "sunberry".into(),
+                friend_id: None,
+            },
+        )
+        .expect("favorite feed");
+        let regular = apply(
+            &def,
+            &state,
+            &ClubCommand::Feed {
+                item_id: "bellflower".into(),
+                friend_id: None,
+            },
+        )
+        .expect("regular feed");
+        assert_eq!(
+            *fav.state.friends.get("pip").unwrap(),
+            def.gift_xp + def.gift_xp / 2
+        );
+        assert_eq!(*regular.state.friends.get("pip").unwrap(), def.gift_xp);
+    }
+
+    #[test]
+    fn compatible_v1_content_expansion_preserves_existing_save() {
+        let (def, mut state) = started();
+        state.content_version = "1.0.0-prev".into();
+        state.completed.insert("berries".into());
+        let upgraded = upgrade_compatible(&def, &state).expect("compatible v1 save upgrades");
+        assert_eq!(upgraded.content_version, def.version);
+        assert!(upgraded.completed.contains("berries"));
+        assert!(snapshot(&def, &upgraded).is_ok());
+
+        let mut incompatible = state;
+        incompatible.rules_version = "club-rules-999".into();
+        assert!(matches!(
+            upgrade_compatible(&def, &incompatible),
+            Err(ClubError::VersionMismatch)
+        ));
     }
 }
