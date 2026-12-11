@@ -371,7 +371,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (completed) {
       const authored = MISSIONS[completed.id];
       const friendName = activeAfter?.name ?? 'Your friend';
-      let text = authored?.dialogue?.complete ?? completed.description;
+      let text = (authored?.dialogue?.complete ?? completed.description).replaceAll(
+        '{friend}',
+        friendName,
+      );
       if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
       return {
         type: 'reward',
@@ -637,9 +640,16 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       case 'expand':
         toggleExpand();
         break;
-      case 'follow':
-        navigate(view().quest.area || view().area.id, true);
+      case 'follow': {
+        const current = view().quest;
+        if (current.gathering && current.targetIds.length === 0) {
+          openPanel('journal');
+          toast('Read your Journal clues and explore Clover Valley to piece it together!', 'book');
+        } else {
+          navigate(current.area || view().area.id, true);
+        }
         break;
+      }
       case 'dismiss-message':
         $('#dialogue').hidden = true;
         world?.focus();

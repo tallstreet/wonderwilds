@@ -131,6 +131,35 @@ impl EntityDef {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct ClueDef {
+    pub id: String,
+    pub scene: String,
+    pub entity: String,
+    pub prompt: String,
+    pub solved: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub after: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub friend: Option<String>,
+    #[serde(
+        rename = "wrongFriend",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub wrong_friend: Option<String>,
+    #[serde(rename = "needsItem", default, skip_serializing_if = "Option::is_none")]
+    pub needs_item: Option<String>,
+    #[serde(
+        rename = "missingItem",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub missing_item: Option<String>,
+    pub dialogue: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct MissionDef {
     pub id: String,
     pub kind: String,
@@ -143,6 +172,20 @@ pub struct MissionDef {
     pub item: Option<String>,
     #[serde(default)]
     pub nodes: Vec<String>,
+    #[serde(default)]
+    pub clues: Vec<ClueDef>,
+    #[serde(
+        rename = "requiredFriend",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub required_friend: Option<String>,
+    #[serde(
+        rename = "wrongFriend",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub wrong_friend: Option<String>,
     #[serde(default)]
     pub requires: Vec<String>,
     #[serde(rename = "trainingSessions", default)]
@@ -210,6 +253,8 @@ pub struct ClubState {
     pub discovered: BTreeSet<String>,
     pub started: BTreeSet<String>,
     pub completed: BTreeSet<String>,
+    #[serde(default)]
+    pub clues: BTreeSet<String>,
     pub training_sessions: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tracked: Option<String>,
@@ -356,6 +401,7 @@ pub fn adopt(def: &ClubDefinition) -> ClubState {
         discovered: BTreeSet::new(),
         started: BTreeSet::new(),
         completed: BTreeSet::new(),
+        clues: BTreeSet::new(),
         training_sessions: 0,
         tracked: None,
     }
@@ -422,6 +468,31 @@ fn progress(state: &ClubState, mission: &MissionDef) -> usize {
                 .is_some_and(|nodes| nodes.contains(*node))
         })
         .count()
+}
+
+fn clues_done(state: &ClubState, mission: &MissionDef) -> usize {
+    mission
+        .clues
+        .iter()
+        .filter(|clue| state.clues.contains(&clue.id))
+        .count()
+}
+
+fn next_clue<'m>(state: &ClubState, mission: &'m MissionDef) -> Option<&'m ClueDef> {
+    mission.clues.iter().find(|clue| {
+        !state.clues.contains(&clue.id)
+            && clue
+                .after
+                .as_ref()
+                .is_none_or(|prev| state.clues.contains(prev))
+    })
+}
+
+fn friend_requirement_met(state: &ClubState, mission: &MissionDef) -> bool {
+    mission
+        .required_friend
+        .as_deref()
+        .is_none_or(|friend| state.active_friend == friend)
 }
 
 fn node_owner<'d>(def: &'d ClubDefinition, area: &str, node: &str) -> Option<&'d MissionDef> {
@@ -627,6 +698,8 @@ pub fn learning_step(
             if done(state, mission_id)
                 || !available(state, mission)
                 || progress(state, mission) < mission.nodes.len()
+                || clues_done(state, mission) < mission.clues.len()
+                || !friend_requirement_met(state, mission)
             {
                 return Err(ClubError::IllegalAction);
             }
@@ -694,6 +767,8 @@ pub fn complete_learning(
             if done(state, mission_id)
                 || !available(state, mission)
                 || progress(state, mission) < mission.nodes.len()
+                || clues_done(state, mission) < mission.clues.len()
+                || !friend_requirement_met(state, mission)
                 || state.scene != mission.area
                 || (mission.kind == "finale" && state.training_sessions < mission.training_sessions)
             {
@@ -770,14 +845,21 @@ fn visit_resident(
         state.started.insert(mission.id.clone());
     }
     let current = progress(state, mission);
+    let solved_clues = clues_done(state, mission);
     if current < mission.nodes.len()
+        || solved_clues < mission.clues.len()
         || (mission.kind == "errand"
             && mission.nodes.is_empty()
+            && mission.clues.is_empty()
             && first
             && mission.dialogue.intro.is_some())
     {
         let template = if first {
             mission.dialogue.intro.clone()
+        } else if !mission.clues.is_empty() {
+            next_clue(state, mission)
+                .map(|clue| clue.prompt.clone())
+                .or_else(|| mission.dialogue.progress.clone())
         } else {
             mission.dialogue.progress.clone()
         }
@@ -787,10 +869,31 @@ fn visit_resident(
             .companions
             .get(&state.active_friend)
             .map_or("your friend", |c| c.name.as_str());
+        let (done_count, total_count) = if !mission.clues.is_empty() {
+            (solved_clues, mission.clues.len())
+        } else {
+            (current, mission.nodes.len())
+        };
         return Ok(ClubEffect::Dialogue {
             speaker: entity.display_name(),
             title: entity.display_name(),
-            text: substitute(&template, current, mission.nodes.len(), friend),
+            text: substitute(&template, done_count, total_count, friend),
+            portrait: entity.sprite.clone(),
+        });
+    }
+    if !friend_requirement_met(state, mission) {
+        let friend = def
+            .companions
+            .get(&state.active_friend)
+            .map_or("your friend", |c| c.name.as_str());
+        let text = mission
+            .wrong_friend
+            .as_deref()
+            .unwrap_or("Bring the right Rescue Club friend with you to finish this mystery.");
+        return Ok(ClubEffect::Dialogue {
+            speaker: entity.display_name(),
+            title: entity.display_name(),
+            text: substitute(text, solved_clues, mission.clues.len(), friend),
             portrait: entity.sprite.clone(),
         });
     }
@@ -806,6 +909,121 @@ fn visit_resident(
             mission.title
         ),
     })
+}
+
+fn try_clue_interact(
+    def: &ClubDefinition,
+    state: &mut ClubState,
+    entity: &EntityDef,
+) -> Result<Option<ClubEffect>, ClubError> {
+    let mut candidates: Vec<&MissionDef> = mission_order(def)
+        .into_iter()
+        .filter(|mission| {
+            !done(state, &mission.id)
+                && state.started.contains(&mission.id)
+                && available(state, mission)
+                && !mission.clues.is_empty()
+        })
+        .collect();
+    if let Some(tracked) = state.tracked.as_deref() {
+        let tracked_hosted_here = def.missions.iter().any(|mission| {
+            mission.id == tracked
+                && !done(state, &mission.id)
+                && available(state, mission)
+                && mission.area == state.scene
+                && mission.resident == entity.id
+                && !mission.clues.iter().any(|clue| {
+                    clue.scene == state.scene
+                        && clue.entity == entity.id
+                        && !state.clues.contains(&clue.id)
+                        && clue
+                            .after
+                            .as_ref()
+                            .is_none_or(|prev| state.clues.contains(prev))
+                })
+        });
+        if tracked_hosted_here {
+            return Ok(None);
+        }
+        if let Some(pos) = candidates.iter().position(|m| m.id == tracked) {
+            let mission = candidates.remove(pos);
+            candidates.insert(0, mission);
+        }
+    }
+    let matched = candidates.into_iter().find_map(|mission| {
+        mission
+            .clues
+            .iter()
+            .find(|clue| {
+                clue.scene == state.scene
+                    && clue.entity == entity.id
+                    && !state.clues.contains(&clue.id)
+                    && clue
+                        .after
+                        .as_ref()
+                        .is_none_or(|prev| state.clues.contains(prev))
+            })
+            .map(|clue| (mission, clue))
+    });
+    let Some((mission, clue)) = matched else {
+        return Ok(None);
+    };
+    let active_name = def
+        .companions
+        .get(&state.active_friend)
+        .map_or("your friend", |c| c.name.as_str());
+    if let Some(required_friend) = &clue.friend
+        && &state.active_friend != required_friend
+    {
+        let hint = clue.wrong_friend.as_deref().unwrap_or(
+            "{friend} can’t quite uncover this clue alone. Try bringing a different Rescue Club friend!",
+        );
+        return Ok(Some(ClubEffect::Dialogue {
+            speaker: entity.display_name(),
+            title: mission.title.clone(),
+            text: substitute(
+                hint,
+                clues_done(state, mission),
+                mission.clues.len(),
+                active_name,
+            ),
+            portrait: entity.sprite.clone(),
+        }));
+    }
+    if let Some(item_id) = &clue.needs_item
+        && state.gifts.get(item_id).copied().unwrap_or(0) == 0
+    {
+        let hint = clue
+            .missing_item
+            .as_deref()
+            .unwrap_or("You need a spare regional treat in your satchel first.");
+        return Ok(Some(ClubEffect::Dialogue {
+            speaker: entity.display_name(),
+            title: mission.title.clone(),
+            text: substitute(
+                hint,
+                clues_done(state, mission),
+                mission.clues.len(),
+                active_name,
+            ),
+            portrait: entity.sprite.clone(),
+        }));
+    }
+    if let Some(item_id) = &clue.needs_item
+        && let Some(entry) = state.gifts.get_mut(item_id)
+    {
+        *entry = entry.saturating_sub(1);
+    }
+    state.clues.insert(clue.id.clone());
+    let _ = grow(def, state, def.pickup_xp, &state.active_friend.clone())?;
+    let solved = clues_done(state, mission);
+    let total = mission.clues.len();
+    Ok(Some(ClubEffect::Dialogue {
+        speaker: entity.display_name(),
+        title: format!("Clue found ({solved}/{total})"),
+        text: substitute(&clue.dialogue, solved, total, active_name),
+        portrait: entity.sprite.clone(),
+    }))
 }
 
 fn collect(
@@ -1117,16 +1335,24 @@ pub fn apply(
                         introduction: "Train together at the practice post.".into(),
                     }
                 } else if entity.kind == "person" {
-                    visit_resident(def, &mut s, &entity)?
+                    if let Some(clue_effect) = try_clue_interact(def, &mut s, &entity)? {
+                        clue_effect
+                    } else {
+                        visit_resident(def, &mut s, &entity)?
+                    }
                 } else if entity.kind == "sign" {
-                    ClubEffect::Dialogue {
-                        speaker: entity.display_name(),
-                        title: entity.display_name(),
-                        text: entity
-                            .dialogue
-                            .clone()
-                            .unwrap_or_else(|| entity.display_name()),
-                        portrait: entity.sprite.clone(),
+                    if let Some(clue_effect) = try_clue_interact(def, &mut s, &entity)? {
+                        clue_effect
+                    } else {
+                        ClubEffect::Dialogue {
+                            speaker: entity.display_name(),
+                            title: entity.display_name(),
+                            text: entity
+                                .dialogue
+                                .clone()
+                                .unwrap_or_else(|| entity.display_name()),
+                            portrait: entity.sprite.clone(),
+                        }
                     }
                 } else {
                     return Err(ClubError::IllegalAction);
@@ -1258,6 +1484,63 @@ pub fn journal_projection(def: &ClubDefinition, state: &ClubState) -> Vec<Journa
                             .unwrap_or_default()
                     };
                 }
+            } else if !mission.clues.is_empty() {
+                let solved = if finished {
+                    mission.clues.len()
+                } else {
+                    clues_done(state, mission)
+                };
+                let investigating = ready && met && !finished && solved < mission.clues.len();
+                current = solved;
+                total = mission.clues.len();
+                let mut built_steps = Vec::with_capacity(mission.clues.len() + 2);
+                built_steps.push(JournalStep {
+                    text: mission.steps.first().cloned().unwrap_or_default(),
+                    done: met || finished,
+                });
+                for clue in &mission.clues {
+                    let clue_solved = finished || state.clues.contains(&clue.id);
+                    let unlocked = clue
+                        .after
+                        .as_ref()
+                        .is_none_or(|prev| state.clues.contains(prev));
+                    let text = if clue_solved {
+                        clue.solved.clone()
+                    } else if met && unlocked {
+                        clue.prompt.clone()
+                    } else {
+                        "Uncover the previous clue to reveal this step.".into()
+                    };
+                    built_steps.push(JournalStep {
+                        text,
+                        done: clue_solved,
+                    });
+                }
+                built_steps.push(JournalStep {
+                    text: mission.steps.get(2).cloned().unwrap_or_default(),
+                    done: finished,
+                });
+                steps = built_steps;
+                objective = if finished {
+                    mission
+                        .dialogue
+                        .finished_objective
+                        .clone()
+                        .unwrap_or_else(|| "Mission complete".into())
+                } else if !met {
+                    mission.steps.first().cloned().unwrap_or_default()
+                } else if investigating {
+                    next_clue(state, mission)
+                        .map(|clue| clue.prompt.clone())
+                        .unwrap_or_else(|| mission.steps.get(1).cloned().unwrap_or_default())
+                } else if !friend_requirement_met(state, mission) {
+                    mission.steps.get(1).cloned().unwrap_or_default()
+                } else {
+                    mission.steps.get(2).cloned().unwrap_or_default()
+                };
+                if ready && !finished && !investigating {
+                    target_ids = vec![mission.resident.clone()];
+                }
             } else {
                 let collected = if finished {
                     mission.nodes.len()
@@ -1325,7 +1608,14 @@ pub fn journal_projection(def: &ClubDefinition, state: &ClubState) -> Vec<Journa
                 total,
                 steps,
                 target_ids,
-                gathering: ready && met && !finished && current < mission.nodes.len(),
+                gathering: ready
+                    && met
+                    && !finished
+                    && if !mission.clues.is_empty() {
+                        current < mission.clues.len()
+                    } else {
+                        current < mission.nodes.len()
+                    },
             }
         })
         .collect()
@@ -1412,12 +1702,18 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
         return Err(ClubError::VersionMismatch);
     }
     let has_mission = |id: &String| def.missions.iter().any(|m| m.id == *id);
+    let has_clue = |id: &String| {
+        def.missions
+            .iter()
+            .any(|m| m.clues.iter().any(|c| c.id == *id))
+    };
     if state
         .friends
         .keys()
         .any(|id| !def.companions.contains_key(id))
         || state.completed.iter().any(|id| !has_mission(id))
         || state.started.iter().any(|id| !has_mission(id))
+        || state.clues.iter().any(|id| !has_clue(id))
     {
         return Err(ClubError::VersionMismatch);
     }
@@ -1612,6 +1908,7 @@ pub fn validate(def: &ClubDefinition) -> Result<(), ClubError> {
         }
     }
     let mut seen = BTreeSet::new();
+    let mut seen_clues = BTreeSet::new();
     for mission in &def.missions {
         if !seen.insert(mission.id.clone()) {
             return Err(invalid(format!("duplicate mission {}", mission.id)));
@@ -1681,6 +1978,65 @@ pub fn validate(def: &ClubDefinition) -> Result<(), ClubError> {
                 "mission {} recruits missing friend {recruit}",
                 mission.id
             )));
+        }
+        if let Some(friend) = &mission.required_friend
+            && !def.companions.contains_key(friend)
+        {
+            return Err(invalid(format!(
+                "mission {} requires missing friend {friend}",
+                mission.id
+            )));
+        }
+        for clue in &mission.clues {
+            if !seen_clues.insert(clue.id.clone()) {
+                return Err(invalid(format!("duplicate clue {}", clue.id)));
+            }
+            let clue_scene = def.scenes.get(&clue.scene).ok_or_else(|| {
+                invalid(format!(
+                    "mission {} clue {} names missing scene {}",
+                    mission.id, clue.id, clue.scene
+                ))
+            })?;
+            let clue_entity = clue_scene
+                .entities
+                .iter()
+                .find(|entity| entity.id == clue.entity)
+                .ok_or_else(|| {
+                    invalid(format!(
+                        "mission {} clue {} names missing entity {}",
+                        mission.id, clue.id, clue.entity
+                    ))
+                })?;
+            if clue_entity.kind != "person" && clue_entity.kind != "sign" {
+                return Err(invalid(format!(
+                    "mission {} clue {} must target a person or sign",
+                    mission.id, clue.id
+                )));
+            }
+            if let Some(after) = &clue.after
+                && (after == &clue.id || !mission.clues.iter().any(|other| &other.id == after))
+            {
+                return Err(invalid(format!(
+                    "mission {} clue {} names invalid prerequisite clue {after}",
+                    mission.id, clue.id
+                )));
+            }
+            if let Some(friend) = &clue.friend
+                && !def.companions.contains_key(friend)
+            {
+                return Err(invalid(format!(
+                    "mission {} clue {} requires missing friend {friend}",
+                    mission.id, clue.id
+                )));
+            }
+            if let Some(item) = &clue.needs_item
+                && !def.items.contains_key(item)
+            {
+                return Err(invalid(format!(
+                    "mission {} clue {} requires missing item {item}",
+                    mission.id, clue.id
+                )));
+            }
         }
         if reward.patch.is_some() != reward.patch_name.is_some() {
             return Err(invalid(format!(
@@ -1941,5 +2297,168 @@ mod tests {
             upgrade_compatible(&def, &incompatible),
             Err(ClubError::VersionMismatch)
         ));
+    }
+
+    #[test]
+    fn mystery_mission_enforces_clue_chain_item_trade_and_companion() {
+        let (def, mut state) = started();
+        state.completed.insert("berries".into());
+        state.completed.insert("chimes".into());
+        state.friends.insert("mochi".into(), 0);
+
+        // Start "The Silent Picnic Bell" at Juniper.
+        let out = interact(&def, &state, "juniper");
+        assert!(matches!(out.effect, ClubEffect::Dialogue { .. }));
+        let mut s = out.state;
+        assert!(s.started.contains("bellkeeper"));
+
+        // While investigating clues, target_ids is empty (no GPS spoiler).
+        let journal = journal_projection(&def, &s);
+        let bell = journal.iter().find(|e| e.id == "bellkeeper").unwrap();
+        assert!(bell.gathering);
+        assert!(bell.target_ids.is_empty());
+        assert_eq!(bell.current, 0);
+        assert_eq!(bell.total, 2);
+
+        // Cannot bypass clue order by going straight to Finn in cove.
+        s.scene = "cove".into();
+        s.gifts.insert("sunberry".into(), 1);
+        let premature = interact(&def, &s, "finn");
+        assert!(!premature.state.clues.contains("bell-cove-trade"));
+        assert_eq!(*premature.state.gifts.get("sunberry").unwrap(), 1);
+
+        // Step 1: Talk to Willow in Honeybell Meadow to uncover clue 1.
+        s.scene = "meadow".into();
+        let clue1 = interact(&def, &s, "willow");
+        assert!(clue1.state.clues.contains("bell-meadow-note"));
+        s = clue1.state;
+
+        // Step 2: Visit Finn at Starfall Cove WITHOUT a Sunberry -> blocked with hint.
+        s.scene = "cove".into();
+        s.gifts.insert("sunberry".into(), 0);
+        let hungry = interact(&def, &s, "finn");
+        assert!(!hungry.state.clues.contains("bell-cove-trade"));
+
+        // Bring a Sunberry -> consumed and clue 2 solved.
+        s.gifts.insert("sunberry".into(), 1);
+        let traded = interact(&def, &s, "finn");
+        assert!(traded.state.clues.contains("bell-cove-trade"));
+        assert_eq!(*traded.state.gifts.get("sunberry").unwrap(), 0);
+        s = traded.state;
+
+        // Return to Juniper with Pip active -> Mochi is required to tune the bell.
+        s.scene = "village".into();
+        let wrong_friend = interact(&def, &s, "juniper");
+        assert!(matches!(wrong_friend.effect, ClubEffect::Dialogue { .. }));
+        assert!(
+            learning_step(
+                &def,
+                &s,
+                &LearningTarget::Mission {
+                    mission_id: "bellkeeper".into()
+                },
+                1
+            )
+            .is_err()
+        );
+
+        // Switch to Mochi -> learning gate opens and completes the mission.
+        s = apply(
+            &def,
+            &s,
+            &ClubCommand::SelectFriend {
+                friend_id: "mochi".into(),
+            },
+        )
+        .expect("select mochi")
+        .state;
+        let ready = interact(&def, &s, "juniper");
+        let ClubEffect::Learning { target, .. } = &ready.effect else {
+            panic!("expected learning gate once clues and Mochi are ready");
+        };
+        let step = learning_step(&def, &ready.state, target, 1).expect("step");
+        let mut committed = ready.state.clone();
+        complete_learning(&def, &mut committed, &step)
+            .expect("complete")
+            .expect("legal");
+        assert!(committed.completed.contains("bellkeeper"));
+    }
+
+    #[test]
+    fn companion_ability_clues_require_matching_active_friend() {
+        let (def, mut state) = started();
+        state.completed.insert("berries".into());
+        state.completed.insert("chimes".into());
+        state.completed.insert("lantern".into());
+        state.completed.insert("orchard-harvest".into());
+        state.friends.insert("skipper".into(), 0);
+        state.friends.insert("maple".into(), 0);
+
+        // Start "The Faded Star-Chart" at Finn in cove.
+        state.scene = "cove".into();
+        let mut s = interact(&def, &state, "finn").state;
+        assert!(s.started.contains("star-chart"));
+
+        // Inspect orchard sign with Pip -> wrong friend hint, clue stays unsolved.
+        s.scene = "orchard".into();
+        let wrong = interact(&def, &s, "sign-orchard");
+        assert!(!wrong.state.clues.contains("chart-orchard-sign"));
+
+        // Switch to Maple -> solves clue 1.
+        s = apply(
+            &def,
+            &s,
+            &ClubCommand::SelectFriend {
+                friend_id: "maple".into(),
+            },
+        )
+        .expect("select maple")
+        .state;
+        s = interact(&def, &s, "sign-orchard").state;
+        assert!(s.clues.contains("chart-orchard-sign"));
+
+        // Inspect glade sign with Maple -> needs Skipper.
+        s.scene = "glade".into();
+        assert!(
+            !interact(&def, &s, "sign-glade")
+                .state
+                .clues
+                .contains("chart-glade-brook")
+        );
+
+        // Switch to Skipper -> solves clue 2.
+        s = apply(
+            &def,
+            &s,
+            &ClubCommand::SelectFriend {
+                friend_id: "skipper".into(),
+            },
+        )
+        .expect("select skipper")
+        .state;
+        s = interact(&def, &s, "sign-glade").state;
+        assert!(s.clues.contains("chart-glade-brook"));
+    }
+
+    #[test]
+    fn tracked_resident_mission_takes_priority_over_other_pending_clue() {
+        let (def, mut state) = started();
+        state.completed.insert("berries".into());
+        state.completed.insert("chimes".into());
+        state.completed.insert("lantern".into());
+        state.completed.insert("orchard-harvest".into());
+        state.started.insert("bellkeeper".into());
+        state.clues.insert("bell-meadow-note".into());
+        // Bellkeeper now has a pending Sunberry trade clue at Finn in cove,
+        // while the player tracks Star-Chart (hosted by Finn).
+        state.tracked = Some("star-chart".into());
+        state.scene = "cove".into();
+
+        let started_chart = interact(&def, &state, "finn");
+        assert!(
+            started_chart.state.started.contains("star-chart"),
+            "tracking star-chart should let Finn start it instead of being blocked by bellkeeper's trade"
+        );
+        assert!(!started_chart.state.clues.contains("bell-cove-trade"));
     }
 }

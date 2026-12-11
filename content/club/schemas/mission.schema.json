@@ -10,6 +10,28 @@
     "title": {"$ref": "#/definitions/text"}, "area": {"$ref": "#/definitions/id"}, "resident": {"$ref": "#/definitions/id"},
     "description": {"$ref": "#/definitions/text"},
     "item": {"$ref": "#/definitions/id"}, "nodes": {"$ref": "#/definitions/idList"},
+    "clues": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "scene", "entity", "prompt", "solved", "dialogue"],
+        "properties": {
+          "id": {"$ref": "#/definitions/id"},
+          "scene": {"$ref": "#/definitions/id"},
+          "entity": {"$ref": "#/definitions/id"},
+          "prompt": {"$ref": "#/definitions/text"},
+          "solved": {"$ref": "#/definitions/text"},
+          "after": {"$ref": "#/definitions/id"},
+          "friend": {"$ref": "#/definitions/id"},
+          "wrongFriend": {"$ref": "#/definitions/text"},
+          "needsItem": {"$ref": "#/definitions/id"},
+          "missingItem": {"$ref": "#/definitions/text"},
+          "dialogue": {"$ref": "#/definitions/text"}
+        }
+      }
+    },
+    "requiredFriend": {"$ref": "#/definitions/id"},
+    "wrongFriend": {"$ref": "#/definitions/text"},
     "requires": {"$ref": "#/definitions/idList"}, "trainingSessions": {"type": "integer", "minimum": 0},
     "steps": {
       "description": "The three journal objectives for starting, progressing and completing this mission.",

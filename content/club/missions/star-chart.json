@@ -1,0 +1,54 @@
+{
+  "id": "star-chart",
+  "kind": "errand",
+  "order": 70,
+  "title": "The Faded Star-Chart",
+  "area": "cove",
+  "resident": "finn",
+  "description": "Sea spray washed away two landmarks from Finn’s antique Clover Valley star-chart. Use your friends’ abilities to recover both marks.",
+  "requires": [
+    "lantern",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "chart-orchard-sign",
+      "scene": "orchard",
+      "entity": "sign-orchard",
+      "friend": "maple",
+      "wrongFriend": "The old carving is near the very top of the orchard signpost — too high for {friend} to reach. A nimble Sun friend from the orchard could pounce up and read it!",
+      "prompt": "Clue: Inspect the signpost among the golden fruit trees with a Sun friend who can pounce high.",
+      "solved": "Maple leapt onto the orchard signpost and read the clue pointing west to the twilight brook.",
+      "dialogue": "Maple pounces onto the top beam! Carved in the wood is the first star-mark and a riddle: ‘The second star shines where a footbridge crosses the twilight brook — only a Tide friend who reads the water can spot it.’"
+    },
+    {
+      "id": "chart-glade-brook",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "after": "chart-orchard-sign",
+      "friend": "skipper",
+      "wrongFriend": "Shimmering ripples near the glade sign hide a star pattern, but {friend} can’t read the current. A Tide friend from the harbor would know how to read the water!",
+      "prompt": "Clue: Head west of the orchard to the twilight brook with a Tide friend who can read the water.",
+      "solved": "Skipper read the second star-mark reflected in Whispering Glade’s brook.",
+      "dialogue": "Skipper tilts an ear to the brook and signals the pattern! The water reflects three stars pointing back east toward Starfall Cove’s lighthouse. You’ve recovered both missing landmarks for Finn!"
+    }
+  ],
+  "steps": [
+    "Talk to Finn at Starfall Cove about his faded valley star-chart.",
+    "Follow the star-chart clues across the western valley using your friends’ abilities.",
+    "Return to Finn at Starfall Cove to restore the star-chart."
+  ],
+  "dialogue": {
+    "intro": "Salt spray washed away two landmarks on my old valley star-chart! My notes say the first mark was carved high on the signpost among the golden fruit trees west of Cloverbrook Village — you’ll need a friend who can leap up to read it.",
+    "progress": "Check your Journal clues and bring the right Rescue Club friend to each landmark.",
+    "completeTitle": "The Navigator Patch!",
+    "complete": "Both landmarks match the lighthouse bearings to the inch! The Clover Valley star-chart is whole again. You earned the Navigator Patch and a spare star shell!",
+    "after": "With the star-chart restored, every trail from Whispering Glade to Starfall Cove is mapped clear."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "star-chart",
+    "patchName": "Navigator Patch",
+    "gift": "shell"
+  }
+}

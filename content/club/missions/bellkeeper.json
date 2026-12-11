@@ -1,0 +1,54 @@
+{
+  "id": "bellkeeper",
+  "kind": "errand",
+  "order": 65,
+  "title": "The Silent Picnic Bell",
+  "area": "village",
+  "resident": "juniper",
+  "description": "Cloverbrook’s picnic bell is missing its clapper. Piece together clues across the valley to find it and tune its ring.",
+  "requires": [
+    "berries",
+    "chimes"
+  ],
+  "clues": [
+    {
+      "id": "bell-meadow-note",
+      "scene": "meadow",
+      "entity": "willow",
+      "prompt": "Clue: Ask the neighbor watching the breezy meadow east of the village who borrowed the bell clapper.",
+      "solved": "Willow remembers Finn carried the clapper east to Starfall Cove — and loves sweet red berries from the village.",
+      "dialogue": "The brass bell clapper? I saw Finn carry it east to Starfall Cove to polish it by the lighthouse! Fair warning: he gets hungry on watch and only perks up for a sweet red berry from Cloverbrook’s garden."
+    },
+    {
+      "id": "bell-cove-trade",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "bell-meadow-note",
+      "needsItem": "sunberry",
+      "missingItem": "Whew, polishing brass by the sea makes a keeper mighty hungry! I’d gladly hand over this bell clapper for a sweet red berry from Cloverbrook’s garden.",
+      "prompt": "Clue: Bring a spare sweet red village treat to the lighthouse keeper by the eastern sea.",
+      "solved": "Traded a Sunberry to Finn at Starfall Cove and recovered the polished bell clapper.",
+      "dialogue": "Mmm, a fresh Sunberry! Just what I needed. Here’s the bell clapper, polished bright! One catch — it rings flat until a Dream friend who hears notes in the breeze tunes it back in Cloverbrook Village."
+    }
+  ],
+  "requiredFriend": "mochi",
+  "wrongFriend": "You brought the clapper back, but the bell still sounds flat! Switch to a Dream friend who hears notes in the breeze so we can tune it together.",
+  "steps": [
+    "Talk to Juniper in Cloverbrook Village about the silent picnic bell.",
+    "Bring Mochi with you to Juniper in Cloverbrook Village to tune the bell.",
+    "Return to Juniper with Mochi to test the picnic bell’s ring."
+  ],
+  "dialogue": {
+    "intro": "Our village picnic bell has gone completely silent — its brass clapper is missing! Someone in the breezy meadow east of the bridge might remember who borrowed it.",
+    "progress": "Keep following the trail of clues across Clover Valley to find who took the bell clapper.",
+    "completeTitle": "The Bellkeeper Patch!",
+    "complete": "Ding-a-ling! {friend}’s Dream chime tuned the clapper on the first ring. Every neighbor from the meadow to the orchard can hear it! You earned the Bellkeeper Patch and a spare moonflower.",
+    "after": "The village picnic bell rings clear as a songbird now — thank you for tracking down its clapper!"
+  },
+  "reward": {
+    "xp": 30,
+    "patch": "bellkeeper",
+    "patchName": "Bellkeeper Patch",
+    "gift": "bellflower"
+  }
+}
