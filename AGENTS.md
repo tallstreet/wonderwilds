@@ -35,8 +35,8 @@
 - Use the Rust toolchain pinned in `rust-toolchain.toml` and committed `Cargo.lock`.
   Use Node 24 for repository tooling and Python 3 for generators/validators.
 - Install with `npm ci` separately in `frontend/`, `contracts/`, and `qa/e2e/`;
-  run `cargo fetch --locked` at the root. npm is the established package manager
-  despite the additional frontend pnpm lockfile. Avoid unrelated lockfile churn.
+  run `cargo fetch --locked` at the root. npm is the established package manager.
+  Avoid unrelated lockfile churn.
 - Guest frontend: from `frontend/`, run `npm run dev -- --host 127.0.0.1`.
 - macOS backend demo: install PostgreSQL 17 and run `sh scripts/local-demo.sh`
   from the root. See the root README for prerequisites and shutdown instructions.
