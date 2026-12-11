@@ -1,0 +1,55 @@
+{
+  "id": "fog-bell",
+  "kind": "errand",
+  "order": 122,
+  "title": "The Harbor Fog Bell",
+  "area": "mistisle",
+  "resident": "bram",
+  "description": "Mistisle’s bronze fog bell needs a stronger rope and a clearer chime before winter mist rolls in.",
+  "requires": [
+    "tide-riddle",
+    "vine-bridge",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "fb-1",
+      "scene": "fernfall",
+      "entity": "alder",
+      "prompt": "Clue: Visit Alder in Fernfall Hollow with a Fern friend to braid cedar bell-rope.",
+      "solved": "Clover’s Vine weave braided an extra-strong cedar rope for Bram’s fog bell.",
+      "dialogue": "Clover’s Vine weave makes rope that never frays in sea spray! Now visit Gideon on Bellcrest Terrace with a spare Reedpearl for his bronze polish.",
+      "friend": "clover",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Fern friend who can reach high branches with Vine weave."
+    },
+    {
+      "id": "fb-2",
+      "scene": "bellcrest",
+      "entity": "gideon",
+      "prompt": "Clue: Trade a spare Tidewater Marshes pearl to Gideon on Bellcrest Terrace for bronze polish.",
+      "solved": "Traded a Reedpearl to Gideon for a tin of bright bronze bell polish.",
+      "dialogue": "A Tidewater Reedpearl! Here’s my finest bronze polish — carry both the cedar rope and polish back to Bram at Mistisle Pier!",
+      "after": "fb-1",
+      "needsItem": "reedpearl",
+      "missingItem": "I’d love to help with that trade — bring me a spare a shimmering pearl from Tidewater Marshes in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Bram in Mistisle Pier to begin the investigation.",
+    "Piece together all clues across the valley for Bram.",
+    "Return to Bram in Mistisle Pier to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My pier fog bell rope is frayed right through! Ask Alder in Fernfall Hollow for braided cedar cord, and ask Gideon on Bellcrest Terrace for bronze bell polish.",
+    "progress": "Keep piecing together the clues in your Journal for The Harbor Fog Bell!",
+    "completeTitle": "Fog Bell Ready!",
+    "complete": "CLANG-CLANG! The Mistisle fog bell rings loud across the water as {friend} cheers! You earned the Fog Captain Patch!",
+    "after": "Every ferry from Glacierbay can hear Mistisle Pier miles away."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "fog-bell",
+    "patchName": "Fog Captain Patch",
+    "gift": "reedpearl"
+  }
+}

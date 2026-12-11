@@ -10,7 +10,7 @@
     "id": {"$ref": "#/definitions/id"},
     "name": {"$ref": "#/definitions/text"},
     "region": {"$ref": "#/definitions/text"},
-    "theme": {"enum": ["village", "meadow", "cove", "orchard", "glade"]},
+    "theme": {"enum": ["village", "meadow", "cove", "orchard", "glade", "pinewood", "canyon", "highland", "marsh", "alpine"]},
     "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
     "guide": {
       "type": "object", "additionalProperties": false,

@@ -1,0 +1,54 @@
+{
+  "id": "beacon-flint",
+  "kind": "errand",
+  "order": 127,
+  "title": "The Summit Spark Stone",
+  "area": "silverpeak",
+  "resident": "kael",
+  "description": "Kael’s summit beacon flint wore down to a pebble. Find a canyon firestone and test its spark.",
+  "requires": [
+    "frost-runes",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "bf-1",
+      "scene": "amberwoods",
+      "entity": "sora",
+      "prompt": "Clue: Visit Sora in Amberleaf Gorge with a Stone friend to spot a canyon firestone.",
+      "solved": "Pebble’s Quake tap located a gleaming firestone vein in Sora’s fossil tray.",
+      "dialogue": "Pebble picks out the sharpest spark-stone on the first tap! Stop by Hazel at Mossbridge Crossing with a spare Frostmint for a cedar handle.",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    },
+    {
+      "id": "bf-2",
+      "scene": "mossbridge",
+      "entity": "hazel",
+      "prompt": "Clue: Trade a spare Silverpeak Alpine mint leaf to Hazel at Mossbridge Crossing for a cedar striker handle.",
+      "solved": "Traded a Frostmint to Hazel and fitted the firestone into a cedar handle.",
+      "dialogue": "Crisp Frostmint! There — your firestone striker is fitted and ready. Carry it up to Kael at Silverpeak Summit!",
+      "after": "bf-1",
+      "needsItem": "frostmint",
+      "missingItem": "I’d love to help with that trade — bring me a spare a crisp mint leaf from Silverpeak Alpine in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Kael in Silverpeak Summit to begin the investigation.",
+    "Piece together all clues across the valley for Kael.",
+    "Return to Kael in Silverpeak Summit to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My beacon spark-stone is nearly worn away! Ask Sora in Amberleaf Gorge where to find a true canyon firestone.",
+    "progress": "Keep piecing together the clues in your Journal for The Summit Spark Stone!",
+    "completeTitle": "Summit Beacon Blazing!",
+    "complete": "Sparks leap bright as stars and the summit beacon roars to life beside {friend}! You earned the Beacon Lighter Patch!",
+    "after": "Silverpeak’s golden beacon can be seen from every ridge at dusk."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "beacon-flint",
+    "patchName": "Beacon Lighter Patch",
+    "gift": "frostmint"
+  }
+}

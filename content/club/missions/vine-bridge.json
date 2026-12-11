@@ -1,0 +1,65 @@
+{
+  "id": "vine-bridge",
+  "kind": "errand",
+  "order": 80,
+  "title": "The Fernfall Vine Bridge",
+  "area": "fernfall",
+  "resident": "alder",
+  "description": "Clover wants to braid a strong cedar vine bridge, but the old weaving pattern was split across the forest trails.",
+  "requires": [
+    "berries",
+    "chimes",
+    "glade-lights"
+  ],
+  "clues": [
+    {
+      "id": "vb-1",
+      "scene": "mossbridge",
+      "entity": "hazel",
+      "prompt": "Clue: Visit the bridgewright west of Fernfall Hollow to ask about the cedar knot pattern.",
+      "solved": "Hazel recalled that the cedar knot sketch was posted on the glade camp signpost to the east.",
+      "dialogue": "The three-knot vine pattern? I copied it onto the wooden signpost in Whispering Glade so travelers could tie emergency ropes. Bring a star-bright friend if the ink is faded!"
+    },
+    {
+      "id": "vb-2",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "prompt": "Clue: Inspect the Whispering Glade signpost with a Star friend to reveal the faded knot sketch.",
+      "solved": "Luma’s Starlight glow lit up the three-knot diagram hidden on the glade signpost.",
+      "dialogue": "Under Luma’s soft Starlight glow, three braided cedar loops shimmer across the signpost! One note at the bottom says: 'Bring a spare emerald pineberry to the canopy lookout to borrow his brass shuttle.'",
+      "after": "vb-1",
+      "friend": "luma",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+    },
+    {
+      "id": "vb-3",
+      "scene": "cedarwatch",
+      "entity": "oren",
+      "prompt": "Clue: Trade a spare emerald pineberry to the canopy lookout on Cedarwatch Ridge for the weaving shuttle.",
+      "solved": "Traded a Pineberry to Oren on Cedarwatch Ridge and borrowed the brass weaving shuttle.",
+      "dialogue": "A tart Pineberry for the watchtower! Here’s the brass weaving shuttle — take it and the knot diagram back to Alder and Clover in Fernfall Hollow!",
+      "after": "vb-2",
+      "needsItem": "pineberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a tart emerald berry from the Emerald Pinewoods in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Alder in Fernfall Hollow to begin the investigation.",
+    "Piece together all clues across the valley for Alder.",
+    "Return to Alder in Fernfall Hollow to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Clover is eager to join your Rescue Club, but first we need the old three-knot vine pattern! Start by asking the bridgewright west of here what she carved beneath her planks.",
+    "progress": "Keep piecing together the clues in your Journal for The Fernfall Vine Bridge!",
+    "completeTitle": "Clover Joins the Club!",
+    "complete": "The cedar vine bridge holds steady! Clover leaps onto your shoulder, ready to share Vine weave across every trail. You earned the Vine Weaver Patch!",
+    "after": "Clover’s vine bridge is the strongest crossing in Emerald Pinewoods!"
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "vine-bridge",
+    "patchName": "Vine Weaver Patch",
+    "gift": "pineberry",
+    "recruit": "clover"
+  }
+}

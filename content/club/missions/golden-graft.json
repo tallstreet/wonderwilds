@@ -1,0 +1,54 @@
+{
+  "id": "golden-graft",
+  "kind": "errand",
+  "order": 92,
+  "title": "The Sunbeam Orchard Graft",
+  "area": "orchard",
+  "resident": "bramble",
+  "description": "Bramble wants to graft a winter-hardy plum branch, but needs advice from both the pines and the alpine springs.",
+  "requires": [
+    "orchard-harvest",
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "gg-1",
+      "scene": "fernfall",
+      "entity": "alder",
+      "prompt": "Clue: Ask Alder in Fernfall Hollow about protecting young orchard saplings from frost.",
+      "solved": "Alder recommended wrapping the graft with cedar bark and a pinch of alpine Frostmint.",
+      "dialogue": "Cedar bark keeps the wind out, and Elowen at Glacierbay Springs mixes a frost-proof balm! Bring her a spare Pineberry for a jar of balm."
+    },
+    {
+      "id": "gg-2",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "prompt": "Clue: Trade a spare Emerald Pinewoods berry to Elowen at Glacierbay Springs for orchard balm.",
+      "solved": "Traded a Pineberry to Elowen for a jar of warm alpine tree balm.",
+      "dialogue": "Pineberry tea is my favorite! Take this jar of frost-proof orchard balm back to Bramble in Sunbeam Orchard — and bring Maple!",
+      "after": "gg-1",
+      "needsItem": "pineberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a tart emerald berry from the Emerald Pinewoods in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Bramble in Sunbeam Orchard to begin the investigation.",
+    "Piece together all clues across the valley for Bramble.",
+    "Return to Bramble in Sunbeam Orchard to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Every winter frost nips our youngest plum saplings! Ask Alder in Fernfall Hollow which forest root protects young trees, then bring back an alpine herb sample.",
+    "progress": "Keep piecing together the clues in your Journal for The Sunbeam Orchard Graft!",
+    "completeTitle": "Hardy Saplings Ready!",
+    "complete": "{friend} ties the ribbon around the new orchard graft! You earned the Golden Branch Patch!",
+    "after": "Our honeyplum saplings will stay cozy all winter long."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "golden-graft",
+    "patchName": "Golden Branch Patch",
+    "gift": "honeyplum"
+  },
+  "requiredFriend": "maple",
+  "wrongFriend": "Maple’s Sunbeam pounce warms the graft wax best! Switch to Maple and talk to me again."
+}

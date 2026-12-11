@@ -1,0 +1,64 @@
+{
+  "id": "windmill-vane",
+  "kind": "errand",
+  "order": 82,
+  "title": "The Lost Windmill Vane",
+  "area": "windmills",
+  "resident": "nora",
+  "description": "A strong gust carried off Nora’s brass weathervane. Trace the highland wind clues to recruit Breeze.",
+  "requires": [
+    "berries",
+    "chimes"
+  ],
+  "clues": [
+    {
+      "id": "wv-1",
+      "scene": "bellcrest",
+      "entity": "gideon",
+      "prompt": "Clue: Ask the chime tuner on Bellcrest Terrace which way the gust carried Nora’s weathervane.",
+      "solved": "Gideon heard the brass vane clang past the terrace toward the stargazer’s observatory.",
+      "dialogue": "I heard a bright brass 'ting!' fly straight past my bells toward Skycrag Observatory! Bring a Dream friend to listen closely at the observatory plaque."
+    },
+    {
+      "id": "wv-2",
+      "scene": "skycrag",
+      "entity": "sign-skycrag",
+      "prompt": "Clue: Check the Skycrag Observatory star plaque with a Dream friend who hears subtle chimes.",
+      "solved": "Mochi’s Dream chime picked up a faint metallic hum behind the observatory signpost.",
+      "dialogue": "Mochi tilts an ear and hears the brass vane humming! A ribbon tied to it carries a note from Lyra: 'Found your vane! Bring me a chiming meadow blossom so I can trade you for it.'",
+      "after": "wv-1",
+      "friend": "mochi",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Dream friend who hears notes with Dream chime."
+    },
+    {
+      "id": "wv-3",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue: Trade a spare Honeybell Meadow blossom to Lyra at Skycrag Observatory.",
+      "solved": "Traded a Moonflower to Lyra at Skycrag Observatory and recovered Nora’s brass weathervane.",
+      "dialogue": "A lovely Moonflower from Honeybell Meadow! Here’s Nora’s brass weathervane safe and sound. Hurry back west to Windmill Downs!",
+      "after": "wv-2",
+      "needsItem": "bellflower",
+      "missingItem": "I’d love to help with that trade — bring me a spare a chiming blossom from Honeybell Meadow in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Nora in Windmill Downs to begin the investigation.",
+    "Piece together all clues across the valley for Nora.",
+    "Return to Nora in Windmill Downs to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "A sudden squall blew our kite mill’s brass weathervane right off the roof! Breeze saw it glint heading east up the ridge. Check with the chime tuner on Bellcrest Terrace first.",
+    "progress": "Keep piecing together the clues in your Journal for The Lost Windmill Vane!",
+    "completeTitle": "Breeze Joins the Club!",
+    "complete": "Whoosh! The brass weathervane spins smooth as silk and Breeze glides down to join your Rescue Club with Gust glide! You earned the Sky Runner Patch!",
+    "after": "Breeze’s Gust glide keeps the windmill sails turning even on calm afternoons."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "windmill-vane",
+    "patchName": "Sky Runner Patch",
+    "gift": "cloudpetal",
+    "recruit": "breeze"
+  }
+}

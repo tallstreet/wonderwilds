@@ -1,0 +1,52 @@
+{
+  "id": "wind-archive",
+  "kind": "errand",
+  "order": 113,
+  "title": "The Highland Songbook",
+  "area": "bellcrest",
+  "resident": "gideon",
+  "description": "A folio of old highland folk songs was split between a marsh ferry and a village library.",
+  "requires": [
+    "windmill-vane",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "wa-1",
+      "scene": "village",
+      "entity": "juniper",
+      "prompt": "Clue: Ask Juniper in Cloverbrook Village for the opening verses of the Highland Songbook.",
+      "solved": "Juniper copied the opening verses and pointed east to Mistisle Pier for the shanties.",
+      "dialogue": "I kept the opening verses safe right behind the jam shelf! Captain Bram at Mistisle Pier knows the second half — bring him a fresh Moonflower for luck."
+    },
+    {
+      "id": "wa-2",
+      "scene": "mistisle",
+      "entity": "bram",
+      "prompt": "Clue: Trade a spare Honeybell Meadow blossom to Captain Bram at Mistisle Pier.",
+      "solved": "Traded a Moonflower to Bram for the harbor shanty pages.",
+      "dialogue": "A lucky Moonflower! Here are the harbor shanty pages — take the complete set back to Gideon on Bellcrest Terrace!",
+      "after": "wa-1",
+      "needsItem": "bellflower",
+      "missingItem": "I’d love to help with that trade — bring me a spare a chiming blossom from Honeybell Meadow in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Gideon in Bellcrest Terrace to begin the investigation.",
+    "Piece together all clues across the valley for Gideon.",
+    "Return to Gideon in Bellcrest Terrace to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "I’m restoring the Highland Songbook! Ask Juniper in Cloverbrook Village for the opening verses, then check with Captain Bram at Mistisle Pier for the sea shanties.",
+    "progress": "Keep piecing together the clues in your Journal for The Highland Songbook!",
+    "completeTitle": "Songbook Bound!",
+    "complete": "Every highland tune and harbor shanty is bound together! {friend} hums the chorus. You earned the Song Archivist Patch!",
+    "after": "Gideon’s Highland Songbook is open for every traveler to read."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "wind-archive",
+    "patchName": "Song Archivist Patch",
+    "gift": "cloudpetal"
+  }
+}

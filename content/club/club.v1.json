@@ -85,6 +85,61 @@
       "description": "A calm twilight explorer whose whiskers shimmer whenever starlight blossoms open.",
       "ability": "Starlight glow",
       "hint": "Weave glowblossom garlands with Luma in Whispering Glade."
+    },
+    "clover": {
+      "id": "clover",
+      "art": "clover",
+      "name": "Clover",
+      "type": "Fern",
+      "home": "fernfall",
+      "color": "#3d8b5e",
+      "description": "A nimble forest tracker who braids fallen vines into bridges and secret trail markers.",
+      "ability": "Vine weave",
+      "hint": "Solve the Fernfall Vine Bridge mystery with Alder in Fernfall Hollow."
+    },
+    "pebble": {
+      "id": "pebble",
+      "art": "pebble",
+      "name": "Pebble",
+      "type": "Stone",
+      "home": "amberwoods",
+      "color": "#b56c42",
+      "description": "A sturdy canyon scout who listens for hollow echoes beneath sun-warmed sandstone.",
+      "ability": "Quake tap",
+      "hint": "Uncover the Hollow Canyon Cache with Sora in Amberleaf Gorge."
+    },
+    "breeze": {
+      "id": "breeze",
+      "art": "breeze",
+      "name": "Breeze",
+      "type": "Sky",
+      "home": "windmills",
+      "color": "#5899c8",
+      "description": "A spirited ridge runner who reads every gust that turns the highland windmill sails.",
+      "ability": "Gust glide",
+      "hint": "Track the Lost Windmill Vane with Nora in Windmill Downs."
+    },
+    "moss": {
+      "id": "moss",
+      "art": "moss",
+      "name": "Moss",
+      "type": "Mist",
+      "home": "coralbay",
+      "color": "#3f8f88",
+      "description": "A quiet tidepool listener who finds hidden paths through the thickest marsh fog.",
+      "ability": "Mist sense",
+      "hint": "Solve the Coralbay Tide Riddle with Maren in Coralbay Shallows."
+    },
+    "frost": {
+      "id": "frost",
+      "art": "frost",
+      "name": "Frost",
+      "type": "Ice",
+      "home": "frostpass",
+      "color": "#6ba3d6",
+      "description": "A bright-pawed alpine guide whose cool breath reveals frost-etched inscriptions.",
+      "ability": "Crystal chill",
+      "hint": "Follow the Frostpass Trail Marks with Freya on Frostpass Trail."
     }
   },
   "items": {
@@ -132,6 +187,51 @@
       "area": "glade",
       "description": "A star-bright blossom that lights the twilight picnic tables.",
       "giftText": "{friend} weaves the glowblossom into a little crown and earns {xp} friendship XP."
+    },
+    "pineberry": {
+      "id": "pineberry",
+      "name": "Pineberry",
+      "art": "pineberry",
+      "icon": "berry",
+      "area": "fernfall",
+      "description": "A crisp emerald berry gathered beneath the tall cedar canopy.",
+      "giftText": "{friend} crunches the tart pineberry with a happy purr and earns {xp} friendship XP."
+    },
+    "amberfig": {
+      "id": "amberfig",
+      "name": "Amberfig",
+      "art": "amberfig",
+      "icon": "berry",
+      "area": "amberwoods",
+      "description": "A sun-baked copper fig from the terraced canyon ledges.",
+      "giftText": "{friend} savors the warm amberfig and earns {xp} friendship XP."
+    },
+    "cloudpetal": {
+      "id": "cloudpetal",
+      "name": "Cloudpetal",
+      "art": "cloudpetal",
+      "icon": "flower",
+      "area": "windmills",
+      "description": "A feather-light sky blossom that drifts across the highland downs.",
+      "giftText": "{friend} chases the airy cloudpetal and earns {xp} friendship XP."
+    },
+    "reedpearl": {
+      "id": "reedpearl",
+      "name": "Reedpearl",
+      "art": "reedpearl",
+      "icon": "shell",
+      "area": "coralbay",
+      "description": "A shimmering teal pearl tucked along the lantern-lit marsh shore.",
+      "giftText": "{friend} polishes the reedpearl until it gleams and earns {xp} friendship XP."
+    },
+    "frostmint": {
+      "id": "frostmint",
+      "name": "Frostmint",
+      "art": "frostmint",
+      "icon": "flower",
+      "area": "frostpass",
+      "description": "A cool silver-tipped mint leaf from the alpine summit trails.",
+      "giftText": "{friend} nibbles the crisp frostmint leaf and earns {xp} friendship XP."
     },
     "badge": {
       "id": "badge",

@@ -1,0 +1,52 @@
+{
+  "id": "star-pendulum",
+  "kind": "errand",
+  "order": 115,
+  "title": "The Observatory Pendulum",
+  "area": "skycrag",
+  "resident": "lyra",
+  "description": "Lyra’s star-tracking clock runs slow because its brass pendulum bob was misplaced during repairs.",
+  "requires": [
+    "windmill-vane",
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "sp-1",
+      "scene": "cedarwatch",
+      "entity": "oren",
+      "prompt": "Clue: Ask Oren on Cedarwatch Ridge about Lyra’s brass pendulum bob.",
+      "solved": "Oren saw the courier head west to Freya on Frostpass Trail.",
+      "dialogue": "The courier paused here for water and carried a heavy brass parcel west toward Frostpass Trail! Ask Freya if she’s holding it."
+    },
+    {
+      "id": "sp-2",
+      "scene": "frostpass",
+      "entity": "freya",
+      "prompt": "Clue: Trade a spare Breezebell Highlands blossom to Freya on Frostpass Trail for the pendulum parcel.",
+      "solved": "Traded a Cloudpetal to Freya and retrieved Lyra’s brass pendulum bob.",
+      "dialogue": "A Cloudpetal from the highlands! Here’s Lyra’s brass pendulum bob safe in wool wrap. Bring it back to Skycrag Observatory!",
+      "after": "sp-1",
+      "needsItem": "cloudpetal",
+      "missingItem": "I’d love to help with that trade — bring me a spare an airy sky blossom from Breezebell Highlands in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Lyra in Skycrag Observatory to begin the investigation.",
+    "Piece together all clues across the valley for Lyra.",
+    "Return to Lyra in Skycrag Observatory to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My star clock is losing two minutes every hour! Ask Oren on Cedarwatch Ridge if the repair courier dropped the brass pendulum bob at his tower.",
+    "progress": "Keep piecing together the clues in your Journal for The Observatory Pendulum!",
+    "completeTitle": "Star Clock Ticking!",
+    "complete": "Tick-tock! The brass telescope tracks every constellation smoothly with {friend} watching! You earned the Star Clock Patch!",
+    "after": "Skycrag Observatory’s clock hasn’t missed a second since."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "star-pendulum",
+    "patchName": "Star Clock Patch",
+    "gift": "cloudpetal"
+  }
+}

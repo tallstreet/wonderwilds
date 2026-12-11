@@ -1,0 +1,53 @@
+{
+  "id": "marsh-beacon",
+  "kind": "errand",
+  "order": 119,
+  "title": "The Two-Green Signal",
+  "area": "reedfen",
+  "resident": "pippa",
+  "description": "Pippa’s two-green boat signal was confused with a ridge beacon. Trace the sightline across the valley.",
+  "requires": [
+    "tide-riddle",
+    "frost-runes",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "mb-1",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "prompt": "Clue: Ask Kael at Silverpeak Summit about the green glint seen from the marshes.",
+      "solved": "Kael realized frost-covered copper shutters tinted his beacon green.",
+      "dialogue": "Goodness — frost on my copper shutter turned the summit beam emerald! Ask Nora in Windmill Downs for a golden reflector vane."
+    },
+    {
+      "id": "mb-2",
+      "scene": "windmills",
+      "entity": "nora",
+      "prompt": "Clue: Visit Nora in Windmill Downs with a Sky friend to pick up a golden wind-shutter.",
+      "solved": "Breeze’s Gust glide tested Nora’s golden shutter for Kael’s beacon.",
+      "dialogue": "Breeze proves this golden vane won’t rattle in alpine gales! Carry the confirmation back to Pippa at Reedfen Lanterns.",
+      "after": "mb-1",
+      "friend": "breeze",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sky friend who clears ridge dust with Gust glide."
+    }
+  ],
+  "steps": [
+    "Talk to Pippa in Reedfen Lanterns to begin the investigation.",
+    "Piece together all clues across the valley for Pippa.",
+    "Return to Pippa in Reedfen Lanterns to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Captain Bram says a green glint from the mountains is confusing night ferries! Climb to Silverpeak Summit and ask Kael if his beacon glass has a green tint.",
+    "progress": "Keep piecing together the clues in your Journal for The Two-Green Signal!",
+    "completeTitle": "Night Sightline Cleared!",
+    "complete": "Harbor ferries and summit beacons shine distinct colors now! {friend} gives a proud salute. You earned the Lantern Keeper Patch!",
+    "after": "Green belongs to Reedfen’s marsh bridge, and gold shines from Silverpeak."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "marsh-beacon",
+    "patchName": "Lantern Keeper Patch",
+    "gift": "reedpearl"
+  }
+}

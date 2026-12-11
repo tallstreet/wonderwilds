@@ -13,7 +13,8 @@
   },
   "spawn": [355, 130],
   "arrivals": {
-    "orchard": [376, 130]
+    "orchard": [376, 130],
+    "fernfall": [44, 130]
   },
   "water": {
     "kind": "river",
@@ -66,8 +67,6 @@
     {"kind": "tree", "x": 24, "y": 86, "variant": 1},
     {"kind": "tree", "x": 392, "y": 86, "variant": 1},
     {"kind": "tree", "x": 416, "y": 94, "variant": 2},
-    {"kind": "tree", "x": -4, "y": 134, "variant": 1},
-    {"kind": "tree", "x": 18, "y": 136, "variant": 2},
     {"kind": "tree", "x": -4, "y": 182, "variant": 1},
     {"kind": "tree", "x": 20, "y": 196, "variant": 4},
     {"kind": "tree", "x": 44, "y": 218, "variant": 1},
@@ -175,6 +174,14 @@
       "y": 123,
       "label": "Visit Sunbeam Orchard",
       "to": "orchard"
+    },
+    {
+      "id": "trail-fernfall",
+      "kind": "west",
+      "x": 24,
+      "y": 130,
+      "label": "Visit Fernfall Hollow",
+      "to": "fernfall"
     },
     {
       "id": "practice-glade",

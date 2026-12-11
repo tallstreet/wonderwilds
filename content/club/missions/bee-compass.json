@@ -1,0 +1,63 @@
+{
+  "id": "bee-compass",
+  "kind": "errand",
+  "order": 87,
+  "title": "The Honeybee Compass",
+  "area": "meadow",
+  "resident": "willow",
+  "description": "Willow’s meadow bees are flying in an unusual figure-eight. Follow their nectar trail to discover what drew them away.",
+  "requires": [
+    "chimes",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "bc-1",
+      "scene": "windmills",
+      "entity": "nora",
+      "prompt": "Clue: Ask the kite maker in Windmill Downs where Willow’s honeybees flew.",
+      "solved": "Nora spotted the bees drifting toward the singing bells on Bellcrest Terrace.",
+      "dialogue": "Your bees flew right past my windmill sails toward Bellcrest Terrace! Bring a Sky friend to check the tuning board there — pollen dust is covering a note."
+    },
+    {
+      "id": "bc-2",
+      "scene": "bellcrest",
+      "entity": "sign-bellcrest",
+      "prompt": "Clue: Clear pollen dust from the Bellcrest Terrace tuning board using a Sky friend.",
+      "solved": "Breeze’s Gust glide revealed Gideon’s note about a fresh cloudpetal grove.",
+      "dialogue": "Breeze whisks the golden dust away! The board reads: 'Bees love the new Cloudpetals! Bring a spare Cloudpetal to Gideon for a highland seed packet.'",
+      "after": "bc-1",
+      "friend": "breeze",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sky friend who clears ridge dust with Gust glide."
+    },
+    {
+      "id": "bc-3",
+      "scene": "bellcrest",
+      "entity": "gideon",
+      "prompt": "Clue: Trade a spare Breezebell Highlands blossom to Gideon on Bellcrest Terrace for a seed packet.",
+      "solved": "Traded a Cloudpetal to Gideon and collected a highland seed packet for Willow.",
+      "dialogue": "Thanks for the fresh Cloudpetal! Here’s a packet of highland seeds — take them back to Willow in Honeybell Meadow!",
+      "after": "bc-2",
+      "needsItem": "cloudpetal",
+      "missingItem": "I’d love to help with that trade — bring me a spare an airy sky blossom from Breezebell Highlands in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Willow in Honeybell Meadow to begin the investigation.",
+    "Piece together all clues across the valley for Willow.",
+    "Return to Willow in Honeybell Meadow to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My meadow bees are dancing a figure-eight pointing southeast! Could a rare highland flower be blooming? Ask Nora in Windmill Downs if she’s seen them.",
+    "progress": "Keep piecing together the clues in your Journal for The Honeybee Compass!",
+    "completeTitle": "Honeybee Mystery Solved!",
+    "complete": "So that’s why the bees danced! {friend} buzzes happily around the hives. You earned the Nectar Guide Patch!",
+    "after": "Now our meadow honey has a hint of highland cloudpetal!"
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "bee-compass",
+    "patchName": "Nectar Guide Patch",
+    "gift": "bellflower"
+  }
+}

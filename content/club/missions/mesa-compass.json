@@ -1,0 +1,55 @@
+{
+  "id": "mesa-compass",
+  "kind": "errand",
+  "order": 108,
+  "title": "The Sunstone Bearing",
+  "area": "sundial",
+  "resident": "cyrus",
+  "description": "Cyrus’s compass needle spins near Sundial Mesa’s iron rock. Calibrate it using landmarks from two other regions.",
+  "requires": [
+    "canyon-cache",
+    "vine-bridge",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "mc-1",
+      "scene": "cedarwatch",
+      "entity": "sign-cedarwatch",
+      "prompt": "Clue: Inspect the Cedarwatch Ridge compass post with a Stone friend to check for iron drift.",
+      "solved": "Pebble’s Quake tap confirmed zero iron rock at Cedarwatch and noted the true-north bearing.",
+      "dialogue": "Pebble taps the ridge stone — pure cedar granite, true north! Now verify the sea-horizon bearing with Finn at Starfall Cove.",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    },
+    {
+      "id": "mc-2",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Bring a spare Sunstone Canyons fig to Finn at Starfall Cove for his marine compass log.",
+      "solved": "Traded an Amberfig to Finn and copied the marine horizon bearing for Cyrus.",
+      "dialogue": "A warm Amberfig! Here’s my harbor compass correction card — bring both bearings back to Cyrus on Sundial Mesa!",
+      "after": "mc-1",
+      "needsItem": "amberfig",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sun-baked fig from Sunstone Canyons in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Cyrus in Sundial Mesa to begin the investigation.",
+    "Piece together all clues across the valley for Cyrus.",
+    "Return to Cyrus in Sundial Mesa to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "The red sandstone here makes my pocket compass spin in circles! Check the Lookout compass post on Cedarwatch Ridge, then compare it with Starfall Cove’s lighthouse keeper.",
+    "progress": "Keep piecing together the clues in your Journal for The Sunstone Bearing!",
+    "completeTitle": "Compass Calibrated!",
+    "complete": "True north holds steady even on iron-rich sandstone! {friend} checks the needle. You earned the Mesa Navigator Patch!",
+    "after": "Cyrus can survey every canyon trail without a wobble."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "mesa-compass",
+    "patchName": "Mesa Navigator Patch",
+    "gift": "amberfig"
+  }
+}

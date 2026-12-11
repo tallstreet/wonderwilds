@@ -1,0 +1,52 @@
+{
+  "id": "cairn-map",
+  "kind": "errand",
+  "order": 123,
+  "title": "The Buried Snow Cairn",
+  "area": "frostpass",
+  "resident": "freya",
+  "description": "An old explorer’s snow cairn hides a map of alpine shortcuts, but three clues tell where to dig.",
+  "requires": [
+    "frost-runes",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "cm-1",
+      "scene": "cedarwatch",
+      "entity": "oren",
+      "prompt": "Clue: Ask Oren on Cedarwatch Ridge which landmark aligns with the buried snow cairn.",
+      "solved": "Oren spotted a twin-peaked stone pointing straight at Sundial Mesa’s surveyor.",
+      "dialogue": "Through my spyglass, the hidden cairn lines up with Cyrus’s shadow markers on Sundial Mesa! Go ask Cyrus for the elevation angle."
+    },
+    {
+      "id": "cm-2",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "prompt": "Clue: Visit Cyrus on Sundial Mesa with a Stone friend to check the bedrock marker.",
+      "solved": "Pebble’s Quake tap uncovered the buried elevation plate beside Cyrus’s sundial.",
+      "dialogue": "Pebble found the exact bedrock number: 'Forty paces west of the Frostpass cairn post!' Carry that measurement back to Freya on Frostpass Trail.",
+      "after": "cm-1",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    }
+  ],
+  "steps": [
+    "Talk to Freya in Frostpass Trail to begin the investigation.",
+    "Piece together all clues across the valley for Freya.",
+    "Return to Freya in Frostpass Trail to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Old trail journals talk about a hidden cairn shortcut between the pinewoods and alpine peaks! Start by asking Oren on Cedarwatch Ridge what landmark aligns with our trail.",
+    "progress": "Keep piecing together the clues in your Journal for The Buried Snow Cairn!",
+    "completeTitle": "Alpine Shortcut Mapped!",
+    "complete": "Freya sketches the sheltered winter trail while {friend} marks the map! You earned the Snow Tracker Patch!",
+    "after": "Hikers can cross Frostpass safely even on snowy days."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "cairn-map",
+    "patchName": "Snow Tracker Patch",
+    "gift": "frostmint"
+  }
+}

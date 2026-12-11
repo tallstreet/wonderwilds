@@ -1,0 +1,63 @@
+{
+  "id": "cider-press",
+  "kind": "errand",
+  "order": 91,
+  "title": "The Cider Press Blueprint",
+  "area": "orchard",
+  "resident": "bramble",
+  "description": "Bramble’s wooden cider press needs a replacement pin, and the blueprint was traded across the canyons.",
+  "requires": [
+    "orchard-harvest",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "cp-1",
+      "scene": "amberwoods",
+      "entity": "sora",
+      "prompt": "Clue: Ask Sora in Amberleaf Gorge about Bramble’s cider press blueprint.",
+      "solved": "Sora stored the blueprint inside a hollow stone niche marked on the gorge trail marker.",
+      "dialogue": "I tucked the blueprint under a flat capstone by our gorge trail marker so the wind wouldn’t take it! Bring a Stone friend to tap it loose."
+    },
+    {
+      "id": "cp-2",
+      "scene": "amberwoods",
+      "entity": "sign-amberwoods",
+      "prompt": "Clue: Tap the Amberleaf Gorge trail marker with a Stone friend.",
+      "solved": "Pebble’s Quake tap popped open the stone drawer holding Bramble’s blueprint.",
+      "dialogue": "Pebble gives a crisp Quake tap and out slides the blueprint! A penciled note asks Hazel at Mossbridge Crossing to carve the cedar pin in exchange for an Amberfig.",
+      "after": "cp-1",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    },
+    {
+      "id": "cp-3",
+      "scene": "mossbridge",
+      "entity": "hazel",
+      "prompt": "Clue: Trade a spare Sunstone Canyons fig to Hazel at Mossbridge Crossing for the cedar pin.",
+      "solved": "Traded an Amberfig to Hazel and received the hand-carved cedar press pin.",
+      "dialogue": "A warm Amberfig! Here’s a sturdy cedar pin matching Bramble’s blueprint. Take it back to Sunbeam Orchard!",
+      "after": "cp-2",
+      "needsItem": "amberfig",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sun-baked fig from Sunstone Canyons in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Bramble in Sunbeam Orchard to begin the investigation.",
+    "Piece together all clues across the valley for Bramble.",
+    "Return to Bramble in Sunbeam Orchard to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Our orchard cider press squeaks louder than a cricket! I drew a blueprint for a cedar replacement pin and sent it west into Sunstone Canyons. Ask Sora in Amberleaf Gorge if she saw it.",
+    "progress": "Keep piecing together the clues in your Journal for The Cider Press Blueprint!",
+    "completeTitle": "Cider Press Fixed!",
+    "complete": "Smooth as honey! {friend} helps press the first sweet pitcher. You earned the Orchard Tinker Patch!",
+    "after": "The whole orchard smells like warm honeyplum cider now."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "cider-press",
+    "patchName": "Orchard Tinker Patch",
+    "gift": "honeyplum"
+  }
+}

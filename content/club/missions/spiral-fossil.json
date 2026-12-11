@@ -1,0 +1,52 @@
+{
+  "id": "spiral-fossil",
+  "kind": "errand",
+  "order": 102,
+  "title": "The Twin Spiral Fossil",
+  "area": "amberwoods",
+  "resident": "sora",
+  "description": "Sora found half of an ancient sea-spiral fossil in the canyon and believes its matching half lies near the coast.",
+  "requires": [
+    "canyon-cache",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "sf-1",
+      "scene": "coralbay",
+      "entity": "maren",
+      "prompt": "Clue: Ask Maren in Coralbay Shallows about a shell matching Sora’s canyon spiral.",
+      "solved": "Maren said the matching shell pattern is etched on the Echo Canyon plaque back west.",
+      "dialogue": "Yes! That’s an ancestor of our Coralbay Reedpearl! Bring a Mist friend to inspect the Echo Canyon plaque in Redrock Echoes — mineral veins match the exact curve."
+    },
+    {
+      "id": "sf-2",
+      "scene": "redrock",
+      "entity": "sign-redrock",
+      "prompt": "Clue: Inspect the Redrock Echoes plaque with a Mist friend to trace the mineral spiral.",
+      "solved": "Moss’s Mist sense traced the matching fossil impression hidden in the red sandstone.",
+      "dialogue": "Moss points out a second spiral pressed right into the canyon plaque! Take the rubbing east to Sora in Amberleaf Gorge.",
+      "after": "sf-1",
+      "friend": "moss",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Mist friend who reads foggy trails with Mist sense."
+    }
+  ],
+  "steps": [
+    "Talk to Sora in Amberleaf Gorge to begin the investigation.",
+    "Piece together all clues across the valley for Sora.",
+    "Return to Sora in Amberleaf Gorge to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "This spiral fossil proves Sunstone Canyons was once an ancient sea! Ask Maren in Coralbay Shallows if any tidepool shells match its spiral.",
+    "progress": "Keep piecing together the clues in your Journal for The Twin Spiral Fossil!",
+    "completeTitle": "Ancient Sea Confirmed!",
+    "complete": "The canyon spiral and marsh shell match curve for curve! {friend} marvels at the pair. You earned the Fossil Hunter Patch!",
+    "after": "Sora placed both spirals side by side in the fossil display."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "spiral-fossil",
+    "patchName": "Fossil Hunter Patch",
+    "gift": "amberfig"
+  }
+}

@@ -1,18 +1,25 @@
 import club from '../../../content/club/club.v1.json';
+import bundled from '../../../content/club/bundled.v1.json';
 import village from '../../../content/club/scenes/village.json';
 import meadow from '../../../content/club/scenes/meadow.json';
 import cove from '../../../content/club/scenes/cove.json';
 import orchard from '../../../content/club/scenes/orchard.json';
 import glade from '../../../content/club/scenes/glade.json';
-import berries from '../../../content/club/missions/berries.json';
-import chimes from '../../../content/club/missions/chimes.json';
-import crest from '../../../content/club/missions/crest.json';
-import lantern from '../../../content/club/missions/lantern.json';
-import orchardHarvest from '../../../content/club/missions/orchard.json';
-import gladeLights from '../../../content/club/missions/glade.json';
-import bellkeeper from '../../../content/club/missions/bellkeeper.json';
-import starChart from '../../../content/club/missions/star-chart.json';
-import timeCapsule from '../../../content/club/missions/time-capsule.json';
+import fernfall from '../../../content/club/scenes/fernfall.json';
+import mossbridge from '../../../content/club/scenes/mossbridge.json';
+import cedarwatch from '../../../content/club/scenes/cedarwatch.json';
+import amberwoods from '../../../content/club/scenes/amberwoods.json';
+import redrock from '../../../content/club/scenes/redrock.json';
+import sundial from '../../../content/club/scenes/sundial.json';
+import windmills from '../../../content/club/scenes/windmills.json';
+import bellcrest from '../../../content/club/scenes/bellcrest.json';
+import skycrag from '../../../content/club/scenes/skycrag.json';
+import coralbay from '../../../content/club/scenes/coralbay.json';
+import reedfen from '../../../content/club/scenes/reedfen.json';
+import mistisle from '../../../content/club/scenes/mistisle.json';
+import frostpass from '../../../content/club/scenes/frostpass.json';
+import silverpeak from '../../../content/club/scenes/silverpeak.json';
+import glacierbay from '../../../content/club/scenes/glacierbay.json';
 
 export const ART_BASE = (import.meta.env?.BASE_URL ?? '/') + 'assets/club/';
 
@@ -99,26 +106,35 @@ export const CLUB = club as unknown as {
 };
 
 export const SCENES: Record<string, ClubScene> = Object.fromEntries(
-  ([glade, orchard, village, meadow, cove] as unknown as ClubScene[]).map((scene) => [
-    scene.id,
-    scene,
-  ]),
+  (
+    [
+      village,
+      meadow,
+      cove,
+      orchard,
+      glade,
+      fernfall,
+      mossbridge,
+      cedarwatch,
+      amberwoods,
+      redrock,
+      sundial,
+      windmills,
+      bellcrest,
+      skycrag,
+      coralbay,
+      reedfen,
+      mistisle,
+      frostpass,
+      silverpeak,
+      glacierbay,
+    ] as unknown as ClubScene[]
+  ).map((scene) => [scene.id, scene]),
 );
 
 export const MISSIONS: Record<string, ClubMission> = Object.fromEntries(
-  (
-    [
-      berries,
-      chimes,
-      bellkeeper,
-      lantern,
-      orchardHarvest,
-      starChart,
-      gladeLights,
-      timeCapsule,
-      crest,
-    ] as unknown as ClubMission[]
-  )
+  (bundled.missions as unknown as ClubMission[])
+    .slice()
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
     .map((mission) => [mission.id, mission]),
 );

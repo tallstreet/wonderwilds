@@ -1,0 +1,370 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "redrock",
+  "name": "Redrock Echoes",
+  "region": "Sunstone Canyons",
+  "theme": "canyon",
+  "seed": 241,
+  "guide": {
+    "landmark": "The echoing arch",
+    "text": "Every clap or whistle bounces three times across Tamsin’s canyon brook.",
+    "weather": "Dry breeze",
+    "weatherIcon": "sun"
+  },
+  "spawn": [
+    124,
+    130
+  ],
+  "arrivals": {
+    "sundial": [
+      44,
+      130
+    ],
+    "amberwoods": [
+      372,
+      130
+    ]
+  },
+  "water": {
+    "kind": "river",
+    "rows": [
+      [
+        0,
+        204,
+        18
+      ],
+      [
+        40,
+        200,
+        18
+      ],
+      [
+        80,
+        196,
+        18
+      ],
+      [
+        120,
+        192,
+        18
+      ],
+      [
+        160,
+        194,
+        18
+      ],
+      [
+        200,
+        198,
+        18
+      ],
+      [
+        240,
+        202,
+        18
+      ]
+    ]
+  },
+  "bridges": [
+    [
+      166,
+      118,
+      56,
+      26
+    ]
+  ],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          130
+        ],
+        [
+          54,
+          130
+        ],
+        [
+          124,
+          130
+        ],
+        [
+          194,
+          130
+        ],
+        [
+          268,
+          130
+        ],
+        [
+          340,
+          130
+        ],
+        [
+          426,
+          130
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          108,
+          130
+        ],
+        [
+          108,
+          102
+        ],
+        [
+          108,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          286,
+          130
+        ],
+        [
+          286,
+          102
+        ],
+        [
+          286,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          98,
+          130
+        ],
+        [
+          98,
+          158
+        ],
+        [
+          98,
+          176
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          268,
+          130
+        ],
+        [
+          268,
+          158
+        ],
+        [
+          268,
+          178
+        ],
+        [
+          296,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          338,
+          130
+        ],
+        [
+          338,
+          156
+        ],
+        [
+          338,
+          172
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 20,
+      "y": 22,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 134,
+      "y": 20,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 256,
+      "y": 18,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 364,
+      "y": 22,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 20,
+      "y": 196,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 134,
+      "y": 224,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 248,
+      "y": 226,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 384,
+      "y": 202,
+      "variant": 2
+    },
+    {
+      "kind": "tent",
+      "x": 106,
+      "y": 82
+    },
+    {
+      "kind": "cottage",
+      "x": 292,
+      "y": 82
+    },
+    {
+      "kind": "lantern",
+      "x": 154,
+      "y": 108
+    },
+    {
+      "kind": "lantern",
+      "x": 234,
+      "y": 108
+    },
+    {
+      "kind": "reeds",
+      "x": 176,
+      "y": 68
+    },
+    {
+      "kind": "reeds",
+      "x": 218,
+      "y": 168
+    },
+    {
+      "kind": "bench",
+      "x": 248,
+      "y": 154
+    },
+    {
+      "kind": "stone",
+      "x": 142,
+      "y": 174
+    },
+    {
+      "kind": "log",
+      "x": 62,
+      "y": 204
+    },
+    {
+      "kind": "flag",
+      "x": 318,
+      "y": 196,
+      "variant": 1
+    }
+  ],
+  "entities": [
+    {
+      "id": "tamsin",
+      "kind": "person",
+      "x": 264,
+      "y": 110,
+      "label": "Talk to Tamsin",
+      "name": "Tamsin",
+      "role": "Sound sculptor",
+      "sprite": "willow",
+      "dialogue": "Listen carefully — the canyon walls repeat secrets in reverse if you stand by the brook!"
+    },
+    {
+      "id": "redrock-treat1",
+      "kind": "berry",
+      "x": 98,
+      "y": 176,
+      "label": "Pick an Amberfig",
+      "item": "amberfig"
+    },
+    {
+      "id": "redrock-treat2",
+      "kind": "berry",
+      "x": 268,
+      "y": 178,
+      "label": "Pick an Amberfig",
+      "item": "amberfig"
+    },
+    {
+      "id": "redrock-treat3",
+      "kind": "berry",
+      "x": 338,
+      "y": 172,
+      "label": "Pick an Amberfig",
+      "item": "amberfig"
+    },
+    {
+      "id": "sign-redrock",
+      "kind": "sign",
+      "x": 132,
+      "y": 116,
+      "label": "Read echo canyon plaque",
+      "name": "Echo canyon plaque",
+      "dialogue": "Redrock Echoes — shout a clue and listen twice. West rises to Sundial Mesa."
+    },
+    {
+      "id": "trail-sundial-from-redrock",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Sundial Mesa",
+      "to": "sundial"
+    },
+    {
+      "id": "trail-amberwoods-from-redrock",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Amberleaf Gorge",
+      "to": "amberwoods"
+    },
+    {
+      "id": "practice-redrock",
+      "kind": "practice",
+      "x": 296,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

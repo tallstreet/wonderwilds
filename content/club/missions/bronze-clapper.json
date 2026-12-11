@@ -1,0 +1,56 @@
+{
+  "id": "bronze-clapper",
+  "kind": "errand",
+  "order": 112,
+  "title": "The Cracked Terrace Bell",
+  "area": "bellcrest",
+  "resident": "gideon",
+  "description": "One of Gideon’s smallest wind-bells developed a hairline crack. Find the hot-spring annealing secret to mend it.",
+  "requires": [
+    "windmill-vane",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "bcl-1",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "prompt": "Clue: Trade a spare Breezebell Highlands blossom to Elowen at Glacierbay Springs for mineral flux.",
+      "solved": "Traded a Cloudpetal to Elowen for a vial of hot-spring mineral flux.",
+      "dialogue": "Cloudpetals smell like mountain morning! Take this warm mineral flux back to Gideon on Bellcrest Terrace — and bring Frost to chill the bronze after heating!",
+      "needsItem": "cloudpetal",
+      "missingItem": "I’d love to help with that trade — bring me a spare an airy sky blossom from Breezebell Highlands in your satchel first!"
+    },
+    {
+      "id": "bcl-2",
+      "scene": "glacierbay",
+      "entity": "sign-glacierbay",
+      "prompt": "Clue: Check the Glacierbay Springs trailhead sign with an Ice friend to read the cooling count.",
+      "solved": "Frost’s chill revealed the smith’s rule: 'Count to four, then chill.'",
+      "dialogue": "Frost clears the steam off the metal plaque: 'Warm for four breaths, chill with crystal air.' Return to Gideon on Bellcrest Terrace with Frost!",
+      "after": "bcl-1",
+      "friend": "frost",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to an Ice friend whose Crystal chill reveals frost runes."
+    }
+  ],
+  "steps": [
+    "Talk to Gideon in Bellcrest Terrace to begin the investigation.",
+    "Piece together all clues across the valley for Gideon.",
+    "Return to Gideon in Bellcrest Terrace to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My little twilight bell buzzes instead of singing! Elowen at Glacierbay Springs knows how to warm and cool bronze gently — go ask her for the recipe.",
+    "progress": "Keep piecing together the clues in your Journal for The Cracked Terrace Bell!",
+    "completeTitle": "Terrace Bell Restored!",
+    "complete": "Ring-a-ling! The twilight bell shines pure and clear with {friend} nodding along! You earned the Bell Mender Patch!",
+    "after": "Not a single buzz remains on Bellcrest Terrace."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "bronze-clapper",
+    "patchName": "Bell Mender Patch",
+    "gift": "cloudpetal"
+  },
+  "requiredFriend": "frost",
+  "wrongFriend": "We need Frost’s Crystal chill to temper the warm bronze right here! Switch to Frost first."
+}

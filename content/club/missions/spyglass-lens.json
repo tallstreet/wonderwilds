@@ -1,0 +1,54 @@
+{
+  "id": "spyglass-lens",
+  "kind": "errand",
+  "order": 100,
+  "title": "The Cracked Spyglass Lens",
+  "area": "cedarwatch",
+  "resident": "oren",
+  "description": "Oren’s lookout spyglass lens cracked in a hailstorm. Track down a replacement optical lens from the observatory.",
+  "requires": [
+    "vine-bridge",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "sl-1",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue: Bring a spare Breezebell Highlands blossom to Lyra at Skycrag Observatory for a spare lens.",
+      "solved": "Traded a Cloudpetal to Lyra for a polished brass spyglass lens.",
+      "dialogue": "Cloudpetal dust makes the gentlest lens cloth! Here’s a spare glass lens — stop by Cyrus on Sundial Mesa with a Sky friend to align its focal ring.",
+      "needsItem": "cloudpetal",
+      "missingItem": "I’d love to help with that trade — bring me a spare an airy sky blossom from Breezebell Highlands in your satchel first!"
+    },
+    {
+      "id": "sl-2",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "prompt": "Clue: Visit Cyrus on Sundial Mesa with a Sky friend to align the spyglass lens.",
+      "solved": "Breeze’s Gust glide blew every speck of canyon grit off the lens while Cyrus aligned it.",
+      "dialogue": "Breeze keeps the glass spotless while I tighten the brass ring! Your spyglass lens is aligned — return to Oren on Cedarwatch Ridge!",
+      "after": "sl-1",
+      "friend": "breeze",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sky friend who clears ridge dust with Gust glide."
+    }
+  ],
+  "steps": [
+    "Talk to Oren in Cedarwatch Ridge to begin the investigation.",
+    "Piece together all clues across the valley for Oren.",
+    "Return to Oren in Cedarwatch Ridge to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "A stray pinecone cracked my lookout spyglass! Lyra at Skycrag Observatory grinds the clearest lenses in the land — ask if she has a spare.",
+    "progress": "Keep piecing together the clues in your Journal for The Cracked Spyglass Lens!",
+    "completeTitle": "Spyglass Restored!",
+    "complete": "Oren can spot Cloverbrook’s flagpole from the ridge again! {friend} peers through the lens. You earned the Eagle Eye Patch!",
+    "after": "Nothing escapes Cedarwatch Ridge’s crystal-clear spyglass."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "spyglass-lens",
+    "patchName": "Eagle Eye Patch",
+    "gift": "pineberry"
+  }
+}

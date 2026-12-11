@@ -1,0 +1,62 @@
+{
+  "id": "comet-lens",
+  "kind": "errand",
+  "order": 114,
+  "title": "The Comet Chart Mystery",
+  "area": "skycrag",
+  "resident": "lyra",
+  "description": "A bright comet appears once every ten years, and Lyra’s three sighting markers are scattered across the valley.",
+  "requires": [
+    "windmill-vane",
+    "glade-lights",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "cl-1",
+      "scene": "glade",
+      "entity": "rowan",
+      "prompt": "Clue: Ask Rowan in Whispering Glade for the glade’s comet sighting note.",
+      "solved": "Rowan gave the brook sighting angle and suggested checking Sundial Mesa next.",
+      "dialogue": "Ten years ago the comet rose right above our wooden footbridge! Go ask Cyrus on Sundial Mesa where its tail pointed at midnight."
+    },
+    {
+      "id": "cl-2",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "prompt": "Clue: Ask Cyrus on Sundial Mesa for the canyon’s comet bearing.",
+      "solved": "Cyrus shared the mesa angle and said the final mark is on Silverpeak’s summit post.",
+      "dialogue": "Its silver tail pointed straight north toward Silverpeak! Check the summit marker with a Star friend to read the carved star-angle.",
+      "after": "cl-1"
+    },
+    {
+      "id": "cl-3",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
+      "prompt": "Clue: Inspect the Silverpeak Summit marker with a Star friend.",
+      "solved": "Luma’s Starlight glow illuminated the exact comet-rise degree.",
+      "dialogue": "Luma’s whiskers shimmer as '14 DEGREES EAST OF NORTH' glows on the summit brass! Carry all three sightings back to Lyra at Skycrag Observatory.",
+      "after": "cl-2",
+      "friend": "luma",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+    }
+  ],
+  "steps": [
+    "Talk to Lyra in Skycrag Observatory to begin the investigation.",
+    "Piece together all clues across the valley for Lyra.",
+    "Return to Lyra in Skycrag Observatory to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "The Clover Comet returns this season, and I need three historic sighting notes to predict where it rises! Start with Rowan in Whispering Glade, then check with Cyrus on Sundial Mesa.",
+    "progress": "Keep piecing together the clues in your Journal for The Comet Chart Mystery!",
+    "completeTitle": "Comet Path Charted!",
+    "complete": "Lyra aims the brass telescope straight at the comet’s rising arc as {friend} gasps! You earned the Comet Watcher Patch!",
+    "after": "Everyone in the valley can watch the Clover Comet right on time."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "comet-lens",
+    "patchName": "Comet Watcher Patch",
+    "gift": "cloudpetal"
+  }
+}

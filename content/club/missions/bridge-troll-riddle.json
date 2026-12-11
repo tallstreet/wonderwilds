@@ -1,0 +1,66 @@
+{
+  "id": "bridge-troll-riddle",
+  "kind": "errand",
+  "order": 86,
+  "title": "The Three-Plank Riddle",
+  "area": "village",
+  "resident": "juniper",
+  "description": "Three numbered plaques were hidden on wooden bridges across the world. Piece together their riddle for Cloverbrook’s chronicle.",
+  "requires": [
+    "berries",
+    "glade-lights",
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "bt-1",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "prompt": "Clue: Read the Whispering Glade signpost with a Star friend to uncover Plank One’s clue.",
+      "solved": "Luma illuminated Plank One: 'West across mossy cedar timber lies Plank Two.'",
+      "dialogue": "Luma’s glow reveals tiny lettering: 'Plank One: Follow the brook west to the mossy timber crossing and read the bridgewright’s plaque.'",
+      "friend": "luma",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+    },
+    {
+      "id": "bt-2",
+      "scene": "mossbridge",
+      "entity": "sign-mossbridge",
+      "prompt": "Clue: Inspect the Mossbridge Crossing plaque with a Fern friend to clear the creeping vines.",
+      "solved": "Clover’s Vine weave uncovered Plank Two, pointing to the bridgewright herself.",
+      "dialogue": "Clover gently parts the ivy to reveal: 'Plank Two: Ask Hazel for the final verse — she keeps it for anyone who brings a sweet Cloverbrook berry.'",
+      "after": "bt-1",
+      "friend": "clover",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Fern friend who can reach high branches with Vine weave."
+    },
+    {
+      "id": "bt-3",
+      "scene": "mossbridge",
+      "entity": "hazel",
+      "prompt": "Clue: Trade a spare Cloverbrook Village treat to Hazel at Mossbridge Crossing.",
+      "solved": "Traded a Sunberry to Hazel and learned the final verse of the Three-Plank Riddle.",
+      "dialogue": "A Sunberry from Cloverbrook! Here’s Plank Three’s verse: 'Where river meets root, neighbors meet halfway.' Juniper will love adding that to the chronicle!",
+      "after": "bt-2",
+      "needsItem": "sunberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sweet red berry from Cloverbrook Village in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Juniper in Cloverbrook Village to begin the investigation.",
+    "Piece together all clues across the valley for Juniper.",
+    "Return to Juniper in Cloverbrook Village to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Old village chronicles mention a three-plank riddle carved on bridges across the valley! Start at the glade signpost beside Whispering Glade’s brook, then compare it with the mossy bridge farther west.",
+    "progress": "Keep piecing together the clues in your Journal for The Three-Plank Riddle!",
+    "completeTitle": "Chronicle Complete!",
+    "complete": "Three bridges, one valley story! {friend} stamps the village chronicle. You earned the Plank Puzzler Patch!",
+    "after": "Every bridge in Clover Valley is recorded in our club chronicle now."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "bridge-troll-riddle",
+    "patchName": "Plank Puzzler Patch",
+    "gift": "sunberry"
+  }
+}

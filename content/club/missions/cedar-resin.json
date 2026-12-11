@@ -1,0 +1,55 @@
+{
+  "id": "cedar-resin",
+  "kind": "errand",
+  "order": 95,
+  "title": "The Cedar Sap Seal",
+  "area": "fernfall",
+  "resident": "alder",
+  "description": "Alder needs a waterproof wax seal for the forest archive. Combine clues from the canyons and the village.",
+  "requires": [
+    "vine-bridge",
+    "canyon-cache",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "cr-1",
+      "scene": "amberwoods",
+      "entity": "sora",
+      "prompt": "Clue: Trade a spare Emerald Pinewoods berry to Sora in Amberleaf Gorge for canyon resin.",
+      "solved": "Traded a Pineberry to Sora for golden canyon resin.",
+      "dialogue": "Pineberries are wonderful trail snacks! Take this lump of canyon resin, and check Cloverbrook Village’s signpost with a Sun friend to find the softening oil ratio.",
+      "needsItem": "pineberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a tart emerald berry from the Emerald Pinewoods in your satchel first!"
+    },
+    {
+      "id": "cr-2",
+      "scene": "village",
+      "entity": "sign-village",
+      "prompt": "Clue: Inspect the Cloverbrook Village signpost with a Sun friend.",
+      "solved": "Maple’s warmth revealed the old carpenter’s wax recipe carved on the village post.",
+      "dialogue": "Maple hops up and spots the carved ratio: 'Two parts canyon resin, one part warm beeswax.' Bring the resin and formula back to Alder in Fernfall Hollow!",
+      "after": "cr-1",
+      "friend": "maple",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sun friend with quick Sunbeam pounce."
+    }
+  ],
+  "steps": [
+    "Talk to Alder in Fernfall Hollow to begin the investigation.",
+    "Piece together all clues across the valley for Alder.",
+    "Return to Alder in Fernfall Hollow to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Rain keeps sneaking into our forest map chest! I heard Sunstone Canyons has a warm resin seal that never cracks. Ask Sora in Amberleaf Gorge how to mix it.",
+    "progress": "Keep piecing together the clues in your Journal for The Cedar Sap Seal!",
+    "completeTitle": "Forest Archive Sealed!",
+    "complete": "Not a single drop of rain can touch the forest maps now! {friend} stamps the lid. You earned the Amber Seal Patch!",
+    "after": "Our pinewood maps stay dry through every autumn storm."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "cedar-resin",
+    "patchName": "Amber Seal Patch",
+    "gift": "pineberry"
+  }
+}
