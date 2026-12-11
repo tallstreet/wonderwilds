@@ -811,6 +811,178 @@
         "xp": 24,
         "item": "crest"
       }
+    },
+    {
+      "id": "bellkeeper",
+      "kind": "errand",
+      "order": 65,
+      "title": "The Silent Picnic Bell",
+      "area": "village",
+      "resident": "juniper",
+      "description": "Cloverbrook’s picnic bell is missing its clapper. Piece together clues across the valley to find it and tune its ring.",
+      "requires": [
+        "berries",
+        "chimes"
+      ],
+      "clues": [
+        {
+          "id": "bell-meadow-note",
+          "scene": "meadow",
+          "entity": "willow",
+          "prompt": "Clue: Ask the neighbor watching the breezy meadow east of the village who borrowed the bell clapper.",
+          "solved": "Willow remembers Finn carried the clapper east to Starfall Cove — and loves sweet red berries from the village.",
+          "dialogue": "The brass bell clapper? I saw Finn carry it east to Starfall Cove to polish it by the lighthouse! Fair warning: he gets hungry on watch and only perks up for a sweet red berry from Cloverbrook’s garden."
+        },
+        {
+          "id": "bell-cove-trade",
+          "scene": "cove",
+          "entity": "finn",
+          "after": "bell-meadow-note",
+          "needsItem": "sunberry",
+          "missingItem": "Whew, polishing brass by the sea makes a keeper mighty hungry! I’d gladly hand over this bell clapper for a sweet red berry from Cloverbrook’s garden.",
+          "prompt": "Clue: Bring a spare sweet red village treat to the lighthouse keeper by the eastern sea.",
+          "solved": "Traded a Sunberry to Finn at Starfall Cove and recovered the polished bell clapper.",
+          "dialogue": "Mmm, a fresh Sunberry! Just what I needed. Here’s the bell clapper, polished bright! One catch — it rings flat until a Dream friend who hears notes in the breeze tunes it back in Cloverbrook Village."
+        }
+      ],
+      "requiredFriend": "mochi",
+      "wrongFriend": "You brought the clapper back, but the bell still sounds flat! Switch to a Dream friend who hears notes in the breeze so we can tune it together.",
+      "steps": [
+        "Talk to Juniper in Cloverbrook Village about the silent picnic bell.",
+        "Bring Mochi with you to Juniper in Cloverbrook Village to tune the bell.",
+        "Return to Juniper with Mochi to test the picnic bell’s ring."
+      ],
+      "dialogue": {
+        "intro": "Our village picnic bell has gone completely silent — its brass clapper is missing! Someone in the breezy meadow east of the bridge might remember who borrowed it.",
+        "progress": "Keep following the trail of clues across Clover Valley to find who took the bell clapper.",
+        "completeTitle": "The Bellkeeper Patch!",
+        "complete": "Ding-a-ling! {friend}’s Dream chime tuned the clapper on the first ring. Every neighbor from the meadow to the orchard can hear it! You earned the Bellkeeper Patch and a spare moonflower.",
+        "after": "The village picnic bell rings clear as a songbird now — thank you for tracking down its clapper!"
+      },
+      "reward": {
+        "xp": 30,
+        "patch": "bellkeeper",
+        "patchName": "Bellkeeper Patch",
+        "gift": "bellflower"
+      }
+    },
+    {
+      "id": "star-chart",
+      "kind": "errand",
+      "order": 70,
+      "title": "The Faded Star-Chart",
+      "area": "cove",
+      "resident": "finn",
+      "description": "Sea spray washed away two landmarks from Finn’s antique Clover Valley star-chart. Use your friends’ abilities to recover both marks.",
+      "requires": [
+        "lantern",
+        "orchard-harvest"
+      ],
+      "clues": [
+        {
+          "id": "chart-orchard-sign",
+          "scene": "orchard",
+          "entity": "sign-orchard",
+          "friend": "maple",
+          "wrongFriend": "The old carving is near the very top of the orchard signpost — too high for {friend} to reach. A nimble Sun friend from the orchard could pounce up and read it!",
+          "prompt": "Clue: Inspect the signpost among the golden fruit trees with a Sun friend who can pounce high.",
+          "solved": "Maple leapt onto the orchard signpost and read the clue pointing west to the twilight brook.",
+          "dialogue": "Maple pounces onto the top beam! Carved in the wood is the first star-mark and a riddle: ‘The second star shines where a footbridge crosses the twilight brook — only a Tide friend who reads the water can spot it.’"
+        },
+        {
+          "id": "chart-glade-brook",
+          "scene": "glade",
+          "entity": "sign-glade",
+          "after": "chart-orchard-sign",
+          "friend": "skipper",
+          "wrongFriend": "Shimmering ripples near the glade sign hide a star pattern, but {friend} can’t read the current. A Tide friend from the harbor would know how to read the water!",
+          "prompt": "Clue: Head west of the orchard to the twilight brook with a Tide friend who can read the water.",
+          "solved": "Skipper read the second star-mark reflected in Whispering Glade’s brook.",
+          "dialogue": "Skipper tilts an ear to the brook and signals the pattern! The water reflects three stars pointing back east toward Starfall Cove’s lighthouse. You’ve recovered both missing landmarks for Finn!"
+        }
+      ],
+      "steps": [
+        "Talk to Finn at Starfall Cove about his faded valley star-chart.",
+        "Follow the star-chart clues across the western valley using your friends’ abilities.",
+        "Return to Finn at Starfall Cove to restore the star-chart."
+      ],
+      "dialogue": {
+        "intro": "Salt spray washed away two landmarks on my old valley star-chart! My notes say the first mark was carved high on the signpost among the golden fruit trees west of Cloverbrook Village — you’ll need a friend who can leap up to read it.",
+        "progress": "Check your Journal clues and bring the right Rescue Club friend to each landmark.",
+        "completeTitle": "The Navigator Patch!",
+        "complete": "Both landmarks match the lighthouse bearings to the inch! The Clover Valley star-chart is whole again. You earned the Navigator Patch and a spare star shell!",
+        "after": "With the star-chart restored, every trail from Whispering Glade to Starfall Cove is mapped clear."
+      },
+      "reward": {
+        "xp": 35,
+        "patch": "star-chart",
+        "patchName": "Navigator Patch",
+        "gift": "shell"
+      }
+    },
+    {
+      "id": "time-capsule",
+      "kind": "errand",
+      "order": 75,
+      "title": "The Founders’ Time Capsule",
+      "area": "glade",
+      "resident": "rowan",
+      "description": "Rowan unearthed the original Rescue Club’s locked time capsule. Solve three valley-wide riddles using your friends and satchel to unlock it.",
+      "requires": [
+        "glade-lights"
+      ],
+      "clues": [
+        {
+          "id": "capsule-glade-glyph",
+          "scene": "glade",
+          "entity": "sign-glade",
+          "friend": "luma",
+          "wrongFriend": "Faint silver letters are etched into the glade post, but they’re too dim for {friend} to read. A Star friend whose whiskers glow in twilight could light them up!",
+          "prompt": "Riddle I: Beside the twilight brook, invisible ink only glows for a Star friend’s shimmer.",
+          "solved": "Luma revealed Word One (COURAGE) and a clue to share golden orchard fruit in the breezy meadow.",
+          "dialogue": "Luma’s whiskers shimmer softly, lighting up silver ink! ‘Word One: COURAGE. Next, share a golden fruit from Sunbeam Orchard with the neighbor who watches the meadow wind chimes.’"
+        },
+        {
+          "id": "capsule-meadow-trade",
+          "scene": "meadow",
+          "entity": "willow",
+          "after": "capsule-glade-glyph",
+          "needsItem": "honeyplum",
+          "missingItem": "Solving the founders’ time capsule? I’d love to share my grandmother’s clue over a golden Honeyplum from Sunbeam Orchard — bring a spare one in your satchel!",
+          "prompt": "Riddle II: Bring a spare golden orchard fruit to the neighbor watching the breezy meadow.",
+          "solved": "Shared a Honeyplum with Willow to learn Word Two (KINDNESS) and a clue to the village signpost.",
+          "dialogue": "What a sweet Honeyplum! My grandmother was a Rescue Club founder — Word Two is KINDNESS. She hid the third word beneath the signpost at the heart of Cloverbrook Village, where only the club’s first Grove scout can leap to pry it open!"
+        },
+        {
+          "id": "capsule-village-oath",
+          "scene": "village",
+          "entity": "sign-village",
+          "after": "capsule-meadow-trade",
+          "friend": "pip",
+          "wrongFriend": "There’s a mossy wooden flap tucked beneath the village signpost, but {friend} can’t pry it open. Bring the club’s very first Grove scout back to the garden!",
+          "prompt": "Riddle III: Bring the club’s very first Grove scout to the signpost at the heart of Cloverbrook Village.",
+          "solved": "Pip uncovered Word Three (CURIOSITY) beneath the Cloverbrook Village signpost.",
+          "dialogue": "Pip hops up with a Leaf leap and flips open the hidden latch! Inside gleams a brass plaque: ‘Word Three: CURIOSITY.’ You have all three founders’ words — return to Rowan in Whispering Glade!"
+        }
+      ],
+      "steps": [
+        "Talk to Rowan in Whispering Glade about the locked time capsule.",
+        "Piece together all three founders’ riddles across Clover Valley.",
+        "Return to Rowan in Whispering Glade to unlock the time capsule."
+      ],
+      "dialogue": {
+        "intro": "I unearthed the very first Pawbound Rescue Club’s wooden time capsule! It’s sealed with three founders’ words. Riddle I is etched in invisible ink on the glade signpost right here — only a Star friend’s twilight glow can read it.",
+        "progress": "Check your Journal for the latest riddle — each clue leads to the next piece of the puzzle.",
+        "completeTitle": "The Detective Patch!",
+        "complete": "COURAGE, KINDNESS, CURIOSITY — the latch clicks open! Inside is a sketch of the first five scouts and a note for future clubs. You earned the Detective Patch and a spare glowblossom!",
+        "after": "The founders’ time capsule sits proudly in the glade camp — your club solved every riddle they left behind!"
+      },
+      "reward": {
+        "xp": 45,
+        "patch": "time-capsule",
+        "patchName": "Detective Patch",
+        "gift": "glowblossom"
+      }
     }
   ]
 }

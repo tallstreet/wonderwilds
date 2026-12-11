@@ -45,10 +45,13 @@ export function questCard(view: ClubView) {
   const q = view.quest;
   const finished = q.status === 'complete';
   const gathering = q.gathering;
+  const mystery = gathering && q.targetIds.length === 0;
   const target =
-    !q.area || q.area === view.area.id ? q.objective : `Go to ${AREAS[q.area]?.name ?? q.area}`;
+    mystery || !q.area || q.area === view.area.id
+      ? q.objective
+      : `Go to ${AREAS[q.area]?.name ?? q.area}`;
   return `<button class="quest-emblem" data-panel="journal" aria-label="Open quest journal" title="Open quest journal">${itemImage(q.iconItem)}</button>
-    <button class="quest-go" ${finished ? 'data-panel="journal"' : 'data-action="follow"'} title="${finished ? 'Open quest journal' : 'Walk to the next quest step'}">
+    <button class="quest-go" ${finished ? 'data-panel="journal"' : 'data-action="follow"'} title="${finished ? 'Open quest journal' : mystery ? 'Open quest journal to review your clues' : 'Walk to the next quest step'}">
     <strong>${htmlText(q.title)}</strong><span>${htmlText(finished ? 'Quest complete' : target)}${gathering ? ` · ${q.current}/${q.total}` : ''} ${icon('next')}</span></button>`;
 }
 

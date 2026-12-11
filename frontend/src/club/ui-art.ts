@@ -140,6 +140,33 @@ const patchColors: Record<string, PatchPalette> = {
     mark: '#66a9e8',
     accent: '#ff8cb3',
   },
+  bellkeeper: {
+    edge: '#7c5328',
+    ribbon: '#e8a246',
+    stitch: '#fff2cc',
+    ring: '#f2c14e',
+    face: '#fff7db',
+    mark: '#df9c35',
+    accent: '#9f7bd8',
+  },
+  'star-chart': {
+    edge: '#2d4d6e',
+    ribbon: '#4d87b8',
+    stitch: '#dff2ff',
+    ring: '#72b1e0',
+    face: '#ebf7ff',
+    mark: '#3d79ad',
+    accent: '#ffd166',
+  },
+  'time-capsule': {
+    edge: '#5a436e',
+    ribbon: '#8c69b5',
+    stitch: '#f1e4ff',
+    ring: '#b38ce0',
+    face: '#f7f0ff',
+    mark: '#7653a3',
+    accent: '#f4b956',
+  },
   crest: {
     edge: '#886037',
     ribbon: '#f59865',
@@ -197,6 +224,24 @@ function patchEmblem(id: string, colors: PatchPalette) {
     <circle cx="24" cy="31" r="4.5" fill="${mark}"/>
     <circle cx="21.5" cy="23.5" r="4.5" fill="${mark}"/>
     <circle cx="28" cy="25.5" r="4.2" fill="${accent}"/>
+  </g>`;
+  if (id === 'bellkeeper')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <path d="M28 16.5c-4.3 0-7.2 3.1-7.6 7.5l-.9 6.2h17l-.9-6.2c-.4-4.4-3.3-7.5-7.6-7.5Z" fill="${mark}"/>
+    <circle cx="28" cy="32.8" r="2.7" fill="${accent}"/>
+    <path d="M25.2 16.8a2.8 2.8 0 0 1 5.6 0" fill="none"/>
+  </g>`;
+  if (id === 'star-chart')
+    return `<g stroke="${edge}" stroke-width="1.4">
+    <circle cx="28" cy="25" r="9.5" fill="${face}"/>
+    <path d="m28 16.2 2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4Z" fill="${mark}"/>
+    <circle cx="28" cy="25" r="2.4" fill="${accent}"/>
+  </g>`;
+  if (id === 'time-capsule')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <circle cx="26.2" cy="23.5" r="6.8" fill="${face}"/>
+    <circle cx="26.2" cy="23.5" r="4.2" fill="${accent}"/>
+    <path d="m31.2 28.5 5.4 5.4" stroke="${mark}" stroke-width="3.2"/>
   </g>`;
   return `<g color="${mark}" transform="translate(14.7 13.8) scale(1.1)">${paw}</g>`;
 }

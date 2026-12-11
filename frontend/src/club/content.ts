@@ -10,6 +10,9 @@ import crest from '../../../content/club/missions/crest.json';
 import lantern from '../../../content/club/missions/lantern.json';
 import orchardHarvest from '../../../content/club/missions/orchard.json';
 import gladeLights from '../../../content/club/missions/glade.json';
+import bellkeeper from '../../../content/club/missions/bellkeeper.json';
+import starChart from '../../../content/club/missions/star-chart.json';
+import timeCapsule from '../../../content/club/missions/time-capsule.json';
 
 export const ART_BASE = (import.meta.env?.BASE_URL ?? '/') + 'assets/club/';
 
@@ -103,7 +106,19 @@ export const SCENES: Record<string, ClubScene> = Object.fromEntries(
 );
 
 export const MISSIONS: Record<string, ClubMission> = Object.fromEntries(
-  ([berries, chimes, lantern, orchardHarvest, gladeLights, crest] as unknown as ClubMission[])
+  (
+    [
+      berries,
+      chimes,
+      bellkeeper,
+      lantern,
+      orchardHarvest,
+      starChart,
+      gladeLights,
+      timeCapsule,
+      crest,
+    ] as unknown as ClubMission[]
+  )
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
     .map((mission) => [mission.id, mission]),
 );
