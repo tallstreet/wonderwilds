@@ -119,7 +119,7 @@ export function waterDepth(area: Area, x: number, y: number) {
   return water.kind === 'river' ? halfWidth - Math.abs(x - shore) : x - shore;
 }
 
-export function onBridge(area: Area, x: number, y: number) {
+function onBridge(area: Area, x: number, y: number) {
   return area.bridges.some(
     ([left, top, w, h]) => x >= left && y >= top && x < left + w && y < top + h,
   );

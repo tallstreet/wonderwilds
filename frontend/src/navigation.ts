@@ -1,7 +1,7 @@
 import type { Point } from './types.ts';
 import { BRIDGE, FOOTPRINT, bridgeContainsFeet } from './mapGeometry.ts';
 // Inputs are the ground midpoint between the actor's feet, never sprite centre.
-export function riverCenter() {
+function riverCenter() {
   return BRIDGE.x;
 }
 export function isBlocked(x: number, y: number, bridgeFixed: boolean, region = 'meadow') {
