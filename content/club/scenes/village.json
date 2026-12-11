@@ -7,14 +7,14 @@
   "seed": 17,
   "guide": {
     "landmark": "Juniper’s garden",
-    "text": "Pick sunberries in the garden south of the village path. Cross the wooden bridge to reach Honeybell Meadow.",
+    "text": "The heart of Clover Valley. Cross the eastern bridge to Honeybell Meadow or follow the western lane to Sunbeam Orchard.",
     "weather": "Sunny",
     "weatherIcon": "sun"
   },
-  "thumbnail": "art/world/village.png",
   "spawn": [192, 136],
   "arrivals": {
-    "meadow": [379, 115]
+    "meadow": [379, 115],
+    "orchard": [38, 135]
   },
   "water": {
     "kind": "river",
@@ -206,7 +206,15 @@
       "y": 118,
       "label": "Read village sign",
       "name": "Village sign",
-      "dialogue": "Honeybell Meadow lies along the village trail. The practice post welcomes rescue scouts and their friends."
+      "dialogue": "East across the bridge to Honeybell Meadow and Starfall Cove. West along the lane to Sunbeam Orchard and Whispering Glade."
+    },
+    {
+      "id": "trail-orchard",
+      "kind": "west",
+      "x": 21,
+      "y": 127,
+      "label": "Visit Sunbeam Orchard",
+      "to": "orchard"
     },
     {
       "id": "trail-meadow",

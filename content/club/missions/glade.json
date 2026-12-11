@@ -1,0 +1,39 @@
+{
+  "id": "glade-lights",
+  "kind": "errand",
+  "order": 50,
+  "title": "Lanterns of the glade",
+  "area": "glade",
+  "resident": "luma",
+  "description": "Gather glowblossoms with Luma to light Clover Valley’s Starlight Picnic.",
+  "item": "glowblossom",
+  "nodes": [
+    "glade1",
+    "glade2",
+    "glade3"
+  ],
+  "requires": [
+    "orchard-harvest"
+  ],
+  "steps": [
+    "Meet Luma in Whispering Glade",
+    "Gather 3 glowblossoms",
+    "Weave the garlands with Luma"
+  ],
+  "dialogue": {
+    "blocked": "Maple is still gathering honeyplums in Sunbeam Orchard! Help out in the orchard first, then cross the brook for our twilight garlands.",
+    "intro": "You crossed the starlight brook! Three glowblossoms have opened near the water. Bring them back and we’ll weave glowing garlands for the Starlight Picnic.",
+    "progress": "The brook is humming softly. You’ve found {current} of the {total} glowblossoms.",
+    "completeTitle": "Luma joined your club!",
+    "complete": "Look at them shimmer! Every table in Cloverbrook Village will glow tonight. Luma pins a glade patch to your satchel and joins your rescue club!",
+    "after": "All five corners of Clover Valley are ready! Head back east to Cloverbrook Village whenever you’re ready for Juniper’s Starlight Picnic.",
+    "finishedObjective": "Rescue patch earned"
+  },
+  "reward": {
+    "xp": 16,
+    "patch": "glade-lights",
+    "patchName": "Glade patch",
+    "recruit": "luma",
+    "gift": "glowblossom"
+  }
+}

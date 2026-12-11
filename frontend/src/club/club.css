@@ -771,6 +771,60 @@ body.club-page {
 .club .type-label.tide {
   color: #226b88;
 }
+.club .type-label.sun {
+  color: #a86414;
+}
+.club .type-label.star {
+  color: #36569e;
+}
+.club .friend-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c506b;
+}
+.club .friend-traits span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #f5eff9;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.club .friend-traits .icon,
+.club .home-chip .icon,
+.club .favorite-chip .icon {
+  width: 13px;
+  height: 13px;
+}
+.club .home-chip,
+.club .favorite-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a5612;
+  background: #fff1cc;
+  border-radius: 999px;
+  padding: 2px 8px;
+  vertical-align: middle;
+}
+.club .stage-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #fff3c7;
+  color: #7d4e12;
+  font-weight: 800;
+  font-size: 13px;
+}
 
 .club .field-panel {
   color: var(--ink);
@@ -1185,7 +1239,13 @@ body.club-page {
   font-size: 17px;
 }
 
-.club .field-panel[data-screen='activity'],
+.club .field-panel[data-screen='activity'] {
+  width: min(680px, calc(100% - 30px));
+  max-width: 680px;
+}
+.club .field-panel[data-screen='activity'] .ww-question-head h2 {
+  display: none;
+}
 .club .field-panel[data-screen='result'] {
   max-width: 475px;
 }

@@ -63,6 +63,28 @@
       "description": "A little harbor guide with a brave heart and a talent for reading the waves.",
       "ability": "Tide signal",
       "hint": "Light the harbor lantern with Skipper at Starfall Cove."
+    },
+    "maple": {
+      "id": "maple",
+      "art": "maple",
+      "name": "Maple",
+      "type": "Sun",
+      "home": "orchard",
+      "color": "#d48a28",
+      "description": "A cheerful golden sprinter who spots the ripest honeyplums from across the orchard.",
+      "ability": "Sunbeam pounce",
+      "hint": "Gather honeyplums with Maple in Sunbeam Orchard."
+    },
+    "luma": {
+      "id": "luma",
+      "art": "luma",
+      "name": "Luma",
+      "type": "Star",
+      "home": "glade",
+      "color": "#4d6fb5",
+      "description": "A calm twilight explorer whose whiskers shimmer whenever starlight blossoms open.",
+      "ability": "Starlight glow",
+      "hint": "Weave glowblossom garlands with Luma in Whispering Glade."
     }
   },
   "items": {
@@ -92,6 +114,24 @@
       "area": "cove",
       "description": "A pearly shell that catches the harbor lantern’s light.",
       "giftText": "{friend} polishes the star shell with a soft paw and earns {xp} friendship XP."
+    },
+    "honeyplum": {
+      "id": "honeyplum",
+      "name": "Honeyplum",
+      "art": "honeyplum",
+      "icon": "berry",
+      "area": "orchard",
+      "description": "A golden sun-warmed plum for the Starlight Picnic tarts.",
+      "giftText": "{friend} savors the sweet honeyplum and earns {xp} friendship XP."
+    },
+    "glowblossom": {
+      "id": "glowblossom",
+      "name": "Glowblossom",
+      "art": "glowblossom",
+      "icon": "flower",
+      "area": "glade",
+      "description": "A star-bright blossom that lights the twilight picnic tables.",
+      "giftText": "{friend} weaves the glowblossom into a little crown and earns {xp} friendship XP."
     },
     "badge": {
       "id": "badge",

@@ -122,15 +122,18 @@ fn load(tx: &mut Transaction<'_>, identity: &Identity) -> Result<(u64, Option<Cl
         Some(row) => {
             let value: Value = row.get(1);
             let stored = crate::persistence::unwrap(&value, STORAGE)?;
-            if stored["contentFingerprint"]
-                != crate::persistence::digest(
-                    &serde_json::to_value(definition()?).map_err(|_| Error::Unavailable)?,
-                )
-            {
-                return Err(Error::Unavailable);
-            }
-            let state =
+            let def = definition()?;
+            let current_fingerprint = crate::persistence::digest(
+                &serde_json::to_value(&def).map_err(|_| Error::Unavailable)?,
+            );
+            let same_content = stored["contentFingerprint"] == current_fingerprint;
+            let loaded: ClubState =
                 serde_json::from_value(stored["club"].clone()).map_err(|_| Error::Unavailable)?;
+            let state = if same_content {
+                loaded
+            } else {
+                club::upgrade_compatible(&def, &loaded).map_err(domain_error)?
+            };
             let revision = row.get::<_, i64>(0) as u64;
             let receipt=tx.query_opt("SELECT revision,request,response,digest FROM wonderwilds.club_command_receipts WHERE profile_id=$1::text::uuid ORDER BY revision DESC LIMIT 1",&[&identity.profile_id]).map_err(|_|Error::Unavailable)?.ok_or(Error::Unavailable)?;
             let response: Value = receipt.get(2);
@@ -140,12 +143,13 @@ fn load(tx: &mut Transaction<'_>, identity: &Identity) -> Result<(u64, Option<Cl
             {
                 return Err(Error::Unavailable);
             }
-            // The projection is deterministic in the stored state, so the latest
-            // receipt must reproduce it exactly; a torn or partial write cannot.
-            let def = definition()?;
-            let expected = projection(&def, revision, Some(&state), None)?;
-            if response["club"] != expected["club"] {
-                return Err(Error::Unavailable);
+            if same_content {
+                // The projection is deterministic in the stored state, so the latest
+                // receipt must reproduce it exactly; a torn or partial write cannot.
+                let expected = projection(&def, revision, Some(&state), None)?;
+                if response["club"] != expected["club"] {
+                    return Err(Error::Unavailable);
+                }
             }
             Ok((revision, Some(state)))
         }
