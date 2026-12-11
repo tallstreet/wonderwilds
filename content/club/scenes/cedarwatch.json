@@ -1,0 +1,332 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "cedarwatch",
+  "name": "Cedarwatch Ridge",
+  "region": "Emerald Pinewoods",
+  "theme": "pinewood",
+  "seed": 229,
+  "guide": {
+    "landmark": "The canopy lookout",
+    "text": "From Oren’s ridge tower you can spot both the emerald pinewoods and the snowy western pass.",
+    "weather": "Crisp breeze",
+    "weatherIcon": "wind"
+  },
+  "spawn": [
+    210,
+    132
+  ],
+  "arrivals": {
+    "frostpass": [
+      44,
+      130
+    ],
+    "mossbridge": [
+      372,
+      130
+    ]
+  },
+  "bridges": [],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          132
+        ],
+        [
+          58,
+          132
+        ],
+        [
+          134,
+          128
+        ],
+        [
+          212,
+          126
+        ],
+        [
+          292,
+          128
+        ],
+        [
+          362,
+          132
+        ],
+        [
+          426,
+          132
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          162,
+          127
+        ],
+        [
+          162,
+          102
+        ],
+        [
+          162,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          272,
+          128
+        ],
+        [
+          272,
+          102
+        ],
+        [
+          272,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          110,
+          130
+        ],
+        [
+          110,
+          156
+        ],
+        [
+          110,
+          176
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          224,
+          126
+        ],
+        [
+          224,
+          156
+        ],
+        [
+          224,
+          180
+        ],
+        [
+          264,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          332,
+          130
+        ],
+        [
+          332,
+          156
+        ],
+        [
+          332,
+          172
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 22,
+      "y": 26,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 86,
+      "y": 24,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 344,
+      "y": 24,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 396,
+      "y": 46,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 24,
+      "y": 206,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 388,
+      "y": 206,
+      "variant": 0
+    },
+    {
+      "kind": "lighthouse",
+      "x": 274,
+      "y": 78
+    },
+    {
+      "kind": "market",
+      "x": 162,
+      "y": 82
+    },
+    {
+      "kind": "well",
+      "x": 216,
+      "y": 90
+    },
+    {
+      "kind": "fence",
+      "x": 58,
+      "y": 96
+    },
+    {
+      "kind": "endpost",
+      "x": 70,
+      "y": 96
+    },
+    {
+      "kind": "fence",
+      "x": 334,
+      "y": 96
+    },
+    {
+      "kind": "endpost",
+      "x": 346,
+      "y": 96
+    },
+    {
+      "kind": "stone",
+      "x": 148,
+      "y": 168
+    },
+    {
+      "kind": "stone",
+      "x": 290,
+      "y": 168,
+      "variant": 1
+    },
+    {
+      "kind": "bench",
+      "x": 176,
+      "y": 152
+    },
+    {
+      "kind": "lantern",
+      "x": 246,
+      "y": 106
+    },
+    {
+      "kind": "bunting",
+      "x": 206,
+      "y": 168,
+      "variant": 1
+    },
+    {
+      "kind": "crates",
+      "x": 134,
+      "y": 94
+    },
+    {
+      "kind": "barrel",
+      "x": 304,
+      "y": 94
+    }
+  ],
+  "entities": [
+    {
+      "id": "oren",
+      "kind": "person",
+      "x": 244,
+      "y": 110,
+      "label": "Talk to Oren",
+      "name": "Oren",
+      "role": "Canopy lookout",
+      "sprite": "finn",
+      "dialogue": "I keep watch over every trail from the pines to the snowy ridge. Nothing escapes my spyglass!"
+    },
+    {
+      "id": "cedarwatch-treat1",
+      "kind": "berry",
+      "x": 110,
+      "y": 174,
+      "label": "Pick a Pineberry",
+      "item": "pineberry"
+    },
+    {
+      "id": "cedarwatch-treat2",
+      "kind": "berry",
+      "x": 226,
+      "y": 178,
+      "label": "Pick a Pineberry",
+      "item": "pineberry"
+    },
+    {
+      "id": "cedarwatch-treat3",
+      "kind": "berry",
+      "x": 332,
+      "y": 170,
+      "label": "Pick a Pineberry",
+      "item": "pineberry"
+    },
+    {
+      "id": "sign-cedarwatch",
+      "kind": "sign",
+      "x": 182,
+      "y": 116,
+      "label": "Read lookout compass post",
+      "name": "Lookout compass post",
+      "dialogue": "East descends to Mossbridge Crossing. West climbs into the Silverpeak Alpine at Frostpass Trail."
+    },
+    {
+      "id": "trail-frostpass-from-cedarwatch",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Frostpass Trail",
+      "to": "frostpass"
+    },
+    {
+      "id": "trail-mossbridge-from-cedarwatch",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Mossbridge Crossing",
+      "to": "mossbridge"
+    },
+    {
+      "id": "practice-cedarwatch",
+      "kind": "practice",
+      "x": 268,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

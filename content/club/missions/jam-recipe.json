@@ -1,0 +1,52 @@
+{
+  "id": "jam-recipe",
+  "kind": "errand",
+  "order": 85,
+  "title": "The Missing Jam Page",
+  "area": "village",
+  "resident": "juniper",
+  "description": "The secret page of Juniper’s sunberry jam recipe blew away in a spring breeze. Track its trail across three valleys.",
+  "requires": [
+    "berries",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "jr-1",
+      "scene": "orchard",
+      "entity": "bramble",
+      "prompt": "Clue: Ask the orchard baker west of Cloverbrook Village about Juniper’s missing recipe page.",
+      "solved": "Bramble saw the page tumble toward the breezy highland windmills east of Honeybell Meadow.",
+      "dialogue": "A fluttering recipe page? The wind swooped it back east past the meadow all the way up to Windmill Downs! Check the windmill weathervane sign with a Grove friend."
+    },
+    {
+      "id": "jr-2",
+      "scene": "windmills",
+      "entity": "sign-windmills",
+      "prompt": "Clue: Inspect the Windmill Downs weathervane with a Grove friend who can leap up high.",
+      "solved": "Pip’s Leaf leap snagged the jam recipe page from the weathervane fin.",
+      "dialogue": "Pip springs up and catches the recipe page cleanly! A doodle in the margin reminds Juniper to add a squeeze of golden orchard fruit — return it to Cloverbrook Village!",
+      "after": "jr-1",
+      "friend": "pip",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a nimble Grove friend who can Leaf leap."
+    }
+  ],
+  "steps": [
+    "Talk to Juniper in Cloverbrook Village to begin the investigation.",
+    "Piece together all clues across the valley for Juniper.",
+    "Return to Juniper in Cloverbrook Village to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My grandmother’s sunberry jam page fluttered right out the bakery window! Follow the wind — start by asking the orchard baker west of the village if he saw it drift past.",
+    "progress": "Keep piecing together the clues in your Journal for The Missing Jam Page!",
+    "completeTitle": "Recipe Restored!",
+    "complete": "Every pinch of spice is back in place! {friend} helps seal the recipe book. You earned the Jam Detective Patch!",
+    "after": "That secret pinch of honeyplum zest makes the village jam unforgettable."
+  },
+  "reward": {
+    "xp": 30,
+    "patch": "jam-recipe",
+    "patchName": "Jam Detective Patch",
+    "gift": "sunberry"
+  }
+}

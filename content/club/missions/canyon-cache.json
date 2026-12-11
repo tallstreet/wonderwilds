@@ -1,0 +1,64 @@
+{
+  "id": "canyon-cache",
+  "kind": "errand",
+  "order": 81,
+  "title": "The Hollow Canyon Cache",
+  "area": "amberwoods",
+  "resident": "sora",
+  "description": "Pebble heard a hollow echo beneath Amberleaf Gorge. Follow the canyon clues to unlock the old surveyor’s cache.",
+  "requires": [
+    "berries",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "cc-1",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "prompt": "Clue: Ask the sound sculptor in Redrock Echoes about the hollow canyon cache.",
+      "solved": "Tamsin heard the cache’s key was left on the giant stone sundial farther west.",
+      "dialogue": "Oh, the surveyor’s cache! Stand by the twelve stones on Sundial Mesa and read the inscription — someone with a quick golden pounce can reach the loose stone on top!"
+    },
+    {
+      "id": "cc-2",
+      "scene": "sundial",
+      "entity": "sign-sundial",
+      "prompt": "Clue: Inspect the Sundial Mesa inscription with a Sun friend to spot the loose stone.",
+      "solved": "Maple’s Sunbeam pounce nudged a brass rubbing plate tucked behind the sundial plaque.",
+      "dialogue": "Maple hops right onto the ledge and taps out a copper rubbing plate! It reads: 'Trade a warm golden orchard plum to Cyrus the sky surveyor for the cache latch.'",
+      "after": "cc-1",
+      "friend": "maple",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sun friend with quick Sunbeam pounce."
+    },
+    {
+      "id": "cc-3",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "prompt": "Clue: Bring a spare golden Sunbeam Orchard treat to the sky surveyor on Sundial Mesa.",
+      "solved": "Traded a Honeyplum to Cyrus on Sundial Mesa for the canyon cache key.",
+      "dialogue": "A Sunbeam Orchard Honeyplum! I haven’t tasted one all season. Here’s the sandstone cache key — take it east to Sora and Pebble in Amberleaf Gorge!",
+      "after": "cc-2",
+      "needsItem": "honeyplum",
+      "missingItem": "I’d love to help with that trade — bring me a spare a golden plum from Sunbeam Orchard in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Sora in Amberleaf Gorge to begin the investigation.",
+    "Piece together all clues across the valley for Sora.",
+    "Return to Sora in Amberleaf Gorge to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Pebble’s paws are tingling — there’s a hidden surveyor’s cache somewhere in Sunstone Canyons! Ask the sound sculptor west of here where the canyon walls echo three times.",
+    "progress": "Keep piecing together the clues in your Journal for The Hollow Canyon Cache!",
+    "completeTitle": "Pebble Joins the Club!",
+    "complete": "Crack-clink! The stone latch pops open and Pebble cheers, joining your Rescue Club with Quake tap! You earned the Canyon Scout Patch!",
+    "after": "Pebble loves tapping every sandstone ledge from Amberleaf Gorge to Sundial Mesa."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "canyon-cache",
+    "patchName": "Canyon Scout Patch",
+    "gift": "amberfig",
+    "recruit": "pebble"
+  }
+}

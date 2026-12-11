@@ -1,0 +1,53 @@
+{
+  "id": "reed-whistle",
+  "kind": "errand",
+  "order": 120,
+  "title": "The Firefly Call Whistle",
+  "area": "reedfen",
+  "resident": "pippa",
+  "description": "Pippa’s silver reed whistle went missing in the fog. Use companion senses to track it down.",
+  "requires": [
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "rw-1",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "prompt": "Clue: Inspect the Coralbay Shallows tide chart with a Mist friend.",
+      "solved": "Moss’s Mist sense spotted a silver glint tucked beneath Maren’s tide board.",
+      "dialogue": "Moss sniffs straight to a dry reed bundle beneath the sign — there’s a note saying Maren set a silver whistle aside for Pippa!",
+      "friend": "moss",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Mist friend who reads foggy trails with Mist sense."
+    },
+    {
+      "id": "rw-2",
+      "scene": "coralbay",
+      "entity": "maren",
+      "prompt": "Clue: Ask Maren in Coralbay Shallows for Pippa’s silver reed whistle.",
+      "solved": "Maren handed over Pippa’s polished silver reed whistle.",
+      "dialogue": "Found it dry as a whistle! Here you go — bring it back east to Pippa at Reedfen Lanterns with Moss!",
+      "after": "rw-1"
+    }
+  ],
+  "steps": [
+    "Talk to Pippa in Reedfen Lanterns to begin the investigation.",
+    "Piece together all clues across the valley for Pippa.",
+    "Return to Pippa in Reedfen Lanterns to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My firefly call whistle slipped from my pocket somewhere in the marsh mist! Check the Coralbay tide chart with a Mist friend, then ask Maren if she heard a faint whistle.",
+    "progress": "Keep piecing together the clues in your Journal for The Firefly Call Whistle!",
+    "completeTitle": "Whistle Found!",
+    "complete": "Fwee-tweet! Dozens of fireflies twinkle over the bridge as {friend} laughs! You earned the Marsh Whisper Patch!",
+    "after": "One soft note calls every firefly home to Reedfen."
+  },
+  "reward": {
+    "xp": 30,
+    "patch": "reed-whistle",
+    "patchName": "Marsh Whisper Patch",
+    "gift": "reedpearl"
+  },
+  "requiredFriend": "moss",
+  "wrongFriend": "Moss’s Mist sense helps guide the fireflies back to the whistle’s call! Switch to Moss first."
+}

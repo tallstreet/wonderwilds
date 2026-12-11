@@ -14,7 +14,8 @@
   "spawn": [355, 134],
   "arrivals": {
     "village": [376, 134],
-    "glade": [38, 134]
+    "glade": [38, 134],
+    "amberwoods": [62, 174]
   },
   "water": {
     "kind": "pond",
@@ -167,6 +168,14 @@
       "y": 127,
       "label": "Visit Whispering Glade",
       "to": "glade"
+    },
+    {
+      "id": "trail-amberwoods",
+      "kind": "west",
+      "x": 42,
+      "y": 174,
+      "label": "Visit Amberleaf Gorge",
+      "to": "amberwoods"
     },
     {
       "id": "trail-village-from-orchard",

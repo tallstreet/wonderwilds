@@ -1,0 +1,64 @@
+{
+  "id": "tide-riddle",
+  "kind": "errand",
+  "order": 83,
+  "title": "The Coralbay Tide Riddle",
+  "area": "coralbay",
+  "resident": "maren",
+  "description": "Low tide revealed a sealed tidepool chest, but its three-part marsh riddle is scattered across the lagoons.",
+  "requires": [
+    "berries",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "tr-1",
+      "scene": "reedfen",
+      "entity": "pippa",
+      "prompt": "Clue: Ask the firefly keeper at Reedfen Lanterns about the tidepool chest riddle.",
+      "solved": "Pippa explained that Captain Bram’s ferry timetable hides the second half of the tide code.",
+      "dialogue": "Two green flickers mean safe passage, and the rest of the tide code is stamped on the ferry timetable at Mistisle Pier! Bring a Tide friend to read the waterline marks."
+    },
+    {
+      "id": "tr-2",
+      "scene": "mistisle",
+      "entity": "sign-mistisle",
+      "prompt": "Clue: Inspect the Mistisle Pier ferry timetable with a Tide friend.",
+      "solved": "Skipper’s Tide signal decoded the waterline notches on the ferry timetable.",
+      "dialogue": "Skipper reads the salt-stained notches: 'Give Captain Bram a pearly Starfall Cove shell and he’ll share the brass tide dial.'",
+      "after": "tr-1",
+      "friend": "skipper",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Tide friend who reads water with Tide signal."
+    },
+    {
+      "id": "tr-3",
+      "scene": "mistisle",
+      "entity": "bram",
+      "prompt": "Clue: Trade a spare Starfall Cove shell to Captain Bram at Mistisle Pier.",
+      "solved": "Traded a Star Shell to Bram at Mistisle Pier and received the brass tide dial.",
+      "dialogue": "A genuine Starfall Cove Star Shell! Here’s the brass tide dial — bring it back west to Maren and Moss at Coralbay Shallows!",
+      "after": "tr-2",
+      "needsItem": "shell",
+      "missingItem": "I’d love to help with that trade — bring me a spare a pearly shell from Starfall Cove in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Maren in Coralbay Shallows to begin the investigation.",
+    "Piece together all clues across the valley for Maren.",
+    "Return to Maren in Coralbay Shallows to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Moss spotted a carved tidepool chest at low tide, and it only opens when we solve the marsh riddle! Head east to Reedfen Lanterns and ask the firefly keeper what the lantern colors mean.",
+    "progress": "Keep piecing together the clues in your Journal for The Coralbay Tide Riddle!",
+    "completeTitle": "Moss Joins the Club!",
+    "complete": "The tidepool chest clicks open in a shimmer of teal light! Moss pads to your side, joining your Rescue Club with Mist sense! You earned the Mist Tracker Patch!",
+    "after": "Moss can spot a hidden marsh trail long before the fog lifts."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "tide-riddle",
+    "patchName": "Mist Tracker Patch",
+    "gift": "reedpearl",
+    "recruit": "moss"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "id": "frost-runes",
+  "kind": "errand",
+  "order": 84,
+  "title": "The Frostpass Trail Marks",
+  "area": "frostpass",
+  "resident": "freya",
+  "description": "Drifting snow covered the old alpine cairn symbols. Trace the summit clues to help Freya and recruit Frost.",
+  "requires": [
+    "berries",
+    "chimes",
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "fr-1",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "prompt": "Clue: Ask the beacon keeper at Silverpeak Summit where the trail-rune stencil went.",
+      "solved": "Kael lent the stencil to the hot-spring herbalist farther west at Glacierbay Springs.",
+      "dialogue": "I lent the brass rune stencil to Elowen down at Glacierbay Springs! Check the hot-spring trailhead sign with a nimble Forest friend first — steam hides a carved tag up high."
+    },
+    {
+      "id": "fr-2",
+      "scene": "glacierbay",
+      "entity": "sign-glacierbay",
+      "prompt": "Clue: Inspect the Glacierbay Springs trailhead sign with a Fern friend who can reach high pegs.",
+      "solved": "Clover’s Vine weave pulled down a waterproof pouch tied to the top of the trailhead.",
+      "dialogue": "Clover loops a vine around the top peg and lowers a note: 'Elowen’s tea kettle ran dry — bring her a crisp emerald Pineberry to trade for the brass rune stencil!'",
+      "after": "fr-1",
+      "friend": "clover",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Fern friend who can reach high branches with Vine weave."
+    },
+    {
+      "id": "fr-3",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "prompt": "Clue: Trade a spare Emerald Pinewoods berry to Elowen at Glacierbay Springs.",
+      "solved": "Traded a Pineberry to Elowen at Glacierbay Springs and retrieved the brass rune stencil.",
+      "dialogue": "Ooh, a crisp Pineberry for my alpine brew! Here’s Freya’s brass rune stencil — carry it back east over the summit to Frostpass Trail!",
+      "after": "fr-2",
+      "needsItem": "pineberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a tart emerald berry from the Emerald Pinewoods in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Freya in Frostpass Trail to begin the investigation.",
+    "Piece together all clues across the valley for Freya.",
+    "Return to Freya in Frostpass Trail to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Fresh snow buried our alpine trail runes, and Frost is determined to restore them! Climb west to Silverpeak Summit and ask the beacon keeper where the brass stencil was stored.",
+    "progress": "Keep piecing together the clues in your Journal for The Frostpass Trail Marks!",
+    "completeTitle": "Frost Joins the Club!",
+    "complete": "The trail cairns gleam like silver stars! Frost bounds over to join your Rescue Club with Crystal chill! You earned the Alpine Guide Patch!",
+    "after": "With Frost’s Crystal chill, every alpine marker sparkles through the snow."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "frost-runes",
+    "patchName": "Alpine Guide Patch",
+    "gift": "frostmint",
+    "recruit": "frost"
+  }
+}

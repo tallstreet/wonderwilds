@@ -1,0 +1,53 @@
+{
+  "id": "canopy-flags",
+  "kind": "errand",
+  "order": 101,
+  "title": "The Signal Flag Cipher",
+  "area": "cedarwatch",
+  "resident": "oren",
+  "description": "Colored flags are waving from distant ridges, but Oren’s signal manual is missing its harbor and alpine pages.",
+  "requires": [
+    "vine-bridge",
+    "frost-runes",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "cf-1",
+      "scene": "frostpass",
+      "entity": "freya",
+      "prompt": "Clue: Ask Freya on Frostpass Trail for the alpine signal-flag page.",
+      "solved": "Freya shared the alpine flag colors and pointed east to Starfall Cove for the harbor colors.",
+      "dialogue": "White over blue means clear summit trails! Finn at Starfall Cove keeps the harbor half of the signal booklet — bring him a crisp alpine herb if he’s chilly on watch."
+    },
+    {
+      "id": "cf-2",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Trade a spare Silverpeak Alpine mint leaf to Finn at Starfall Cove for the harbor signal page.",
+      "solved": "Traded a Frostmint to Finn and collected the harbor signal-flag page.",
+      "dialogue": "Brisk Frostmint tea — warms a keeper right up! Here’s the harbor signal page. Take both pages back to Oren on Cedarwatch Ridge!",
+      "after": "cf-1",
+      "needsItem": "frostmint",
+      "missingItem": "I’d love to help with that trade — bring me a spare a crisp mint leaf from Silverpeak Alpine in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Oren in Cedarwatch Ridge to begin the investigation.",
+    "Piece together all clues across the valley for Oren.",
+    "Return to Oren in Cedarwatch Ridge to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Someone’s waving colored flags from the summit and the harbor, and I lost half my signal code! Ask Freya on Frostpass Trail for the alpine page, then check with Finn at Starfall Cove.",
+    "progress": "Keep piecing together the clues in your Journal for The Signal Flag Cipher!",
+    "completeTitle": "Signal Code Reunited!",
+    "complete": "Every ridge, harbor, and summit can send messages again! {friend} waves a Rescue Club pennant. You earned the Signal Master Patch!",
+    "after": "Blue-gold-green means 'Picnic weather ahead!'"
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "canopy-flags",
+    "patchName": "Signal Master Patch",
+    "gift": "pineberry"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "id": "foghorn-key",
+  "kind": "errand",
+  "order": 90,
+  "title": "The Brass Foghorn Key",
+  "area": "cove",
+  "resident": "finn",
+  "description": "Starfall Cove’s backup foghorn is locked, and the spare key traveled far north on the ferry.",
+  "requires": [
+    "lantern",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "fk-1",
+      "scene": "mistisle",
+      "entity": "bram",
+      "prompt": "Clue: Ask Captain Bram at Mistisle Pier where Finn’s brass foghorn key went.",
+      "solved": "Bram accidentally packed the brass key in a crate bound for Glacierbay Springs.",
+      "dialogue": "Barnacles! That key slipped into the tea crate I ferried east to Glacierbay Springs! Ask Elowen if she set it by the warm pools."
+    },
+    {
+      "id": "fk-2",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "prompt": "Clue: Visit Elowen at Glacierbay Springs with an Ice friend to cool the steam around the crate.",
+      "solved": "Frost’s Crystal chill cleared the steam and revealed Finn’s brass foghorn key.",
+      "dialogue": "Frost’s cool breath clears the spring mist in a flash — there’s the brass foghorn key glinting on the shelf! Take it back to Finn at Starfall Cove with Skipper!",
+      "after": "fk-1",
+      "friend": "frost",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to an Ice friend whose Crystal chill reveals frost runes."
+    }
+  ],
+  "steps": [
+    "Talk to Finn in Starfall Cove to begin the investigation.",
+    "Piece together all clues across the valley for Finn.",
+    "Return to Finn in Starfall Cove to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Our backup foghorn box is locked tight, and I lent the spare key to Captain Bram last winter! Ask Bram at Mistisle Pier where it ended up.",
+    "progress": "Keep piecing together the clues in your Journal for The Brass Foghorn Key!",
+    "completeTitle": "Foghorn Ready!",
+    "complete": "BWOOOOM! The harbor foghorn rings clear across the bay with {friend} cheering! You earned the Harbor Signal Patch!",
+    "after": "Now even the thickest sea mist can’t fool our harbor boats."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "foghorn-key",
+    "patchName": "Harbor Signal Patch",
+    "gift": "shell"
+  },
+  "requiredFriend": "skipper",
+  "wrongFriend": "We have the key, but Skipper’s Tide signal is needed to test the harbor echo! Switch to Skipper first."
+}

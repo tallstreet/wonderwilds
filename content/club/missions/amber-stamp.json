@@ -1,0 +1,51 @@
+{
+  "id": "amber-stamp",
+  "kind": "errand",
+  "order": 103,
+  "title": "The Gorge Wax Stamp",
+  "area": "amberwoods",
+  "resident": "sora",
+  "description": "Sora’s fossil crate wax stamp was borrowed by a traveling surveyor. Follow the delivery trail.",
+  "requires": [
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "as-1",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "prompt": "Clue: Ask Cyrus on Sundial Mesa where Sora’s amber wax stamp went.",
+      "solved": "Cyrus left the stamp with Bram at Mistisle Pier to seal a ferry crate.",
+      "dialogue": "I sent it along on the ridge messenger to Captain Bram at Mistisle Pier! Bring Bram an Amberfig and he’ll gladly hand it right back."
+    },
+    {
+      "id": "as-2",
+      "scene": "mistisle",
+      "entity": "bram",
+      "prompt": "Clue: Trade a spare Sunstone Canyons fig to Captain Bram at Mistisle Pier for Sora’s stamp.",
+      "solved": "Traded an Amberfig to Bram and recovered Sora’s amber wax stamp.",
+      "dialogue": "Sweet Amberfigs from the canyon! Here’s Sora’s wax stamp wrapped in canvas. Carry it back to Amberleaf Gorge!",
+      "after": "as-1",
+      "needsItem": "amberfig",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sun-baked fig from Sunstone Canyons in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Sora in Amberleaf Gorge to begin the investigation.",
+    "Piece together all clues across the valley for Sora.",
+    "Return to Sora in Amberleaf Gorge to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My amber wax stamp is missing from the camp table! Cyrus on Sundial Mesa was the last one mailing fossil sketches — ask him where he sent it.",
+    "progress": "Keep piecing together the clues in your Journal for The Gorge Wax Stamp!",
+    "completeTitle": "Wax Stamp Returned!",
+    "complete": "Sora stamps the latest fossil parcel with a crisp amber crest as {friend} cheers! You earned the Canyon Archivist Patch!",
+    "after": "Every fossil sketch leaves Amberleaf Gorge with an official stamp."
+  },
+  "reward": {
+    "xp": 30,
+    "patch": "amber-stamp",
+    "patchName": "Canyon Archivist Patch",
+    "gift": "amberfig"
+  }
+}

@@ -105,8 +105,16 @@ function satchelPanel(view: ClubView) {
 }
 
 function journalPanel(view: ClubView) {
+  const rank = (q: ClubView['journal'][number]) => {
+    if (q.id === view.quest.id && q.status !== 'complete') return 0;
+    if (q.status === 'active') return 1;
+    if (q.status === 'available') return 2;
+    if (q.status === 'complete') return 3;
+    return 4;
+  };
+  const ordered = [...view.journal].sort((a, b) => rank(a) - rank(b));
   return `<div class="panel-summary">${icon('flag')} <span>${view.journal.filter((q) => q.status === 'complete').length} of ${view.journal.length} quests complete</span></div>
-    <div class="journal-entries">${view.journal
+    <div class="journal-entries">${ordered
       .map((q) => {
         const current = q.id === view.quest.id && q.status !== 'complete';
         const status =
@@ -147,13 +155,13 @@ function patchesPanel(view: ClubView) {
 }
 
 function mapPanel(view: ClubView) {
-  return `<div class="panel-summary">${icon('compass')} <span>Follow the trails through ${htmlText(view.area.region)}.</span></div>
+  return `<div class="panel-summary">${icon('compass')} <span>${Object.keys(AREAS).length} regions to explore across Clover Valley &amp; beyond.</span></div>
     <div class="region-list">${Object.values(AREAS)
       .sort((a, b) => Number(b.id === view.area.id) - Number(a.id === view.area.id))
       .map((area) => {
         const here = area.id === view.area.id;
         return `<article class="region-entry${here ? ' here' : ''}"><img class="region-thumbnail game-art" ${area.thumbnail ? `src="${htmlText(area.thumbnail)}"` : `data-postcard="${area.id}"`} alt="${htmlText(area.name)} landscape"><div>
-        <div class="region-status">${here ? `${icon('pin')} You are here` : htmlText(regionNotes[area.id]?.landmark ?? '')}</div>
+        <div class="region-status">${here ? `${icon('pin')} You are here` : htmlText(`${area.region} · ${regionNotes[area.id]?.landmark ?? ''}`)}</div>
         <h3>${htmlText(area.name)}</h3><p>${htmlText(regionNotes[area.id]?.text ?? '')}</p>
         ${here ? '' : `<button class="text-button" data-route="${area.id}">Follow the trail ${icon('arrow')}</button>`}</div></article>`;
       })

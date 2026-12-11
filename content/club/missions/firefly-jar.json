@@ -1,0 +1,52 @@
+{
+  "id": "firefly-jar",
+  "kind": "errand",
+  "order": 118,
+  "title": "The Dimmed Marsh Lantern",
+  "area": "reedfen",
+  "resident": "pippa",
+  "description": "Pippa’s lead marsh lantern dimmed after a windy night. Gather glowblossom pollen and a dry wick.",
+  "requires": [
+    "tide-riddle",
+    "glade-lights"
+  ],
+  "clues": [
+    {
+      "id": "fj-1",
+      "scene": "glade",
+      "entity": "rowan",
+      "prompt": "Clue: Trade a spare Tidewater Marshes pearl to Rowan in Whispering Glade for glowblossom nectar.",
+      "solved": "Traded a Reedpearl to Rowan for a tiny vial of glowblossom nectar.",
+      "dialogue": "A marsh Reedpearl! Take this vial of glowblossom nectar — and ask Juniper in Cloverbrook Village for a braided dry wick.",
+      "needsItem": "reedpearl",
+      "missingItem": "I’d love to help with that trade — bring me a spare a shimmering pearl from Tidewater Marshes in your satchel first!"
+    },
+    {
+      "id": "fj-2",
+      "scene": "village",
+      "entity": "juniper",
+      "prompt": "Clue: Ask Juniper in Cloverbrook Village for a dry braided lantern wick.",
+      "solved": "Juniper packed a bundle of waxed lantern wicks for Pippa.",
+      "dialogue": "Dry wicks? Right here in my supply basket! Carry the nectar and wicks back east to Pippa at Reedfen Lanterns.",
+      "after": "fj-1"
+    }
+  ],
+  "steps": [
+    "Talk to Pippa in Reedfen Lanterns to begin the investigation.",
+    "Piece together all clues across the valley for Pippa.",
+    "Return to Pippa in Reedfen Lanterns to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My lead bridge lantern is barely flickering! Ask Rowan in Whispering Glade for glowblossom nectar, then find a dry flax wick in Cloverbrook Village.",
+    "progress": "Keep piecing together the clues in your Journal for The Dimmed Marsh Lantern!",
+    "completeTitle": "Marsh Lantern Bright!",
+    "complete": "Golden-green light dances across the reeds again with {friend} beaming! You earned the Firefly Friend Patch!",
+    "after": "Every firefly in Reedfen gathers around Pippa’s bright bridge lantern."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "firefly-jar",
+    "patchName": "Firefly Friend Patch",
+    "gift": "reedpearl"
+  }
+}

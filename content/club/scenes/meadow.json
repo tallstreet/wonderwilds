@@ -14,7 +14,8 @@
   "spawn": [61, 137],
   "arrivals": {
     "village": [38, 140],
-    "cove": [378, 109]
+    "cove": [378, 109],
+    "windmills": [356, 168]
   },
   "water": {
     "kind": "pond",
@@ -181,6 +182,14 @@
       "y": 100,
       "label": "Visit Starfall Cove",
       "to": "cove"
+    },
+    {
+      "id": "trail-windmills",
+      "kind": "east",
+      "x": 374,
+      "y": 168,
+      "label": "Visit Windmill Downs",
+      "to": "windmills"
     },
     {
       "id": "practice-meadow",

@@ -1,0 +1,54 @@
+{
+  "id": "coral-specimen",
+  "kind": "errand",
+  "order": 116,
+  "title": "The Drifting Tide Journal",
+  "area": "coralbay",
+  "resident": "maren",
+  "description": "Maren’s waterproof tidepool notebook floated out on a spring tide. Track it through the marshes and coast.",
+  "requires": [
+    "tide-riddle",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "cs-1",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "prompt": "Clue: Inspect the Reedfen Lanterns guidepost with a Tide friend to read the current.",
+      "solved": "Skipper’s Tide signal traced the outgoing current back west toward Starfall Cove.",
+      "dialogue": "Skipper sniffs the tide marks: the evening current looped back west to Starfall Cove! Ask Finn if a waterproof notebook washed beside his boat.",
+      "friend": "skipper",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Tide friend who reads water with Tide signal."
+    },
+    {
+      "id": "cs-2",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Trade a spare Tidewater Marshes pearl to Finn at Starfall Cove for Maren’s journal.",
+      "solved": "Traded a Reedpearl to Finn and recovered Maren’s tidepool journal.",
+      "dialogue": "A shimmering Reedpearl! I fished Maren’s waterproof journal right off the pier pilings — take it back east to Coralbay Shallows!",
+      "after": "cs-1",
+      "needsItem": "reedpearl",
+      "missingItem": "I’d love to help with that trade — bring me a spare a shimmering pearl from Tidewater Marshes in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Maren in Coralbay Shallows to begin the investigation.",
+    "Piece together all clues across the valley for Maren.",
+    "Return to Maren in Coralbay Shallows to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My waterproof tidepool journal floated off the dock at high tide! Check the Reedfen Lanterns guidepost with a Tide friend to see which current carried it.",
+    "progress": "Keep piecing together the clues in your Journal for The Drifting Tide Journal!",
+    "completeTitle": "Tide Journal Saved!",
+    "complete": "Every kelp sketch is still dry inside! {friend} helps Maren press a new leaf. You earned the Tide Botanist Patch!",
+    "after": "Maren clipped a bright cork float onto her tidepool notebook."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "coral-specimen",
+    "patchName": "Tide Botanist Patch",
+    "gift": "reedpearl"
+  }
+}

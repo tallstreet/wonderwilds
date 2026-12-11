@@ -1,0 +1,52 @@
+{
+  "id": "echo-chorus",
+  "kind": "errand",
+  "order": 104,
+  "title": "The Backward Echo Riddle",
+  "area": "redrock",
+  "resident": "tamsin",
+  "description": "Redrock Echoes bounced back a mysterious three-word phrase. Decode where the voice came from.",
+  "requires": [
+    "canyon-cache",
+    "chimes"
+  ],
+  "clues": [
+    {
+      "id": "ec-1",
+      "scene": "bellcrest",
+      "entity": "gideon",
+      "prompt": "Clue: Ask Gideon on Bellcrest Terrace about the 'BELL — STAR — PINE' canyon echo.",
+      "solved": "Gideon rang 'BELL' and said Lyra at Skycrag Observatory answered with 'STAR'.",
+      "dialogue": "Aha! I rang the first word on my terrace bells! Lyra at Skycrag Observatory added the second word — go ask her who sent the third."
+    },
+    {
+      "id": "ec-2",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue: Ask Lyra at Skycrag Observatory who sent the third word of the echo.",
+      "solved": "Lyra confirmed Oren on Cedarwatch Ridge signaled 'PINE' to test valley acoustics.",
+      "dialogue": "That was our three-ridge acoustic test! Oren on Cedarwatch Ridge signaled 'PINE' — head back to Tamsin in Redrock Echoes with Mochi to finish the chorus!",
+      "after": "ec-1"
+    }
+  ],
+  "steps": [
+    "Talk to Tamsin in Redrock Echoes to begin the investigation.",
+    "Piece together all clues across the valley for Tamsin.",
+    "Return to Tamsin in Redrock Echoes to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "This morning the canyon walls echoed 'BELL — STAR — PINE' three times! Start on Bellcrest Terrace and ask Gideon if he rang a canyon test chime.",
+    "progress": "Keep piecing together the clues in your Journal for The Backward Echo Riddle!",
+    "completeTitle": "Echo Riddle Solved!",
+    "complete": "Three valleys singing together! {friend} claps as the canyon answers back. You earned the Echo Solver Patch!",
+    "after": "Tamsin and Gideon now trade musical greetings across the ridges."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "echo-chorus",
+    "patchName": "Echo Solver Patch",
+    "gift": "amberfig"
+  },
+  "requiredFriend": "mochi",
+  "wrongFriend": "Mochi’s Dream chime can harmonize with the canyon echo! Switch to Mochi and talk to me again."
+}

@@ -1,0 +1,332 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "silverpeak",
+  "name": "Silverpeak Summit",
+  "region": "Silverpeak Alpine",
+  "theme": "alpine",
+  "seed": 293,
+  "guide": {
+    "landmark": "Kael’s summit beacon",
+    "text": "The highest trail in the land! Kael’s brass summit beacon can be seen from Skycrag and Starfall Cove.",
+    "weather": "Crisp alpine air",
+    "weatherIcon": "moon"
+  },
+  "spawn": [
+    210,
+    132
+  ],
+  "arrivals": {
+    "glacierbay": [
+      44,
+      130
+    ],
+    "frostpass": [
+      372,
+      130
+    ]
+  },
+  "bridges": [],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          132
+        ],
+        [
+          58,
+          132
+        ],
+        [
+          134,
+          128
+        ],
+        [
+          212,
+          126
+        ],
+        [
+          292,
+          128
+        ],
+        [
+          362,
+          132
+        ],
+        [
+          426,
+          132
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          162,
+          127
+        ],
+        [
+          162,
+          102
+        ],
+        [
+          162,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          272,
+          128
+        ],
+        [
+          272,
+          102
+        ],
+        [
+          272,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          110,
+          130
+        ],
+        [
+          110,
+          156
+        ],
+        [
+          110,
+          176
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          224,
+          126
+        ],
+        [
+          224,
+          156
+        ],
+        [
+          224,
+          180
+        ],
+        [
+          264,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          332,
+          130
+        ],
+        [
+          332,
+          156
+        ],
+        [
+          332,
+          172
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 22,
+      "y": 26,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 86,
+      "y": 24,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 344,
+      "y": 24,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 396,
+      "y": 46,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 24,
+      "y": 206,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 388,
+      "y": 206,
+      "variant": 1
+    },
+    {
+      "kind": "lighthouse",
+      "x": 274,
+      "y": 78
+    },
+    {
+      "kind": "market",
+      "x": 162,
+      "y": 82
+    },
+    {
+      "kind": "well",
+      "x": 216,
+      "y": 90
+    },
+    {
+      "kind": "fence",
+      "x": 58,
+      "y": 96
+    },
+    {
+      "kind": "endpost",
+      "x": 70,
+      "y": 96
+    },
+    {
+      "kind": "fence",
+      "x": 334,
+      "y": 96
+    },
+    {
+      "kind": "endpost",
+      "x": 346,
+      "y": 96
+    },
+    {
+      "kind": "stone",
+      "x": 148,
+      "y": 168
+    },
+    {
+      "kind": "stone",
+      "x": 290,
+      "y": 168,
+      "variant": 1
+    },
+    {
+      "kind": "bench",
+      "x": 176,
+      "y": 152
+    },
+    {
+      "kind": "lantern",
+      "x": 246,
+      "y": 106
+    },
+    {
+      "kind": "bunting",
+      "x": 206,
+      "y": 168,
+      "variant": 1
+    },
+    {
+      "kind": "crates",
+      "x": 134,
+      "y": 94
+    },
+    {
+      "kind": "barrel",
+      "x": 304,
+      "y": 94
+    }
+  ],
+  "entities": [
+    {
+      "id": "kael",
+      "kind": "person",
+      "x": 244,
+      "y": 110,
+      "label": "Talk to Kael",
+      "name": "Kael",
+      "role": "Beacon keeper",
+      "sprite": "finn",
+      "dialogue": "Up here the air is so clear you can count every lantern in Clover Valley!"
+    },
+    {
+      "id": "silverpeak-treat1",
+      "kind": "flower",
+      "x": 110,
+      "y": 174,
+      "label": "Pick a Frostmint",
+      "item": "frostmint"
+    },
+    {
+      "id": "silverpeak-treat2",
+      "kind": "flower",
+      "x": 226,
+      "y": 178,
+      "label": "Pick a Frostmint",
+      "item": "frostmint"
+    },
+    {
+      "id": "silverpeak-treat3",
+      "kind": "flower",
+      "x": 332,
+      "y": 170,
+      "label": "Pick a Frostmint",
+      "item": "frostmint"
+    },
+    {
+      "id": "sign-silverpeak",
+      "kind": "sign",
+      "x": 182,
+      "y": 116,
+      "label": "Read summit elevation marker",
+      "name": "Summit elevation marker",
+      "dialogue": "Silverpeak Summit — highest lookout in the valley. West descends to Glacierbay Springs."
+    },
+    {
+      "id": "trail-glacierbay-from-silverpeak",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Glacierbay Springs",
+      "to": "glacierbay"
+    },
+    {
+      "id": "trail-frostpass-from-silverpeak",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Frostpass Trail",
+      "to": "frostpass"
+    },
+    {
+      "id": "practice-silverpeak",
+      "kind": "practice",
+      "x": 268,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

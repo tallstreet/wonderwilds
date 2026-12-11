@@ -1,0 +1,51 @@
+{
+  "id": "loom-shuttle",
+  "kind": "errand",
+  "order": 96,
+  "title": "The Missing Fern Shuttle",
+  "area": "fernfall",
+  "resident": "alder",
+  "description": "Alder’s carved wooden loom shuttle went missing after a valley picnic. Follow the trail of witnesses.",
+  "requires": [
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "ls-1",
+      "scene": "village",
+      "entity": "juniper",
+      "prompt": "Clue: Ask Juniper in Cloverbrook Village who packed up the trade fair craft table.",
+      "solved": "Juniper saw Oren tuck a carved wooden tool into his lookout pack.",
+      "dialogue": "Oren from Cedarwatch Ridge helped pack the wooden crafts — he might have carried your shuttle up to the lookout tower by mistake!"
+    },
+    {
+      "id": "ls-2",
+      "scene": "cedarwatch",
+      "entity": "sign-cedarwatch",
+      "prompt": "Clue: Inspect the Cedarwatch Ridge compass post with a Fern friend.",
+      "solved": "Clover’s Vine weave retrieved Alder’s shuttle hanging safely from the lookout post.",
+      "dialogue": "Clover spots the shuttle looped on a twine hook high on the compass post and lowers it gently! Carry it back east to Alder in Fernfall Hollow.",
+      "after": "ls-1",
+      "friend": "clover",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Fern friend who can reach high branches with Vine weave."
+    }
+  ],
+  "steps": [
+    "Talk to Alder in Fernfall Hollow to begin the investigation.",
+    "Piece together all clues across the valley for Alder.",
+    "Return to Alder in Fernfall Hollow to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My lucky carved loom shuttle vanished right after our valley trade fair! Start by asking Juniper in Cloverbrook Village who packed up the craft table.",
+    "progress": "Keep piecing together the clues in your Journal for The Missing Fern Shuttle!",
+    "completeTitle": "Loom Shuttle Found!",
+    "complete": "Clack-clack-clack! The fern loom hums again with {friend} watching! You earned the Forest Loom Patch!",
+    "after": "Alder wove a tiny green neckerchief for every rescue companion."
+  },
+  "reward": {
+    "xp": 30,
+    "patch": "loom-shuttle",
+    "patchName": "Forest Loom Patch",
+    "gift": "pineberry"
+  }
+}

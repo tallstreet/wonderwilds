@@ -251,8 +251,31 @@ const ribbonTails =
 const rosette =
   'M28 3.6c2.7 0 4.1 1.8 6.3 2.4 2.4.6 4.6-.1 6.8 1.5 2.2 1.5 2.1 3.8 3.6 5.7 1.4 1.8 3.7 2.4 4.5 5 .8 2.5-.7 4.4-.7 6.8 0 2.3 1.5 4.2.7 6.8-.8 2.6-3.1 3.2-4.5 5-1.5 1.9-1.4 4.2-3.6 5.8-2.2 1.5-4.4.8-6.8 1.4-2.2.6-3.6 2.4-6.3 2.4s-4.1-1.8-6.3-2.4c-2.4-.6-4.6.1-6.8-1.4-2.2-1.6-2.1-3.9-3.6-5.8-1.4-1.8-3.7-2.4-4.5-5-.8-2.6.7-4.5.7-6.8 0-2.4-1.5-4.3-.7-6.8.8-2.6 3.1-3.2 4.5-5 1.5-1.9 1.4-4.2 3.6-5.7 2.2-1.6 4.4-.9 6.8-1.5 2.2-.6 3.6-2.4 6.3-2.4Z';
 
+function hashId(id: string) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+const extraPatchKeys = [
+  'bellkeeper',
+  'star-chart',
+  'time-capsule',
+  'glade-lights',
+  'lantern',
+  'orchard-harvest',
+  'chimes',
+  'berries',
+];
+
 export function patchIcon(id: string, earned: boolean, classes = '') {
-  const colors = earned ? (patchColors[id] ?? patchColors.crest!) : quietPatch;
+  const fallbackKey = extraPatchKeys[hashId(id) % extraPatchKeys.length]!;
+  const palette = patchColors[id] ?? patchColors[fallbackKey]!;
+  const colors = earned ? palette : quietPatch;
+  const emblemId = patchColors[id] ? id : fallbackKey;
   const { edge, ribbon, stitch, ring, face } = colors;
   return `<svg class="patch-art ${classes}" viewBox="0 0 56 62" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="${ribbonTails}" fill="${ribbon}" stroke="${edge}" stroke-width="2"/>
@@ -260,6 +283,6 @@ export function patchIcon(id: string, earned: boolean, classes = '') {
     <path d="${rosette}" fill="${ring}" stroke="${edge}" stroke-width="2.1"/>
     <circle cx="28" cy="25" r="16.4" fill="${face}" stroke="${edge}" stroke-width="1.35"/>
     <circle cx="28" cy="25" r="18.8" fill="none" stroke="${stitch}" stroke-width="1.35" stroke-dasharray="2.2 2.7"/>
-    ${patchEmblem(id, colors)}
+    ${patchEmblem(emblemId, colors)}
   </svg>`;
 }

@@ -1,0 +1,359 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "frostpass",
+  "name": "Frostpass Trail",
+  "region": "Silverpeak Alpine",
+  "theme": "alpine",
+  "seed": 283,
+  "guide": {
+    "landmark": "Freya’s snow cairn",
+    "text": "Cool silver snow dusts the trail west of Cedarwatch Ridge. Crisp frostmint grows beside the warm stones.",
+    "weather": "Snow flurries",
+    "weatherIcon": "wind"
+  },
+  "spawn": [
+    210,
+    132
+  ],
+  "arrivals": {
+    "silverpeak": [
+      44,
+      130
+    ],
+    "cedarwatch": [
+      372,
+      130
+    ]
+  },
+  "water": {
+    "kind": "pond",
+    "center": [
+      86,
+      56
+    ],
+    "radii": [
+      34,
+      16
+    ]
+  },
+  "bridges": [],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          132
+        ],
+        [
+          44,
+          132
+        ],
+        [
+          110,
+          128
+        ],
+        [
+          184,
+          126
+        ],
+        [
+          260,
+          128
+        ],
+        [
+          336,
+          131
+        ],
+        [
+          426,
+          132
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          212,
+          126
+        ],
+        [
+          214,
+          102
+        ],
+        [
+          216,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          298,
+          129
+        ],
+        [
+          300,
+          104
+        ],
+        [
+          302,
+          86
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          118,
+          128
+        ],
+        [
+          118,
+          154
+        ],
+        [
+          118,
+          174
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          232,
+          127
+        ],
+        [
+          234,
+          154
+        ],
+        [
+          236,
+          178
+        ],
+        [
+          268,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          330,
+          131
+        ],
+        [
+          330,
+          154
+        ],
+        [
+          330,
+          170
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 14,
+      "y": 24,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 152,
+      "y": 20,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 264,
+      "y": 18,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 366,
+      "y": 22,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 398,
+      "y": 54,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 18,
+      "y": 196,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 74,
+      "y": 226,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 166,
+      "y": 232,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 356,
+      "y": 226,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 402,
+      "y": 194,
+      "variant": 1
+    },
+    {
+      "kind": "cottage",
+      "x": 212,
+      "y": 82
+    },
+    {
+      "kind": "shed",
+      "x": 304,
+      "y": 84,
+      "variant": 1
+    },
+    {
+      "kind": "lantern",
+      "x": 250,
+      "y": 106
+    },
+    {
+      "kind": "bench",
+      "x": 168,
+      "y": 150
+    },
+    {
+      "kind": "reeds",
+      "x": 58,
+      "y": 58
+    },
+    {
+      "kind": "reeds",
+      "x": 116,
+      "y": 60
+    },
+    {
+      "kind": "stone",
+      "x": 150,
+      "y": 168
+    },
+    {
+      "kind": "stone",
+      "x": 292,
+      "y": 164,
+      "variant": 1
+    },
+    {
+      "kind": "stump",
+      "x": 198,
+      "y": 202
+    },
+    {
+      "kind": "bunting",
+      "x": 256,
+      "y": 166,
+      "variant": 1
+    }
+  ],
+  "entities": [
+    {
+      "id": "frost",
+      "kind": "person",
+      "x": 152,
+      "y": 112,
+      "label": "Meet Frost",
+      "name": "Frost",
+      "role": "Alpine friend",
+      "sprite": "frost",
+      "dialogue": "My crystal chill makes hidden ice carvings sparkle clear as daylight!"
+    },
+    {
+      "id": "freya",
+      "kind": "person",
+      "x": 244,
+      "y": 110,
+      "label": "Talk to Freya",
+      "name": "Freya",
+      "role": "Snow tracker",
+      "sprite": "juniper",
+      "dialogue": "Watch the snow cairns closely — Frost can chill fogged glass to reveal secret trail runes!"
+    },
+    {
+      "id": "frostpass-treat1",
+      "kind": "flower",
+      "x": 110,
+      "y": 174,
+      "label": "Pick a Frostmint",
+      "item": "frostmint"
+    },
+    {
+      "id": "frostpass-treat2",
+      "kind": "flower",
+      "x": 226,
+      "y": 178,
+      "label": "Pick a Frostmint",
+      "item": "frostmint"
+    },
+    {
+      "id": "frostpass-treat3",
+      "kind": "flower",
+      "x": 332,
+      "y": 170,
+      "label": "Pick a Frostmint",
+      "item": "frostmint"
+    },
+    {
+      "id": "sign-frostpass",
+      "kind": "sign",
+      "x": 182,
+      "y": 116,
+      "label": "Read alpine cairn post",
+      "name": "Alpine cairn post",
+      "dialogue": "East descends to Cedarwatch Ridge. West climbs up to Silverpeak Summit."
+    },
+    {
+      "id": "trail-silverpeak-from-frostpass",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Silverpeak Summit",
+      "to": "silverpeak"
+    },
+    {
+      "id": "trail-cedarwatch-from-frostpass",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Cedarwatch Ridge",
+      "to": "cedarwatch"
+    },
+    {
+      "id": "practice-frostpass",
+      "kind": "practice",
+      "x": 268,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

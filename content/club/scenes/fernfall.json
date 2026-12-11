@@ -1,0 +1,359 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "fernfall",
+  "name": "Fernfall Hollow",
+  "region": "Emerald Pinewoods",
+  "theme": "pinewood",
+  "seed": 211,
+  "guide": {
+    "landmark": "Alder’s fern loom",
+    "text": "Tall cedars shelter Fernfall Hollow west of Whispering Glade. Pineberries grow beneath the mossy roots.",
+    "weather": "Pine mist",
+    "weatherIcon": "leaf"
+  },
+  "spawn": [
+    210,
+    132
+  ],
+  "arrivals": {
+    "mossbridge": [
+      44,
+      130
+    ],
+    "glade": [
+      372,
+      130
+    ]
+  },
+  "water": {
+    "kind": "pond",
+    "center": [
+      86,
+      56
+    ],
+    "radii": [
+      34,
+      16
+    ]
+  },
+  "bridges": [],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          132
+        ],
+        [
+          44,
+          132
+        ],
+        [
+          110,
+          128
+        ],
+        [
+          184,
+          126
+        ],
+        [
+          260,
+          128
+        ],
+        [
+          336,
+          131
+        ],
+        [
+          426,
+          132
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          212,
+          126
+        ],
+        [
+          214,
+          102
+        ],
+        [
+          216,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          298,
+          129
+        ],
+        [
+          300,
+          104
+        ],
+        [
+          302,
+          86
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          118,
+          128
+        ],
+        [
+          118,
+          154
+        ],
+        [
+          118,
+          174
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          232,
+          127
+        ],
+        [
+          234,
+          154
+        ],
+        [
+          236,
+          178
+        ],
+        [
+          268,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          330,
+          131
+        ],
+        [
+          330,
+          154
+        ],
+        [
+          330,
+          170
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 14,
+      "y": 24,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 152,
+      "y": 20,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 264,
+      "y": 18,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 366,
+      "y": 22,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 398,
+      "y": 54,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 18,
+      "y": 196,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 74,
+      "y": 226,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 166,
+      "y": 232,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 356,
+      "y": 226,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 402,
+      "y": 194,
+      "variant": 1
+    },
+    {
+      "kind": "cottage",
+      "x": 212,
+      "y": 82
+    },
+    {
+      "kind": "shed",
+      "x": 304,
+      "y": 84,
+      "variant": 1
+    },
+    {
+      "kind": "lantern",
+      "x": 250,
+      "y": 106
+    },
+    {
+      "kind": "bench",
+      "x": 168,
+      "y": 150
+    },
+    {
+      "kind": "reeds",
+      "x": 58,
+      "y": 58
+    },
+    {
+      "kind": "reeds",
+      "x": 116,
+      "y": 60
+    },
+    {
+      "kind": "stone",
+      "x": 150,
+      "y": 168
+    },
+    {
+      "kind": "stone",
+      "x": 292,
+      "y": 164,
+      "variant": 1
+    },
+    {
+      "kind": "stump",
+      "x": 198,
+      "y": 202
+    },
+    {
+      "kind": "bunting",
+      "x": 256,
+      "y": 166,
+      "variant": 1
+    }
+  ],
+  "entities": [
+    {
+      "id": "clover",
+      "kind": "person",
+      "x": 152,
+      "y": 112,
+      "label": "Meet Clover",
+      "name": "Clover",
+      "role": "Forest friend",
+      "sprite": "clover",
+      "dialogue": "My vine weave can latch onto hidden branches no one else can reach!"
+    },
+    {
+      "id": "alder",
+      "kind": "person",
+      "x": 244,
+      "y": 110,
+      "label": "Talk to Alder",
+      "name": "Alder",
+      "role": "Fern weaver",
+      "sprite": "willow",
+      "dialogue": "Welcome to Fernfall Hollow! Clover and I weave vine ropes under these old cedars."
+    },
+    {
+      "id": "fernfall-treat1",
+      "kind": "berry",
+      "x": 110,
+      "y": 174,
+      "label": "Pick a Pineberry",
+      "item": "pineberry"
+    },
+    {
+      "id": "fernfall-treat2",
+      "kind": "berry",
+      "x": 226,
+      "y": 178,
+      "label": "Pick a Pineberry",
+      "item": "pineberry"
+    },
+    {
+      "id": "fernfall-treat3",
+      "kind": "berry",
+      "x": 332,
+      "y": 170,
+      "label": "Pick a Pineberry",
+      "item": "pineberry"
+    },
+    {
+      "id": "sign-fernfall",
+      "kind": "sign",
+      "x": 182,
+      "y": 116,
+      "label": "Read fernfall milepost",
+      "name": "Fernfall milepost",
+      "dialogue": "East to Whispering Glade. West to Mossbridge Crossing across the emerald brook."
+    },
+    {
+      "id": "trail-mossbridge-from-fernfall",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Mossbridge Crossing",
+      "to": "mossbridge"
+    },
+    {
+      "id": "trail-glade-from-fernfall",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Whispering Glade",
+      "to": "glade"
+    },
+    {
+      "id": "practice-fernfall",
+      "kind": "practice",
+      "x": 268,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

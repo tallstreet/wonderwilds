@@ -1,0 +1,55 @@
+{
+  "id": "canyon-flute",
+  "kind": "errand",
+  "order": 105,
+  "title": "The Redrock Stone Flute",
+  "area": "redrock",
+  "resident": "tamsin",
+  "description": "Tamsin is carving a sandstone flute, but needs a wind measurement from the highlands and a reed tip from the marshes.",
+  "requires": [
+    "canyon-cache",
+    "windmill-vane",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "cfl-1",
+      "scene": "windmills",
+      "entity": "nora",
+      "prompt": "Clue: Visit Nora in Windmill Downs with a Sky friend to test the wind-gauge ribbon.",
+      "solved": "Breeze’s Gust glide calibrated Nora’s wind-gauge ribbon for Tamsin’s flute.",
+      "dialogue": "Breeze’s steady gust measures the exact pitch! Now head to Reedfen Lanterns with a spare Amberfig for Pippa’s smooth marsh reed.",
+      "friend": "breeze",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sky friend who clears ridge dust with Gust glide."
+    },
+    {
+      "id": "cfl-2",
+      "scene": "reedfen",
+      "entity": "pippa",
+      "prompt": "Clue: Trade a spare Sunstone Canyons fig to Pippa at Reedfen Lanterns for a marsh reed mouthpiece.",
+      "solved": "Traded an Amberfig to Pippa for a cured marsh reed mouthpiece.",
+      "dialogue": "Mmm, a canyon Amberfig! Here’s my smoothest cured marsh reed — bring it and the wind ribbon back to Tamsin in Redrock Echoes!",
+      "after": "cfl-1",
+      "needsItem": "amberfig",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sun-baked fig from Sunstone Canyons in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Tamsin in Redrock Echoes to begin the investigation.",
+    "Piece together all clues across the valley for Tamsin.",
+    "Return to Tamsin in Redrock Echoes to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My new sandstone flute plays two notes flat! Ask Nora in Windmill Downs for a highland wind-gauge ribbon, then trade for a marsh reed mouthpiece at Reedfen Lanterns.",
+    "progress": "Keep piecing together the clues in your Journal for The Redrock Stone Flute!",
+    "completeTitle": "Stone Flute Tuned!",
+    "complete": "A warm, mellow note floats down Redrock Echoes as {friend} dances! You earned the Stone Musician Patch!",
+    "after": "Travelers pause on the bridge just to hear Tamsin’s sandstone flute."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "canyon-flute",
+    "patchName": "Stone Musician Patch",
+    "gift": "amberfig"
+  }
+}

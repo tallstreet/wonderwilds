@@ -13,7 +13,8 @@
   },
   "spawn": [47, 133],
   "arrivals": {
-    "meadow": [37, 136]
+    "meadow": [37, 136],
+    "coralbay": [310, 140]
   },
   "water": {
     "kind": "coast",
@@ -170,6 +171,14 @@
       "y": 130,
       "label": "Visit Honeybell Meadow",
       "to": "meadow"
+    },
+    {
+      "id": "trail-coralbay",
+      "kind": "east",
+      "x": 324,
+      "y": 140,
+      "label": "Visit Coralbay Shallows",
+      "to": "coralbay"
     },
     {
       "id": "practice-cove",
