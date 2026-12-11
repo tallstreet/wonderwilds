@@ -925,11 +925,30 @@ fn try_clue_interact(
                 && !mission.clues.is_empty()
         })
         .collect();
-    if let Some(tracked) = state.tracked.as_deref()
-        && let Some(pos) = candidates.iter().position(|m| m.id == tracked)
-    {
-        let mission = candidates.remove(pos);
-        candidates.insert(0, mission);
+    if let Some(tracked) = state.tracked.as_deref() {
+        let tracked_hosted_here = def.missions.iter().any(|mission| {
+            mission.id == tracked
+                && !done(state, &mission.id)
+                && available(state, mission)
+                && mission.area == state.scene
+                && mission.resident == entity.id
+                && !mission.clues.iter().any(|clue| {
+                    clue.scene == state.scene
+                        && clue.entity == entity.id
+                        && !state.clues.contains(&clue.id)
+                        && clue
+                            .after
+                            .as_ref()
+                            .is_none_or(|prev| state.clues.contains(prev))
+                })
+        });
+        if tracked_hosted_here {
+            return Ok(None);
+        }
+        if let Some(pos) = candidates.iter().position(|m| m.id == tracked) {
+            let mission = candidates.remove(pos);
+            candidates.insert(0, mission);
+        }
     }
     let matched = candidates.into_iter().find_map(|mission| {
         mission
@@ -2419,5 +2438,27 @@ mod tests {
         .state;
         s = interact(&def, &s, "sign-glade").state;
         assert!(s.clues.contains("chart-glade-brook"));
+    }
+
+    #[test]
+    fn tracked_resident_mission_takes_priority_over_other_pending_clue() {
+        let (def, mut state) = started();
+        state.completed.insert("berries".into());
+        state.completed.insert("chimes".into());
+        state.completed.insert("lantern".into());
+        state.completed.insert("orchard-harvest".into());
+        state.started.insert("bellkeeper".into());
+        state.clues.insert("bell-meadow-note".into());
+        // Bellkeeper now has a pending Sunberry trade clue at Finn in cove,
+        // while the player tracks Star-Chart (hosted by Finn).
+        state.tracked = Some("star-chart".into());
+        state.scene = "cove".into();
+
+        let started_chart = interact(&def, &state, "finn");
+        assert!(
+            started_chart.state.started.contains("star-chart"),
+            "tracking star-chart should let Finn start it instead of being blocked by bellkeeper's trade"
+        );
+        assert!(!started_chart.state.clues.contains("bell-cove-trade"));
     }
 }
