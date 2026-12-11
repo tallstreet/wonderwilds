@@ -254,6 +254,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     const v = view();
     const subject = effect.joined || effect.growth?.friend || v.activeFriend.id;
     const friend = v.friends.find((f) => f.id === subject);
+    const grownFriend = effect.growth
+      ? v.friends.find((f) => f.id === effect.growth!.friend)
+      : undefined;
     const isPractice = Boolean(effect.training);
     const glyph = effect.finale ? 'crest' : effect.joined ? 'paw' : effect.quest ? 'flag' : 'spark';
     const art = effect.finale
@@ -275,7 +278,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       badge,
       glyph,
       `<div class="result-body"><div class="result-art">${art}</div><h3>${htmlText(effect.title)}</h3><p>${htmlText(effect.text)}</p>
-      ${effect.growth?.stageUp && friend ? `<div class="stage-banner">${icon('crest')} ${htmlText(friend.name)} grew into a ${htmlText(friend.stage)}!</div>` : ''}
+      ${effect.growth?.stageUp && grownFriend ? `<div class="stage-banner">${icon('crest')} ${htmlText(grownFriend.name)} grew into a ${htmlText(grownFriend.stage)}!</div>` : ''}
       ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP</div>` : ''}
       <div class="result-buttons"><button class="button primary" data-action="back">Back to adventure ${icon('arrow')}</button></div></div>`,
     );
