@@ -11,7 +11,7 @@ const escape = (value: string) =>
   );
 const title = (value: string) =>
   value.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
-export function profileCode(id: string) {
+function profileCode(id: string) {
   return id.replaceAll('-', '').slice(-8).toUpperCase();
 }
 export function profileLabel(profiles: HouseholdProfile[], id: string) {

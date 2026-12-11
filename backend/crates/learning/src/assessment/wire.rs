@@ -1,7 +1,7 @@
 //! Closed conversion between authored server tasks and the versioned public protocol.
 use super::*;
 use serde_json::{Value, json};
-use wonderwilds_contracts::{Answer as WireAnswer, EncounterInstance, Parameters};
+use wonderwilds_contracts::{Answer as WireAnswer, EncounterInstance};
 
 pub const CONTENT_VERSION: &str = "foundation-draft-1";
 
@@ -260,11 +260,6 @@ pub fn assess_wire(
             motor_access: false,
         },
     )
-}
-
-pub fn authored_parameters(skill_id: &str, seed: u64) -> Result<(Task, Parameters), Error> {
-    let (task, encounter) = authored_encounter(skill_id, seed, "authored-proposal")?;
-    Ok((task, encounter.parameters))
 }
 
 #[cfg(test)]

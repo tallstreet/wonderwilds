@@ -525,7 +525,7 @@ export function storyDecorations(snapshot: StorySnapshot): WorldDecoration[] {
     });
   return [...decorations, ...projects];
 }
-export function gatheringLocation(snapshot: StorySnapshot): StorySnapshot['locationId'] {
+function gatheringLocation(snapshot: StorySnapshot): StorySnapshot['locationId'] {
   return snapshot.sceneInput?.context.memory.facts.includes('The gathering is at far_bank.')
     ? 'far_bank'
     : 'bridge_bank';
