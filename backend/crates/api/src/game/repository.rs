@@ -1,6 +1,8 @@
 //! Sync PostgreSQL adapter. HTTP always calls this boundary through spawn_blocking.
 use super::*;
-use postgres::{Client, NoTls};
+use postgres::Client;
+#[cfg(test)]
+use postgres::NoTls;
 
 pub trait Repository: Send + Sync {
     fn readiness(&self) -> Result<(), Error> {
@@ -52,7 +54,7 @@ impl PostgresRepository {
         Ok(snapshot)
     }
     fn connect(&self) -> Result<Client, Error> {
-        Client::connect(&self.connection, NoTls).map_err(|_| Error::Unavailable)
+        crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)
     }
 }
 fn own(tx: &mut postgres::Transaction<'_>, identity: &Identity) -> Result<(), Error> {

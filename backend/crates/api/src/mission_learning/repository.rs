@@ -7,7 +7,9 @@ use crate::{
         mission_learning_context,
     },
 };
-use postgres::{Client, NoTls, Transaction};
+#[cfg(test)]
+use postgres::NoTls;
+use postgres::{Client, Transaction};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -170,7 +172,7 @@ impl PostgresRepository {
         }
     }
     fn connect(&self) -> Result<Client, Error> {
-        Client::connect(&self.connection, NoTls).map_err(|_| Error::Unavailable)
+        crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)
     }
 
     fn own_profile(tx: &mut Transaction<'_>, identity: &Identity) -> Result<(), Error> {

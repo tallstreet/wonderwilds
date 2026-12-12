@@ -57,8 +57,7 @@ impl Authenticator for DatabaseAuth {
             None
         };
         let origin = headers.get("origin").and_then(|v| v.to_str().ok());
-        let client = postgres::Client::connect(&self.connection, postgres::NoTls)
-            .map_err(|_| Error::Unavailable)?;
+        let client = crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)?;
         let verified = PostgresIdentity::new(client)
             .authenticate_context(&token, csrf.as_ref(), origin, &self.origin, profile, now)
             .map_err(|error| match error {

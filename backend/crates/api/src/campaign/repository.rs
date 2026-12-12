@@ -1,5 +1,7 @@
 use crate::game::{Error, Identity};
-use postgres::{Client, NoTls, Transaction};
+use postgres::Transaction;
+#[cfg(test)]
+use postgres::{Client, NoTls};
 use serde_json::{Value, json};
 use wonderwilds_domain::campaign::{self, CampaignDefinition, CampaignState};
 
@@ -18,9 +20,8 @@ impl Repository {
         }
     }
     pub fn readiness(&self) -> Result<(), Error> {
-        let mut client =
-            Client::connect(self.connection.as_deref().ok_or(Error::Unavailable)?, NoTls)
-                .map_err(|_| Error::Unavailable)?;
+        let mut client = crate::db::connect(self.connection.as_deref().ok_or(Error::Unavailable)?)
+            .map_err(|_| Error::Unavailable)?;
         let ready:bool=client.query_one("SELECT to_regclass('wonderwilds.campaign_progress') IS NOT NULL AND to_regclass('wonderwilds.campaign_command_receipts') IS NOT NULL",&[]).map_err(|_|Error::Unavailable)?.get(0);
         definition()?;
         if ready {
@@ -34,7 +35,7 @@ impl Repository {
             wonderwilds_contracts::validate("CampaignCommand", r)
                 .map_err(|_| Error::InvalidInput)?;
         }
-        let mut c = Client::connect(self.connection.as_deref().ok_or(Error::Unavailable)?, NoTls)
+        let mut c = crate::db::connect(self.connection.as_deref().ok_or(Error::Unavailable)?)
             .map_err(|_| Error::Unavailable)?;
         let mut tx = c.transaction().map_err(|_| Error::Unavailable)?;
         own(&mut tx, identity)?;
