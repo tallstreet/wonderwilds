@@ -137,7 +137,8 @@ fn parse_uri(uri: &str) -> Result<(String, bool, Option<String>), ConnectError> 
         };
         match key {
             "sslmode" => {
-                let (normalized, disabled) = normalize_sslmode(value)?;
+                let decoded = percent_decode(value)?;
+                let (normalized, disabled) = normalize_sslmode(&decoded)?;
                 disable_tls = disabled;
                 kept.push(format!("sslmode={normalized}"));
             }
@@ -346,6 +347,18 @@ mod tests {
             parsed.ca_cert_path.as_deref(),
             Some("/etc/ssl/certs/global-bundle.pem")
         );
+        assert!(Config::from_str(&parsed.sanitized).is_ok());
+    }
+
+    #[test]
+    fn parses_percent_encoded_sslmode_in_uri() {
+        let dsn = "postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=verify%2Dfull";
+        let parsed = parse_connection(dsn, None).unwrap();
+        assert_eq!(
+            parsed.sanitized,
+            "postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=require"
+        );
+        assert!(!parsed.disable_tls);
         assert!(Config::from_str(&parsed.sanitized).is_ok());
     }
 
