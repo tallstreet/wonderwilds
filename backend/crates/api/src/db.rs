@@ -244,7 +244,15 @@ fn read_kv_value(
             }
             chars.next();
             raw.push(c);
-            unquoted.push(c);
+            if c == '\\' {
+                let Some(escaped) = chars.next() else {
+                    return Err(ConnectError::InvalidConfig);
+                };
+                raw.push(escaped);
+                unquoted.push(escaped);
+            } else {
+                unquoted.push(c);
+            }
         }
     }
     Ok((raw, unquoted))
@@ -344,6 +352,16 @@ mod tests {
     #[test]
     fn parses_kv_unix_socket_with_quoted_path() {
         let dsn = "host='/tmp/my socket' port=55433 dbname=wonderwilds_demo user=ww_demo_runtime";
+        let parsed = parse_connection(dsn, None).unwrap();
+        assert_eq!(parsed.sanitized, dsn);
+        assert!(!parsed.disable_tls);
+        assert_eq!(parsed.ca_cert_path, None);
+        assert!(Config::from_str(&parsed.sanitized).is_ok());
+    }
+
+    #[test]
+    fn parses_kv_unix_socket_with_escaped_space() {
+        let dsn = r"host=/tmp/my\ socket port=55433 dbname=wonderwilds_demo user=ww_demo_runtime";
         let parsed = parse_connection(dsn, None).unwrap();
         assert_eq!(parsed.sanitized, dsn);
         assert!(!parsed.disable_tls);
