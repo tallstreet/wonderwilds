@@ -1,6 +1,6 @@
 //! PostgreSQL client connections with verified TLS (rustls) for cloud deployments
 //! and Unix-socket compatibility for local development.
-use postgres::{Client, Config, NoTls};
+use postgres::{Client, Config, NoTls, config::Host, config::SslMode};
 use rustls::RootCertStore;
 use rustls_pki_types::CertificateDer;
 use rustls_pki_types::pem::PemObject;
@@ -23,6 +23,45 @@ struct ParsedConnection {
     sanitized: String,
     disable_tls: bool,
     ca_cert_path: Option<String>,
+}
+
+/// Validates a PostgreSQL connection string for API startup.
+///
+/// Accepts either pure Unix-socket connections (local development) or TCP
+/// connections that strictly require verified TLS (`sslmode=require`,
+/// `verify-ca`, or `verify-full`). Rejects plaintext TCP, mixed Unix/TCP host
+/// lists, and invalid or conflicting TLS parameters.
+pub fn validate_connection(connection: &str) -> Result<(), ConnectError> {
+    let env_ca = std::env::var(CA_CERT_ENV)
+        .ok()
+        .filter(|value| !value.trim().is_empty());
+    validate_connection_with_env_ca(connection, env_ca.as_deref())
+}
+
+fn validate_connection_with_env_ca(
+    connection: &str,
+    env_ca: Option<&str>,
+) -> Result<(), ConnectError> {
+    let parsed = parse_connection(connection, env_ca)?;
+    let config = Config::from_str(&parsed.sanitized).map_err(|_| ConnectError::InvalidConfig)?;
+    if config.get_hosts().is_empty() || !config.get_hostaddrs().is_empty() {
+        return Err(ConnectError::InvalidConfig);
+    }
+    let all_unix = config
+        .get_hosts()
+        .iter()
+        .all(|host| matches!(host, Host::Unix(_)));
+    let all_tcp = config
+        .get_hosts()
+        .iter()
+        .all(|host| matches!(host, Host::Tcp(_)));
+    if all_unix {
+        return Ok(());
+    }
+    if all_tcp && !parsed.disable_tls && config.get_ssl_mode() == SslMode::Require {
+        return Ok(());
+    }
+    Err(ConnectError::InvalidConfig)
 }
 
 /// Connects to PostgreSQL using verified TLS (`rustls`) by default.
@@ -338,5 +377,51 @@ mod tests {
     #[test]
     fn rejects_missing_or_empty_ca_bundle() {
         assert!(build_tls_config(Some("/nonexistent/rds-ca-bundle.pem")).is_err());
+    }
+
+    #[test]
+    fn validates_unix_socket_and_tls_required_tcp_only() {
+        assert!(
+            validate_connection_with_env_ca(
+                "host=/tmp/pgsocket port=55432 dbname=wonderwilds_dev",
+                None
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_connection_with_env_ca(
+                "postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=verify-full&sslrootcert=/etc/ssl/certs/global-bundle.pem",
+                None
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_connection_with_env_ca(
+                "postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=require",
+                Some("/etc/ssl/certs/global-bundle.pem")
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_connection_with_env_ca(
+                "postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds",
+                None
+            )
+            .is_err()
+        );
+        assert!(
+            validate_connection_with_env_ca(
+                "postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=disable",
+                None
+            )
+            .is_err()
+        );
+        assert!(
+            validate_connection_with_env_ca(
+                "host=/tmp host=external.example user=unavailable sslmode=require",
+                None
+            )
+            .is_err()
+        );
     }
 }
