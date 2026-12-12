@@ -57,8 +57,7 @@ impl Authenticator for DatabaseAuth {
             None
         };
         let origin = headers.get("origin").and_then(|v| v.to_str().ok());
-        let client = postgres::Client::connect(&self.connection, postgres::NoTls)
-            .map_err(|_| Error::Unavailable)?;
+        let client = crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)?;
         let verified = PostgresIdentity::new(client)
             .authenticate_context(&token, csrf.as_ref(), origin, &self.origin, profile, now)
             .map_err(|error| match error {
@@ -210,17 +209,7 @@ impl AppState {
             };
         let (repository, auth, configured): (Arc<dyn Repository>, Arc<dyn Authenticator>, bool) =
             if let Some(connection) = connection {
-                let config: postgres::Config =
-                    connection.parse().map_err(|_| Error::InvalidInput)?;
-                if config.get_hosts().is_empty()
-                    || !config.get_hostaddrs().is_empty()
-                    || config
-                        .get_hosts()
-                        .iter()
-                        .any(|host| !matches!(host, postgres::config::Host::Unix(_)))
-                {
-                    return Err(Error::InvalidInput);
-                }
+                crate::db::validate_connection(&connection).map_err(|_| Error::InvalidInput)?;
                 (
                     Arc::new(PostgresRepository::new(connection.clone(), content.clone())),
                     Arc::new(DatabaseAuth { connection, origin }),

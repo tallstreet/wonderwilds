@@ -20,5 +20,9 @@ wonderwilds-content = { path = "backend/crates/content" }
 axum = { version = "=0.8.6", features = ["json"] }
 tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "net", "signal"] }
 postgres = { version = "=0.19.12", features = ["with-serde_json-1"] }
+rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-pki-types = { version = "=1.15.1", default-features = false, features = ["std"] }
+tokio-postgres-rustls = { version = "=0.14.0", default-features = false, features = ["ring"] }
+webpki-roots = "=1.0.11"
 sha2 = "=0.10.9"
 tower = { version = "=0.5.2", features = ["util"] }

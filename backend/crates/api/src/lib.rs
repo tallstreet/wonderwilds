@@ -1,4 +1,5 @@
 //! Wonderwilds api boundary. Implementation follows the WW dependency gates.
+pub mod db;
 pub mod game;
 pub mod identity;
 pub mod mission_learning;

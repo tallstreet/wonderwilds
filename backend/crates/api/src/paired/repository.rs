@@ -1,5 +1,7 @@
 use crate::game::{Error, Identity};
-use postgres::{Client, NoTls, Transaction};
+#[cfg(test)]
+use postgres::NoTls;
+use postgres::{Client, Transaction};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use wonderwilds_domain::paired::{self, State};
@@ -18,7 +20,7 @@ impl Repository {
         }
     }
     fn connect(&self) -> Result<Client, Error> {
-        Client::connect(self.connection.as_deref().ok_or(Error::Unavailable)?, NoTls)
+        crate::db::connect(self.connection.as_deref().ok_or(Error::Unavailable)?)
             .map_err(|_| Error::Unavailable)
     }
     pub fn readiness(&self) -> Result<(), Error> {

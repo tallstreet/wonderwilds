@@ -404,6 +404,20 @@ async fn configured_but_unavailable_database_is_not_ready() {
         ),
         Err(Error::InvalidInput)
     ));
+    assert!(
+        AppState::development(
+            Some("postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=verify-full&sslrootcert=/etc/ssl/certs/global-bundle.pem".into()),
+            "https://game.example".into()
+        )
+        .is_ok()
+    );
+    assert!(matches!(
+        AppState::development(
+            Some("postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=prefer".into()),
+            "https://game.example".into()
+        ),
+        Err(Error::InvalidInput)
+    ));
 }
 
 #[tokio::test]
