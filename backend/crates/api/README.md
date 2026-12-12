@@ -2,7 +2,7 @@
 
 This is a Rust/Axum development service, backed by actual PostgreSQL transactions.
 The browser opens the authenticated story world by default. Parent sign-in, cloud
-save import, production database TLS and external identity-provider issuance are
+save import and external identity-provider issuance are
 not implemented here. No development login or public session-creation route is
 exposed. Without an existing verified server session every game request returns
 `UNAUTHENTICATED`; the HTTP tests supply synthetic authentication only inside
@@ -19,14 +19,24 @@ export WONDERWILDS_ORIGIN='https://wonderwilds.local'
 cargo run -p wonderwilds-api --locked
 ```
 
-The server binds loopback port 3001. `/healthz` checks the process; `/readyz` probes
+The server defaults to loopback port 3001. Set `WONDERWILDS_BIND_ADDR=0.0.0.0`
+to listen on the container network. `/healthz` checks the process; `/readyz` probes
 the database and required schema and identifies pending content review. Configured
-connection strings do not establish readiness. Only private Unix-socket database
-hosts are accepted; a future production transport adapter must verify database
-TLS rather than using this development connector. Session cookies require
+connection strings do not establish readiness. The connector accepts local Unix
+sockets and TCP connections that require verified TLS. Session cookies require
 `Secure; HttpOnly; SameSite=Strict; Path=/`; write routes require the exact configured
 HTTPS Origin and `X-CSRF-Token`. `X-Wonderwilds-Profile` is a selector checked against
 the authenticated parent. Identity never comes from a game command body.
+
+For ECS staging, inject the full Aurora PostgreSQL runtime secret as
+`WONDERWILDS_DATABASE_SECRET` using the container's `secrets` configuration.
+The JSON secret supplies `engine` (`postgres`), `host`, `dbname`, `username`,
+`password` and an optional `port` (defaults to `5432`). Set
+`WONDERWILDS_PG_CA_CERT` to the RDS CA bundle path in the container. Use one
+database configuration source per API task. The existing
+`WONDERWILDS_DATABASE_URL` remains available for the local setup and CLI tools.
+ECS injects the secret at task startup. After a successful password rotation,
+force a new service deployment to load the updated credential and check `/readyz`.
 
 Implemented JSON routes match `contracts/openapi.yaml`: game snapshot, commands,
 encounters, attempts, hints and the separate authored story routes described below.

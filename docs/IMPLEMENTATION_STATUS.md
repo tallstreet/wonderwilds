@@ -5,6 +5,14 @@ Six subagents implemented distinct scopes; the integration owner reviewed and
 validated the combined changes. Existing source, guest saves and art are preserved.
 No release, deployment, curriculum approval or learning-efficacy claim is made.
 
+## Aurora runtime credential configuration
+
+The API executable accepts an injected PostgreSQL JSON secret for ECS staging
+and passes the connection settings to the verified TLS connector. Local URL
+configuration remains supported. ECS tasks read the value at startup, so an
+ECS service deployment must follow password rotation. The repository change
+does not provision AWS resources or establish hosted readiness.
+
 ## Optional trail surveys
 
 After the Bridge trial, Hazel has three optional map-making missions: **A dry
