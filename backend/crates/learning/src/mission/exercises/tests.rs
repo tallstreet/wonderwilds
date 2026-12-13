@@ -76,7 +76,7 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
         explanation: "Half".into(),
         semantic_id: "half".into(),
     };
-    for value in ["2/4", "0.5", "0.50"] {
+    for value in ["2/4", "0.5", "0.50", "1,000/2,000"] {
         assert_eq!(
             assess(
                 &item,
@@ -90,7 +90,9 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
             Ok(true)
         );
     }
-    for value in ["1/0", "NaN", "Infinity", "1+1", "0.5.0", ""] {
+    for value in [
+        "1/0", "NaN", "Infinity", "1+1", "0.5.0", "", ",", ",,,", "2 .45", "1 / 2",
+    ] {
         assert_eq!(
             assess(
                 &item,
@@ -104,6 +106,54 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
             Err(MissionError::InvalidAnswer)
         );
     }
+    let integer_item = Item {
+        title: "Thousands".into(),
+        prompt: "Thousands".into(),
+        representation: "text".into(),
+        stimuli: vec![],
+        interaction: json!({"kind":"number_entry","fields":[{"id":"a","label":"A","format":"integer"}]}),
+        answer: Some(json!({"kind":"numbers","values":[{"fieldId":"a","value":"12500"}]})),
+        hints: vec!["Hint".into()],
+        explanation: "12500".into(),
+        semantic_id: "thousands".into(),
+    };
+    for value in ["12500", "12,500", "1,2,500"] {
+        assert_eq!(
+            assess(
+                &integer_item,
+                &MissionAnswer::Numbers {
+                    values: vec![NumberEntry {
+                        field_id: "a".into(),
+                        value: value.into()
+                    }]
+                }
+            ),
+            Ok(true)
+        );
+    }
+    let decimal_item = Item {
+        title: "Decimal".into(),
+        prompt: "Decimal".into(),
+        representation: "text".into(),
+        stimuli: vec![],
+        interaction: json!({"kind":"number_entry","fields":[{"id":"a","label":"A","format":"decimal"}]}),
+        answer: Some(json!({"kind":"numbers","values":[{"fieldId":"a","value":"-1234.5"}]})),
+        hints: vec!["Hint".into()],
+        explanation: "-1234.5".into(),
+        semantic_id: "decimal".into(),
+    };
+    assert_eq!(
+        assess(
+            &decimal_item,
+            &MissionAnswer::Numbers {
+                values: vec![NumberEntry {
+                    field_id: "a".into(),
+                    value: "-1,234.50".into()
+                }]
+            }
+        ),
+        Ok(true)
+    );
     assert_eq!(
         assess(
             &item,
