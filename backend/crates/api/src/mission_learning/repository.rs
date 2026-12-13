@@ -621,6 +621,7 @@ impl Repository for PostgresRepository {
             let context = Self::context(&mut tx, identity)?;
             let response = Self::snapshot(&state, context.as_ref())?;
             let request = json!({
+                "schemaVersion": "1",
                 "commandId": format!("signup-age-{}", state.revision),
                 "expectedRevision": expected_revision,
                 "payload": { "type": "set_age", "age": age },
