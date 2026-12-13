@@ -140,7 +140,23 @@ jobs:
         run: npm ci
       - name: Build production frontend
         working-directory: frontend
-        run: npm run build
+        env:
+          FRONTEND_BASE_PATH: ${{ vars.FRONTEND_BASE_PATH }}
+          S3_PREFIX: ${{ vars.S3_PREFIX }}
+        run: |
+          base_path="${FRONTEND_BASE_PATH}"
+          if [ -z "${base_path}" ] && [ -n "${S3_PREFIX}" ]; then
+            prefix="${S3_PREFIX#/}"
+            prefix="${prefix%/}"
+            if [ -n "${prefix}" ]; then
+              base_path="/${prefix}/"
+            fi
+          fi
+          if [ -n "${base_path}" ]; then
+            npm run build -- --base "${base_path}"
+          else
+            npm run build
+          fi
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
