@@ -51,6 +51,11 @@ fn app() -> (Router, Arc<MemoryRepository>) {
         paired_repository: crate::paired::repository::Repository::new(None),
         campaign_repository: crate::campaign::repository::Repository::new(None),
         club_repository: crate::club::repository::Repository::new(None),
+        auth_service: crate::identity::workos::AuthService {
+            workos: None,
+            store: Arc::new(crate::identity::workos::DisabledAuthStore),
+            origin: "https://game.example".into(),
+        },
         repository: repo.clone(),
         auth: Arc::new(SyntheticAuth),
         story_repository: Arc::new(StoryMemory::new()),

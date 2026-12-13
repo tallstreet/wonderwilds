@@ -116,6 +116,7 @@ pub struct AppState {
     pub(crate) paired_repository: crate::paired::repository::Repository,
     pub(crate) campaign_repository: crate::campaign::repository::Repository,
     pub(crate) club_repository: crate::club::repository::Repository,
+    pub(crate) auth_service: crate::identity::workos::AuthService,
     repository: Arc<dyn Repository>,
     pub(crate) auth: Arc<dyn Authenticator>,
     pub(crate) story_provider:
@@ -151,6 +152,21 @@ impl AppState {
             eprintln!("Modal story generation enabled for development scene reads");
         }
         Ok(self)
+    }
+
+    /// Enables WorkOS AuthKit login when `WORKOS_API_KEY` and `WORKOS_CLIENT_ID`
+    /// are configured; otherwise auth login routes remain closed (503).
+    pub fn with_workos_from_env(mut self) -> Result<Self, &'static str> {
+        self.auth_service.workos =
+            crate::identity::workos::WorkOsConfig::from_env(&self.auth_service.origin)?;
+        if self.auth_service.workos.is_some() {
+            eprintln!("WorkOS AuthKit authentication enabled");
+        }
+        Ok(self)
+    }
+
+    pub fn workos_enabled(&self) -> bool {
+        self.auth_service.workos.is_some()
     }
 
     /// Development server supports private Unix-socket PostgreSQL only. A
@@ -207,6 +223,17 @@ impl AppState {
                 ),
                 None => Arc::new(DisabledMissionLearningRepository),
             };
+        let auth_store: Arc<dyn crate::identity::workos::AuthStore> = match &connection {
+            Some(value) => Arc::new(crate::identity::workos::PostgresAuthStore::new(
+                value.clone(),
+            )),
+            None => Arc::new(crate::identity::workos::DisabledAuthStore),
+        };
+        let auth_service = crate::identity::workos::AuthService {
+            workos: None,
+            store: auth_store,
+            origin: origin.clone(),
+        };
         let (repository, auth, configured): (Arc<dyn Repository>, Arc<dyn Authenticator>, bool) =
             if let Some(connection) = connection {
                 crate::db::validate_connection(&connection).map_err(|_| Error::InvalidInput)?;
@@ -222,6 +249,7 @@ impl AppState {
             paired_repository,
             campaign_repository,
             club_repository,
+            auth_service,
             repository,
             auth,
             story_repository,
@@ -257,6 +285,16 @@ pub fn router(state: AppState) -> Router {
             get(|| async { Json(json!({"status":"ok","mode":"authored-development"})) }),
         )
         .route("/readyz", get(ready))
+        .route("/api/v1/auth/login", get(crate::identity::workos::login))
+        .route(
+            "/api/v1/auth/callback",
+            get(crate::identity::workos::callback),
+        )
+        .route(
+            "/api/v1/auth/session",
+            get(crate::identity::workos::session),
+        )
+        .route("/api/v1/auth/logout", post(crate::identity::workos::logout))
         .route(
             "/api/v1/household/profiles",
             get(crate::paired::http::profiles),

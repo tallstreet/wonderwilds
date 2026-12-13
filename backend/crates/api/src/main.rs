@@ -26,15 +26,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::env::var("WONDERWILDS_ORIGIN").unwrap_or_else(|_| "https://wonderwilds.local".into());
     let state = AppState::development(connection, origin)
         .map_err(|_| "Invalid authored API development configuration")?
-        .with_modal_story()?;
+        .with_modal_story()?
+        .with_workos_from_env()?;
     let addr = bind_addr(
         std::env::var("WONDERWILDS_BIND_ADDR").ok().as_deref(),
         std::env::var("WONDERWILDS_PORT").ok().as_deref(),
     )?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    eprintln!(
-        "Wonderwilds authored development API listening on {addr}; parent identity provider remains unconfigured"
-    );
+    if state.workos_enabled() {
+        eprintln!("Wonderwilds API listening on {addr} (WorkOS AuthKit enabled)");
+    } else {
+        eprintln!(
+            "Wonderwilds authored development API listening on {addr}; parent identity provider remains unconfigured"
+        );
+    }
     axum::serve(listener, router(state))
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;

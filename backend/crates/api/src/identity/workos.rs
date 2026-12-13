@@ -1,0 +1,1008 @@
+//! WorkOS AuthKit OAuth 2.0 authentication adapter and HTTP handlers.
+//!
+//! Exchanges verified WorkOS User Management authorization codes server-to-server,
+//! maps `(issuer="workos", subject=user.id)` to an isolated PostgreSQL parent and
+//! default player profile, and issues HttpOnly session + CSRF cookies.
+//! Contact data (email/name) is intentionally not duplicated into the game database.
+
+use crate::game::{Error, http::AppState};
+use crate::identity::{
+    constant_time_eq,
+    postgres::{PostgresIdentity, RepositoryError, SessionSummary, allowed_configured_origin},
+};
+use axum::{
+    Json,
+    extract::{Query, State},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
+    response::{IntoResponse, Response},
+};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::fmt;
+use std::fs::File;
+use std::io::Read;
+use std::sync::Arc;
+use std::time::Duration;
+
+pub const WORKOS_ISSUER: &str = "workos";
+pub const SESSION_COOKIE: &str = "wonderwilds_session";
+pub const CSRF_COOKIE: &str = "wonderwilds_csrf";
+pub const AUTH_STATE_COOKIE: &str = "wonderwilds_auth_state";
+const AUTH_STATE_TTL_SECONDS: u64 = 600;
+const SESSION_TTL_SECONDS: u64 = 24 * 60 * 60;
+const DEFAULT_WORKOS_API_BASE: &str = "https://api.workos.com";
+const DEFAULT_WORKOS_PROVIDER: &str = "authkit";
+
+#[derive(Clone, PartialEq, Eq)]
+pub struct WorkOsConfig {
+    pub api_key: String,
+    pub client_id: String,
+    pub redirect_uri: String,
+    pub api_base: String,
+    pub provider: String,
+}
+
+impl fmt::Debug for WorkOsConfig {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("WorkOsConfig")
+            .field("api_key", &"<redacted>")
+            .field("client_id", &self.client_id)
+            .field("redirect_uri", &self.redirect_uri)
+            .field("api_base", &self.api_base)
+            .field("provider", &self.provider)
+            .finish()
+    }
+}
+
+impl WorkOsConfig {
+    pub fn from_env(origin: &str) -> Result<Option<Self>, &'static str> {
+        let api_key = env_non_empty("WORKOS_API_KEY");
+        let client_id = env_non_empty("WORKOS_CLIENT_ID");
+        match (api_key, client_id) {
+            (None, None) => Ok(None),
+            (Some(_), None) | (None, Some(_)) => {
+                Err("WORKOS_API_KEY and WORKOS_CLIENT_ID must both be set")
+            }
+            (Some(api_key), Some(client_id)) => {
+                let redirect_uri = env_non_empty("WORKOS_REDIRECT_URI").unwrap_or_else(|| {
+                    format!("{}/api/v1/auth/callback", origin.trim_end_matches('/'))
+                });
+                let api_base = env_non_empty("WORKOS_API_BASE")
+                    .unwrap_or_else(|| DEFAULT_WORKOS_API_BASE.into());
+                let provider = env_non_empty("WORKOS_PROVIDER")
+                    .unwrap_or_else(|| DEFAULT_WORKOS_PROVIDER.into());
+                Self::new(api_key, client_id, redirect_uri, api_base, provider).map(Some)
+            }
+        }
+    }
+
+    pub fn new(
+        api_key: String,
+        client_id: String,
+        redirect_uri: String,
+        api_base: String,
+        provider: String,
+    ) -> Result<Self, &'static str> {
+        let api_key = api_key.trim().to_string();
+        let client_id = client_id.trim().to_string();
+        let redirect_uri = redirect_uri.trim().to_string();
+        let api_base = api_base.trim().trim_end_matches('/').to_string();
+        let provider = provider.trim().to_string();
+        if api_key.is_empty() || client_id.is_empty() || provider.is_empty() {
+            return Err("Invalid WorkOS configuration");
+        }
+        if !allowed_configured_origin(&redirect_uri) {
+            return Err("WORKOS_REDIRECT_URI must use https or loopback http");
+        }
+        if !allowed_configured_origin(&api_base) {
+            return Err("WORKOS_API_BASE must use https or loopback http");
+        }
+        Ok(Self {
+            api_key,
+            client_id,
+            redirect_uri,
+            api_base,
+            provider,
+        })
+    }
+
+    pub fn authorize_url(&self, state: &str) -> String {
+        format!(
+            "{}/user_management/authorize?response_type=code&client_id={}&redirect_uri={}&state={}&provider={}",
+            self.api_base,
+            percent_encode(&self.client_id),
+            percent_encode(&self.redirect_uri),
+            percent_encode(state),
+            percent_encode(&self.provider),
+        )
+    }
+
+    pub fn exchange_code(&self, code: &str) -> Result<VerifiedWorkOsUser, Error> {
+        if code.is_empty() || code.len() > 2048 {
+            return Err(Error::InvalidInput);
+        }
+        let client = reqwest::blocking::Client::builder()
+            .timeout(Duration::from_secs(10))
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .map_err(|_| Error::Unavailable)?;
+        let url = format!("{}/user_management/authenticate", self.api_base);
+        let response = client
+            .post(&url)
+            .json(&json!({
+                "grant_type": "authorization_code",
+                "client_id": self.client_id,
+                "client_secret": self.api_key,
+                "code": code,
+            }))
+            .send()
+            .map_err(|_| Error::Unavailable)?;
+        let status = response.status();
+        if !status.is_success() {
+            return Err(if status.is_client_error() {
+                Error::Unauthenticated
+            } else {
+                Error::Unavailable
+            });
+        }
+        let payload: WorkOsAuthResponse = response.json().map_err(|_| Error::Unauthenticated)?;
+        let user_id = payload.user.id.trim().to_string();
+        if user_id.is_empty() || user_id.len() > 256 {
+            return Err(Error::Unauthenticated);
+        }
+        Ok(VerifiedWorkOsUser { id: user_id })
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VerifiedWorkOsUser {
+    pub id: String,
+}
+
+#[derive(Deserialize)]
+struct WorkOsAuthResponse {
+    user: WorkOsUserPayload,
+}
+
+#[derive(Deserialize)]
+struct WorkOsUserPayload {
+    id: String,
+}
+
+pub trait AuthStore: Send + Sync {
+    fn create_auth_state(&self, state_digest: &[u8; 32], expires_at: u64) -> Result<(), Error>;
+    fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<bool, Error>;
+    fn complete_verified_login(
+        &self,
+        issuer: &str,
+        subject: &str,
+        token_digest: &[u8; 32],
+        csrf_digest: &[u8; 32],
+        expires_at: u64,
+        reauthenticated_at: u64,
+    ) -> Result<(String, String), Error>;
+    fn lookup_session_context(
+        &self,
+        token_digest: &[u8; 32],
+        now: u64,
+    ) -> Result<Option<SessionSummary>, Error>;
+    fn revoke_session(&self, token_digest: &[u8; 32]) -> Result<(), Error>;
+}
+
+pub struct PostgresAuthStore {
+    connection: String,
+}
+
+impl PostgresAuthStore {
+    pub fn new(connection: String) -> Self {
+        Self { connection }
+    }
+
+    fn connect(&self) -> Result<PostgresIdentity, Error> {
+        let client = crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)?;
+        Ok(PostgresIdentity::new(client))
+    }
+}
+
+impl AuthStore for PostgresAuthStore {
+    fn create_auth_state(&self, state_digest: &[u8; 32], expires_at: u64) -> Result<(), Error> {
+        self.connect()?
+            .create_auth_state(state_digest, expires_at)
+            .map_err(map_repo_error)
+    }
+
+    fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<bool, Error> {
+        self.connect()?
+            .consume_auth_state(state_digest)
+            .map_err(map_repo_error)
+    }
+
+    fn complete_verified_login(
+        &self,
+        issuer: &str,
+        subject: &str,
+        token_digest: &[u8; 32],
+        csrf_digest: &[u8; 32],
+        expires_at: u64,
+        reauthenticated_at: u64,
+    ) -> Result<(String, String), Error> {
+        self.connect()?
+            .complete_verified_login(
+                issuer,
+                subject,
+                token_digest,
+                csrf_digest,
+                expires_at,
+                reauthenticated_at,
+            )
+            .map_err(map_repo_error)
+    }
+
+    fn lookup_session_context(
+        &self,
+        token_digest: &[u8; 32],
+        now: u64,
+    ) -> Result<Option<SessionSummary>, Error> {
+        self.connect()?
+            .lookup_session_context(token_digest, now)
+            .map_err(map_repo_error)
+    }
+
+    fn revoke_session(&self, token_digest: &[u8; 32]) -> Result<(), Error> {
+        self.connect()?
+            .revoke_session(token_digest)
+            .map_err(map_repo_error)
+    }
+}
+
+pub struct DisabledAuthStore;
+
+impl AuthStore for DisabledAuthStore {
+    fn create_auth_state(&self, _: &[u8; 32], _: u64) -> Result<(), Error> {
+        Err(Error::Unavailable)
+    }
+    fn consume_auth_state(&self, _: &[u8; 32]) -> Result<bool, Error> {
+        Err(Error::Unavailable)
+    }
+    fn complete_verified_login(
+        &self,
+        _: &str,
+        _: &str,
+        _: &[u8; 32],
+        _: &[u8; 32],
+        _: u64,
+        _: u64,
+    ) -> Result<(String, String), Error> {
+        Err(Error::Unavailable)
+    }
+    fn lookup_session_context(
+        &self,
+        _: &[u8; 32],
+        _: u64,
+    ) -> Result<Option<SessionSummary>, Error> {
+        Ok(None)
+    }
+    fn revoke_session(&self, _: &[u8; 32]) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+#[derive(Clone)]
+pub struct AuthService {
+    pub workos: Option<WorkOsConfig>,
+    pub store: Arc<dyn AuthStore>,
+    pub origin: String,
+}
+
+impl AuthService {
+    pub fn secure_cookies(&self) -> bool {
+        self.origin.starts_with("https://")
+    }
+}
+
+#[derive(Deserialize)]
+pub(crate) struct CallbackQuery {
+    code: Option<String>,
+    state: Option<String>,
+}
+
+pub(crate) async fn login(State(state): State<AppState>) -> Result<Response, Error> {
+    let Some(workos) = state.auth_service.workos.clone() else {
+        return Err(Error::Unavailable);
+    };
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = now_seconds()?;
+        let state_token = random_hex_token()?;
+        let state_digest = sha256_bytes(&state_token);
+        auth_service
+            .store
+            .create_auth_state(&state_digest, now + AUTH_STATE_TTL_SECONDS)?;
+        let redirect_to = workos.authorize_url(&state_token);
+        let cookie = build_cookie(
+            AUTH_STATE_COOKIE,
+            &state_token,
+            "/api/v1/auth",
+            "Lax",
+            AUTH_STATE_TTL_SECONDS,
+            auth_service.secure_cookies(),
+        );
+        redirect_response(&redirect_to, &[cookie])
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+pub(crate) async fn callback(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<CallbackQuery>,
+) -> Result<Response, Error> {
+    let Some(workos) = state.auth_service.workos.clone() else {
+        return Err(Error::Unavailable);
+    };
+    let code = query
+        .code
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| !v.is_empty() && v.len() <= 2048)
+        .ok_or(Error::InvalidInput)?
+        .to_string();
+    let returned_state = query
+        .state
+        .as_deref()
+        .map(str::trim)
+        .filter(|v| v.len() >= 32 && v.len() <= 256)
+        .ok_or(Error::Unauthenticated)?
+        .to_string();
+    let cookie_state = extract_cookie(&headers, AUTH_STATE_COOKIE)
+        .ok_or(Error::Unauthenticated)?
+        .to_string();
+    if !constant_time_eq(&sha256_bytes(&returned_state), &sha256_bytes(&cookie_state)) {
+        return Err(Error::Unauthenticated);
+    }
+
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = now_seconds()?;
+        let state_digest = sha256_bytes(&returned_state);
+        if !auth_service.store.consume_auth_state(&state_digest)? {
+            return Err(Error::Unauthenticated);
+        }
+        let user = workos.exchange_code(&code)?;
+        let raw_session = random_hex_token()?;
+        let raw_csrf = random_hex_token()?;
+        let token_digest = sha256_bytes(&raw_session);
+        let csrf_digest = sha256_bytes(&raw_csrf);
+        let _ = auth_service.store.complete_verified_login(
+            WORKOS_ISSUER,
+            &user.id,
+            &token_digest,
+            &csrf_digest,
+            now + SESSION_TTL_SECONDS,
+            now,
+        )?;
+        let secure = auth_service.secure_cookies();
+        let cookies = [
+            build_cookie(
+                SESSION_COOKIE,
+                &raw_session,
+                "/",
+                "Lax",
+                SESSION_TTL_SECONDS,
+                secure,
+            ),
+            build_cookie(
+                CSRF_COOKIE,
+                &raw_csrf,
+                "/",
+                "Strict",
+                SESSION_TTL_SECONDS,
+                secure,
+            ),
+            clear_cookie(AUTH_STATE_COOKIE, "/api/v1/auth", "Lax", secure),
+        ];
+        redirect_response("/", &cookies)
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+pub(crate) async fn session(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Response, Error> {
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    let raw_session = extract_cookie(&headers, SESSION_COOKIE).map(str::to_string);
+    let raw_csrf = extract_cookie(&headers, CSRF_COOKIE).map(str::to_string);
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let workos_enabled = auth_service.workos.is_some();
+        let now = now_seconds()?;
+        if let (Some(session_token), Some(csrf_token)) = (raw_session, raw_csrf)
+            && (32..=256).contains(&session_token.len())
+            && (32..=256).contains(&csrf_token.len())
+        {
+            let token_digest = sha256_bytes(&session_token);
+            let csrf_digest = sha256_bytes(&csrf_token);
+            if let Some(summary) = auth_service
+                .store
+                .lookup_session_context(&token_digest, now)?
+                && constant_time_eq(&summary.csrf_digest, &csrf_digest)
+            {
+                return json_no_store(json!({
+                    "authenticated": true,
+                    "provider": WORKOS_ISSUER,
+                    "workosEnabled": workos_enabled,
+                    "profileId": summary.profile_id,
+                    "csrf": csrf_token,
+                }));
+            }
+        }
+        let mut body = json!({
+            "authenticated": false,
+            "provider": Value::Null,
+            "workosEnabled": workos_enabled,
+        });
+        if workos_enabled {
+            body["loginUrl"] = Value::String("/api/v1/auth/login".into());
+        }
+        json_no_store(body)
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+pub(crate) async fn logout(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Response, Error> {
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    let raw_session = extract_cookie(&headers, SESSION_COOKIE).map(str::to_string);
+    let submitted_csrf = headers
+        .get("x-csrf-token")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    let origin = headers
+        .get("origin")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = now_seconds()?;
+        if let Some(session_token) = raw_session
+            && (32..=256).contains(&session_token.len())
+        {
+            let token_digest = sha256_bytes(&session_token);
+            if let Some(summary) = auth_service
+                .store
+                .lookup_session_context(&token_digest, now)?
+            {
+                let csrf = submitted_csrf
+                    .as_deref()
+                    .filter(|v| (32..=256).contains(&v.len()))
+                    .ok_or(Error::Forbidden)?;
+                if !allowed_configured_origin(&auth_service.origin)
+                    || origin.as_deref() != Some(auth_service.origin.as_str())
+                    || !constant_time_eq(&summary.csrf_digest, &sha256_bytes(csrf))
+                {
+                    return Err(Error::Forbidden);
+                }
+                auth_service.store.revoke_session(&token_digest)?;
+            }
+        }
+        let secure = auth_service.secure_cookies();
+        let mut response = json_no_store(json!({ "authenticated": false }))?;
+        for cookie in [
+            clear_cookie(SESSION_COOKIE, "/", "Lax", secure),
+            clear_cookie(CSRF_COOKIE, "/", "Strict", secure),
+            clear_cookie(AUTH_STATE_COOKIE, "/api/v1/auth", "Lax", secure),
+        ] {
+            let value = HeaderValue::from_str(&cookie).map_err(|_| Error::Unavailable)?;
+            response.headers_mut().append(header::SET_COOKIE, value);
+        }
+        Ok(response)
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+fn env_non_empty(name: &str) -> Option<String> {
+    std::env::var(name)
+        .ok()
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+}
+
+fn now_seconds() -> Result<u64, Error> {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .map_err(|_| Error::Unavailable)
+}
+
+fn sha256_bytes(input: &str) -> [u8; 32] {
+    Sha256::digest(input.as_bytes()).into()
+}
+
+fn random_hex_token() -> Result<String, Error> {
+    let mut bytes = [0u8; 32];
+    let mut urandom = File::open("/dev/urandom").map_err(|_| Error::Unavailable)?;
+    urandom
+        .read_exact(&mut bytes)
+        .map_err(|_| Error::Unavailable)?;
+    let mut out = String::with_capacity(64);
+    for byte in bytes {
+        use std::fmt::Write as _;
+        let _ = write!(&mut out, "{byte:02x}");
+    }
+    Ok(out)
+}
+
+fn extract_cookie<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
+    let cookies = headers.get(header::COOKIE)?.to_str().ok()?;
+    let prefix = format!("{name}=");
+    let matches: Vec<&str> = cookies
+        .split(';')
+        .filter_map(|part| part.trim().strip_prefix(&prefix))
+        .collect();
+    if matches.len() == 1 {
+        Some(matches[0])
+    } else {
+        None
+    }
+}
+
+fn build_cookie(
+    name: &str,
+    value: &str,
+    path: &str,
+    same_site: &str,
+    max_age: u64,
+    secure: bool,
+) -> String {
+    let mut cookie =
+        format!("{name}={value}; HttpOnly; SameSite={same_site}; Path={path}; Max-Age={max_age}");
+    if secure {
+        cookie.push_str("; Secure");
+    }
+    cookie
+}
+
+fn clear_cookie(name: &str, path: &str, same_site: &str, secure: bool) -> String {
+    build_cookie(name, "", path, same_site, 0, secure)
+}
+
+fn redirect_response(location: &str, cookies: &[String]) -> Result<Response, Error> {
+    let mut response = StatusCode::FOUND.into_response();
+    response.headers_mut().insert(
+        header::LOCATION,
+        HeaderValue::from_str(location).map_err(|_| Error::Unavailable)?,
+    );
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    for cookie in cookies {
+        response.headers_mut().append(
+            header::SET_COOKIE,
+            HeaderValue::from_str(cookie).map_err(|_| Error::Unavailable)?,
+        );
+    }
+    Ok(response)
+}
+
+fn json_no_store(body: Value) -> Result<Response, Error> {
+    let mut response = (StatusCode::OK, Json(body)).into_response();
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    Ok(response)
+}
+
+fn percent_encode(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for byte in input.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            out.push(byte as char);
+        } else {
+            use std::fmt::Write as _;
+            let _ = write!(&mut out, "%{byte:02X}");
+        }
+    }
+    out
+}
+
+fn map_repo_error(error: RepositoryError) -> Error {
+    match error {
+        RepositoryError::Storage(_) => Error::Unavailable,
+        RepositoryError::Access(err) => match err {
+            crate::identity::Error::Unauthenticated => Error::Unauthenticated,
+            crate::identity::Error::Forbidden | crate::identity::Error::Deleted => Error::Forbidden,
+            crate::identity::Error::InvalidInput => Error::InvalidInput,
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::{Router, body::Body, http::Request, routing::post};
+    use std::collections::HashMap;
+    use std::sync::Mutex;
+    use tower::ServiceExt;
+
+    #[derive(Default)]
+    struct MemoryAuthStore {
+        states: Mutex<HashMap<[u8; 32], (u64, bool)>>,
+        parents: Mutex<HashMap<(String, String), (String, String)>>,
+        sessions: Mutex<HashMap<[u8; 32], (SessionSummary, bool)>>,
+        counter: Mutex<u64>,
+    }
+
+    impl AuthStore for MemoryAuthStore {
+        fn create_auth_state(&self, state_digest: &[u8; 32], expires_at: u64) -> Result<(), Error> {
+            self.states
+                .lock()
+                .unwrap()
+                .insert(*state_digest, (expires_at, false));
+            Ok(())
+        }
+
+        fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<bool, Error> {
+            let now = now_seconds()?;
+            let mut states = self.states.lock().unwrap();
+            if let Some((expires_at, consumed)) = states.get_mut(state_digest)
+                && !*consumed
+                && *expires_at > now
+            {
+                *consumed = true;
+                return Ok(true);
+            }
+            Ok(false)
+        }
+
+        fn complete_verified_login(
+            &self,
+            issuer: &str,
+            subject: &str,
+            token_digest: &[u8; 32],
+            csrf_digest: &[u8; 32],
+            expires_at: u64,
+            _reauthenticated_at: u64,
+        ) -> Result<(String, String), Error> {
+            let mut parents = self.parents.lock().unwrap();
+            let key = (issuer.to_string(), subject.to_string());
+            let (parent_id, profile_id) = parents
+                .entry(key)
+                .or_insert_with(|| {
+                    let mut n = self.counter.lock().unwrap();
+                    *n += 1;
+                    (
+                        format!("00000000-0000-0000-0000-{:012}", *n),
+                        format!("10000000-0000-0000-0000-{:012}", *n),
+                    )
+                })
+                .clone();
+            self.sessions.lock().unwrap().insert(
+                *token_digest,
+                (
+                    SessionSummary {
+                        parent_id: parent_id.clone(),
+                        profile_id: profile_id.clone(),
+                        csrf_digest: *csrf_digest,
+                        expires_at,
+                    },
+                    false,
+                ),
+            );
+            Ok((parent_id, profile_id))
+        }
+
+        fn lookup_session_context(
+            &self,
+            token_digest: &[u8; 32],
+            now: u64,
+        ) -> Result<Option<SessionSummary>, Error> {
+            let sessions = self.sessions.lock().unwrap();
+            if let Some((summary, revoked)) = sessions.get(token_digest)
+                && !*revoked
+                && now < summary.expires_at
+            {
+                return Ok(Some(summary.clone()));
+            }
+            Ok(None)
+        }
+
+        fn revoke_session(&self, token_digest: &[u8; 32]) -> Result<(), Error> {
+            if let Some((_, revoked)) = self.sessions.lock().unwrap().get_mut(token_digest) {
+                *revoked = true;
+            }
+            Ok(())
+        }
+    }
+
+    fn parse_cookie_value(headers: &HeaderMap, name: &str) -> Option<String> {
+        let prefix = format!("{name}=");
+        for header_val in headers.get_all(header::SET_COOKIE) {
+            if let Ok(raw) = header_val.to_str()
+                && let Some(rest) = raw.strip_prefix(&prefix)
+            {
+                return Some(rest.split(';').next().unwrap_or("").to_string());
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn workos_config_redacts_api_key_and_builds_authorize_url() {
+        let config = WorkOsConfig::new(
+            "sk_test_super_secret".into(),
+            "client_01TEST".into(),
+            "https://game.example/api/v1/auth/callback".into(),
+            "https://api.workos.com".into(),
+            "authkit".into(),
+        )
+        .unwrap();
+        let debug = format!("{config:?}");
+        assert!(!debug.contains("sk_test_super_secret"));
+        assert!(debug.contains("<redacted>"));
+        let url = config.authorize_url("abc123state");
+        assert!(url.starts_with("https://api.workos.com/user_management/authorize?"));
+        assert!(url.contains("client_id=client_01TEST"));
+        assert!(url.contains("state=abc123state"));
+        assert!(url.contains("provider=authkit"));
+        assert!(
+            url.contains("redirect_uri=https%3A%2F%2Fgame.example%2Fapi%2Fv1%2Fauth%2Fcallback")
+        );
+    }
+
+    #[tokio::test]
+    async fn workos_login_callback_session_logout_and_replay_rejection() {
+        let mock_workos = Router::new().route(
+            "/user_management/authenticate",
+            post(|Json(body): Json<Value>| async move {
+                if body["grant_type"] == "authorization_code"
+                    && body["client_id"] == "client_01TEST"
+                    && body["client_secret"] == "sk_test_secret"
+                    && body["code"] == "valid_workos_code"
+                {
+                    (
+                        StatusCode::OK,
+                        Json(json!({ "user": { "id": "user_01ALICE" } })),
+                    )
+                } else {
+                    (
+                        StatusCode::UNAUTHORIZED,
+                        Json(json!({ "error": "invalid_grant" })),
+                    )
+                }
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mock_addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let _ = axum::serve(listener, mock_workos).await;
+        });
+
+        let origin = "http://127.0.0.1:5173".to_string();
+        let mut state = AppState::development(None, origin.clone()).unwrap();
+        state.auth_service = AuthService {
+            workos: Some(
+                WorkOsConfig::new(
+                    "sk_test_secret".into(),
+                    "client_01TEST".into(),
+                    format!("{origin}/api/v1/auth/callback"),
+                    format!("http://{mock_addr}"),
+                    "authkit".into(),
+                )
+                .unwrap(),
+            ),
+            store: Arc::new(MemoryAuthStore::default()),
+            origin: origin.clone(),
+        };
+        let app = crate::game::http::router(state);
+
+        // 1. Unauthenticated session check reports workosEnabled + loginUrl
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        let body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(body["authenticated"], false);
+        assert_eq!(body["workosEnabled"], true);
+        assert_eq!(body["loginUrl"], "/api/v1/auth/login");
+
+        // 2. Login redirects to WorkOS authorize URL and sets HttpOnly state cookie
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/login")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let location = res
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_string();
+        assert!(location.starts_with(&format!("http://{mock_addr}/user_management/authorize?")));
+        let auth_state = parse_cookie_value(res.headers(), AUTH_STATE_COOKIE).unwrap();
+        assert_eq!(auth_state.len(), 64);
+        assert!(location.contains(&format!("state={auth_state}")));
+
+        // 3. Mismatched state cookie is rejected
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid_workos_code&state={auth_state}"
+                    ))
+                    .header(header::COOKIE, format!("{AUTH_STATE_COOKIE}=wrong_state"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+
+        // 4. Valid callback exchanges code, creates session, sets cookies, redirects to /
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid_workos_code&state={auth_state}"
+                    ))
+                    .header(header::COOKIE, format!("{AUTH_STATE_COOKIE}={auth_state}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        assert_eq!(res.headers().get(header::LOCATION).unwrap(), "/");
+        let session_cookie = parse_cookie_value(res.headers(), SESSION_COOKIE).unwrap();
+        let csrf_cookie = parse_cookie_value(res.headers(), CSRF_COOKIE).unwrap();
+        assert_eq!(session_cookie.len(), 64);
+        assert_eq!(csrf_cookie.len(), 64);
+
+        // 5. Replaying the same state fails closed
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid_workos_code&state={auth_state}"
+                    ))
+                    .header(header::COOKIE, format!("{AUTH_STATE_COOKIE}={auth_state}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
+
+        // 6. Session endpoint returns authenticated profile + CSRF token
+        let cookie_header =
+            format!("{SESSION_COOKIE}={session_cookie}; {CSRF_COOKIE}={csrf_cookie}");
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(header::COOKIE, &cookie_header)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        let body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(body["authenticated"], true);
+        assert_eq!(body["provider"], "workos");
+        assert_eq!(body["csrf"], csrf_cookie);
+        assert!(body["profileId"].as_str().unwrap().len() == 36);
+
+        // 7. Logout rejects wrong origin or wrong CSRF
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/logout")
+                    .header(header::COOKIE, &cookie_header)
+                    .header("origin", "https://evil.example")
+                    .header("x-csrf-token", &csrf_cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FORBIDDEN);
+
+        // 8. Logout with valid origin + CSRF revokes session and clears cookies
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/logout")
+                    .header(header::COOKIE, &cookie_header)
+                    .header("origin", &origin)
+                    .header("x-csrf-token", &csrf_cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+
+        // 9. Subsequent session check with revoked cookie is unauthenticated
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(header::COOKIE, &cookie_header)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(body["authenticated"], false);
+
+        server.abort();
+    }
+}

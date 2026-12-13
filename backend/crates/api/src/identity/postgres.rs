@@ -33,6 +33,20 @@ impl VerifiedContext {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SessionSummary {
+    pub parent_id: String,
+    pub profile_id: String,
+    pub csrf_digest: [u8; 32],
+    pub expires_at: u64,
+}
+
+pub(crate) fn allowed_configured_origin(origin: &str) -> bool {
+    origin.starts_with("https://")
+        || origin.starts_with("http://127.0.0.1:")
+        || origin.starts_with("http://localhost:")
+}
+
 pub struct PostgresIdentity {
     client: Client,
 }
@@ -73,7 +87,7 @@ impl PostgresIdentity {
             let stored: [u8; 32] = stored_csrf
                 .try_into()
                 .map_err(|_| RepositoryError::Access(Error::Unauthenticated))?;
-            if !configured_origin.starts_with("https://")
+            if !allowed_configured_origin(configured_origin)
                 || origin != Some(configured_origin)
                 || !constant_time_eq(&stored, submitted_csrf)
             {
@@ -187,8 +201,98 @@ impl PostgresIdentity {
         Ok(())
     }
 
+    pub fn create_auth_state(
+        &mut self,
+        state_digest: &[u8; 32],
+        expires_at: u64,
+    ) -> Result<(), RepositoryError> {
+        let expires = expires_at as f64;
+        self.client.query_one(
+            "SELECT wonderwilds.create_auth_state($1, to_timestamp($2::double precision))",
+            &[&&state_digest[..], &expires],
+        )?;
+        Ok(())
+    }
+
+    pub fn consume_auth_state(&mut self, state_digest: &[u8; 32]) -> Result<bool, RepositoryError> {
+        let consumed: bool = self
+            .client
+            .query_one(
+                "SELECT wonderwilds.consume_auth_state($1)",
+                &[&&state_digest[..]],
+            )?
+            .get(0);
+        Ok(consumed)
+    }
+
+    pub fn complete_verified_login(
+        &mut self,
+        issuer: &str,
+        subject: &str,
+        token_digest: &[u8; 32],
+        csrf_digest: &[u8; 32],
+        expires_at: u64,
+        reauthenticated_at: u64,
+    ) -> Result<(String, String), RepositoryError> {
+        if issuer.trim().is_empty()
+            || subject.trim().is_empty()
+            || expires_at <= reauthenticated_at
+            || token_digest == csrf_digest
+        {
+            return Err(RepositoryError::Access(Error::InvalidInput));
+        }
+        let expires = expires_at as f64;
+        let reauth = reauthenticated_at as f64;
+        let row = self.client.query_one(
+            "SELECT parent_id::text, profile_id::text FROM wonderwilds.complete_verified_login($1, $2, $3, $4, to_timestamp($5::double precision), to_timestamp($6::double precision))",
+            &[
+                &issuer,
+                &subject,
+                &&token_digest[..],
+                &&csrf_digest[..],
+                &expires,
+                &reauth,
+            ],
+        )?;
+        Ok((row.get(0), row.get(1)))
+    }
+
+    pub fn lookup_session_context(
+        &mut self,
+        token_digest: &[u8; 32],
+        now: u64,
+    ) -> Result<Option<SessionSummary>, RepositoryError> {
+        let row = self.client.query_opt(
+            "SELECT parent_id::text, profile_id::text, csrf_digest, expires_at, revoked FROM wonderwilds.lookup_session_context($1)",
+            &[&&token_digest[..]],
+        )?;
+        let Some(row) = row else {
+            return Ok(None);
+        };
+        let parent_id: String = row.get(0);
+        let profile_id: String = row.get(1);
+        let stored_csrf: Vec<u8> = row.get(2);
+        let expires_at: i64 = row.get(3);
+        let revoked: bool = row.get(4);
+        if revoked || expires_at < 0 || now >= expires_at as u64 {
+            return Ok(None);
+        }
+        let csrf_digest: [u8; 32] = stored_csrf
+            .try_into()
+            .map_err(|_| RepositoryError::Access(Error::Unauthenticated))?;
+        Ok(Some(SessionSummary {
+            parent_id,
+            profile_id,
+            csrf_digest,
+            expires_at: expires_at as u64,
+        }))
+    }
+
     pub fn revoke_session(&mut self, token_digest: &[u8; 32]) -> Result<(), RepositoryError> {
-        self.client.execute("UPDATE wonderwilds.sessions SET revoked_at = now() WHERE token_digest = $1 AND revoked_at IS NULL", &[&&token_digest[..]])?;
+        self.client.query_one(
+            "SELECT wonderwilds.revoke_session($1)",
+            &[&&token_digest[..]],
+        )?;
         Ok(())
     }
 }
@@ -275,6 +379,106 @@ mod tests {
                 .is_err()
         );
         assert_eq!(operator.query_one("SELECT count(*) FROM wonderwilds.deletion_tombstones WHERE profile_id::text=$1", &[&profile]).unwrap().get::<_,i64>(0),1);
-        operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer='synthetic-adapter'; DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();
+
+        // WorkOS auth state, verified login provisioning, session lookup, isolation, and revocation
+        let state_digest = [9u8; 32];
+        let now_ts = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        repository
+            .create_auth_state(&state_digest, now_ts + 300)
+            .unwrap();
+        assert!(repository.consume_auth_state(&state_digest).unwrap());
+        assert!(!repository.consume_auth_state(&state_digest).unwrap());
+
+        let (alice_parent, alice_profile) = repository
+            .complete_verified_login(
+                "workos",
+                "user_01ALICE",
+                &[11u8; 32],
+                &[12u8; 32],
+                now_ts + 3600,
+                now_ts,
+            )
+            .unwrap();
+        let (alice_parent_2, alice_profile_2) = repository
+            .complete_verified_login(
+                "workos",
+                "user_01ALICE",
+                &[13u8; 32],
+                &[14u8; 32],
+                now_ts + 3600,
+                now_ts,
+            )
+            .unwrap();
+        assert_eq!(alice_parent, alice_parent_2);
+        assert_eq!(alice_profile, alice_profile_2);
+
+        let (_bob_parent, bob_profile) = repository
+            .complete_verified_login(
+                "workos",
+                "user_01BOB",
+                &[21u8; 32],
+                &[22u8; 32],
+                now_ts + 3600,
+                now_ts,
+            )
+            .unwrap();
+        assert_ne!(alice_profile, bob_profile);
+
+        let summary = repository
+            .lookup_session_context(&[11u8; 32], now_ts + 1)
+            .unwrap()
+            .unwrap();
+        assert_eq!(summary.parent_id, alice_parent);
+        assert_eq!(summary.profile_id, alice_profile);
+        assert_eq!(summary.csrf_digest, [12u8; 32]);
+
+        let alice_ctx = repository
+            .authenticate_context(
+                &[11u8; 32],
+                Some(&[12u8; 32]),
+                Some("http://127.0.0.1:5173"),
+                "http://127.0.0.1:5173",
+                &alice_profile,
+                now_ts + 1,
+            )
+            .unwrap();
+        assert!(
+            repository
+                .authenticate_context(
+                    &[11u8; 32],
+                    Some(&[12u8; 32]),
+                    Some("http://127.0.0.1:5173"),
+                    "http://127.0.0.1:5173",
+                    &bob_profile,
+                    now_ts + 1,
+                )
+                .is_err()
+        );
+        let bob_ctx = repository
+            .authenticate_context(
+                &[21u8; 32],
+                Some(&[22u8; 32]),
+                Some("http://127.0.0.1:5173"),
+                "http://127.0.0.1:5173",
+                &bob_profile,
+                now_ts + 1,
+            )
+            .unwrap();
+
+        repository.revoke_session(&[11u8; 32]).unwrap();
+        assert!(
+            repository
+                .lookup_session_context(&[11u8; 32], now_ts + 2)
+                .unwrap()
+                .is_none()
+        );
+
+        repository.delete_profile(&alice_ctx, now_ts + 2).unwrap();
+        repository.delete_profile(&bob_ctx, now_ts + 2).unwrap();
+
+        operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer IN ('synthetic-adapter','workos'); DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();
     }
 }
