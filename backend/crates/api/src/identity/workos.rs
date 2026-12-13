@@ -336,21 +336,58 @@ pub(crate) struct CallbackQuery {
     state: Option<String>,
 }
 
+fn same_origin_signup(headers: &HeaderMap, allowed_origin: &str) -> bool {
+    if let Some(site) = headers
+        .get("sec-fetch-site")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+    {
+        if site != "same-origin" {
+            return false;
+        }
+        if let Some(referer) = headers.get(header::REFERER).and_then(|v| v.to_str().ok()) {
+            return referer == allowed_origin
+                || referer
+                    .strip_prefix(allowed_origin)
+                    .is_some_and(|rest| rest.starts_with('/') || rest.starts_with('?'));
+        }
+        return true;
+    }
+    headers
+        .get(header::REFERER)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|referer| {
+            referer == allowed_origin
+                || referer
+                    .strip_prefix(allowed_origin)
+                    .is_some_and(|rest| rest.starts_with('/') || rest.starts_with('?'))
+        })
+}
+
 pub(crate) async fn login(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Query(query): Query<LoginQuery>,
 ) -> Result<Response, Error> {
     let Some(workos) = state.auth_service.workos.clone() else {
         return Err(Error::Unavailable);
     };
-    let pending_age = match query.age {
-        Some(v) if (4..=12).contains(&v) => Some(v as u8),
-        Some(_) => return Err(Error::InvalidInput),
-        None => None,
-    };
     let screen_hint = match query.screen_hint.as_deref().map(str::trim) {
         Some("sign-up") => Some("sign-up".to_owned()),
         Some("sign-in") => Some("sign-in".to_owned()),
+        Some(_) => return Err(Error::InvalidInput),
+        None => None,
+    };
+    let pending_age = match query.age {
+        Some(v) if (4..=12).contains(&v) => {
+            if screen_hint.as_deref() != Some("sign-up") {
+                return Err(Error::InvalidInput);
+            }
+            if !same_origin_signup(&headers, &state.auth_service.origin) {
+                return Err(Error::Forbidden);
+            }
+            Some(v as u8)
+        }
         Some(_) => return Err(Error::InvalidInput),
         None => None,
     };
@@ -925,11 +962,13 @@ mod tests {
         };
         let app = crate::game::http::router(state);
 
-        // Invalid ages and screen_hint fail closed with 400
+        // Invalid ages, screen_hint, or age without sign-up fail closed with 400
         for bad in [
             "/api/v1/auth/login?age=3",
             "/api/v1/auth/login?age=13",
             "/api/v1/auth/login?screen_hint=admin",
+            "/api/v1/auth/login?age=9",
+            "/api/v1/auth/login?screen_hint=sign-in&age=9",
         ] {
             let res = app
                 .clone()
@@ -939,12 +978,35 @@ mod tests {
             assert_eq!(res.status(), StatusCode::BAD_REQUEST, "for {bad}");
         }
 
-        // Valid signup with age=9 passes screen_hint=sign-up and stores pending_age
+        // Cross-site or unverified-origin signup age requests fail closed with 403
+        for cross in [
+            Request::builder()
+                .uri("/api/v1/auth/login?screen_hint=sign-up&age=12")
+                .header("sec-fetch-site", "cross-site")
+                .body(Body::empty())
+                .unwrap(),
+            Request::builder()
+                .uri("/api/v1/auth/login?screen_hint=sign-up&age=12")
+                .header(header::REFERER, "https://evil.example/start")
+                .body(Body::empty())
+                .unwrap(),
+            Request::builder()
+                .uri("/api/v1/auth/login?screen_hint=sign-up&age=12")
+                .body(Body::empty())
+                .unwrap(),
+        ] {
+            let res = app.clone().oneshot(cross).await.unwrap();
+            assert_eq!(res.status(), StatusCode::FORBIDDEN);
+        }
+
+        // Valid same-origin signup with age=9 passes screen_hint=sign-up and stores pending_age
         let res = app
             .clone()
             .oneshot(
                 Request::builder()
                     .uri("/api/v1/auth/login?screen_hint=sign-up&age=9")
+                    .header("sec-fetch-site", "same-origin")
+                    .header(header::REFERER, format!("{origin}/"))
                     .body(Body::empty())
                     .unwrap(),
             )
