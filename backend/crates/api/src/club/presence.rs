@@ -547,14 +547,17 @@ async fn handle_socket(
     }
 
     let mut rx = join.receiver;
-    let send_task = tokio::spawn(async move {
+    let mut send_task = tokio::spawn(async move {
         let mut heartbeat = tokio::time::interval(HEARTBEAT_INTERVAL);
         heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
         heartbeat.tick().await;
         loop {
             tokio::select! {
                 maybe_msg = rx.recv() => {
-                    let Some(message) = maybe_msg else { break };
+                    let Some(message) = maybe_msg else {
+                        let _ = ws_tx.send(Message::Close(None)).await;
+                        break;
+                    };
                     let Ok(text) = serde_json::to_string(&message) else { continue };
                     if ws_tx.send(Message::Text(text.into())).await.is_err() {
                         break;
@@ -570,7 +573,14 @@ async fn handle_socket(
     });
 
     let mut explicit_leave = false;
-    while let Some(frame) = ws_rx.next().await {
+    loop {
+        let frame = tokio::select! {
+            _ = &mut send_task => break,
+            maybe_frame = ws_rx.next() => {
+                let Some(frame) = maybe_frame else { break };
+                frame
+            }
+        };
         match frame {
             Ok(Message::Text(text)) => {
                 if let Ok(message) = serde_json::from_str::<ClientMessage>(&text) {
@@ -1065,6 +1075,23 @@ mod tests {
                 name: "Fern".into(),
             }
         );
+
+        // Opening a second tab for Rowan closes the superseded first tab's socket cleanly.
+        let mut rowan_tab2_req =
+            format!("ws://{addr}/api/v1/club/presence?profileId={PROFILE_ROWAN}&room=meadow")
+                .into_client_request()
+                .unwrap();
+        rowan_tab2_req
+            .headers_mut()
+            .insert("origin", WsHeaderValue::from_static(ORIGIN));
+        let (mut rowan_tab2_ws, _) = tokio_tungstenite::connect_async(rowan_tab2_req)
+            .await
+            .unwrap();
+        let _tab2_snap = rowan_tab2_ws.next().await.unwrap().unwrap();
+        let tab1_next = tokio::time::timeout(Duration::from_secs(2), rowan_ws.next())
+            .await
+            .expect("superseded tab should close promptly");
+        assert!(matches!(tab1_next, None | Some(Ok(WsMessage::Close(_)))));
 
         tokio::time::sleep(Duration::from_millis(20)).await;
         let events = spy.snapshot();
