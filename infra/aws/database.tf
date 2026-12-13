@@ -84,3 +84,25 @@ resource "aws_secretsmanager_secret_version" "runtime" {
   })
   secret_string_wo_version = 1
 }
+
+resource "aws_secretsmanager_secret" "deletion_worker" {
+  name = "${var.name}/database-deletion-worker"
+}
+
+ephemeral "random_password" "deletion_worker" {
+  length  = 40
+  special = false
+}
+
+resource "aws_secretsmanager_secret_version" "deletion_worker" {
+  secret_id = aws_secretsmanager_secret.deletion_worker.id
+  secret_string_wo = jsonencode({
+    engine   = "postgres"
+    host     = aws_rds_cluster.main.endpoint
+    port     = 5432
+    dbname   = local.database_name
+    username = local.deletion_worker_user
+    password = ephemeral.random_password.deletion_worker.result
+  })
+  secret_string_wo_version = 1
+}

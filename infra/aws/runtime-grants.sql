@@ -30,4 +30,7 @@ GRANT EXECUTE ON FUNCTION
     wonderwilds.export_profile_v9(uuid),
     wonderwilds.export_profile_v10(uuid)
     TO ww_demo_runtime;
+
+GRANT USAGE ON SCHEMA wonderwilds TO ww_deletion_worker;
+GRANT SELECT, UPDATE (completed_at) ON wonderwilds.deletion_outbox TO ww_deletion_worker;
 COMMIT;

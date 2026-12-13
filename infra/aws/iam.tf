@@ -5,6 +5,7 @@ locals {
     )
     migration = [
       aws_secretsmanager_secret.runtime.arn,
+      aws_secretsmanager_secret.deletion_worker.arn,
       aws_rds_cluster.main.master_user_secret[0].secret_arn,
     ]
   }

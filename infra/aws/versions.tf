@@ -37,12 +37,13 @@ provider "github" {
 }
 
 locals {
-  region         = "ap-southeast-2"
-  parallel_site  = var.parallel_domain_name != null
-  site_hostname  = coalesce(var.parallel_domain_name, var.domain_name)
-  site_url       = "https://${local.site_hostname}"
-  database_name  = "wonderwilds"
-  runtime_user   = "ww_demo_runtime"
-  api_port       = 3001
-  workos_enabled = var.workos_api_key_secret_arn != null && var.workos_client_id != null
+  region               = "ap-southeast-2"
+  parallel_site        = var.parallel_domain_name != null
+  site_hostname        = coalesce(var.parallel_domain_name, var.domain_name)
+  site_url             = "https://${local.site_hostname}"
+  database_name        = "wonderwilds"
+  runtime_user         = "ww_demo_runtime"
+  deletion_worker_user = "ww_deletion_worker"
+  api_port             = 3001
+  workos_enabled       = var.workos_api_key_secret_arn != null && var.workos_client_id != null
 }

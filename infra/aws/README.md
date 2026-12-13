@@ -2,10 +2,11 @@
 
 This stack provisions a staging site in Sydney. It creates the VPC,
 private endpoints, ECS execution roles, internal ALB and VPC origin, Aurora,
-frontend bucket, CloudFront distribution, WAF web ACL, ACM certificates,
-Route 53 hosted zone and GitHub OIDC deployment role. The release script builds
-the images, runs the numbered migrations in the VPC, starts the ECS service
-and publishes the frontend.
+frontend and private exports buckets, a scheduled Lambda worker for
+`wonderwilds.deletion_outbox`, CloudFront distribution, WAF web ACL, ACM
+certificates, Route 53 hosted zone and GitHub OIDC deployment role. The release
+script builds the images, runs the numbered migrations in the VPC, starts the
+ECS service and deletion worker, and publishes the frontend.
 
 A rebuild starts with an empty database. To recover progress after losing an
 account, keep and test a restorable database backup outside that account.
