@@ -493,19 +493,24 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
   }
   function sendInteract(e: Resident | null) {
     if (!e || paused || destroyed) return;
+    const hadWalk = wasMoving || path.length > 0;
     path = [];
     target = null;
+    wasMoving = false;
     reportPosition();
+    if (hadWalk) reportWalkTarget(foot.x, foot.y, facing);
     options.onInteract?.(e.id);
   }
   function clearWalk() {
     pressed.clear();
+    const hadWalk = wasMoving || path.length > 0;
     path = [];
     target = null;
     if (waypoint) waypoint.setVisible(false);
-    if (wasMoving) {
+    if (hadWalk) {
       wasMoving = false;
       reportPosition();
+      reportWalkTarget(foot.x, foot.y, facing);
     }
   }
   function selectAt(x: number, y: number) {
