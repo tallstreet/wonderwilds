@@ -20,6 +20,11 @@ fn rational(text: &str) -> Option<(i128, i128)> {
     if text.len() > 32 || text.is_empty() {
         return None;
     }
+    let cleaned = text.replace(',', "");
+    let text = cleaned.as_str();
+    if text.is_empty() {
+        return None;
+    }
     if let Some((a, b)) = text.split_once('/') {
         let a = integer(a)?;
         let b = integer(b)?;
@@ -44,11 +49,16 @@ fn rational(text: &str) -> Option<(i128, i128)> {
     Some((integer(text)?, 1))
 }
 fn integer(text: &str) -> Option<i128> {
-    let digits = text.strip_prefix('-').unwrap_or(text);
+    let text = text.trim();
+    if text.len() > 32 {
+        return None;
+    }
+    let cleaned = text.replace(',', "");
+    let digits = cleaned.strip_prefix('-').unwrap_or(&cleaned);
     if digits.is_empty() || digits.len() > 12 || !digits.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    text.parse().ok()
+    cleaned.parse().ok()
 }
 pub(super) fn assess(item: &Item, answer: &MissionAnswer) -> Result<bool, MissionError> {
     let Some(expected) = &item.answer else {
@@ -125,7 +135,12 @@ pub(super) fn assess(item: &Item, answer: &MissionAnswer) -> Result<bool, Missio
                     .iter()
                     .find(|v| v.field_id == field["id"].as_str().unwrap())
                     .ok_or(MissionError::InvalidAnswer)?;
-                let text = value.value.trim();
+                let raw = value.value.trim();
+                if raw.len() > 32 {
+                    return invalid();
+                }
+                let cleaned = raw.replace(',', "");
+                let text = cleaned.as_str();
                 match field["format"].as_str() {
                     Some("integer") if integer(text).is_none() => return invalid(),
                     Some("decimal") if text.contains('/') => return invalid(),

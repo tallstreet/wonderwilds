@@ -123,9 +123,11 @@ export function mountQuestionControl(
         return;
       }
       const valid = interaction.fields.every((field) => {
-        const text = entries.get(field.id)!.value.trim();
+        const raw = entries.get(field.id)!.value.trim();
+        const text = raw.replaceAll(',', '');
         return (
-          text.length <= 32 &&
+          raw.length <= 32 &&
+          text.length > 0 &&
           (field.format === 'integer'
             ? /^-?\d+$/.test(text)
             : field.format === 'decimal'
