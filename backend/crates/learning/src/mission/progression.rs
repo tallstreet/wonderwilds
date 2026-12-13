@@ -1,6 +1,10 @@
 //! Draft NSW practice progression, independent of academic mastery and story access.
 use super::*;
 
+fn is_zero(v: &u64) -> bool {
+    *v == 0
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Practice {
@@ -11,6 +15,9 @@ pub struct Practice {
     pub struggles: u8,
     pub review_after: u64,
     pub last_completion: u64,
+    /// Sequence of the most recent check displaced by an item repeat or eviction.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub last_displaced_check: u64,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -44,23 +51,25 @@ pub fn record(state: &mut MissionState, o: &MissionObservation) {
             && !e.support.worked_example
             && !e.support.read_aloud
         {
-            p.checks.insert(
+            if let Some(previous) = p.checks.insert(
                 o.parameter_fingerprint.clone(),
                 Check {
                     correct: e.result == ResultKind::Correct,
                     sequence: e.server_sequence,
                     session: e.session_id.clone(),
                 },
-            );
+            ) {
+                p.last_displaced_check = p.last_displaced_check.max(previous.sequence);
+            }
             if p.checks.len() > 10 {
-                let oldest = p
+                let (oldest_key, oldest_seq) = p
                     .checks
                     .iter()
                     .min_by_key(|(_, c)| c.sequence)
-                    .unwrap()
-                    .0
-                    .clone();
-                p.checks.remove(&oldest);
+                    .map(|(k, c)| (k.clone(), c.sequence))
+                    .unwrap();
+                p.checks.remove(&oldest_key);
+                p.last_displaced_check = p.last_displaced_check.max(oldest_seq);
             }
         }
     }
@@ -190,11 +199,12 @@ fn effective_year(
     graph: &CurriculumGraph,
     state: &MissionState,
 ) -> u8 {
-    let other_subject_seqs: BTreeSet<u64> = graph
+    let displaced_seqs: Vec<u64> = graph
         .nodes()
-        .filter(|n| n.subject != subject)
+        .filter(|n| n.subject == subject)
         .filter_map(|n| state.practice.get(&n.id))
-        .flat_map(|p| p.checks.values().map(|c| c.sequence))
+        .map(|p| p.last_displaced_check)
+        .filter(|seq| *seq > 0)
         .collect();
     let mut history: Vec<(u64, u8, bool)> = graph
         .nodes()
@@ -216,8 +226,7 @@ fn effective_year(
     let mut prev_sequence: Option<u64> = None;
     for (sequence, item_year, correct) in history {
         if let Some(prev) = prev_sequence
-            && sequence > prev + 1
-            && ((prev + 1)..sequence).any(|seq| !other_subject_seqs.contains(&seq))
+            && displaced_seqs.iter().any(|&d| d > prev && d < sequence)
         {
             correct_streak = 0;
             wrong_streak = 0;
@@ -779,5 +788,32 @@ mod tests {
         record(&mut state, &obs("item-c", 5, true));
 
         assert_eq!(effective_year(4, "maths", graph, &state), 4);
+    }
+
+    #[test]
+    fn other_subject_support_never_resets_streak() {
+        let graph = CurriculumGraph::active().unwrap();
+        let mut state = MissionState::default();
+        let maths_skill = select_for_age(&state, Some(8), Some("maths"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        let english_skill = select_for_age(&state, Some(8), Some("english"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        assert!(maths_skill.starts_with("M-3-"), "got {maths_skill}");
+
+        for seq in 1..=3 {
+            record(&mut state, &event(&maths_skill, seq, true, false));
+        }
+        // Supported English attempt consumes sequence 4 without recording an independent check.
+        record(&mut state, &event(&english_skill, 4, true, true));
+        for seq in 5..=7 {
+            record(&mut state, &event(&maths_skill, seq, true, false));
+        }
+
+        // Six consecutive independent maths successes must still advance Year 3 -> Year 4.
+        assert_eq!(effective_year(3, "maths", graph, &state), 4);
     }
 }
