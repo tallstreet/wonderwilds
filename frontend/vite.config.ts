@@ -65,7 +65,19 @@ export default defineConfig(({ command }) => {
         },
       },
     },
-    server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local-demo/**'] } },
+    server: {
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local-demo/**'] },
+      ...(demo
+        ? {}
+        : {
+            proxy: {
+              '/api': {
+                target: `http://127.0.0.1:${apiPort}`,
+                changeOrigin: false,
+              },
+            },
+          }),
+    },
     plugins: demo
       ? [
           {

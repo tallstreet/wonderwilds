@@ -7,7 +7,7 @@ import { allowedProfile } from './paired/panel.ts';
 import type { HouseholdProfile } from '../../contracts/generated/contracts.ts';
 import { CampaignClient } from './campaign/client.ts';
 import { adventureUrl, earlierAdventureRequested } from './campaign/presentation.ts';
-import { isRecord } from './types.ts';
+import { fetchSessionBootstrap, logoutSession } from './api/auth.ts';
 import './style.css';
 import './redesign.css';
 import './fullscreen.css';
@@ -108,25 +108,13 @@ document.addEventListener('click', (event) => {
   if (button.id === 'fullscreen') return void toggleFullscreen();
   story?.handle(button);
 });
-async function fetchDemoBootstrap() {
-  const response = await fetch('/__demo/bootstrap', {
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) throw new Error('Session unavailable');
-  const bootstrap: unknown = await response.json();
-  if (
-    !isRecord(bootstrap) ||
-    typeof bootstrap.profileId !== 'string' ||
-    typeof bootstrap.csrf !== 'string'
-  )
-    throw new Error('Invalid session');
-  return {
-    profileId: bootstrap.profileId,
-    csrf: bootstrap.csrf,
-    voiceInput: bootstrap.voiceInput === true,
-    characterGeneration: bootstrap.characterGeneration === true,
-  };
+function showSignInDialog(loginUrl: string) {
+  const gate = document.createElement('dialog');
+  gate.className = 'auth-gate';
+  gate.innerHTML = `<h2 id="dialog-title">Sign in to Wonderwilds</h2><p>Sign in with WorkOS so your companions, rescue patches, and trail progress stay saved to your account.</p><p><a class="primary" href="${escape(loginUrl)}">Sign in with WorkOS</a></p>`;
+  document.body.append(gate);
+  gate.addEventListener('cancel', (event) => event.preventDefault());
+  gate.showModal();
 }
 async function boot() {
   let startupStage = 'session';
@@ -137,7 +125,11 @@ async function boot() {
   try {
     $('#story-source-status').textContent = 'Checking story source…';
     const hooks = { open: openDialog, close: closeDialog, toast };
-    const bootstrap = await fetchDemoBootstrap();
+    const bootstrap = await fetchSessionBootstrap();
+    if (bootstrap.status === 'login-required') {
+      showSignInDialog(bootstrap.loginUrl);
+      return;
+    }
     let profiles: HouseholdProfile[] = [];
     const requestedPlayer = new URL(location.href).searchParams.get('player');
     if (!earlierAdventureRequested(location.href) || requestedPlayer) {
@@ -233,9 +225,24 @@ async function boot() {
 }
 async function bootClub() {
   try {
-    const bootstrap = await fetchDemoBootstrap();
+    const bootstrap = await fetchSessionBootstrap();
+    if (bootstrap.status === 'login-required') {
+      showSignInDialog(bootstrap.loginUrl);
+      return;
+    }
     const { startClubApp } = await import('./club/app.ts');
-    startClubApp({ root: $('#app'), profileId: bootstrap.profileId, csrf: bootstrap.csrf });
+    startClubApp({
+      root: $('#app'),
+      profileId: bootstrap.profileId,
+      csrf: bootstrap.csrf,
+      onSignOut:
+        bootstrap.provider === 'workos'
+          ? async () => {
+              await logoutSession(bootstrap.csrf);
+              location.reload();
+            }
+          : undefined,
+    });
   } catch (error) {
     console.error(
       'Rescue club startup failed',

@@ -1323,3 +1323,33 @@ summary {
   font-size: 11px;
   color: #a18c74;
 }
+dialog.auth-gate {
+  max-width: 420px;
+  padding: 28px;
+  border: 2px solid #d7c7a7;
+  border-radius: 18px;
+  background: #fffdf6;
+  color: #3a3328;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(45, 36, 22, 0.22);
+}
+dialog.auth-gate h2 {
+  margin: 0 0 10px;
+}
+dialog.auth-gate p {
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+dialog.auth-gate a.primary {
+  display: inline-block;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: #2f7d57;
+  color: #ffffff;
+  font-weight: 800;
+  text-decoration: none;
+}
+dialog.auth-gate a.primary:hover,
+dialog.auth-gate a.primary:focus-visible {
+  background: #256445;
+}
