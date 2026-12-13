@@ -58,6 +58,19 @@ if ! jq -e '.tasks[0].containers[] | select(.name == "migration" and .exitCode =
 fi
 
 tf apply -var="api_image_tag=$commit"
+outputs=$(tf output -json release)
+expected_task=$(read_output '.api_task_definition')
+service=$(read_output '.api_service')
+deployment=$(aws ecs describe-services --cluster "$cluster" --services "$service")
+if ! jq -e --arg task "$expected_task" '
+  .services[0].deployments | any(
+    .status == "PRIMARY" and .taskDefinition == $task and .rolloutState == "COMPLETED"
+  )
+' <<< "$deployment" > /dev/null; then
+  echo "The ECS service did not complete deployment of $expected_task." >&2
+  exit 1
+fi
+
 release_vars=$(mktemp "$infra_dir/.release.XXXXXX")
 jq -n --arg tag "$commit" '{api_image_tag: $tag}' > "$release_vars"
 mv "$release_vars" "$infra_dir/zz-release.auto.tfvars.json"

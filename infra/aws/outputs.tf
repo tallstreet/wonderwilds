@@ -16,6 +16,8 @@ output "release" {
     region               = local.region
     registry_repository  = aws_ecr_repository.api.repository_url
     migration_repository = aws_ecr_repository.migration.repository_url
+    api_task_definition  = try(aws_ecs_task_definition.api[0].arn, null)
+    api_service          = try(aws_ecs_service.api[0].name, null)
     ecs_cluster          = aws_ecs_cluster.main.name
     migration_task       = aws_ecs_task_definition.migration.arn
     migration_subnets    = local.ecs_subnets
