@@ -54,6 +54,31 @@ resource "aws_iam_role_policy" "execution" {
   })
 }
 
+resource "aws_iam_role" "task_api" {
+  name = "${var.name}-api-task"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "task_api" {
+  role = aws_iam_role.task_api.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "sns:Publish"
+      Resource = aws_sns_topic.presence.arn
+    }]
+  })
+}
+
 resource "aws_iam_openid_connect_provider" "github" {
   count          = var.github_oidc_provider_arn == null ? 1 : 0
   url            = "https://token.actions.githubusercontent.com"

@@ -638,6 +638,7 @@ pub(crate) async fn logout(
         .try_acquire_owned()
         .map_err(|_| Error::RateLimited)?;
     let auth_service = state.auth_service.clone();
+    let presence = state.presence.clone();
     let raw_session = extract_cookie(&headers, SESSION_COOKIE).map(str::to_string);
     let submitted_csrf = headers
         .get("x-csrf-token")
@@ -671,6 +672,7 @@ pub(crate) async fn logout(
                     return Err(Error::Forbidden);
                 }
                 auth_service.store.revoke_session(&token_digest)?;
+                presence.revoke_session(&token_digest);
             }
         }
         let secure = auth_service.secure_cookies();
@@ -860,6 +862,14 @@ fn now_seconds() -> Result<u64, Error> {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_secs())
         .map_err(|_| Error::Unavailable)
+}
+
+pub(crate) fn session_token_digest(headers: &HeaderMap) -> Option<[u8; 32]> {
+    let raw = extract_cookie(headers, SESSION_COOKIE)?;
+    if !(32..=256).contains(&raw.len()) {
+        return None;
+    }
+    Some(sha256_bytes(raw))
 }
 
 fn sha256_bytes(input: &str) -> [u8; 32] {

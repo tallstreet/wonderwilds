@@ -112,6 +112,7 @@ resource "aws_ecs_task_definition" "api" {
   cpu                      = 512
   memory                   = 1024
   execution_role_arn       = aws_iam_role.execution["api"].arn
+  task_role_arn            = aws_iam_role.task_api.arn
 
   runtime_platform {
     operating_system_family = "LINUX"
@@ -129,6 +130,8 @@ resource "aws_ecs_task_definition" "api" {
       { name = "WONDERWILDS_PORT", value = tostring(local.api_port) },
       { name = "WONDERWILDS_ORIGIN", value = local.site_url },
       { name = "WONDERWILDS_PG_CA_CERT", value = "/etc/ssl/certs/rds-global-bundle.pem" },
+      { name = "AWS_REGION", value = local.region },
+      { name = "WONDERWILDS_PRESENCE_SNS_TOPIC_ARN", value = aws_sns_topic.presence.arn },
       ], local.workos_enabled ? [
       { name = "WORKOS_CLIENT_ID", value = var.workos_client_id },
     ] : [])
@@ -179,6 +182,7 @@ resource "aws_ecs_service" "api" {
   depends_on = [
     aws_lb_listener.api,
     aws_iam_role_policy.execution,
+    aws_iam_role_policy.task_api,
     aws_secretsmanager_secret_version.runtime,
     aws_vpc_endpoint.interface,
     aws_vpc_endpoint.s3,

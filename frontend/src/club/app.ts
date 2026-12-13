@@ -19,6 +19,7 @@ import { artImage, htmlText, icon, itemImage, patchIcon, portrait } from './ui-a
 import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
 import { viewFor, type ClubView } from './view.ts';
 import { playSound, soundEnabled, toggleSound } from './sound.ts';
+import { MEADOW_ROOM, MeadowPresenceClient } from './presence.ts';
 import type { ClubWorld } from './world.ts';
 import './club.css';
 
@@ -92,6 +93,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     </div>
     <div class="message-dock">
       <div id="dialogue" class="dialogue hud-paper" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="presence-popup" class="presence-popup" role="status" aria-live="polite" aria-atomic="true"></div>
       <div id="world-toast" class="world-toast" role="status"></div>
     </div>
     <span id="save-status" class="save-alert" role="status" hidden></span>
@@ -121,6 +123,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   let expanded = false;
   let navigation: { area: string; quest: boolean } | null = null;
   let toastTimer = 0;
+  let presencePopupTimer = 0;
+  let presenceClient: MeadowPresenceClient | null = null;
   let learningActivity: { destroy(): void; focus(): void } | null = null;
   let lastMove: { x: number; y: number } | null = null;
   let positionSavedAt = 0;
@@ -173,6 +177,61 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       world.setCollected(snapshot.club?.harvested?.[v.area.id] ?? []);
       world.setCompanion(v.activeFriend.id, v.activeFriend.stage);
       world.setObjective(targetForQuest(v));
+      syncMeadowPresence(v.area.id);
+    }
+  }
+  function showPresencePopup(text: string) {
+    const el = $('#presence-popup');
+    window.clearTimeout(presencePopupTimer);
+    el.innerHTML = `${icon('paw')}<span>${htmlText(text)}</span>`;
+    el.classList.add('visible');
+    presencePopupTimer = window.setTimeout(() => {
+      el.classList.remove('visible');
+      el.replaceChildren();
+    }, 3600);
+  }
+  function syncMeadowPresence(areaId: string) {
+    if (destroyed || !world) return;
+    if (areaId !== MEADOW_ROOM) {
+      if (presenceClient?.connected) {
+        presenceClient.disconnect(true);
+      }
+      world.setRemoteExplorers([]);
+      return;
+    }
+    if (!world) return;
+    const pos = world.getPosition();
+    if (pos.area !== MEADOW_ROOM) return;
+    if (!presenceClient) {
+      presenceClient = new MeadowPresenceClient({
+        profileId,
+        room: MEADOW_ROOM,
+        getPosition: () => {
+          const pos = world?.getPosition();
+          return pos && pos.area === MEADOW_ROOM ? { x: pos.x, y: pos.y } : null;
+        },
+        onSnapshot: (explorers) => {
+          if (!destroyed && view().area.id === MEADOW_ROOM) {
+            world?.setRemoteExplorers(explorers);
+          }
+        },
+        onJoined: (explorer) => {
+          if (destroyed || view().area.id !== MEADOW_ROOM) return;
+          world?.upsertRemoteExplorer(explorer);
+          showPresencePopup(`${explorer.name} has joined the Meadow`);
+        },
+        onMoved: (explorer) => {
+          if (!destroyed && view().area.id === MEADOW_ROOM) {
+            world?.upsertRemoteExplorer(explorer);
+          }
+        },
+        onLeft: (leftProfileId) => {
+          world?.removeRemoteExplorer(leftProfileId);
+        },
+      });
+    }
+    if (!presenceClient.connected) {
+      presenceClient.connect();
     }
   }
   function renderMessage(m: {
@@ -1115,14 +1174,21 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           persistPosition();
         }
       },
+      onWalkTarget: (move) => {
+        if (move.area === MEADOW_ROOM && presenceClient?.connected) {
+          presenceClient.sendMove(move);
+        }
+      },
       onNear: renderNear,
       onReady: () => {
         $('#world-loading').hidden = true;
         world?.setPaused(panel.open);
+        syncMeadowPresence(view().area.id);
         if (navigation) continueRoute();
       },
       onInteract: entityInteract,
     });
+    syncMeadowPresence(v.area.id);
     resolveReady();
   }
   const booted = boot().catch((error) => {
@@ -1138,6 +1204,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      window.clearTimeout(toastTimer);
+      window.clearTimeout(presencePopupTimer);
+      presenceClient?.disconnect(true);
+      presenceClient = null;
       persistPosition(true);
       for (const controller of aborters) controller.abort();
       learningActivity?.destroy();

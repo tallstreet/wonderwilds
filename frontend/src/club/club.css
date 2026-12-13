@@ -632,6 +632,33 @@ body.club-page {
   width: 11px;
   height: 11px;
 }
+.club .presence-popup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1.5px solid #96c79a;
+  border-radius: 999px;
+  background: rgba(244, 255, 234, 0.96);
+  color: #203b31;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 3px 10px #243d3340;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.club .presence-popup:empty {
+  display: none;
+}
+.club .presence-popup.visible {
+  opacity: 1;
+}
+.club .presence-popup .icon {
+  width: 14px;
+  height: 14px;
+  color: #3e8e68;
+}
 .club .world-toast {
   display: flex;
   justify-content: center;

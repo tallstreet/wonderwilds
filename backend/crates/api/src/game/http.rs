@@ -116,6 +116,7 @@ pub struct AppState {
     pub(crate) paired_repository: crate::paired::repository::Repository,
     pub(crate) campaign_repository: crate::campaign::repository::Repository,
     pub(crate) club_repository: crate::club::repository::Repository,
+    pub(crate) presence: crate::club::presence::PresenceHub,
     pub(crate) auth_service: crate::identity::workos::AuthService,
     repository: Arc<dyn Repository>,
     pub(crate) auth: Arc<dyn Authenticator>,
@@ -167,6 +168,19 @@ impl AppState {
 
     pub fn workos_enabled(&self) -> bool {
         self.auth_service.workos.is_some()
+    }
+
+    /// Enables Amazon SNS publishing for Meadow presence join events when
+    /// `WONDERWILDS_PRESENCE_SNS_TOPIC_ARN` is configured.
+    pub async fn with_presence_sns_from_env(mut self) -> Result<Self, String> {
+        if let Some(publisher) = crate::club::sns::AwsSnsPublisher::from_env().await? {
+            eprintln!(
+                "Meadow presence SNS publishing enabled for {}",
+                publisher.topic_arn()
+            );
+            self.presence = crate::club::presence::PresenceHub::with_publisher(Arc::new(publisher));
+        }
+        Ok(self)
     }
 
     /// Development server supports private Unix-socket PostgreSQL only. A
@@ -249,6 +263,7 @@ impl AppState {
             paired_repository,
             campaign_repository,
             club_repository,
+            presence: crate::club::presence::PresenceHub::default(),
             auth_service,
             repository,
             auth,
@@ -315,6 +330,10 @@ pub fn router(state: AppState) -> Router {
         )
         .route("/api/v1/club", get(crate::club::http::snapshot))
         .route("/api/v1/club/commands", post(crate::club::http::command))
+        .route(
+            "/api/v1/club/presence",
+            get(crate::club::presence::websocket),
+        )
         .route("/api/v1/campaign", get(crate::campaign::http::snapshot))
         .route(
             "/api/v1/campaign/commands",

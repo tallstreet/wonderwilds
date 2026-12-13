@@ -16,6 +16,7 @@ import { clearStep, nearestWalkable, routeTo } from './world-walking.ts';
 import { SCENERY, FLOOR_PROPS, sceneryFor, harvestFor } from './world-scenery.ts';
 import { ART_BASE, CLUB, SCENES } from './content.ts';
 import type { ClubEntity } from './content.ts';
+import type { RemoteExplorer } from './presence.ts';
 
 const COMPANIONS = CLUB.companions;
 const companionArt = (id: string) => COMPANIONS[id]?.art || id;
@@ -48,6 +49,19 @@ type Resident = ClubEntity & {
   image: Phaser.GameObjects.Image | null;
   shadow: Phaser.GameObjects.Image | null;
 };
+type RemoteActor = {
+  profileId: string;
+  name: string;
+  foot: Point;
+  target: Point;
+  path: Point[];
+  facing: string;
+  stepTime: number;
+  moving: boolean;
+  image: Phaser.GameObjects.Image | null;
+  shadow: Phaser.GameObjects.Image | null;
+  label: Phaser.GameObjects.Text | null;
+};
 
 export interface WorldOptions {
   initial?: { area?: string; position?: Point | null; arrivalFrom?: string | null };
@@ -56,6 +70,14 @@ export interface WorldOptions {
   collected?: string[];
   objective?: string | string[] | null;
   onMove?(point: { area: string; x: number; y: number }): void;
+  onWalkTarget?(target: {
+    area: string;
+    x: number;
+    y: number;
+    targetX: number;
+    targetY: number;
+    facing: string;
+  }): void;
   onNear?(near: { id: string; label: string } | null): void;
   onReady?(): void;
   onInteract?(id: string): void;
@@ -66,6 +88,9 @@ export interface ClubWorld {
   setCompanion(id: string, growth?: string): void;
   setCollected(ids: string[] | undefined): void;
   setObjective(id: string | string[] | null): void;
+  setRemoteExplorers(explorers: RemoteExplorer[]): void;
+  upsertRemoteExplorer(explorer: RemoteExplorer): void;
+  removeRemoteExplorer(profileId: string): void;
   setPaused(value: boolean): void;
   interact(): void;
   walkToEntity(id: string): boolean;
@@ -281,7 +306,9 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     stepTime = 0;
   let lastReported: { area: string; x: number; y: number } | null = null,
     lastNear: string | null = null,
-    wasMoving = false;
+    wasMoving = false,
+    lastWalkEmitAt = 0;
+  const remoteActors = new Map<string, RemoteActor>();
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let resolveReady!: () => void;
   const ready = new Promise<void>((resolve) => {
@@ -299,6 +326,145 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       return;
     lastReported = point;
     options.onMove?.(point);
+  }
+  function reportWalkTarget(targetX: number, targetY: number, dir = facing) {
+    lastWalkEmitAt = performance.now();
+    options.onWalkTarget?.({
+      area: area.id,
+      x: foot.x,
+      y: foot.y,
+      targetX,
+      targetY,
+      facing: dir,
+    });
+  }
+  function destroyRemoteObjects(actor: RemoteActor) {
+    actor.image?.destroy();
+    actor.shadow?.destroy();
+    actor.label?.destroy();
+    actor.image = null;
+    actor.shadow = null;
+    actor.label = null;
+  }
+  function mountRemoteActor(actor: RemoteActor) {
+    if (!scene || destroyed) return;
+    destroyRemoteObjects(actor);
+    actor.shadow = fx(scene, actor.foot.x, actor.foot.y, 'foot-shadow').setOrigin(0.5, 0.55);
+    actor.image = scene.add.image(actor.foot.x, actor.foot.y, actorTexture(scene, PLAYER_ART));
+    actor.label = scene.add
+      .text(actor.foot.x, actor.foot.y - 30, actor.name, {
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontSize: '24px',
+        fontStyle: '700',
+        color: '#1f3b30',
+        backgroundColor: 'rgba(244, 255, 234, 0.92)',
+        padding: { x: 8, y: 3 },
+      })
+      .setScale(0.2)
+      .setOrigin(0.5, 1);
+    syncRemoteActor(actor);
+  }
+  function syncRemoteActor(actor: RemoteActor) {
+    if (!scene || !actor.image || !actor.shadow || !actor.label) return;
+    const jump =
+      !reducedMotion && actor.moving ? Math.abs(Math.sin(actor.stepTime * 0.016)) * 0.67 : 0;
+    const key = facingTexture(scene, PLAYER_ART, actor.facing);
+    if (actor.image.texture.key !== key) actor.image.setTexture(key);
+    actor.image
+      .setDisplaySize(24, 28)
+      .setOrigin(0.5, 0.96)
+      .setFlipX(actor.facing === 'left')
+      .setPosition(actor.foot.x, actor.foot.y - jump)
+      .setDepth(actor.foot.y + 0.14);
+    actor.shadow.setPosition(actor.foot.x, actor.foot.y).setDepth(actor.foot.y - 0.36);
+    actor.label
+      .setText(actor.name)
+      .setPosition(actor.foot.x, actor.foot.y - 30 - jump)
+      .setDepth(actor.foot.y + 0.5);
+  }
+  function stepRemoteActors(dt: number) {
+    if (!scene || destroyed || remoteActors.size === 0) return;
+    const speed = (60 * Math.min(dt, 80)) / 1000;
+    for (const actor of remoteActors.values()) {
+      if (!actor.image) mountRemoteActor(actor);
+      let moved = false;
+      if (actor.path.length > 0) {
+        const next = actor.path[0]!;
+        const dx = next.x - actor.foot.x;
+        const dy = next.y - actor.foot.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 0.25) {
+          actor.foot = { ...next };
+          actor.path.shift();
+          moved = actor.path.length > 0;
+        } else {
+          const step = Math.min(dist, speed);
+          actor.foot = {
+            x: actor.foot.x + (dx / dist) * step,
+            y: actor.foot.y + (dy / dist) * step,
+          };
+          actor.facing =
+            Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+          actor.stepTime += dt;
+          moved = true;
+          if (Math.hypot(actor.foot.x - next.x, actor.foot.y - next.y) < 0.25) {
+            actor.foot = { ...next };
+            actor.path.shift();
+          }
+        }
+      }
+      const changed = moved || actor.moving;
+      actor.moving = moved;
+      if (changed) syncRemoteActor(actor);
+    }
+  }
+  function applyRemoteExplorer(explorer: RemoteExplorer) {
+    const start = nearestWalkable(area, explorer.x, explorer.y);
+    const goal = nearestWalkable(area, explorer.targetX, explorer.targetY);
+    const existing = remoteActors.get(explorer.profileId);
+    if (existing) {
+      existing.name = explorer.name;
+      existing.target = goal;
+      if (Math.hypot(existing.foot.x - start.x, existing.foot.y - start.y) > 90) {
+        existing.foot = start;
+      }
+      const nextPath =
+        Math.hypot(goal.x - existing.foot.x, goal.y - existing.foot.y) > 0.5
+          ? routeTo(area, existing.foot, goal)
+          : [];
+      existing.path =
+        nextPath.length > 0
+          ? nextPath
+          : Math.hypot(goal.x - existing.foot.x, goal.y - existing.foot.y) > 0.5
+            ? [goal]
+            : [];
+      if (existing.path.length === 0) existing.facing = explorer.facing || existing.facing;
+      if (scene && !existing.image) mountRemoteActor(existing);
+      else syncRemoteActor(existing);
+      return;
+    }
+    const nextPath =
+      Math.hypot(goal.x - start.x, goal.y - start.y) > 0.5 ? routeTo(area, start, goal) : [];
+    const actor: RemoteActor = {
+      profileId: explorer.profileId,
+      name: explorer.name,
+      foot: start,
+      target: goal,
+      path:
+        nextPath.length > 0
+          ? nextPath
+          : Math.hypot(goal.x - start.x, goal.y - start.y) > 0.5
+            ? [goal]
+            : [],
+      facing: explorer.facing || 'down',
+      stepTime: 0,
+      moving: false,
+      image: null,
+      shadow: null,
+      label: null,
+    };
+    remoteActors.set(explorer.profileId, actor);
+    if (scene) mountRemoteActor(actor);
   }
   function label(e: ClubEntity) {
     if (isResident(e) && campFriend(e) === catId)
@@ -327,19 +493,24 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
   }
   function sendInteract(e: Resident | null) {
     if (!e || paused || destroyed) return;
+    const hadWalk = wasMoving || path.length > 0;
     path = [];
     target = null;
+    wasMoving = false;
     reportPosition();
+    if (hadWalk) reportWalkTarget(foot.x, foot.y, facing);
     options.onInteract?.(e.id);
   }
   function clearWalk() {
     pressed.clear();
+    const hadWalk = wasMoving || path.length > 0;
     path = [];
     target = null;
     if (waypoint) waypoint.setVisible(false);
-    if (wasMoving) {
+    if (hadWalk) {
       wasMoving = false;
       reportPosition();
+      reportWalkTarget(foot.x, foot.y, facing);
     }
   }
   function selectAt(x: number, y: number) {
@@ -382,6 +553,19 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     }
     target = e;
     waypoint?.setPosition(end.x, end.y).setVisible(true).setAlpha(0.95);
+    const dx = end.x - foot.x,
+      dy = end.y - foot.y;
+    const nextFacing =
+      Math.hypot(dx, dy) > 0.1
+        ? Math.abs(dx) >= Math.abs(dy)
+          ? dx < 0
+            ? 'left'
+            : 'right'
+          : dy < 0
+            ? 'up'
+            : 'down'
+        : facing;
+    reportWalkTarget(end.x, end.y, nextFacing);
     return true;
   }
   function use() {
@@ -546,6 +730,11 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
   function buildLevel(position?: unknown, from?: string) {
     if (!scene) return;
     for (const child of scene.children.list.slice()) child.destroy();
+    for (const actor of remoteActors.values()) {
+      actor.image = null;
+      actor.shadow = null;
+      actor.label = null;
+    }
     residents = [];
     glints = [];
     ambient = [];
@@ -587,6 +776,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     waypoint = fx(scene, 0, 0, 'destination').setDepth(-2).setVisible(false);
     makeAmbient();
     updateCat();
+    for (const actor of remoteActors.values()) mountRemoteActor(actor);
     sortActors();
     reportNear();
     reportPosition();
@@ -642,7 +832,9 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     for (const m of questMarkers) m.image.setY(m.y + 0.55 * Math.sin(seconds * 3));
   }
   function tick(time: number, dt: number) {
-    if (!player || destroyed || paused) return;
+    if (!player || destroyed) return;
+    stepRemoteActors(dt);
+    if (paused) return;
     animateAmbient(time);
     let dx = 0,
       dy = 0;
@@ -685,6 +877,9 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (moved) {
         stepTime += dt;
         moveCat();
+        if (keyActive && performance.now() - lastWalkEmitAt >= 150) {
+          reportWalkTarget(foot.x, foot.y, facing);
+        }
       }
       facing = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
       if (!keyActive && path.length && Math.hypot(foot.x - path[0]!.x, foot.y - path[0]!.y) < 0.1)
@@ -725,7 +920,10 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
         sendInteract(e);
       }
     }
-    if (wasMoving && !moved && !interacted) reportPosition();
+    if (wasMoving && !moved && !interacted) {
+      reportPosition();
+      reportWalkTarget(foot.x, foot.y, facing);
+    }
     wasMoving = moved;
   }
   function keyDown(event: KeyboardEvent) {
@@ -908,6 +1106,28 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (JSON.stringify(next) === JSON.stringify(objective)) return;
       objective = next;
       if (scene) setObjectiveMarkers();
+    },
+    setRemoteExplorers(explorers) {
+      if (destroyed) return;
+      const keep = new Set(explorers.map((item) => item.profileId));
+      const entries = Array.from(remoteActors.entries());
+      for (const [id, actor] of entries) {
+        if (!keep.has(id)) {
+          destroyRemoteObjects(actor);
+          remoteActors.delete(id);
+        }
+      }
+      for (const explorer of explorers) applyRemoteExplorer(explorer);
+    },
+    upsertRemoteExplorer(explorer) {
+      if (destroyed) return;
+      applyRemoteExplorer(explorer);
+    },
+    removeRemoteExplorer(profileId) {
+      const actor = remoteActors.get(profileId);
+      if (!actor) return;
+      destroyRemoteObjects(actor);
+      remoteActors.delete(profileId);
     },
     setPaused(value) {
       paused = Boolean(value);

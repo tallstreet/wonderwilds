@@ -81,7 +81,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let state = AppState::development(connection, origin)
         .map_err(|_| "Invalid authored API development configuration")?
         .with_modal_story()?
-        .with_workos_from_env()?;
+        .with_workos_from_env()?
+        .with_presence_sns_from_env()
+        .await?;
     let addr = bind_addr(
         std::env::var("WONDERWILDS_BIND_ADDR").ok().as_deref(),
         std::env::var("WONDERWILDS_PORT").ok().as_deref(),

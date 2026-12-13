@@ -16,6 +16,9 @@ serde.workspace = true
 serde_json.workspace = true
 axum.workspace = true
 tokio.workspace = true
+futures-util.workspace = true
+aws-config.workspace = true
+aws-sdk-sns.workspace = true
 postgres.workspace = true
 rustls.workspace = true
 rustls-pki-types.workspace = true
@@ -26,3 +29,4 @@ reqwest = { version = "=0.12.24", default-features = false, features = ["blockin
 
 [dev-dependencies]
 tower.workspace = true
+tokio-tungstenite = "=0.28.0"

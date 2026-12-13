@@ -51,6 +51,7 @@ fn app() -> (Router, Arc<MemoryRepository>) {
         paired_repository: crate::paired::repository::Repository::new(None),
         campaign_repository: crate::campaign::repository::Repository::new(None),
         club_repository: crate::club::repository::Repository::new(None),
+        presence: crate::club::presence::PresenceHub::default(),
         auth_service: crate::identity::workos::AuthService {
             workos: None,
             store: Arc::new(crate::identity::workos::DisabledAuthStore),
