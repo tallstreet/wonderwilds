@@ -96,11 +96,11 @@ task_client_id=${WORKOS_CLIENT_ID:-client_local_dev}
 task_api_key=${WORKOS_API_KEY:-sk_local_dev}
 task_origin="http://127.0.0.1:$task_vite_port"
 
+WORKOS_CLIENT_ID="$task_client_id" \
+WORKOS_API_KEY="$task_api_key" \
 python3 scripts/mock-workos.py \
   --host 127.0.0.1 \
   --port "$task_workos_port" \
-  --client-id "$task_client_id" \
-  --api-key "$task_api_key" \
   > "$task_dir/mock-workos.log" 2>&1 &
 task_workos=$!
 

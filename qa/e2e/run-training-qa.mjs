@@ -76,10 +76,17 @@ ${env.WW_QA_SECOND_PROFILE === '1' ? `INSERT INTO wonderwilds.profiles(id,parent
     'scripts/mock-workos.py',
     '--host', '127.0.0.1',
     '--port', workosPort,
-    '--client-id', workosClientId,
-    '--api-key', workosApiKey,
     '--auto-user', workosUser,
-  ], { cwd: root, env: { ...env, MOCK_WORKOS_QUIET: '1' }, stdio: 'inherit' });
+  ], {
+    cwd: root,
+    env: {
+      ...env,
+      MOCK_WORKOS_QUIET: '1',
+      WORKOS_CLIENT_ID: workosClientId,
+      WORKOS_API_KEY: workosApiKey,
+    },
+    stdio: 'inherit',
+  });
   children.push(mockWorkos);
   await waitReady(`${workosOrigin}/healthz`, mockWorkos);
   const apiLog = [];
