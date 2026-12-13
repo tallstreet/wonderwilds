@@ -25,6 +25,24 @@ def connection_env(secret, host, database):
     }
 
 
+def create_database(admin_env, database, psql):
+    # CREATE DATABASE must run outside a transaction. Use a session lock
+    # in the maintenance database so concurrent first releases can retry safely.
+    subprocess.run(
+        [psql, "-X", "-v", "ON_ERROR_STOP=1", "-v", f"app_db={database}"],
+        input=r"""
+SELECT pg_advisory_lock(812743092);
+SELECT format('CREATE DATABASE %I', :'app_db')
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'app_db')
+\gexec
+SELECT pg_advisory_unlock(812743092);
+""",
+        text=True,
+        env={**admin_env, "PGDATABASE": "postgres"},
+        check=True,
+    )
+
+
 def initialise(admin_env, password, psql, runner):
     # psql interpolates the setting as a quoted SQL literal.
     subprocess.run(
@@ -80,8 +98,12 @@ def main():
     psql = shutil.which("psql")
     if psql is None:
         raise SystemExit("psql is required in the migration image")
+    admin_env = connection_env(admin, host, database)
+    if os.environ.get("DB_CREATE_IF_MISSING") == "true":
+        create_database(admin_env, database, psql)
+
     initialise(
-        connection_env(admin, host, database),
+        admin_env,
         runtime["password"],
         psql,
         REPOSITORY_DIR / "scripts/migrate-postgres.sh",

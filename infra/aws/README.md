@@ -91,6 +91,83 @@ exists. The ALB accepts HTTPS on 443 from the CloudFront origin-facing managed
 prefix list. The private ALB-to-ECS hop is HTTP on 3001. Aurora requires
 verified PostgreSQL TLS. There is no general internet egress by default.
 
+### Bootstrap Aurora on the AWS Free plan
+
+The Free plan requires Aurora Express. The pinned AWS Terraform provider does
+not expose that create option. Set `aurora_express_bootstrap = true` and
+`aurora_backup_retention_days = 1` in `terraform.tfvars`, then run these commands
+from the repository root before the full apply:
+
+```sh
+terraform -chdir=infra/aws apply \
+  -target=aws_db_subnet_group.main \
+  -target=aws_rds_cluster_parameter_group.main \
+  -target='aws_security_group.tier["db"]'
+bash infra/aws/bootstrap-aurora-express.sh
+terraform -chdir=infra/aws plan
+terraform -chdir=infra/aws apply
+```
+
+Express chooses its writer's AZ, so this mode adds isolated database subnets
+for the remaining Sydney AZs. The helper requests VPC networking and waits
+for AWS to confirm the internet access gateway is off and the writer is
+private. AWS starts Express creation on an IAM-authenticated internet access
+gateway before it moves the empty cluster into the VPC. If that move fails,
+the helper stops before importing the database or configuring its password.
+An account on a paid plan can use full Aurora provisioning if it requires
+private networking throughout creation.
+
+The helper checks that AWS reports storage encryption as `sse-rds` for the
+Express cluster. Terraform leaves the older `storage_encrypted` argument unset
+for Express because forcing it to true would request replacing this imported
+cluster.
+Once private, the helper enables managed master credentials and deletion
+protection and imports the cluster and its AWS-created writer into the
+current Terraform state. It records the actual PostgreSQL 17 version and writer
+name in `zz-aurora-express.auto.tfvars.json`. Preserve that file with the
+environment inputs for future applies. The helper can resume a cluster it
+created earlier and stops if it finds an unrelated cluster with the same name.
+For a new database in an account that already has a cluster named
+`wonderwilds`, set `aurora_cluster_identifier = "wonderwilds-rebuild"`
+before the targeted apply. If you already ran that apply, repeat it so the
+bootstrap output contains the new identifier. Express creates the cluster
+without an application database. During the first release, the private
+migration task connects to `postgres`, creates `wonderwilds` if it is absent,
+and then applies the schema migrations in `wonderwilds`.
+
+### Resume a partial apply beside the live site
+
+If the live deployment already owns the ECR name and CloudFront hostname,
+use an unused `ecr_repository_name` and a separate
+`parallel_domain_name`. Keep `domain_name` as originally applied so Terraform
+retains that zone and certificate validation record.
+
+```sh
+terraform -chdir=infra/aws apply -target='aws_route53_zone.parallel[0]'
+terraform -chdir=infra/aws output -json dns_name_servers
+```
+
+Delegate only the parallel hostname to those nameservers in the parent DNS
+zone. Then review a fresh full plan and apply it against the same state. If
+WorkOS is enabled, also register the callback on the parallel hostname. Leave
+the live GitHub Actions variables pointed at the live site during this test.
+
+### Return a partial rebuild to the live hostname
+
+If the parallel distribution was never created, unset `parallel_domain_name`
+and keep the API ECR repository already shown in Terraform state. The next
+plan should remove the parallel hosted zone and certificates and create the
+distribution with `domain_name`. Remove the parallel hostname's parent NS
+delegation if you added one.
+
+Before creating a distribution with the live hostname, free that exact
+alternate domain name on the old CloudFront distribution. Removing the alias
+before the new distribution is ready creates an outage. Once the new
+distribution is deployed, update the alias in the publicly delegated Route 53
+zone, or copy any needed records and delegate to the Terraform-managed zone.
+Do not delete a zone while public DNS still delegates to it. Retire the old
+distribution and backend only after verifying the cutover.
+
 ## 4. Release the first version
 
 From a clean checkout of the commit you want to deploy:

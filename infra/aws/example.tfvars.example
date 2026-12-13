@@ -2,6 +2,15 @@ account_id         = "123456789012"
 domain_name        = "wonderwilds.tallstreet.com"
 staging_ipv4_cidrs = ["203.0.113.10/32"]
 
+# On the AWS Free plan, enable the Express bootstrap and use one-day retention.
+# aurora_express_bootstrap      = true
+# aurora_backup_retention_days = 1
+# aurora_cluster_identifier   = "wonderwilds-rebuild" # If the original identifier is in use.
+
+# During a parallel rebuild, use a separately delegated hostname and API repository.
+# parallel_domain_name = "wonderwilds-rebuild.tallstreet.com"
+# ecr_repository_name  = "wonderwilds-rebuild-api"
+
 # Enable after authenticating the GitHub provider, or copy the Terraform outputs.
 # configure_github_variables = true
 

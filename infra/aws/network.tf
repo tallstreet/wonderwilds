@@ -15,17 +15,20 @@ locals {
     a = data.aws_availability_zones.available.names[0]
     b = data.aws_availability_zones.available.names[1]
   }
-  private_networks = {
+  private_networks = merge({
     alb-a = [local.zones.a, "10.40.0.0/24"]
     alb-b = [local.zones.b, "10.40.1.0/24"]
     ecs-a = [local.zones.a, "10.40.10.0/24"]
     ecs-b = [local.zones.b, "10.40.11.0/24"]
     db-a  = [local.zones.a, "10.40.20.0/24"]
     db-b  = [local.zones.b, "10.40.21.0/24"]
-  }
+    }, var.aurora_express_bootstrap ? {
+    for index, zone in slice(data.aws_availability_zones.available.names, 2, length(data.aws_availability_zones.available.names)) :
+    "db-extra-${zone}" => [zone, "10.40.${22 + index}.0/24"]
+  } : {})
   alb_subnets = [for key in ["alb-a", "alb-b"] : aws_subnet.private[key].id]
   ecs_subnets = [for key in ["ecs-a", "ecs-b"] : aws_subnet.private[key].id]
-  db_subnets  = [for key in ["db-a", "db-b"] : aws_subnet.private[key].id]
+  db_subnets  = [for key, subnet in aws_subnet.private : subnet.id if startswith(key, "db-")]
 }
 
 resource "aws_vpc" "main" {

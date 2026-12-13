@@ -1,3 +1,8 @@
+locals {
+  aurora_cluster_identifier = coalesce(var.aurora_cluster_identifier, var.name)
+  aurora_master_username    = var.aurora_express_bootstrap ? "wwadmin" : "ww_admin"
+}
+
 resource "aws_db_subnet_group" "main" {
   name       = var.name
   subnet_ids = local.db_subnets
@@ -14,20 +19,22 @@ resource "aws_rds_cluster_parameter_group" "main" {
 }
 
 resource "aws_rds_cluster" "main" {
-  cluster_identifier              = var.name
+  cluster_identifier              = local.aurora_cluster_identifier
   engine                          = "aurora-postgresql"
   engine_version                  = var.aurora_engine_version
   engine_mode                     = "provisioned"
-  database_name                   = local.database_name
-  master_username                 = "ww_admin"
+  database_name                   = var.aurora_express_bootstrap ? null : local.database_name
+  master_username                 = local.aurora_master_username
   manage_master_user_password     = true
   db_subnet_group_name            = aws_db_subnet_group.main.name
   db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.main.name
   vpc_security_group_ids          = [aws_security_group.tier["db"].id]
-  storage_encrypted               = true
-  backup_retention_period         = 7
-  deletion_protection             = true
-  final_snapshot_identifier       = "${var.name}-final"
+  # Express uses AWS-owned encryption, which RDS reports as sse-rds separately.
+  storage_encrypted         = var.aurora_express_bootstrap ? null : true
+  backup_retention_period   = var.aurora_backup_retention_days
+  deletion_protection       = true
+  final_snapshot_identifier = "${local.aurora_cluster_identifier}-final"
+  tags                      = var.aurora_express_bootstrap ? { WonderwildsBootstrap = "express" } : null
 
   serverlessv2_scaling_configuration {
     min_capacity = 0.5
@@ -36,11 +43,16 @@ resource "aws_rds_cluster" "main" {
 
   lifecycle {
     prevent_destroy = true
+
+    precondition {
+      condition     = !var.aurora_express_bootstrap || var.aurora_express_writer_identifier != null
+      error_message = "Bootstrap Aurora Express with infra/aws/bootstrap-aurora-express.sh before the full apply."
+    }
   }
 }
 
 resource "aws_rds_cluster_instance" "writer" {
-  identifier           = "${var.name}-writer"
+  identifier           = coalesce(var.aurora_express_writer_identifier, "${local.aurora_cluster_identifier}-writer")
   cluster_identifier   = aws_rds_cluster.main.id
   engine               = aws_rds_cluster.main.engine
   instance_class       = "db.serverless"

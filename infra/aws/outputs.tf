@@ -1,5 +1,5 @@
 output "dns_name_servers" {
-  value = aws_route53_zone.site.name_servers
+  value = local.parallel_site ? aws_route53_zone.parallel[0].name_servers : aws_route53_zone.site.name_servers
 }
 
 output "site_url" {
@@ -26,5 +26,18 @@ output "release" {
     target_group         = aws_lb_target_group.api.arn
     bucket               = aws_s3_bucket.frontend.id
     distribution_id      = aws_cloudfront_distribution.site.id
+  }
+}
+
+output "aurora_bootstrap" {
+  value = {
+    account_id      = var.account_id
+    region          = local.region
+    enabled         = var.aurora_express_bootstrap
+    cluster_id      = local.aurora_cluster_identifier
+    master_user     = local.aurora_master_username
+    subnet_group    = aws_db_subnet_group.main.name
+    parameter_group = aws_rds_cluster_parameter_group.main.name
+    security_group  = aws_security_group.tier["db"].id
   }
 }

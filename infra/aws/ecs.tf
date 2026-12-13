@@ -1,5 +1,5 @@
 resource "aws_ecr_repository" "api" {
-  name                 = local.repository_name
+  name                 = var.ecr_repository_name
   image_tag_mutability = "MUTABLE"
 
   image_scanning_configuration {
@@ -50,7 +50,7 @@ resource "aws_lb_listener" "api" {
   load_balancer_arn = aws_lb.api.arn
   port              = 443
   protocol          = "HTTPS"
-  certificate_arn   = aws_acm_certificate_validation.origin.certificate_arn
+  certificate_arn   = local.parallel_site ? aws_acm_certificate_validation.parallel_origin[0].certificate_arn : aws_acm_certificate_validation.origin.certificate_arn
   ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
 
   default_action {
@@ -93,6 +93,7 @@ resource "aws_ecs_task_definition" "migration" {
     environment = [
       { name = "DB_NAME", value = local.database_name },
       { name = "DB_HOST", value = aws_rds_cluster.main.endpoint },
+      { name = "DB_CREATE_IF_MISSING", value = tostring(var.aurora_express_bootstrap) },
     ]
     secrets = [
       { name = "DB_MASTER", valueFrom = aws_rds_cluster.main.master_user_secret[0].secret_arn },
