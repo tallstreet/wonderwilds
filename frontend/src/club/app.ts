@@ -47,7 +47,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       <button class="sound-button" data-action="sound"></button>
       <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
       <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
-      ${options.onSignOut ? '<button class="signout-button" data-action="signout" aria-label="Sign out" title="Sign out">Sign out</button>' : ''}
+      ${options.onSignOut ? `<button class="signout-button" data-action="signout" aria-label="Sign out" title="Sign out">${icon('signout')}</button>` : ''}
     </div>
   </div></header>
   <main class="playfield" aria-label="Game world">
