@@ -1,6 +1,7 @@
 // Actual authored campaign browser journey; run with campaign-run.mjs.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { signInWithMockWorkOs } from './auth.mjs';
 import { campaignUrl } from './campaign-ui.mjs';
 
 const origin = process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
@@ -16,10 +17,10 @@ page.on('response', async response => {
   }
 });
 try {
+  const bootstrap = await signInWithMockWorkOs(page, origin);
   await page.goto(campaignUrl(origin));
   await page.locator('#campaign-start').click();
   await page.locator('#game canvas').waitFor();
-  const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
   const snapshot = async () => {
     const response = await page.request.get(`${origin}/api/v1/campaign`, {
       headers: { 'X-Wonderwilds-Profile': bootstrap.profileId },

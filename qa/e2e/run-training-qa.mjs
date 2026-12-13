@@ -1,7 +1,7 @@
 // Portable runner: always uses a newly-created disposable synthetic cluster.
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
-import { randomBytes, createHash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -20,6 +20,12 @@ const env = { ...process.env };
 const cargo = 'cargo';
 const apiPort = env.WW_QA_API_PORT || '3002';
 const vitePort = env.WW_QA_VITE_PORT || '5180';
+const workosPort = env.WW_QA_WORKOS_PORT || '4102';
+const workosClientId = env.WORKOS_CLIENT_ID || 'client_qa_e2e';
+const workosApiKey = env.WORKOS_API_KEY || 'sk_qa_e2e';
+const workosUser = env.WW_QA_WORKOS_USER || 'user_qa_training';
+const viteOrigin = `http://127.0.0.1:${vitePort}`;
+const workosOrigin = `http://127.0.0.1:${workosPort}`;
 if (env.WW_STORY_COMBINED === '1' && (!env.MODAL_PROXY_TOKEN_ID || !env.MODAL_PROXY_TOKEN_SECRET || env.WW_STORY_EXPECT_PLANS !== '1')) {
   throw new Error('Combined verification requires both Modal providers and saved-plan assertions');
 }
@@ -48,35 +54,59 @@ const waitReady = async (url, child) => {
   throw new Error(`Timed out waiting for ${url}`);
 };
 try {
-  await Promise.all([available(Number(apiPort)), available(Number(vitePort))]);
+  await Promise.all([available(Number(apiPort)), available(Number(vitePort)), available(Number(workosPort))]);
   run('sh', ['scripts/migrate-postgres.sh'], { env: { ...env, WONDERWILDS_DATABASE_URL: database } });
-  const session = randomBytes(32).toString('hex'), csrf = randomBytes(32).toString('hex');
   const profileId = '10000000-0000-0000-0000-000000000002', parentId = '10000000-0000-0000-0000-000000000001';
-  const digest = value => createHash('sha256').update(value).digest('hex');
   const sql = `DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='ww_demo_runtime') THEN CREATE ROLE ww_demo_runtime LOGIN NOSUPERUSER NOBYPASSRLS; END IF; END $$;
 GRANT USAGE ON SCHEMA wonderwilds TO ww_demo_runtime;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA wonderwilds TO ww_demo_runtime;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA wonderwilds TO ww_demo_runtime;
-INSERT INTO wonderwilds.parents(id,identity_issuer,identity_subject) VALUES('${parentId}','synthetic-training-qa','training-qa');
+INSERT INTO wonderwilds.parents(id,identity_issuer,identity_subject) VALUES('${parentId}','workos','${workosUser.replace(/'/g, "''")}');
+INSERT INTO wonderwilds.identity_bindings(identity_issuer,identity_subject,parent_id) VALUES('workos','${workosUser.replace(/'/g, "''")}','${parentId}');
 INSERT INTO wonderwilds.profiles(id,parent_id,ability_band) VALUES('${profileId}','${parentId}','beginning');
-${env.WW_QA_SECOND_PROFILE === '1' ? `INSERT INTO wonderwilds.profiles(id,parent_id,ability_band) VALUES('10000000-0000-0000-0000-000000000003','${parentId}','beginning');` : ''}
-INSERT INTO wonderwilds.sessions(token_digest,csrf_digest,parent_id,expires_at,reauthenticated_at) VALUES(decode('${digest(session)}','hex'),decode('${digest(csrf)}','hex'),'${parentId}',now()+interval '1 hour',now());`;
+${env.WW_QA_SECOND_PROFILE === '1' ? `INSERT INTO wonderwilds.profiles(id,parent_id,ability_band) VALUES('10000000-0000-0000-0000-000000000003','${parentId}','beginning');` : ''}`;
   run(join(pgBin, 'psql'), ['--dbname', database, '-X', '-q', '-v', 'ON_ERROR_STOP=1'], { input: sql });
   if (env.WW_QA_WAYFINDER_FIXTURE === '1') {
     run(cargo, ['test', '-p', 'wonderwilds-api', '--locked', 'postgres_seed_wayfinder_ui_fixture', '--', '--ignored', '--nocapture'], {
       env: { ...env, WW_QA_ALLOW_WAYFINDER_FIXTURE: '1', WW_STORY_TEST_DATABASE_URL: database, WW_QA_SEED_PROFILE_ID: profileId, WW_QA_SEED_PARENT_ID: parentId },
     });
   }
-  const configPath = join(temp, 'session.json');
-  await writeFile(configPath, JSON.stringify({ session, csrf, profileId, browserToken: randomBytes(32).toString('hex') }), { mode: 0o600 });
   if (process.env.WW_QA_SKIP_BUILD !== '1') run(cargo, ['build', '-p', 'wonderwilds-api', '--locked']);
+  const mockWorkos = spawn('python3', [
+    'scripts/mock-workos.py',
+    '--host', '127.0.0.1',
+    '--port', workosPort,
+    '--auto-user', workosUser,
+  ], {
+    cwd: root,
+    env: {
+      ...env,
+      MOCK_WORKOS_QUIET: '1',
+      WORKOS_CLIENT_ID: workosClientId,
+      WORKOS_API_KEY: workosApiKey,
+    },
+    stdio: 'inherit',
+  });
+  children.push(mockWorkos);
+  await waitReady(`${workosOrigin}/healthz`, mockWorkos);
   const apiLog = [];
   const sessionLogs = [];
   const startApi = () => {
     const sessionLog = [];
     sessionLogs.push(sessionLog);
     const child = spawn(join(root, 'target/debug/wonderwilds-api'), [], {
-      cwd: root, env: { ...env, WONDERWILDS_DATABASE_URL: database.replace('user=ww_qa_admin', 'user=ww_demo_runtime'), WONDERWILDS_ORIGIN: 'https://wonderwilds.local', WONDERWILDS_PORT: apiPort }, stdio: ['ignore', 'inherit', 'pipe'],
+      cwd: root,
+      env: {
+        ...env,
+        WONDERWILDS_DATABASE_URL: database.replace('user=ww_qa_admin', 'user=ww_demo_runtime'),
+        WONDERWILDS_ORIGIN: viteOrigin,
+        WONDERWILDS_PORT: apiPort,
+        WORKOS_API_BASE: workosOrigin,
+        WORKOS_CLIENT_ID: workosClientId,
+        WORKOS_API_KEY: workosApiKey,
+        WORKOS_REDIRECT_URI: `${viteOrigin}/api/v1/auth/callback`,
+      },
+      stdio: ['ignore', 'inherit', 'pipe'],
     });
     child.stderr.on('data', chunk => { apiLog.push(chunk.toString()); sessionLog.push(chunk.toString()); process.stderr.write(chunk); });
     children.push(child);
@@ -85,12 +115,16 @@ INSERT INTO wonderwilds.sessions(token_digest,csrf_digest,parent_id,expires_at,r
   let api = startApi();
   await waitReady(`http://127.0.0.1:${apiPort}/readyz`, api);
   const vite = spawn(process.execPath, ['frontend/node_modules/vite/bin/vite.js', 'frontend', '--host', '127.0.0.1', '--port', vitePort, '--strictPort', ...(env.WW_QA_VITE_CONFIG ? ['--config', env.WW_QA_VITE_CONFIG] : [])], {
-    cwd: root, env: { ...env, WW_LOCAL_DEMO_CONFIG: configPath, WW_DEMO_PORT: vitePort, WW_DEMO_API_PORT: apiPort }, stdio: 'inherit',
+    cwd: root, env: { ...env, WONDERWILDS_API_PORT: apiPort }, stdio: 'inherit',
   });
   children.push(vite);
-  await waitReady(`http://127.0.0.1:${vitePort}/`, vite);
+  await waitReady(`${viteOrigin}/`, vite);
   // Async child lets this process continue draining the local servers' output.
-  const test = spawn(process.execPath, [process.env.WW_QA_BROWSER_TEST || 'qa/e2e/story-world.mjs'], { cwd: root, env: { ...env, WW_DEMO_TEST_URL: `http://127.0.0.1:${vitePort}` }, stdio: ['inherit', 'inherit', 'inherit', 'ipc'] });
+  const test = spawn(process.execPath, [process.env.WW_QA_BROWSER_TEST || 'qa/e2e/story-world.mjs'], {
+    cwd: root,
+    env: { ...env, WW_DEMO_TEST_URL: viteOrigin, WW_QA_WORKOS_URL: workosOrigin },
+    stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
+  });
   children.push(test);
   test.on('message', async message => {
     if (message?.type !== 'restart-api' || !(env.WW_STORY_COMBINED === '1' || env.WW_STORY_RETURNING === '1' || env.WW_LONG_PLAY === '1')) return;

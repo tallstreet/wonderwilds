@@ -2,6 +2,7 @@ import { gotoLegacy } from './legacy-entry.mjs';
 // Actual Phaser journey against a fresh disposable API/PostgreSQL profile.
 // Run with WW_QA_BROWSER_TEST=qa/e2e/story-world.mjs via run-training-qa.mjs.
 import assert from 'node:assert/strict';
+import { signInWithMockWorkOs } from './auth.mjs';
 import { finishInlineStep } from './inline-step.mjs';
 import { waitForStoryVisit } from './story-visit.mjs';
 import { chromium } from 'playwright';
@@ -31,15 +32,15 @@ try {
     value.scene.choices.find(choice => value.sceneInput.availableActions.some(action => action.id === choice.actionId && action.action.type === 'accept_mission')).label = mockChoice;
     await route.fulfill({ response, json: value });
   }, { times: 1 });
+  const bootstrap = await signInWithMockWorkOs(page, origin);
   let bootstrapRequests = 0;
   page.on('request', request => {
-    if (request.url() === `${origin}/__demo/bootstrap`) bootstrapRequests++;
+    if (request.url() === `${origin}/api/v1/auth/session`) bootstrapRequests++;
   });
   await gotoLegacy(page, origin);
   await page.locator('#game canvas').waitFor();
   await page.waitForFunction(() => document.querySelector('#game')?.dataset.storyRevision === '0');
-  assert.equal(bootstrapRequests, 1, 'Earlier adventure startup fetches the demo bootstrap once');
-  const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
+  assert.equal(bootstrapRequests, 1, 'Earlier adventure startup fetches the auth session once');
   const get = async path => {
     const response = await page.request.get(`${origin}${path}`, { headers: { 'X-Wonderwilds-Profile': bootstrap.profileId } });
     assert.equal(response.status(), 200);
