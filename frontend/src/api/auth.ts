@@ -14,6 +14,31 @@ export type SessionBootstrap =
       loginUrl: string;
     };
 
+export const LEARNER_AGES = [4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+
+export function ageLabel(age: number): string {
+  if (age <= 4) return '4 or younger';
+  if (age >= 12) return '12 or older';
+  return `${age} years`;
+}
+
+export function validLearnerAge(value: number): boolean {
+  return Number.isInteger(value) && value >= 4 && value <= 12;
+}
+
+export function buildAuthUrl(loginUrl: string, mode: 'sign-in' | 'sign-up', age?: number): string {
+  const base = safeLoginPath(loginUrl);
+  const params = new URLSearchParams({ screen_hint: mode });
+  if (mode === 'sign-up') {
+    if (age === undefined || !validLearnerAge(age)) {
+      throw new Error('Choose a player age between 4 and 12');
+    }
+    params.set('age', String(age));
+  }
+  const sep = base.includes('?') ? '&' : '?';
+  return `${base}${sep}${params.toString()}`;
+}
+
 function safeLoginPath(value: unknown): string {
   if (typeof value === 'string' && value.startsWith('/api/v1/auth/')) {
     return value;

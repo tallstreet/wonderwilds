@@ -173,9 +173,69 @@ pub fn select(
     })
 }
 
+fn skill_year(n: &SkillNode) -> u8 {
+    n.id.split('-')
+        .nth(1)
+        .and_then(|s| s.parse::<u8>().ok())
+        .unwrap_or(0)
+}
+
+/// Derive an adaptive per-subject year level from the age-based starting year
+/// and chronological independent first-check history. Consistently correct
+/// answers advance to higher years; consistent mistakes step down to easier
+/// years. Purely deterministic and never fabricates mastery.
+fn effective_year(
+    starting_year: u8,
+    subject: &str,
+    graph: &CurriculumGraph,
+    state: &MissionState,
+) -> u8 {
+    let mut history: Vec<(u64, u8, bool)> = graph
+        .nodes()
+        .filter(|n| n.subject == subject)
+        .filter_map(|n| {
+            let y = skill_year(n);
+            state
+                .practice
+                .get(&n.id)
+                .map(|p| p.checks.values().map(move |c| (c.sequence, y, c.correct)))
+        })
+        .flatten()
+        .collect();
+    history.sort_by_key(|(sequence, _, _)| *sequence);
+
+    let mut level = starting_year;
+    let mut correct_streak: u8 = 0;
+    let mut wrong_streak: u8 = 0;
+    for (_, item_year, correct) in history {
+        if correct {
+            wrong_streak = 0;
+            if item_year >= level {
+                correct_streak = correct_streak.saturating_add(1);
+                if correct_streak >= 6 {
+                    level = (level + 1).min(6);
+                    correct_streak = 0;
+                }
+            }
+        } else {
+            correct_streak = 0;
+            if item_year <= level {
+                wrong_streak = wrong_streak.saturating_add(1);
+                if wrong_streak >= 3 {
+                    level = level.saturating_sub(1);
+                    wrong_streak = 0;
+                }
+            }
+        }
+    }
+    level
+}
+
 /// Age places practice in a draft school-year band; it never completes prerequisites.
-/// Three distinct independent successes move scheduling forward, without changing
-/// the ten-item readiness policy or independent-transfer mastery evidence.
+/// Three distinct independent successes move scheduling forward within a year,
+/// six consecutive independent successes advance to a higher year level, and
+/// repeated mistakes step backwards to prerequisites and lower year levels
+/// without changing the ten-item readiness policy or mastery evidence.
 pub fn select_for_age(
     state: &MissionState,
     age: Option<u8>,
@@ -189,12 +249,6 @@ pub fn select_for_age(
         return Err(MissionError::InvalidState);
     }
     let graph = CurriculumGraph::active().map_err(|_| MissionError::InvalidState)?;
-    let year = |n: &SkillNode| {
-        n.id.split('-')
-            .nth(1)
-            .and_then(|s| s.parse::<u8>().ok())
-            .unwrap_or(0)
-    };
     let starting_year = age.saturating_sub(5).min(6);
     // Keep both subjects in practice, independently of each other's placement.
     let latest_subject = graph
@@ -213,6 +267,7 @@ pub fn select_for_age(
     } else {
         "maths"
     });
+    let target_year = effective_year(starting_year, subject, graph, state);
     let easy = |id: &str| {
         state.practice.get(id).is_some_and(|p| {
             let mut checks: Vec<_> = p.checks.values().collect();
@@ -226,7 +281,9 @@ pub fn select_for_age(
         state: &MissionState,
     ) -> &'a SkillNode {
         if let Some(p) = state.practice.get(&node.id).filter(|p| p.struggles >= 2) {
+            let mut checked_prereq = false;
             for parent in node.prerequisites.iter().filter_map(|id| graph.get(id)) {
+                checked_prereq = true;
                 let successes = state.practice.get(&parent.id).map_or(0, |v| {
                     v.checks
                         .values()
@@ -237,14 +294,32 @@ pub fn select_for_age(
                     return review(parent, graph, state);
                 }
             }
+            if !checked_prereq && skill_year(node) > 0 {
+                let earlier_year = skill_year(node) - 1;
+                if let Some(easier) = graph
+                    .nodes()
+                    .filter(|n| n.subject == node.subject && skill_year(n) == earlier_year)
+                    .find(|n| {
+                        state.practice.get(&n.id).map_or(0, |v| {
+                            v.checks
+                                .values()
+                                .filter(|c| c.correct && c.sequence > p.review_after)
+                                .count()
+                        }) < 2
+                    })
+                {
+                    return review(easier, graph, state);
+                }
+            }
         }
         node
     }
-    // Most recent difficulty first; recursively step back if the prerequisite is
-    // also too difficult. Supported completions cannot clear this review.
+    // Most recent difficulty at or below the current adaptive year first;
+    // recursively step back if the prerequisite is also too difficult.
+    // Supported completions cannot clear this review.
     if let Some(node) = graph
         .nodes()
-        .filter(|n| n.subject == subject)
+        .filter(|n| n.subject == subject && skill_year(n) <= target_year)
         .filter(|n| state.practice.get(&n.id).is_some_and(|p| p.struggles >= 2))
         .max_by_key(|n| state.practice[&n.id].review_after)
     {
@@ -254,17 +329,17 @@ pub fn select_for_age(
         .nodes()
         .filter(|n| {
             n.subject == subject
-                && year(n) >= starting_year
+                && skill_year(n) >= target_year
                 && !easy(&n.id)
                 && n.prerequisites.iter().all(|id| {
                     graph
                         .get(id)
-                        .is_some_and(|p| year(p) < starting_year || easy(id))
+                        .is_some_and(|p| skill_year(p) < target_year || easy(id))
                 })
         })
         .collect();
-    if let Some(earliest) = candidates.iter().map(|n| year(n)).min() {
-        candidates.retain(|n| year(n) == earliest);
+    if let Some(earliest) = candidates.iter().map(|n| skill_year(n)).min() {
+        candidates.retain(|n| skill_year(n) == earliest);
     }
     // Continue a started skill rather than switching after every answer.
     if let Some(node) = candidates
@@ -290,7 +365,7 @@ pub fn select_for_age(
     graph
         .nodes()
         .filter(|n| n.subject == subject)
-        .max_by_key(|n| (year(n), &n.id))
+        .max_by_key(|n| (skill_year(n), &n.id))
         .map(|n| projection(n, state))
         .transpose()
 }
@@ -525,5 +600,143 @@ mod tests {
             "M-K-003"
         );
         assert!(completed("M-K-001", &state));
+    }
+
+    #[test]
+    fn too_easy_progresses_to_higher_year_levels_without_fake_mastery() {
+        let mut state = MissionState::default();
+        let mut seq = 0;
+        // Age 6 starts in Year 1. Six consecutive independent correct answers
+        // should advance to Year 2, and six more to Year 3.
+        let mut chosen = select_for_age(&state, Some(6), Some("maths"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        assert!(chosen.starts_with("M-1-"), "expected Year 1, got {chosen}");
+        for _ in 0..6 {
+            seq += 1;
+            record(&mut state, &event(&chosen, seq, true, false));
+            chosen = select_for_age(&state, Some(6), Some("maths"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+        }
+        assert!(chosen.starts_with("M-2-"), "expected Year 2, got {chosen}");
+        for _ in 0..6 {
+            seq += 1;
+            record(&mut state, &event(&chosen, seq, true, false));
+            chosen = select_for_age(&state, Some(6), Some("maths"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+        }
+        assert!(chosen.starts_with("M-3-"), "expected Year 3, got {chosen}");
+        assert!(state.completed_skills.is_empty());
+    }
+
+    #[test]
+    fn too_hard_steps_backwards_to_easier_years_and_recovers_upward() {
+        let mut state = MissionState::default();
+        let mut seq = 0;
+        // Age 10 starts in Year 5. Consistent mistakes step back through
+        // easier tasks and lower year levels.
+        let mut chosen = select_for_age(&state, Some(10), Some("maths"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        assert!(chosen.starts_with("M-5-"), "expected Year 5, got {chosen}");
+        for _ in 0..6 {
+            seq += 1;
+            record(&mut state, &event(&chosen, seq, false, false));
+            chosen = select_for_age(&state, Some(10), Some("maths"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+        }
+        let lowered_year = chosen
+            .split('-')
+            .nth(1)
+            .and_then(|s| s.parse::<u8>().ok())
+            .unwrap_or(0);
+        assert!(
+            lowered_year <= 3,
+            "expected stepping back to Year 3 or lower, got {chosen}"
+        );
+        // Once the learner consistently succeeds at the easier level,
+        // progression moves back upward.
+        for _ in 0..8 {
+            seq += 1;
+            record(&mut state, &event(&chosen, seq, true, false));
+            chosen = select_for_age(&state, Some(10), Some("maths"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+        }
+        let recovered_year = chosen
+            .split('-')
+            .nth(1)
+            .and_then(|s| s.parse::<u8>().ok())
+            .unwrap_or(0);
+        assert!(
+            recovered_year > lowered_year,
+            "expected upward recovery from Year {lowered_year}, got {chosen}"
+        );
+        assert!(state.completed_skills.is_empty());
+    }
+
+    #[test]
+    fn maths_and_english_adapt_independently_for_all_ages() {
+        let state = MissionState::default();
+        for age in 4u8..=12 {
+            let expected = age.saturating_sub(5).min(6);
+            let tag = if expected == 0 {
+                "K".to_owned()
+            } else {
+                expected.to_string()
+            };
+            let english = select_for_age(&state, Some(age), Some("english"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+            assert!(
+                english.starts_with(&format!("E-{tag}-")),
+                "age {age} expected E-{tag}-, got {english}"
+            );
+        }
+
+        // Advance maths while stepping back in english for an 8-year-old (Year 3).
+        let mut mixed = MissionState::default();
+        let mut seq = 0;
+        for _ in 0..6 {
+            let m = select_for_age(&mixed, Some(8), Some("maths"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+            seq += 1;
+            record(&mut mixed, &event(&m, seq, true, false));
+        }
+        for _ in 0..3 {
+            let e = select_for_age(&mixed, Some(8), Some("english"), 1)
+                .unwrap()
+                .unwrap()
+                .skill_id;
+            seq += 1;
+            record(&mut mixed, &event(&e, seq, false, false));
+        }
+        let next_maths = select_for_age(&mixed, Some(8), Some("maths"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        let next_english = select_for_age(&mixed, Some(8), Some("english"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        assert!(next_maths.starts_with("M-4-"), "got {next_maths}");
+        let english_year = next_english
+            .split('-')
+            .nth(1)
+            .and_then(|s| s.parse::<u8>().ok())
+            .unwrap_or(0);
+        assert!(english_year <= 2, "got {next_english}");
     }
 }

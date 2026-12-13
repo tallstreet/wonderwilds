@@ -107,15 +107,20 @@ impl WorkOsConfig {
         })
     }
 
-    pub fn authorize_url(&self, state: &str) -> String {
-        format!(
+    pub fn authorize_url(&self, state: &str, screen_hint: Option<&str>) -> String {
+        let mut url = format!(
             "{}/user_management/authorize?response_type=code&client_id={}&redirect_uri={}&state={}&provider={}",
             self.api_base,
             percent_encode(&self.client_id),
             percent_encode(&self.redirect_uri),
             percent_encode(state),
             percent_encode(&self.provider),
-        )
+        );
+        if let Some(hint) = screen_hint {
+            url.push_str("&screen_hint=");
+            url.push_str(&percent_encode(hint));
+        }
+        url
     }
 
     pub fn exchange_code(&self, code: &str) -> Result<VerifiedWorkOsUser, Error> {
@@ -179,8 +184,13 @@ struct WorkOsUserPayload {
 }
 
 pub trait AuthStore: Send + Sync {
-    fn create_auth_state(&self, state_digest: &[u8; 32], expires_at: u64) -> Result<(), Error>;
-    fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<bool, Error>;
+    fn create_auth_state(
+        &self,
+        state_digest: &[u8; 32],
+        expires_at: u64,
+        pending_age: Option<u8>,
+    ) -> Result<(), Error>;
+    fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<(bool, Option<u8>), Error>;
     fn complete_verified_login(
         &self,
         issuer: &str,
@@ -214,15 +224,20 @@ impl PostgresAuthStore {
 }
 
 impl AuthStore for PostgresAuthStore {
-    fn create_auth_state(&self, state_digest: &[u8; 32], expires_at: u64) -> Result<(), Error> {
+    fn create_auth_state(
+        &self,
+        state_digest: &[u8; 32],
+        expires_at: u64,
+        pending_age: Option<u8>,
+    ) -> Result<(), Error> {
         self.connect()?
-            .create_auth_state(state_digest, expires_at)
+            .create_auth_state_with_age(state_digest, expires_at, pending_age)
             .map_err(map_repo_error)
     }
 
-    fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<bool, Error> {
+    fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<(bool, Option<u8>), Error> {
         self.connect()?
-            .consume_auth_state(state_digest)
+            .consume_auth_state_with_age(state_digest)
             .map_err(map_repo_error)
     }
 
@@ -267,10 +282,10 @@ impl AuthStore for PostgresAuthStore {
 pub struct DisabledAuthStore;
 
 impl AuthStore for DisabledAuthStore {
-    fn create_auth_state(&self, _: &[u8; 32], _: u64) -> Result<(), Error> {
+    fn create_auth_state(&self, _: &[u8; 32], _: u64, _: Option<u8>) -> Result<(), Error> {
         Err(Error::Unavailable)
     }
-    fn consume_auth_state(&self, _: &[u8; 32]) -> Result<bool, Error> {
+    fn consume_auth_state(&self, _: &[u8; 32]) -> Result<(bool, Option<u8>), Error> {
         Err(Error::Unavailable)
     }
     fn complete_verified_login(
@@ -310,14 +325,34 @@ impl AuthService {
 }
 
 #[derive(Deserialize)]
+pub(crate) struct LoginQuery {
+    age: Option<u16>,
+    screen_hint: Option<String>,
+}
+
+#[derive(Deserialize)]
 pub(crate) struct CallbackQuery {
     code: Option<String>,
     state: Option<String>,
 }
 
-pub(crate) async fn login(State(state): State<AppState>) -> Result<Response, Error> {
+pub(crate) async fn login(
+    State(state): State<AppState>,
+    Query(query): Query<LoginQuery>,
+) -> Result<Response, Error> {
     let Some(workos) = state.auth_service.workos.clone() else {
         return Err(Error::Unavailable);
+    };
+    let pending_age = match query.age {
+        Some(v) if (4..=12).contains(&v) => Some(v as u8),
+        Some(_) => return Err(Error::InvalidInput),
+        None => None,
+    };
+    let screen_hint = match query.screen_hint.as_deref().map(str::trim) {
+        Some("sign-up") => Some("sign-up".to_owned()),
+        Some("sign-in") => Some("sign-in".to_owned()),
+        Some(_) => return Err(Error::InvalidInput),
+        None => None,
     };
     let permit = state
         .permits
@@ -330,10 +365,12 @@ pub(crate) async fn login(State(state): State<AppState>) -> Result<Response, Err
         let now = now_seconds()?;
         let state_token = random_hex_token()?;
         let state_digest = sha256_bytes(&state_token);
-        auth_service
-            .store
-            .create_auth_state(&state_digest, now + AUTH_STATE_TTL_SECONDS)?;
-        let redirect_to = workos.authorize_url(&state_token);
+        auth_service.store.create_auth_state(
+            &state_digest,
+            now + AUTH_STATE_TTL_SECONDS,
+            pending_age,
+        )?;
+        let redirect_to = workos.authorize_url(&state_token, screen_hint.as_deref());
         let cookie = build_cookie(
             AUTH_STATE_COOKIE,
             &state_token,
@@ -393,11 +430,13 @@ pub(crate) async fn callback(
         .try_acquire_owned()
         .map_err(|_| Error::RateLimited)?;
     let auth_service = state.auth_service.clone();
+    let mission_learning = state.mission_learning_repository.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = now_seconds()?;
         let state_digest = sha256_bytes(&returned_state);
-        if !auth_service.store.consume_auth_state(&state_digest)? {
+        let (consumed, pending_age) = auth_service.store.consume_auth_state(&state_digest)?;
+        if !consumed {
             eprintln!("WorkOS callback rejected: state is expired or already used");
             return Err(Error::Unauthenticated);
         }
@@ -406,7 +445,7 @@ pub(crate) async fn callback(
         let raw_csrf = random_hex_token()?;
         let token_digest = sha256_bytes(&raw_session);
         let csrf_digest = sha256_bytes(&raw_csrf);
-        let _ = auth_service.store.complete_verified_login(
+        let (parent_id, profile_id) = auth_service.store.complete_verified_login(
             WORKOS_ISSUER,
             &user.id,
             &token_digest,
@@ -414,6 +453,16 @@ pub(crate) async fn callback(
             now + SESSION_TTL_SECONDS,
             now,
         )?;
+        if let Some(age) = pending_age {
+            let identity = crate::game::Identity {
+                parent_id,
+                profile_id,
+                session_id: "workos-signup".into(),
+            };
+            if let Err(error) = mission_learning.initialize_signup_age(&identity, age) {
+                eprintln!("WorkOS signup age initialization skipped: {error:?}");
+            }
+        }
         if let Some(prev) = previous_session {
             let _ = auth_service.store.revoke_session(&sha256_bytes(&prev));
         }
@@ -678,34 +727,41 @@ mod tests {
     use std::sync::Mutex;
     use tower::ServiceExt;
 
+    type StoredAuthState = (u64, bool, Option<u8>);
+
     #[derive(Default)]
     struct MemoryAuthStore {
-        states: Mutex<HashMap<[u8; 32], (u64, bool)>>,
+        states: Mutex<HashMap<[u8; 32], StoredAuthState>>,
         parents: Mutex<HashMap<(String, String), (String, String)>>,
         sessions: Mutex<HashMap<[u8; 32], (SessionSummary, bool)>>,
         counter: Mutex<u64>,
     }
 
     impl AuthStore for MemoryAuthStore {
-        fn create_auth_state(&self, state_digest: &[u8; 32], expires_at: u64) -> Result<(), Error> {
+        fn create_auth_state(
+            &self,
+            state_digest: &[u8; 32],
+            expires_at: u64,
+            pending_age: Option<u8>,
+        ) -> Result<(), Error> {
             self.states
                 .lock()
                 .unwrap()
-                .insert(*state_digest, (expires_at, false));
+                .insert(*state_digest, (expires_at, false, pending_age));
             Ok(())
         }
 
-        fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<bool, Error> {
+        fn consume_auth_state(&self, state_digest: &[u8; 32]) -> Result<(bool, Option<u8>), Error> {
             let now = now_seconds()?;
             let mut states = self.states.lock().unwrap();
-            if let Some((expires_at, consumed)) = states.get_mut(state_digest)
+            if let Some((expires_at, consumed, pending_age)) = states.get_mut(state_digest)
                 && !*consumed
                 && *expires_at > now
             {
                 *consumed = true;
-                return Ok(true);
+                return Ok((true, *pending_age));
             }
-            Ok(false)
+            Ok((false, None))
         }
 
         fn complete_verified_login(
@@ -793,14 +849,129 @@ mod tests {
         let debug = format!("{config:?}");
         assert!(!debug.contains("sk_test_super_secret"));
         assert!(debug.contains("<redacted>"));
-        let url = config.authorize_url("abc123state");
+        let url = config.authorize_url("abc123state", None);
         assert!(url.starts_with("https://api.workos.com/user_management/authorize?"));
         assert!(url.contains("client_id=client_01TEST"));
         assert!(url.contains("state=abc123state"));
         assert!(url.contains("provider=authkit"));
+        assert!(!url.contains("screen_hint="));
         assert!(
             url.contains("redirect_uri=https%3A%2F%2Fgame.example%2Fapi%2Fv1%2Fauth%2Fcallback")
         );
+        let signup_url = config.authorize_url("abc123state", Some("sign-up"));
+        assert!(signup_url.contains("screen_hint=sign-up"));
+    }
+
+    #[derive(Default)]
+    struct RecordingLearningRepo {
+        ages: Mutex<HashMap<String, u8>>,
+    }
+
+    impl crate::mission_learning::repository::Repository for RecordingLearningRepo {
+        fn read(&self, _: &crate::game::Identity) -> Result<Value, Error> {
+            Err(Error::Unavailable)
+        }
+        fn execute(&self, _: &crate::game::Identity, _: &Value) -> Result<Value, Error> {
+            Err(Error::Unavailable)
+        }
+        fn initialize_signup_age(
+            &self,
+            identity: &crate::game::Identity,
+            age: u8,
+        ) -> Result<(), Error> {
+            self.ages
+                .lock()
+                .unwrap()
+                .entry(identity.profile_id.clone())
+                .or_insert(age);
+            Ok(())
+        }
+    }
+
+    #[tokio::test]
+    async fn workos_signup_captures_age_and_rejects_invalid_query_params() {
+        let mock_workos = Router::new().route(
+            "/user_management/authenticate",
+            post(|Json(_body): Json<Value>| async move {
+                (
+                    StatusCode::OK,
+                    Json(json!({ "user": { "id": "user_01NEW_SIGNUP" } })),
+                )
+            }),
+        );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mock_addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let _ = axum::serve(listener, mock_workos).await;
+        });
+
+        let origin = "http://127.0.0.1:5173".to_string();
+        let learning_repo = Arc::new(RecordingLearningRepo::default());
+        let mut state = AppState::development(None, origin.clone()).unwrap();
+        state.mission_learning_repository = learning_repo.clone();
+        state.auth_service = AuthService {
+            workos: Some(
+                WorkOsConfig::new(
+                    "sk_test_secret".into(),
+                    "client_01TEST".into(),
+                    format!("{origin}/api/v1/auth/callback"),
+                    format!("http://{mock_addr}"),
+                    "authkit".into(),
+                )
+                .unwrap(),
+            ),
+            store: Arc::new(MemoryAuthStore::default()),
+            origin: origin.clone(),
+        };
+        let app = crate::game::http::router(state);
+
+        // Invalid ages and screen_hint fail closed with 400
+        for bad in [
+            "/api/v1/auth/login?age=3",
+            "/api/v1/auth/login?age=13",
+            "/api/v1/auth/login?screen_hint=admin",
+        ] {
+            let res = app
+                .clone()
+                .oneshot(Request::builder().uri(bad).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(res.status(), StatusCode::BAD_REQUEST, "for {bad}");
+        }
+
+        // Valid signup with age=9 passes screen_hint=sign-up and stores pending_age
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/login?screen_hint=sign-up&age=9")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let location = res.headers()[header::LOCATION].to_str().unwrap();
+        assert!(location.contains("screen_hint=sign-up"));
+        let auth_state = parse_cookie_value(res.headers(), AUTH_STATE_COOKIE).unwrap();
+
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid_code&state={auth_state}"
+                    ))
+                    .header(header::COOKIE, format!("{AUTH_STATE_COOKIE}={auth_state}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let ages = learning_repo.ages.lock().unwrap();
+        assert_eq!(ages.values().copied().collect::<Vec<_>>(), vec![9]);
+        server.abort();
     }
 
     #[tokio::test]

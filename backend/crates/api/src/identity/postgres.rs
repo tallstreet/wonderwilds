@@ -206,23 +206,49 @@ impl PostgresIdentity {
         state_digest: &[u8; 32],
         expires_at: u64,
     ) -> Result<(), RepositoryError> {
+        self.create_auth_state_with_age(state_digest, expires_at, None)
+    }
+
+    pub fn create_auth_state_with_age(
+        &mut self,
+        state_digest: &[u8; 32],
+        expires_at: u64,
+        pending_age: Option<u8>,
+    ) -> Result<(), RepositoryError> {
+        if let Some(age) = pending_age
+            && !(4..=12).contains(&age)
+        {
+            return Err(RepositoryError::Access(Error::InvalidInput));
+        }
         let expires = expires_at as f64;
+        let age_param: Option<i16> = pending_age.map(i16::from);
         self.client.query_one(
-            "SELECT wonderwilds.create_auth_state($1, to_timestamp($2::double precision))",
-            &[&&state_digest[..], &expires],
+            "SELECT wonderwilds.create_auth_state_with_age($1, to_timestamp($2::double precision), $3)",
+            &[&&state_digest[..], &expires, &age_param],
         )?;
         Ok(())
     }
 
     pub fn consume_auth_state(&mut self, state_digest: &[u8; 32]) -> Result<bool, RepositoryError> {
-        let consumed: bool = self
-            .client
-            .query_one(
-                "SELECT wonderwilds.consume_auth_state($1)",
-                &[&&state_digest[..]],
-            )?
-            .get(0);
-        Ok(consumed)
+        Ok(self.consume_auth_state_with_age(state_digest)?.0)
+    }
+
+    pub fn consume_auth_state_with_age(
+        &mut self,
+        state_digest: &[u8; 32],
+    ) -> Result<(bool, Option<u8>), RepositoryError> {
+        let row = self.client.query_one(
+            "SELECT consumed, pending_age FROM wonderwilds.consume_auth_state_with_age($1)",
+            &[&&state_digest[..]],
+        )?;
+        let consumed: bool = row.get(0);
+        let pending_age: Option<i16> = row.get(1);
+        let age = match pending_age {
+            Some(v) if (4..=12).contains(&v) => Some(v as u8),
+            Some(_) => return Err(RepositoryError::Access(Error::InvalidInput)),
+            None => None,
+        };
+        Ok((consumed, age))
     }
 
     pub fn complete_verified_login(
@@ -391,6 +417,28 @@ mod tests {
             .unwrap();
         assert!(repository.consume_auth_state(&state_digest).unwrap());
         assert!(!repository.consume_auth_state(&state_digest).unwrap());
+
+        let age_state_digest = [10u8; 32];
+        assert!(
+            repository
+                .create_auth_state_with_age(&age_state_digest, now_ts + 300, Some(3))
+                .is_err()
+        );
+        repository
+            .create_auth_state_with_age(&age_state_digest, now_ts + 300, Some(8))
+            .unwrap();
+        assert_eq!(
+            repository
+                .consume_auth_state_with_age(&age_state_digest)
+                .unwrap(),
+            (true, Some(8))
+        );
+        assert_eq!(
+            repository
+                .consume_auth_state_with_age(&age_state_digest)
+                .unwrap(),
+            (false, None)
+        );
 
         let (alice_parent, alice_profile) = repository
             .complete_verified_login(

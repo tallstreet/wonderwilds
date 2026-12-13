@@ -7,7 +7,14 @@ import { allowedProfile } from './paired/panel.ts';
 import type { HouseholdProfile } from '../../contracts/generated/contracts.ts';
 import { CampaignClient } from './campaign/client.ts';
 import { adventureUrl, earlierAdventureRequested } from './campaign/presentation.ts';
-import { fetchSessionBootstrap, logoutSession } from './api/auth.ts';
+import {
+  LEARNER_AGES,
+  ageLabel,
+  buildAuthUrl,
+  fetchSessionBootstrap,
+  logoutSession,
+  validLearnerAge,
+} from './api/auth.ts';
 import './style.css';
 import './redesign.css';
 import './fullscreen.css';
@@ -111,9 +118,38 @@ document.addEventListener('click', (event) => {
 function showSignInDialog(loginUrl: string) {
   const gate = document.createElement('dialog');
   gate.className = 'auth-gate';
-  gate.innerHTML = `<h2 id="dialog-title">Sign in to Wonderwilds</h2><p>Sign in with WorkOS so your companions, rescue patches, and trail progress stay saved to your account.</p><p><a class="primary" href="${escape(loginUrl)}">Sign in with WorkOS</a></p>`;
+  const ageOptions = LEARNER_AGES.map(
+    (value) => `<option value="${value}">${escape(ageLabel(value))}</option>`,
+  ).join('');
+  const signInUrl = buildAuthUrl(loginUrl, 'sign-in');
+  gate.innerHTML = `<h2 id="dialog-title">Welcome to Wonderwilds</h2>
+    <p>Create an account or sign in with WorkOS so companions, rescue patches, and trail progress stay saved.</p>
+    <form id="signup-form" novalidate>
+      <label for="signup-age">Player’s age (for new accounts)</label>
+      <select id="signup-age" name="age" required>
+        <option value="">Choose an age</option>
+        ${ageOptions}
+      </select>
+      <p class="auth-note">Sets the starting point in the curriculum and automatically adjusts easier or harder from answers. We never store a date of birth.</p>
+      <p class="auth-status" id="signup-status" role="status"></p>
+      <button type="submit" class="primary">Sign up with WorkOS</button>
+    </form>
+    <p class="auth-divider">Already have an account?</p>
+    <p><a class="secondary" href="${escape(signInUrl)}">Sign in with WorkOS</a></p>`;
   document.body.append(gate);
   gate.addEventListener('cancel', (event) => event.preventDefault());
+  gate.querySelector<HTMLFormElement>('#signup-form')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const select = gate.querySelector<HTMLSelectElement>('#signup-age');
+    const status = gate.querySelector<HTMLElement>('#signup-status');
+    const age = Number(select?.value);
+    if (!validLearnerAge(age)) {
+      if (status) status.textContent = 'Please choose the player’s age to continue.';
+      select?.focus();
+      return;
+    }
+    location.assign(buildAuthUrl(loginUrl, 'sign-up', age));
+  });
   gate.showModal();
 }
 async function boot() {

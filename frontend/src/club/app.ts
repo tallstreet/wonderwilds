@@ -1,4 +1,5 @@
 import type { ClubSnapshot } from '../../../contracts/generated/contracts.ts';
+import { LEARNER_AGES, ageLabel, validLearnerAge } from '../api/auth.ts';
 import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
@@ -221,6 +222,11 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function openPanel(name: string) {
     if (name === 'explore') {
       closePanel();
+      return;
+    }
+    if (name === 'age') {
+      playSound('select');
+      void openAgePanel();
       return;
     }
     const page = panels[name];
@@ -470,6 +476,69 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     );
   }
 
+  let pendingLearningEffect: Extract<Effect, { type: 'learning' }> | null = null;
+
+  function ageOptionsHtml(selected?: number): string {
+    return LEARNER_AGES.map(
+      (value) =>
+        `<option value="${value}"${value === selected ? ' selected' : ''}>${htmlText(ageLabel(value))}</option>`,
+    ).join('');
+  }
+
+  async function openAgePanel(pendingEffect?: Extract<Effect, { type: 'learning' }>) {
+    pendingLearningEffect = pendingEffect ?? null;
+    if (!learning.snapshot) {
+      await learning.refresh().catch(() => undefined);
+    }
+    const currentAge = learning.snapshot?.learnerAge;
+    const busyActivity = Boolean(learning.snapshot?.activeActivity);
+    displayPanel(
+      'age',
+      'Learning starting point',
+      'spark',
+      `<div class="result-body">
+        <h3>How old is the player?</h3>
+        <p>We use this age to set a comfortable starting point in the curriculum. If tasks are too hard, Wonderwilds steps back to easier tasks; if too easy, it moves ahead.</p>
+        <div class="age-field">
+          <label for="club-age-select">Player’s age</label>
+          <select id="club-age-select"${busyActivity ? ' disabled' : ''}>
+            <option value="">Choose an age</option>
+            ${ageOptionsHtml(currentAge)}
+          </select>
+          <p class="age-note">${busyActivity ? 'Finish your current practice activity before changing the starting age.' : 'We never store a date of birth. You can update this any time from How to play.'}</p>
+          <p class="age-status" id="club-age-status" role="status"></p>
+        </div>
+        <div class="result-buttons">
+          <button class="button primary" data-save-age${busyActivity ? ' disabled' : ''}>Save starting point ${icon('arrow')}</button>
+        </div>
+      </div>`,
+    );
+  }
+
+  async function saveClubAge(selectId: string, statusId: string): Promise<boolean> {
+    const select = panel.querySelector<HTMLSelectElement>(`#${selectId}`);
+    const status = panel.querySelector<HTMLElement>(`#${statusId}`);
+    const age = Number(select?.value);
+    if (!validLearnerAge(age)) {
+      if (status) status.textContent = 'Please choose an age between 4 and 12.';
+      select?.focus();
+      return false;
+    }
+    if (status) status.textContent = 'Saving…';
+    try {
+      await learning.refresh();
+      if (learning.hasPending) {
+        await learning.retry();
+        await learning.refresh();
+      }
+      await learningCommand({ type: 'set_age', age });
+      return true;
+    } catch {
+      if (status) status.textContent = 'Could not save right now. Please try again.';
+      return false;
+    }
+  }
+
   async function learningCommand(payload: Parameters<MissionLearningSession['choose']>[0]) {
     if (learning.needsRefresh) await learning.refresh();
     return learning.choose(payload);
@@ -482,6 +551,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         await learning.refresh();
       }
       if (!learning.snapshot?.activeActivity) {
+        if (typeof learning.snapshot?.learnerAge !== 'number') {
+          await openAgePanel(effect);
+          return;
+        }
         const payload = clubStepPayload(effect, snapshot!.revision);
         if (!payload) return;
         await learningCommand(payload);
@@ -608,10 +681,31 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       navigate(data.route);
       return;
     }
-    if (data.adopt !== undefined) {
-      void command({ type: 'adopt' }).then(() => {
-        if (panel.dataset.screen === 'adopt') closePanel(true);
+    if (data.saveAge !== undefined) {
+      void saveClubAge('club-age-select', 'club-age-status').then((saved) => {
+        if (!saved) return;
+        const nextEffect = pendingLearningEffect;
+        pendingLearningEffect = null;
+        if (nextEffect) {
+          void beginLearning(nextEffect);
+        } else {
+          if (panel.dataset.screen === 'age') closePanel(true);
+          if (typeof learning.snapshot?.learnerAge === 'number') {
+            toast(`Starting point set for ${ageLabel(learning.snapshot.learnerAge)}.`, 'spark');
+          }
+        }
       });
+      return;
+    }
+    if (data.adopt !== undefined) {
+      void (async () => {
+        if (panel.querySelector('#adopt-age-select')) {
+          const saved = await saveClubAge('adopt-age-select', 'adopt-age-status');
+          if (!saved) return;
+        }
+        await command({ type: 'adopt' });
+        if (panel.dataset.screen === 'adopt') closePanel(true);
+      })();
       return;
     }
     switch (data.action) {
@@ -748,17 +842,34 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       await session.retry();
       await session.refresh();
     }
+    await learning.refresh().catch(() => undefined);
     applySnapshot(session.snapshot!);
     const v = view();
+    const hasAge = typeof learning.snapshot?.learnerAge === 'number';
     if (!snapshot!.adopted) {
+      const starter = CLUB.companions[CLUB.starterFriend]!;
+      const ageBlock = hasAge
+        ? `<p class="age-note">Starting curriculum around ${htmlText(ageLabel(learning.snapshot!.learnerAge!))} — adjusts automatically from answers.</p>`
+        : `<div class="age-field">
+            <label for="adopt-age-select">Player’s age</label>
+            <select id="adopt-age-select">
+              <option value="">Choose an age</option>
+              ${ageOptionsHtml()}
+            </select>
+            <p class="age-note">Sets the starting point in the curriculum, steps back if tasks are tricky, and progresses higher when ready.</p>
+            <p class="age-status" id="adopt-age-status" role="status"></p>
+          </div>`;
       displayPanel(
         'adopt',
         'Pawbound Rescue Club',
         'paw',
-        `<div class="result-body"><div class="result-art">${portrait({ id: CLUB.starterFriend, name: CLUB.companions[CLUB.starterFriend]!.name, art: CLUB.companions[CLUB.starterFriend]!.art })}</div>
-        <h3>A new friend is waiting</h3><p>${htmlText(CLUB.companions[CLUB.starterFriend]!.description)} Adopt ${htmlText(CLUB.companions[CLUB.starterFriend]!.name)} to open your rescue club.</p>
-        <div class="result-buttons"><button class="button primary" data-adopt>Adopt ${htmlText(CLUB.companions[CLUB.starterFriend]!.name)} ${icon('arrow')}</button></div></div>`,
+        `<div class="result-body"><div class="result-art">${portrait({ id: CLUB.starterFriend, name: starter.name, art: starter.art })}</div>
+        <h3>A new friend is waiting</h3><p>${htmlText(starter.description)} Adopt ${htmlText(starter.name)} to open your rescue club.</p>
+        ${ageBlock}
+        <div class="result-buttons"><button class="button primary" data-adopt>${hasAge ? `Adopt ${htmlText(starter.name)}` : `Save age & adopt ${htmlText(starter.name)}`} ${icon('arrow')}</button></div></div>`,
       );
+    } else if (learning.snapshot && !hasAge) {
+      await openAgePanel();
     }
     const { createWorld } = await import('./world.ts');
     const position = snapshot!.club?.position ?? null;

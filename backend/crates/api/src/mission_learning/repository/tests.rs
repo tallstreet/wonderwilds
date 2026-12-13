@@ -1096,6 +1096,9 @@ fn exercise_age_setup(admin: &mut Client, restricted: &str, parent: &str, other_
     let repo = PostgresRepository::new(restricted.into());
     let initial = repo.read(&identity).unwrap();
     assert!(initial["learnerAge"].is_null());
+    // Out-of-range signup ages are rejected.
+    assert!(repo.initialize_signup_age(&identity, 3).is_err());
+    assert!(repo.initialize_signup_age(&identity, 13).is_err());
     let request = command("set-starting-age", 0, json!({"type":"set_age","age":8}));
     assert!(repo.execute(&foreign, &request).is_err());
     let mut failing = repo.clone();
@@ -1104,6 +1107,9 @@ fn exercise_age_setup(admin: &mut Client, restricted: &str, parent: &str, other_
     assert_eq!(repo.read(&identity).unwrap(), initial);
     let saved = repo.execute(&identity, &request).unwrap();
     assert_eq!(saved["learnerAge"], 8);
+    // initialize_signup_age must never overwrite an existing saved age.
+    repo.initialize_signup_age(&identity, 11).unwrap();
+    assert_eq!(repo.read(&identity).unwrap()["learnerAge"], 8);
     assert!(
         saved["frontierSkillId"]
             .as_str()

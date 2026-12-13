@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fetchSessionBootstrap, logoutSession } from './auth.ts';
+import {
+  ageLabel,
+  buildAuthUrl,
+  fetchSessionBootstrap,
+  logoutSession,
+  validLearnerAge,
+} from './auth.ts';
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -69,4 +75,28 @@ void test('logoutSession posts CSRF header with same-origin credentials', async 
   assert.equal(seenMethod, 'POST');
   assert.equal(seenCredentials, 'same-origin');
   assert.equal(seenCsrf, 'c'.repeat(64));
+});
+
+void test('buildAuthUrl encodes signup age and screen hints and rejects invalid ages', () => {
+  assert.equal(
+    buildAuthUrl('/api/v1/auth/login', 'sign-up', 8),
+    '/api/v1/auth/login?screen_hint=sign-up&age=8',
+  );
+  assert.equal(
+    buildAuthUrl('/api/v1/auth/login', 'sign-in'),
+    '/api/v1/auth/login?screen_hint=sign-in',
+  );
+  assert.equal(
+    buildAuthUrl('https://evil.example/phish', 'sign-up', 6),
+    '/api/v1/auth/login?screen_hint=sign-up&age=6',
+  );
+  assert.throws(() => buildAuthUrl('/api/v1/auth/login', 'sign-up'), /age between 4 and 12/);
+  assert.throws(() => buildAuthUrl('/api/v1/auth/login', 'sign-up', 3), /age between 4 and 12/);
+  assert.throws(() => buildAuthUrl('/api/v1/auth/login', 'sign-up', 13), /age between 4 and 12/);
+  assert.equal(validLearnerAge(4), true);
+  assert.equal(validLearnerAge(12), true);
+  assert.equal(validLearnerAge(12.5), false);
+  assert.equal(ageLabel(4), '4 or younger');
+  assert.equal(ageLabel(7), '7 years');
+  assert.equal(ageLabel(12), '12 or older');
 });

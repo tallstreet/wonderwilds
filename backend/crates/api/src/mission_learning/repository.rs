@@ -32,6 +32,11 @@ pub trait Repository: Send + Sync {
     }
     fn read(&self, identity: &Identity) -> Result<Value, Error>;
     fn execute(&self, identity: &Identity, request: &Value) -> Result<Value, Error>;
+    /// Initialize learner age captured during sign-up when no age is saved yet.
+    /// Never overwrites an existing age or active activity and grants no evidence.
+    fn initialize_signup_age(&self, _identity: &Identity, _age: u8) -> Result<(), Error> {
+        Ok(())
+    }
 }
 
 #[derive(Clone)]
@@ -600,6 +605,22 @@ impl Repository for PostgresRepository {
         let response = Self::snapshot(&state, context.as_ref())?;
         tx.commit().map_err(|_| Error::Unavailable)?;
         Ok(response)
+    }
+    fn initialize_signup_age(&self, identity: &Identity, age: u8) -> Result<(), Error> {
+        if !(4..=12).contains(&age) {
+            return Err(Error::InvalidInput);
+        }
+        let mut client = self.connect()?;
+        let mut tx = client.transaction().map_err(|_| Error::Unavailable)?;
+        Self::own_profile(&mut tx, identity)?;
+        let mut state = Self::load(&mut tx, &identity.profile_id)?;
+        if state.learner_age.is_none() && state.active.is_none() {
+            state.learner_age = Some(age);
+            state.revision = state.revision.saturating_add(1);
+            Self::save(&mut tx, &identity.profile_id, &state)?;
+        }
+        tx.commit().map_err(|_| Error::Unavailable)?;
+        Ok(())
     }
     fn execute(&self, identity: &Identity, request: &Value) -> Result<Value, Error> {
         validate("MissionLearningCommand", request).map_err(|_| Error::InvalidInput)?;
