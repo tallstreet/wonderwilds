@@ -13,8 +13,9 @@ resource "aws_rds_cluster_parameter_group" "main" {
   family = "aurora-postgresql17"
 
   parameter {
-    name  = "rds.force_ssl"
-    value = "1"
+    name         = "rds.force_ssl"
+    value        = "1"
+    apply_method = "pending-reboot"
   }
 }
 
@@ -29,12 +30,14 @@ resource "aws_rds_cluster" "main" {
   db_subnet_group_name            = aws_db_subnet_group.main.name
   db_cluster_parameter_group_name = aws_rds_cluster_parameter_group.main.name
   vpc_security_group_ids          = [aws_security_group.tier["db"].id]
-  # Express uses AWS-owned encryption, which RDS reports as sse-rds separately.
-  storage_encrypted         = var.aurora_express_bootstrap ? null : true
-  backup_retention_period   = var.aurora_backup_retention_days
-  deletion_protection       = true
-  final_snapshot_identifier = "${local.aurora_cluster_identifier}-final"
-  tags                      = var.aurora_express_bootstrap ? { WonderwildsBootstrap = "express" } : null
+  # Express uses AWS-owned encryption, which RDS reports as sse-rds separately,
+  # and enables IAM database authentication by default.
+  storage_encrypted                   = var.aurora_express_bootstrap ? null : true
+  iam_database_authentication_enabled = var.aurora_express_bootstrap ? true : null
+  backup_retention_period             = var.aurora_backup_retention_days
+  deletion_protection                 = true
+  final_snapshot_identifier           = "${local.aurora_cluster_identifier}-final"
+  tags                                = var.aurora_express_bootstrap ? { WonderwildsBootstrap = "express" } : null
 
   serverlessv2_scaling_configuration {
     min_capacity = 0.5
