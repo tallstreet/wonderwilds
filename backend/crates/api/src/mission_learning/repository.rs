@@ -32,6 +32,11 @@ pub trait Repository: Send + Sync {
     }
     fn read(&self, identity: &Identity) -> Result<Value, Error>;
     fn execute(&self, identity: &Identity, request: &Value) -> Result<Value, Error>;
+    /// Initialize learner age captured during sign-up when no age is saved yet.
+    /// Never overwrites an existing age or active activity and grants no evidence.
+    fn initialize_signup_age(&self, _identity: &Identity, _age: u8) -> Result<(), Error> {
+        Ok(())
+    }
 }
 
 #[derive(Clone)]
@@ -600,6 +605,38 @@ impl Repository for PostgresRepository {
         let response = Self::snapshot(&state, context.as_ref())?;
         tx.commit().map_err(|_| Error::Unavailable)?;
         Ok(response)
+    }
+    fn initialize_signup_age(&self, identity: &Identity, age: u8) -> Result<(), Error> {
+        if !(4..=12).contains(&age) {
+            return Err(Error::InvalidInput);
+        }
+        let mut client = self.connect()?;
+        let mut tx = client.transaction().map_err(|_| Error::Unavailable)?;
+        Self::own_profile(&mut tx, identity)?;
+        let mut state = Self::load(&mut tx, &identity.profile_id)?;
+        if state.learner_age.is_none() && state.active.is_none() {
+            let expected_revision = state.revision;
+            state.learner_age = Some(age);
+            state.revision = state.revision.saturating_add(1);
+            let context = Self::context(&mut tx, identity)?;
+            let response = Self::snapshot(&state, context.as_ref())?;
+            let request = json!({
+                "schemaVersion": "1",
+                "commandId": format!("signup-age-{}", state.revision),
+                "expectedRevision": expected_revision,
+                "payload": { "type": "set_age", "age": age },
+            });
+            Self::save(&mut tx, &identity.profile_id, &state)?;
+            Self::receipt(
+                &mut tx,
+                &identity.profile_id,
+                &request,
+                &response,
+                state.revision,
+            )?;
+        }
+        tx.commit().map_err(|_| Error::Unavailable)?;
+        Ok(())
     }
     fn execute(&self, identity: &Identity, request: &Value) -> Result<Value, Error> {
         validate("MissionLearningCommand", request).map_err(|_| Error::InvalidInput)?;

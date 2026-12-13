@@ -1324,7 +1324,7 @@ summary {
   color: #a18c74;
 }
 dialog.auth-gate {
-  max-width: 420px;
+  max-width: 440px;
   padding: 28px;
   border: 2px solid #d7c7a7;
   border-radius: 18px;
@@ -1337,19 +1337,77 @@ dialog.auth-gate h2 {
   margin: 0 0 10px;
 }
 dialog.auth-gate p {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   line-height: 1.5;
 }
+dialog.auth-gate form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  text-align: left;
+}
+dialog.auth-gate label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+dialog.auth-gate select {
+  padding: 10px 12px;
+  border: 2px solid #d7c7a7;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #3a3328;
+  font-size: 1rem;
+}
+dialog.auth-gate .auth-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #655948;
+}
+dialog.auth-gate .auth-status {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #a63d2d;
+}
+dialog.auth-gate .auth-divider {
+  margin: 14px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid #e6dac3;
+  font-size: 0.9rem;
+  color: #655948;
+}
+dialog.auth-gate button.primary,
 dialog.auth-gate a.primary {
   display: inline-block;
   padding: 12px 22px;
+  border: 0;
   border-radius: 999px;
   background: #2f7d57;
   color: #ffffff;
+  font-size: 1rem;
   font-weight: 800;
   text-decoration: none;
+  cursor: pointer;
+  text-align: center;
 }
+dialog.auth-gate button.primary:hover,
+dialog.auth-gate button.primary:focus-visible,
 dialog.auth-gate a.primary:hover,
 dialog.auth-gate a.primary:focus-visible {
   background: #256445;
+}
+dialog.auth-gate a.secondary {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 2px solid #2f7d57;
+  border-radius: 999px;
+  color: #2f7d57;
+  font-weight: 700;
+  text-decoration: none;
+}
+dialog.auth-gate a.secondary:hover,
+dialog.auth-gate a.secondary:focus-visible {
+  background: #eef6f1;
 }

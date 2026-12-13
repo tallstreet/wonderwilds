@@ -1708,6 +1708,132 @@ body.club-page {
     gap: 6px;
   }
 }
+.club .age-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px auto;
+  max-width: 300px;
+  text-align: left;
+}
+.club .age-field label {
+  font-weight: 800;
+  font-size: 13px;
+  color: #4b3f2e;
+}
+.club .age-field select {
+  padding: 9px 12px;
+  border: 2px solid #d7c7a7;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #3a3328;
+  font:
+    700 14px/1.2 Nunito,
+    sans-serif;
+}
+.club .age-note {
+  margin: 0;
+  font-size: 12px;
+  color: #6a584d;
+}
+.club .age-status {
+  margin: 4px 0 0;
+  min-height: 1.2em;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #a63d2d;
+}
+.club .header-tools .player-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--paper-edge, #d2c3a4);
+  background: #fffaf0;
+  color: #4b3f2e;
+  font:
+    800 12px/1.1 Nunito,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.club .header-tools .player-button:hover,
+.club .header-tools .player-button:focus-visible {
+  background: #f5ead4;
+}
+.club .player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.club .player-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid #e2d3b5;
+  border-radius: 12px;
+  background: #fffaf0;
+  text-align: left;
+}
+.club .player-card.active {
+  border-color: #2f7d57;
+  background: #eef6f1;
+}
+.club .player-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.club .player-meta strong {
+  font-size: 14px;
+  color: #3a3328;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club .player-meta small {
+  font-size: 12px;
+  color: #6a584d;
+}
+.club .player-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.club .add-player-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #e6dac3;
+  text-align: left;
+}
+.club .add-player-form h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+.club .add-player-form input,
+.club .add-player-form select {
+  padding: 8px 10px;
+  border: 2px solid #d7c7a7;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #3a3328;
+  font:
+    700 13.5px/1.2 Nunito,
+    sans-serif;
+}
 @media (max-width: 320px) {
   .club .header-tools .sound-button {
     display: none;
