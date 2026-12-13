@@ -2,6 +2,9 @@
   "name": "wonderwilds-browser-checks",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node story-source-status.mjs" },
+  "scripts": {
+    "test": "node story-source-status.mjs",
+    "test:auth": "WW_QA_BROWSER_TEST=qa/e2e/workos-local-auth.mjs node run-training-qa.mjs"
+  },
   "devDependencies": { "playwright": "1.58.2" }
 }
