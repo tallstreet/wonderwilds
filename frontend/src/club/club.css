@@ -1708,22 +1708,6 @@ body.club-page {
     gap: 6px;
   }
 }
-.club .header-tools .signout-button {
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1.5px solid var(--paper-edge, #d2c3a4);
-  background: #fffaf0;
-  color: #4b3f2e;
-  font:
-    700 12px/1 Nunito,
-    sans-serif;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.club .header-tools .signout-button:hover,
-.club .header-tools .signout-button:focus-visible {
-  background: #f5ead4;
-}
 .club .age-field {
   display: flex;
   flex-direction: column;
