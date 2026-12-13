@@ -555,6 +555,15 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     syncPlayerButton();
   }
 
+  let switchingProfile = false;
+  function switchToProfile(targetId: string) {
+    if (switchingProfile || !options.onSwitchProfile) return;
+    switchingProfile = true;
+    void persistPosition(true).finally(() => {
+      if (!destroyed) options.onSwitchProfile?.(targetId);
+    });
+  }
+
   function openPlayersPanel(editingProfileId?: string) {
     const busy = session.busy || learning.busy;
     const cards = profiles
@@ -654,7 +663,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           .then(({ profile, profiles: updated }) => {
             updateProfiles(updated);
             if (options.onSwitchProfile) {
-              options.onSwitchProfile(profile.id);
+              switchToProfile(profile.id);
             } else {
               openPlayersPanel();
             }
@@ -877,12 +886,11 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (data.switchProfile) {
-      if (session.busy || learning.busy) {
+      if (session.busy || learning.busy || switchingProfile) {
         toast('Finishing save before switching players…', 'paw');
         return;
       }
-      persistPosition(true);
-      options.onSwitchProfile?.(data.switchProfile);
+      switchToProfile(data.switchProfile);
       return;
     }
     if (data.editProfile) {
@@ -1023,19 +1031,24 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     { capture: true },
   );
 
-  function persistPosition(force = false) {
-    if (!snapshot || !world || positionSaving) return;
+  async function persistPosition(force = false): Promise<void> {
+    if (force && backgroundCommand) {
+      await backgroundCommand;
+    }
+    if (!snapshot || !world || positionSaving || destroyed) return;
     const point = world.getPosition();
     if (point.area !== view().area.id || !lastMove) return;
     if (!force && Date.now() - positionSavedAt < POSITION_SAVE_MS) return;
     positionSaving = true;
     positionSavedAt = Date.now();
     lastMove = null;
-    void command({ type: 'set_position', position: { x: point.x, y: point.y } })
-      .catch(() => {})
-      .finally(() => {
-        positionSaving = false;
-      });
+    try {
+      await command({ type: 'set_position', position: { x: point.x, y: point.y } });
+    } catch {
+      /* retried with the next action */
+    } finally {
+      positionSaving = false;
+    }
   }
   on(window, 'pagehide', () => persistPosition(true));
   on(document, 'visibilitychange', () => {
