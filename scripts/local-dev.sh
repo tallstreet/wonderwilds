@@ -53,6 +53,20 @@ fi
 export WONDERWILDS_PG_BIN
 task_bin=$WONDERWILDS_PG_BIN
 
+task_workos=''
+task_api=''
+task_vite=''
+task_pg_started=0
+cleanup() {
+  kill "$task_vite" "$task_api" "$task_workos" 2>/dev/null || true
+  wait "$task_vite" "$task_api" "$task_workos" 2>/dev/null || true
+  if [ "$task_pg_started" = '1' ]; then
+    "$task_bin/pg_ctl" -D "$task_dir/data" -m fast -w stop >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM
+
 mkdir -p "$task_dir/socket"
 chmod 700 "$task_dir" "$task_dir/socket"
 if [ ! -f "$task_dir/data/PG_VERSION" ]; then
@@ -60,6 +74,7 @@ if [ ! -f "$task_dir/data/PG_VERSION" ]; then
 fi
 if ! "$task_bin/pg_ctl" -D "$task_dir/data" status >/dev/null 2>&1; then
   "$task_bin/pg_ctl" -D "$task_dir/data" -l "$task_dir/postgres.log" -o "-k '$task_dir/socket' -h '' -p 55433" -w start >/dev/null
+  task_pg_started=1
 fi
 
 task_admin_db="host='$task_dir/socket' port=55433 dbname=wonderwilds_local"
@@ -82,15 +97,6 @@ SQL
 if [ "${WONDERWILDS_SKIP_BUILD:-0}" != '1' ]; then
   cargo build -p wonderwilds-api --locked
 fi
-
-task_workos=''
-task_api=''
-task_vite=''
-cleanup() {
-  kill "$task_vite" "$task_api" "$task_workos" 2>/dev/null || true
-}
-trap cleanup EXIT
-trap 'exit 0' INT TERM
 
 task_client_id=${WORKOS_CLIENT_ID:-client_local_dev}
 task_api_key=${WORKOS_API_KEY:-sk_local_dev}
