@@ -4,6 +4,7 @@ import {
   ageLabel,
   childDisplayLabel,
   createChildProfile,
+  fetchChildProfiles,
   renameChildProfile,
   validLearnerAge,
   type ChildProfile,
@@ -623,10 +624,14 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       </div>`,
     );
 
+    let creatingPlayer = false;
     panel
       .querySelector<HTMLFormElement>('#add-player-form')
       ?.addEventListener('submit', (event) => {
         event.preventDefault();
+        if (creatingPlayer) return;
+        const form = event.currentTarget as HTMLFormElement;
+        const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
         const nameInput = panel.querySelector<HTMLInputElement>('#new-player-name');
         const ageSelect = panel.querySelector<HTMLSelectElement>('#new-player-age');
         const status = panel.querySelector<HTMLElement>('#add-player-status');
@@ -642,6 +647,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           ageSelect?.focus();
           return;
         }
+        creatingPlayer = true;
+        if (submitBtn) submitBtn.disabled = true;
         if (status) status.textContent = 'Adding player…';
         void createChildProfile(options.csrf, name, age, options.fetcher)
           .then(({ profile, profiles: updated }) => {
@@ -652,16 +659,31 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
               openPlayersPanel();
             }
           })
-          .catch(() => {
+          .catch(async () => {
+            creatingPlayer = false;
+            if (submitBtn) submitBtn.disabled = false;
+            try {
+              const latest = await fetchChildProfiles(options.fetcher);
+              if (latest.profiles.length > profiles.length) {
+                updateProfiles(latest.profiles);
+                openPlayersPanel();
+                return;
+              }
+            } catch {
+              // Fall through to retry message.
+            }
             if (status) status.textContent = 'Could not add player right now. Please try again.';
           });
       });
 
+    let renamingPlayer = false;
     panel
       .querySelector<HTMLFormElement>('[data-rename-form]')
       ?.addEventListener('submit', (event) => {
         event.preventDefault();
+        if (renamingPlayer) return;
         const form = event.currentTarget as HTMLFormElement;
+        const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
         const targetId = form.dataset.renameForm!;
         const input = form.querySelector<HTMLInputElement>('#rename-player-input');
         const status = form.querySelector<HTMLElement>('#rename-player-status');
@@ -671,6 +693,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           input?.focus();
           return;
         }
+        renamingPlayer = true;
+        if (submitBtn) submitBtn.disabled = true;
         if (status) status.textContent = 'Saving…';
         void renameChildProfile(options.csrf, targetId, name, options.fetcher)
           .then((updated) => {
@@ -678,6 +702,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             openPlayersPanel();
           })
           .catch(() => {
+            renamingPlayer = false;
+            if (submitBtn) submitBtn.disabled = false;
             if (status) status.textContent = 'Could not rename right now. Please try again.';
           });
       });
