@@ -168,7 +168,7 @@ impl PostgresIdentity {
             &[&verified_parent_id],
         )?;
         let rows = transaction.query(
-            "SELECT p.id::text, p.display_name, mlp.checkpoint->>'learnerAge', cp.profile_id IS NOT NULL \
+            "SELECT p.id::text, p.display_name, mlp.checkpoint->'state'->>'learnerAge', cp.profile_id IS NOT NULL \
              FROM wonderwilds.profiles p \
              LEFT JOIN wonderwilds.mission_learning_progress mlp ON mlp.profile_id = p.id \
              LEFT JOIN wonderwilds.club_progress cp ON cp.profile_id = p.id \
