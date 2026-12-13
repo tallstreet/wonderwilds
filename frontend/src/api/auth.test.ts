@@ -44,28 +44,14 @@ void test('fetchSessionBootstrap returns login-required and sanitizes loginUrl w
   });
 });
 
-void test('fetchSessionBootstrap falls back to synthetic demo bootstrap when WorkOS is disabled', async () => {
-  const calls: string[] = [];
-  const result = await fetchSessionBootstrap(async (url) => {
-    calls.push(String(url));
-    if (url === '/api/v1/auth/session') {
-      return jsonResponse({ authenticated: false, workosEnabled: false });
-    }
-    return jsonResponse({
-      profileId: '20000000-0000-0000-0000-000000000002',
-      csrf: 'b'.repeat(64),
-      voiceInput: true,
-    });
-  });
-  assert.deepEqual(calls, ['/api/v1/auth/session', '/__demo/bootstrap']);
-  assert.deepEqual(result, {
-    status: 'authenticated',
-    provider: 'demo',
-    profileId: '20000000-0000-0000-0000-000000000002',
-    csrf: 'b'.repeat(64),
-    voiceInput: true,
-    characterGeneration: false,
-  });
+void test('fetchSessionBootstrap fails closed when WorkOS sign-in is not configured', async () => {
+  await assert.rejects(
+    () =>
+      fetchSessionBootstrap(async () =>
+        jsonResponse({ authenticated: false, workosEnabled: false }),
+      ),
+    /Sign-in unavailable/,
+  );
 });
 
 void test('logoutSession posts CSRF header with same-origin credentials', async () => {

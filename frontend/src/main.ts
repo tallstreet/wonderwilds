@@ -211,14 +211,9 @@ async function boot() {
       error instanceof Error ? error.message : 'Unknown error',
     );
     $('#story-source-status').textContent = 'Story source unavailable';
-    const wrongLocalAddress = location.hostname === 'localhost';
-    const localAddress = new URL(location.href);
-    localAddress.hostname = '127.0.0.1';
-    $('#save-status').textContent = wrongLocalAddress
-      ? 'The local demo requires the 127.0.0.1 address.'
-      : 'Story startup failed. Reconnect to try again.';
+    $('#save-status').textContent = 'Story startup failed. Reconnect to try again.';
     openDialog(
-      `<h2 id="dialog-title">Reconnect Pip’s story</h2>${wrongLocalAddress ? `<p>The demo session cannot connect through localhost. Open the same story at 127.0.0.1.</p><p><a class="primary" href="${escape(localAddress.href)}">Open the local story address</a></p>` : '<p>The local session, saved story, or browser storage could not be loaded. Check that the local demo is running, then reconnect.</p>'}<button class="primary" id="reconnect-story">Reconnect</button>`,
+      '<h2 id="dialog-title">Reconnect Pip’s story</h2><p>Your account session or saved story could not be loaded. Check that the API is running and WorkOS sign-in is configured, then reconnect.</p><button class="primary" id="reconnect-story">Reconnect</button>',
     );
     $('#reconnect-story').onclick = () => location.reload();
   }
@@ -235,24 +230,19 @@ async function bootClub() {
       root: $('#app'),
       profileId: bootstrap.profileId,
       csrf: bootstrap.csrf,
-      onSignOut:
-        bootstrap.provider === 'workos'
-          ? async () => {
-              await logoutSession(bootstrap.csrf);
-              location.reload();
-            }
-          : undefined,
+      onSignOut: async () => {
+        await logoutSession(bootstrap.csrf);
+        location.reload();
+      },
     });
   } catch (error) {
     console.error(
       'Rescue club startup failed',
       error instanceof Error ? error.message : 'Unknown error',
     );
-    const wrongLocalAddress = location.hostname === 'localhost';
-    const localAddress = new URL(location.href);
-    localAddress.hostname = '127.0.0.1';
     const fallback = document.createElement('dialog');
-    fallback.innerHTML = `<h2 id="dialog-title">Reconnect the rescue club</h2>${wrongLocalAddress ? `<p>The demo session cannot connect through localhost. Open the same adventure at 127.0.0.1.</p><p><a class="primary" href="${escape(localAddress.href)}">Open the local address</a></p>` : '<p>The local session could not be loaded. Check that the local demo is running, then reconnect.</p>'}<button class="primary" id="reconnect-club">Reconnect</button>`;
+    fallback.innerHTML =
+      '<h2 id="dialog-title">Reconnect the rescue club</h2><p>Your account session could not be loaded. Check that the API is running and WorkOS sign-in is configured, then reconnect.</p><button class="primary" id="reconnect-club">Reconnect</button>';
     document.body.append(fallback);
     fallback.showModal();
     fallback.querySelector('#reconnect-club')!.addEventListener('click', () => location.reload());

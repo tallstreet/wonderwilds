@@ -23,7 +23,7 @@ fn bind_addr(host: Option<&str>, port: Option<&str>) -> Result<SocketAddr, Strin
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let connection = std::env::var("WONDERWILDS_DATABASE_URL").ok();
     let origin =
-        std::env::var("WONDERWILDS_ORIGIN").unwrap_or_else(|_| "https://wonderwilds.local".into());
+        std::env::var("WONDERWILDS_ORIGIN").unwrap_or_else(|_| "http://127.0.0.1:5173".into());
     let state = AppState::development(connection, origin)
         .map_err(|_| "Invalid authored API development configuration")?
         .with_modal_story()?
