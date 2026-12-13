@@ -352,15 +352,15 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     actor.shadow = fx(scene, actor.foot.x, actor.foot.y, 'foot-shadow').setOrigin(0.5, 0.55);
     actor.image = scene.add.image(actor.foot.x, actor.foot.y, actorTexture(scene, PLAYER_ART));
     actor.label = scene.add
-      .text(actor.foot.x, actor.foot.y - 31, actor.name, {
+      .text(actor.foot.x, actor.foot.y - 30, actor.name, {
         fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '7px',
-        fontStyle: '600',
+        fontSize: '24px',
+        fontStyle: '700',
         color: '#1f3b30',
         backgroundColor: 'rgba(244, 255, 234, 0.92)',
-        padding: { x: 3, y: 1 },
+        padding: { x: 8, y: 3 },
       })
-      .setResolution(4)
+      .setScale(0.2)
       .setOrigin(0.5, 1);
     syncRemoteActor(actor);
   }
