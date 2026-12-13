@@ -492,6 +492,11 @@ pub(crate) async fn logout(
         .map(str::to_string);
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
+        if !allowed_configured_origin(&auth_service.origin)
+            || origin.as_deref() != Some(auth_service.origin.as_str())
+        {
+            return Err(Error::Forbidden);
+        }
         let now = now_seconds()?;
         if let Some(session_token) = raw_session
             && (32..=256).contains(&session_token.len())
@@ -505,10 +510,7 @@ pub(crate) async fn logout(
                     .as_deref()
                     .filter(|v| (32..=256).contains(&v.len()))
                     .ok_or(Error::Forbidden)?;
-                if !allowed_configured_origin(&auth_service.origin)
-                    || origin.as_deref() != Some(auth_service.origin.as_str())
-                    || !constant_time_eq(&summary.csrf_digest, &sha256_bytes(csrf))
-                {
+                if !constant_time_eq(&summary.csrf_digest, &sha256_bytes(csrf)) {
                     return Err(Error::Forbidden);
                 }
                 auth_service.store.revoke_session(&token_digest)?;
@@ -950,7 +952,22 @@ mod tests {
         assert_eq!(body["csrf"], csrf_cookie);
         assert!(body["profileId"].as_str().unwrap().len() == 36);
 
-        // 7. Logout rejects wrong origin or wrong CSRF
+        // 7. Logout rejects wrong origin (even without cookies) or wrong CSRF
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/logout")
+                    .header("origin", "https://evil.example")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FORBIDDEN);
+        assert!(res.headers().get(header::SET_COOKIE).is_none());
+
         let res = app
             .clone()
             .oneshot(
