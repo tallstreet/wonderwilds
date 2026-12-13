@@ -223,6 +223,9 @@ pub trait AuthStore: Send + Sync {
     ) -> Result<(), Error> {
         Err(Error::Unavailable)
     }
+    fn rollback_child_profile(&self, _parent_id: &str, _profile_id: &str) -> Result<(), Error> {
+        Ok(())
+    }
 }
 
 pub struct PostgresAuthStore {
@@ -315,6 +318,12 @@ impl AuthStore for PostgresAuthStore {
     ) -> Result<(), Error> {
         self.connect()?
             .rename_child_profile(parent_id, profile_id, display_name)
+            .map_err(map_repo_error)
+    }
+
+    fn rollback_child_profile(&self, parent_id: &str, profile_id: &str) -> Result<(), Error> {
+        self.connect()?
+            .rollback_child_profile(parent_id, profile_id)
             .map_err(map_repo_error)
     }
 }
@@ -783,7 +792,12 @@ pub(crate) async fn create_profile(
             profile_id: profile_id.clone(),
             session_id: "child-profile-create".into(),
         };
-        mission_learning.initialize_signup_age(&identity, age)?;
+        if let Err(err) = mission_learning.initialize_signup_age(&identity, age) {
+            let _ = auth_service
+                .store
+                .rollback_child_profile(&summary.parent_id, &profile_id);
+            return Err(err);
+        }
         let profiles = auth_service.store.list_profiles(&summary.parent_id)?;
         let mut response = json_no_store(json!({
             "profile": {
@@ -1115,6 +1129,14 @@ mod tests {
                 return Err(Error::Forbidden);
             };
             profile.display_name = Some(clean);
+            Ok(())
+        }
+
+        fn rollback_child_profile(&self, parent_id: &str, profile_id: &str) -> Result<(), Error> {
+            let mut map = self.profiles.lock().unwrap();
+            if let Some(list) = map.get_mut(parent_id) {
+                list.retain(|p| p.id != profile_id);
+            }
             Ok(())
         }
     }

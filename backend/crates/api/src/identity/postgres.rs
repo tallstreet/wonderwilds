@@ -258,6 +258,27 @@ impl PostgresIdentity {
         Ok(())
     }
 
+    pub fn rollback_child_profile(
+        &mut self,
+        verified_parent_id: &str,
+        profile_id: &str,
+    ) -> Result<(), RepositoryError> {
+        if profile_id.len() != 36 {
+            return Err(RepositoryError::Access(Error::InvalidInput));
+        }
+        let mut transaction = self.client.transaction()?;
+        transaction.query_one(
+            "SELECT set_config('app.parent_id', $1, true)",
+            &[&verified_parent_id],
+        )?;
+        transaction.query_one(
+            "SELECT wonderwilds.delete_profile($1::text::uuid)",
+            &[&profile_id],
+        )?;
+        transaction.commit()?;
+        Ok(())
+    }
+
     pub fn export_profile(
         &mut self,
         context: &VerifiedContext,
