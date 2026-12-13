@@ -6,6 +6,10 @@ output "site_url" {
   value = local.site_url
 }
 
+output "presence_sns_topic_arn" {
+  value = aws_sns_topic.presence.arn
+}
+
 output "github_actions_variables" {
   value = local.github_variables
 }

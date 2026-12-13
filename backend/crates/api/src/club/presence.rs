@@ -1,0 +1,1069 @@
+//! Real-time multiplayer presence for the household Meadow over WebSockets.
+//!
+//! Each household (`parent_id`) shares one Meadow room (`room = "meadow"`) for
+//! up to two explorers. Joining notifies existing explorers so they can show a
+//! small popup ("Fern has joined the Meadow") and publishes a `meadow.joined`
+//! event to Amazon SNS when configured. Unexpected disconnects wait for a short
+//! grace period so brief Wi-Fi drops reconnect without another join popup.
+
+use crate::club::sns::{PresenceEventPublisher, PresenceJoinEvent, noop_publisher};
+use crate::game::{Error, http::AppState};
+use axum::{
+    extract::{
+        Query, State,
+        ws::{Message, WebSocket, WebSocketUpgrade},
+    },
+    http::{HeaderMap, HeaderName, HeaderValue},
+    response::Response,
+};
+use futures_util::{SinkExt, StreamExt};
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicU64, Ordering},
+};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use tokio::sync::mpsc;
+
+pub const MEADOW_ROOM: &str = "meadow";
+pub const MAX_HOUSEHOLD_EXPLORERS: usize = 2;
+pub const DEFAULT_GRACE_PERIOD: Duration = Duration::from_secs(8);
+pub const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(25);
+pub const WORLD_WIDTH: f64 = 420.0;
+pub const WORLD_HEIGHT: f64 = 240.0;
+pub const MEADOW_SPAWN_X: f64 = 61.0;
+pub const MEADOW_SPAWN_Y: f64 = 137.0;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ExplorerPresence {
+    pub profile_id: String,
+    pub name: String,
+    pub x: f64,
+    pub y: f64,
+    pub target_x: f64,
+    pub target_y: f64,
+    pub facing: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum ClientMessage {
+    Move {
+        x: f64,
+        y: f64,
+        #[serde(rename = "targetX")]
+        target_x: f64,
+        #[serde(rename = "targetY")]
+        target_y: f64,
+        facing: String,
+    },
+    Leave,
+    Ping,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(tag = "type", rename_all = "camelCase")]
+pub enum ServerMessage {
+    Snapshot {
+        room: String,
+        #[serde(rename = "selfProfileId")]
+        self_profile_id: String,
+        explorers: Vec<ExplorerPresence>,
+    },
+    Joined {
+        room: String,
+        explorer: ExplorerPresence,
+    },
+    Moved {
+        room: String,
+        explorer: ExplorerPresence,
+    },
+    Left {
+        room: String,
+        #[serde(rename = "profileId")]
+        profile_id: String,
+        name: String,
+    },
+    Pong,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum PresenceError {
+    RoomFull,
+}
+
+struct MemberEntry {
+    explorer: ExplorerPresence,
+    connection_id: u64,
+    sender: Option<mpsc::UnboundedSender<ServerMessage>>,
+    grace_task: Option<tokio::task::JoinHandle<()>>,
+}
+
+#[derive(Default)]
+struct RoomState {
+    members: HashMap<String, MemberEntry>,
+}
+
+type RoomKey = (String, String);
+
+struct HubInner {
+    rooms: Mutex<HashMap<RoomKey, RoomState>>,
+    next_connection_id: AtomicU64,
+    publisher: Arc<dyn PresenceEventPublisher>,
+    grace_period: Duration,
+}
+
+#[derive(Clone)]
+pub struct PresenceHub {
+    inner: Arc<HubInner>,
+}
+
+pub struct JoinHandle {
+    pub connection_id: u64,
+    pub receiver: mpsc::UnboundedReceiver<ServerMessage>,
+    pub snapshot: Vec<ExplorerPresence>,
+    pub fresh_join: bool,
+}
+
+impl Default for PresenceHub {
+    fn default() -> Self {
+        Self::new(noop_publisher(), DEFAULT_GRACE_PERIOD)
+    }
+}
+
+impl PresenceHub {
+    pub fn new(publisher: Arc<dyn PresenceEventPublisher>, grace_period: Duration) -> Self {
+        Self {
+            inner: Arc::new(HubInner {
+                rooms: Mutex::new(HashMap::new()),
+                next_connection_id: AtomicU64::new(1),
+                publisher,
+                grace_period,
+            }),
+        }
+    }
+
+    pub fn with_publisher(publisher: Arc<dyn PresenceEventPublisher>) -> Self {
+        Self::new(publisher, DEFAULT_GRACE_PERIOD)
+    }
+
+    pub fn can_join(&self, parent_id: &str, room: &str, profile_id: &str) -> bool {
+        let rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(state) = rooms.get(&(parent_id.to_owned(), room.to_owned())) else {
+            return true;
+        };
+        state.members.contains_key(profile_id) || state.members.len() < MAX_HOUSEHOLD_EXPLORERS
+    }
+
+    pub fn join(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        name: &str,
+        initial_pos: Option<(f64, f64)>,
+    ) -> Result<JoinHandle, PresenceError> {
+        let connection_id = self
+            .inner
+            .next_connection_id
+            .fetch_add(1, Ordering::Relaxed);
+        let (tx, rx) = mpsc::unbounded_channel();
+        let (x, y) = initial_pos
+            .map(|(px, py)| clamp_point(px, py))
+            .unwrap_or((MEADOW_SPAWN_X, MEADOW_SPAWN_Y));
+
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let key = (parent_id.to_owned(), room.to_owned());
+        let state = rooms.entry(key).or_default();
+
+        let (fresh_join, broadcast_explorer) =
+            if let Some(entry) = state.members.get_mut(profile_id) {
+                if let Some(handle) = entry.grace_task.take() {
+                    handle.abort();
+                }
+                entry.connection_id = connection_id;
+                entry.sender = Some(tx);
+                entry.explorer.name = name.to_owned();
+                if initial_pos.is_some() {
+                    entry.explorer.x = x;
+                    entry.explorer.y = y;
+                    entry.explorer.target_x = x;
+                    entry.explorer.target_y = y;
+                }
+                (false, None)
+            } else {
+                if state.members.len() >= MAX_HOUSEHOLD_EXPLORERS {
+                    return Err(PresenceError::RoomFull);
+                }
+                let explorer = ExplorerPresence {
+                    profile_id: profile_id.to_owned(),
+                    name: name.to_owned(),
+                    x,
+                    y,
+                    target_x: x,
+                    target_y: y,
+                    facing: "down".into(),
+                };
+                state.members.insert(
+                    profile_id.to_owned(),
+                    MemberEntry {
+                        explorer: explorer.clone(),
+                        connection_id,
+                        sender: Some(tx),
+                        grace_task: None,
+                    },
+                );
+                (true, Some(explorer))
+            };
+
+        let mut snapshot: Vec<ExplorerPresence> = state
+            .members
+            .iter()
+            .filter(|(id, _)| id.as_str() != profile_id)
+            .map(|(_, entry)| entry.explorer.clone())
+            .collect();
+        snapshot.sort_by(|a, b| a.profile_id.cmp(&b.profile_id));
+
+        if let Some(joined_explorer) = broadcast_explorer {
+            let message = ServerMessage::Joined {
+                room: room.to_owned(),
+                explorer: joined_explorer.clone(),
+            };
+            for (other_id, entry) in &state.members {
+                if other_id != profile_id
+                    && let Some(sender) = &entry.sender
+                {
+                    let _ = sender.send(message.clone());
+                }
+            }
+            drop(rooms);
+
+            let publisher = self.inner.publisher.clone();
+            let event = PresenceJoinEvent::meadow_joined(
+                room,
+                parent_id,
+                profile_id,
+                name,
+                unix_now_seconds(),
+            );
+            tokio::spawn(async move {
+                if let Err(error) = publisher.publish_join(event).await {
+                    eprintln!("Presence SNS publish failed: {error}");
+                }
+            });
+        }
+
+        Ok(JoinHandle {
+            connection_id,
+            receiver: rx,
+            snapshot,
+            fresh_join,
+        })
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn move_explorer(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        connection_id: u64,
+        x: f64,
+        y: f64,
+        target_x: f64,
+        target_y: f64,
+        facing: &str,
+    ) {
+        if ![x, y, target_x, target_y].into_iter().all(f64::is_finite) {
+            return;
+        }
+        let (cx, cy) = clamp_point(x, y);
+        let (tx, ty) = clamp_point(target_x, target_y);
+        let clean_facing = sanitize_facing(facing);
+
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
+            return;
+        };
+        let Some(entry) = state.members.get_mut(profile_id) else {
+            return;
+        };
+        if entry.connection_id != connection_id {
+            return;
+        }
+        entry.explorer.x = cx;
+        entry.explorer.y = cy;
+        entry.explorer.target_x = tx;
+        entry.explorer.target_y = ty;
+        entry.explorer.facing = clean_facing.to_owned();
+        let moved_explorer = entry.explorer.clone();
+
+        let message = ServerMessage::Moved {
+            room: room.to_owned(),
+            explorer: moved_explorer,
+        };
+        for (other_id, other) in &state.members {
+            if other_id != profile_id
+                && let Some(sender) = &other.sender
+            {
+                let _ = sender.send(message.clone());
+            }
+        }
+    }
+
+    pub fn leave_immediately(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        connection_id: u64,
+    ) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let key = (parent_id.to_owned(), room.to_owned());
+        let Some(state) = rooms.get_mut(&key) else {
+            return;
+        };
+        let matches_conn = state
+            .members
+            .get(profile_id)
+            .is_some_and(|entry| entry.connection_id == connection_id);
+        if !matches_conn {
+            return;
+        }
+        if let Some(mut removed) = state.members.remove(profile_id) {
+            if let Some(handle) = removed.grace_task.take() {
+                handle.abort();
+            }
+            let message = ServerMessage::Left {
+                room: room.to_owned(),
+                profile_id: removed.explorer.profile_id,
+                name: removed.explorer.name,
+            };
+            for entry in state.members.values() {
+                if let Some(sender) = &entry.sender {
+                    let _ = sender.send(message.clone());
+                }
+            }
+        }
+        if state.members.is_empty() {
+            rooms.remove(&key);
+        }
+    }
+
+    pub fn disconnect_with_grace(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        connection_id: u64,
+    ) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let key = (parent_id.to_owned(), room.to_owned());
+        let Some(state) = rooms.get_mut(&key) else {
+            return;
+        };
+        let Some(entry) = state.members.get_mut(profile_id) else {
+            return;
+        };
+        if entry.connection_id != connection_id {
+            return;
+        }
+        entry.sender = None;
+        if let Some(previous) = entry.grace_task.take() {
+            previous.abort();
+        }
+        let hub = self.clone();
+        let parent_owned = parent_id.to_owned();
+        let room_owned = room.to_owned();
+        let profile_owned = profile_id.to_owned();
+        let grace = self.inner.grace_period;
+        entry.grace_task = Some(tokio::spawn(async move {
+            tokio::time::sleep(grace).await;
+            hub.expire_grace(&parent_owned, &room_owned, &profile_owned, connection_id);
+        }));
+    }
+
+    fn expire_grace(&self, parent_id: &str, room: &str, profile_id: &str, connection_id: u64) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let key = (parent_id.to_owned(), room.to_owned());
+        let Some(state) = rooms.get_mut(&key) else {
+            return;
+        };
+        let still_disconnected = state
+            .members
+            .get(profile_id)
+            .is_some_and(|entry| entry.connection_id == connection_id && entry.sender.is_none());
+        if !still_disconnected {
+            return;
+        }
+        if let Some(removed) = state.members.remove(profile_id) {
+            let message = ServerMessage::Left {
+                room: room.to_owned(),
+                profile_id: removed.explorer.profile_id,
+                name: removed.explorer.name,
+            };
+            for entry in state.members.values() {
+                if let Some(sender) = &entry.sender {
+                    let _ = sender.send(message.clone());
+                }
+            }
+        }
+        if state.members.is_empty() {
+            rooms.remove(&key);
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PresenceQuery {
+    pub profile_id: String,
+    pub room: Option<String>,
+    pub x: Option<f64>,
+    pub y: Option<f64>,
+}
+
+pub(crate) async fn websocket(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    Query(query): Query<PresenceQuery>,
+    ws: WebSocketUpgrade,
+) -> Result<Response, Error> {
+    let room = query.room.unwrap_or_else(|| MEADOW_ROOM.to_owned());
+    if room != MEADOW_ROOM {
+        return Err(Error::InvalidInput);
+    }
+    if query.profile_id.len() != 36 {
+        return Err(Error::Forbidden);
+    }
+    // Fail closed on missing or cross-origin WebSocket upgrades (CSWSH protection).
+    let origin = headers
+        .get("origin")
+        .and_then(|value| value.to_str().ok())
+        .ok_or(Error::Forbidden)?;
+    if origin != state.auth_service.origin {
+        return Err(Error::Forbidden);
+    }
+
+    let initial_pos = match (query.x, query.y) {
+        (Some(x), Some(y)) if x.is_finite() && y.is_finite() => Some((x, y)),
+        _ => None,
+    };
+
+    let mut auth_headers = headers.clone();
+    let profile_header = HeaderValue::from_str(&query.profile_id).map_err(|_| Error::Forbidden)?;
+    auth_headers.insert(
+        HeaderName::from_static("x-wonderwilds-profile"),
+        profile_header,
+    );
+
+    let auth_state = state.clone();
+    let (identity, explorer_name) = tokio::task::spawn_blocking(move || {
+        let now = unix_now_seconds();
+        let identity = auth_state.auth.authenticate(&auth_headers, false, now)?;
+        let explorer_name =
+            resolve_explorer_name(&auth_state, &identity.parent_id, &identity.profile_id);
+        Ok::<_, Error>((identity, explorer_name))
+    })
+    .await
+    .map_err(|_| Error::Unavailable)??;
+
+    if !state
+        .presence
+        .can_join(&identity.parent_id, &room, &identity.profile_id)
+    {
+        return Err(Error::RevisionConflict);
+    }
+
+    let hub = state.presence.clone();
+    Ok(ws.max_message_size(4096).on_upgrade(move |socket| {
+        handle_socket(
+            socket,
+            hub,
+            identity.parent_id,
+            room,
+            identity.profile_id,
+            explorer_name,
+            initial_pos,
+        )
+    }))
+}
+
+fn resolve_explorer_name(state: &AppState, parent_id: &str, profile_id: &str) -> String {
+    match state.auth_service.store.list_profiles(parent_id) {
+        Ok(profiles) => {
+            for (index, profile) in profiles.iter().enumerate() {
+                if profile.id == profile_id {
+                    if let Some(name) = profile
+                        .display_name
+                        .as_deref()
+                        .map(str::trim)
+                        .filter(|value| !value.is_empty())
+                    {
+                        return name.to_owned();
+                    }
+                    return format!("Player {}", index + 1);
+                }
+            }
+            "Explorer".into()
+        }
+        Err(_) => "Explorer".into(),
+    }
+}
+
+async fn handle_socket(
+    socket: WebSocket,
+    hub: PresenceHub,
+    parent_id: String,
+    room: String,
+    profile_id: String,
+    explorer_name: String,
+    initial_pos: Option<(f64, f64)>,
+) {
+    let Ok(join) = hub.join(&parent_id, &room, &profile_id, &explorer_name, initial_pos) else {
+        return;
+    };
+
+    let (mut ws_tx, mut ws_rx) = socket.split();
+    let initial_snapshot = ServerMessage::Snapshot {
+        room: room.clone(),
+        self_profile_id: profile_id.clone(),
+        explorers: join.snapshot,
+    };
+    if let Ok(text) = serde_json::to_string(&initial_snapshot)
+        && ws_tx.send(Message::Text(text.into())).await.is_err()
+    {
+        hub.disconnect_with_grace(&parent_id, &room, &profile_id, join.connection_id);
+        return;
+    }
+
+    let mut rx = join.receiver;
+    let send_task = tokio::spawn(async move {
+        let mut heartbeat = tokio::time::interval(HEARTBEAT_INTERVAL);
+        heartbeat.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        heartbeat.tick().await;
+        loop {
+            tokio::select! {
+                maybe_msg = rx.recv() => {
+                    let Some(message) = maybe_msg else { break };
+                    let Ok(text) = serde_json::to_string(&message) else { continue };
+                    if ws_tx.send(Message::Text(text.into())).await.is_err() {
+                        break;
+                    }
+                }
+                _ = heartbeat.tick() => {
+                    if ws_tx.send(Message::Ping(Vec::new().into())).await.is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+
+    let mut explicit_leave = false;
+    while let Some(frame) = ws_rx.next().await {
+        match frame {
+            Ok(Message::Text(text)) => {
+                if let Ok(message) = serde_json::from_str::<ClientMessage>(&text) {
+                    match message {
+                        ClientMessage::Move {
+                            x,
+                            y,
+                            target_x,
+                            target_y,
+                            facing,
+                        } => {
+                            hub.move_explorer(
+                                &parent_id,
+                                &room,
+                                &profile_id,
+                                join.connection_id,
+                                x,
+                                y,
+                                target_x,
+                                target_y,
+                                &facing,
+                            );
+                        }
+                        ClientMessage::Leave => {
+                            explicit_leave = true;
+                            hub.leave_immediately(
+                                &parent_id,
+                                &room,
+                                &profile_id,
+                                join.connection_id,
+                            );
+                            break;
+                        }
+                        ClientMessage::Ping => {
+                            // Keepalive ping from client; reply with Pong via room channel.
+                            let rooms = hub.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+                            if let Some(state) = rooms.get(&(parent_id.clone(), room.clone()))
+                                && let Some(entry) = state.members.get(&profile_id)
+                                && entry.connection_id == join.connection_id
+                                && let Some(sender) = &entry.sender
+                            {
+                                let _ = sender.send(ServerMessage::Pong);
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(Message::Close(_)) => break,
+            Ok(Message::Ping(_) | Message::Pong(_) | Message::Binary(_)) => {}
+            Err(_) => break,
+        }
+    }
+
+    send_task.abort();
+    if !explicit_leave {
+        hub.disconnect_with_grace(&parent_id, &room, &profile_id, join.connection_id);
+    }
+}
+
+fn clamp_point(x: f64, y: f64) -> (f64, f64) {
+    (x.clamp(0.0, WORLD_WIDTH), y.clamp(0.0, WORLD_HEIGHT))
+}
+
+fn sanitize_facing(facing: &str) -> &'static str {
+    match facing {
+        "up" => "up",
+        "left" => "left",
+        "right" => "right",
+        _ => "down",
+    }
+}
+
+fn unix_now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_secs())
+        .unwrap_or(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::club::sns::PublishFuture;
+    use tokio::sync::Notify;
+
+    struct SpyPublisher {
+        events: Mutex<Vec<PresenceJoinEvent>>,
+        notify: Notify,
+    }
+
+    impl SpyPublisher {
+        fn new() -> Arc<Self> {
+            Arc::new(Self {
+                events: Mutex::new(Vec::new()),
+                notify: Notify::new(),
+            })
+        }
+
+        fn snapshot(&self) -> Vec<PresenceJoinEvent> {
+            self.events.lock().unwrap().clone()
+        }
+    }
+
+    impl PresenceEventPublisher for SpyPublisher {
+        fn publish_join(&self, event: PresenceJoinEvent) -> PublishFuture<'_> {
+            Box::pin(async move {
+                self.events.lock().unwrap().push(event);
+                self.notify.notify_waiters();
+                Ok(())
+            })
+        }
+    }
+
+    #[tokio::test]
+    async fn two_household_explorers_join_move_and_publish_sns_events() {
+        let spy = SpyPublisher::new();
+        let hub = PresenceHub::new(spy.clone(), Duration::from_millis(80));
+
+        let mut alice = hub
+            .join(
+                "household-1",
+                MEADOW_ROOM,
+                "profile-a",
+                "Rowan",
+                Some((60.0, 130.0)),
+            )
+            .unwrap();
+        assert!(alice.fresh_join);
+        assert!(alice.snapshot.is_empty());
+
+        let mut fern = hub
+            .join(
+                "household-1",
+                MEADOW_ROOM,
+                "profile-b",
+                "Fern",
+                Some((120.0, 140.0)),
+            )
+            .unwrap();
+        assert!(fern.fresh_join);
+        assert_eq!(fern.snapshot.len(), 1);
+        assert_eq!(fern.snapshot[0].name, "Rowan");
+
+        // Rowan receives the join notification for Fern.
+        let joined = alice.receiver.recv().await.unwrap();
+        assert_eq!(
+            joined,
+            ServerMessage::Joined {
+                room: MEADOW_ROOM.into(),
+                explorer: ExplorerPresence {
+                    profile_id: "profile-b".into(),
+                    name: "Fern".into(),
+                    x: 120.0,
+                    y: 140.0,
+                    target_x: 120.0,
+                    target_y: 140.0,
+                    facing: "down".into(),
+                }
+            }
+        );
+
+        // Fern clicks a spot and Rowan receives the movement target.
+        hub.move_explorer(
+            "household-1",
+            MEADOW_ROOM,
+            "profile-b",
+            fern.connection_id,
+            120.0,
+            140.0,
+            210.0,
+            115.0,
+            "right",
+        );
+        let moved = alice.receiver.recv().await.unwrap();
+        assert_eq!(
+            moved,
+            ServerMessage::Moved {
+                room: MEADOW_ROOM.into(),
+                explorer: ExplorerPresence {
+                    profile_id: "profile-b".into(),
+                    name: "Fern".into(),
+                    x: 120.0,
+                    y: 140.0,
+                    target_x: 210.0,
+                    target_y: 115.0,
+                    facing: "right".into(),
+                }
+            }
+        );
+        // Fern does not receive their own movement echo.
+        assert!(fern.receiver.try_recv().is_err());
+
+        // Wait briefly for the spawned SNS tasks to complete.
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let published = spy.snapshot();
+        assert_eq!(published.len(), 2);
+        assert_eq!(published[0].explorer_name, "Rowan");
+        assert_eq!(published[1].explorer_name, "Fern");
+        assert_eq!(published[1].event_type, "meadow.joined");
+        assert_eq!(published[1].household_id, "household-1");
+    }
+
+    #[tokio::test]
+    async fn disconnect_grace_period_avoids_duplicate_join_popup_on_quick_reconnect() {
+        let spy = SpyPublisher::new();
+        let hub = PresenceHub::new(spy.clone(), Duration::from_millis(120));
+
+        let mut rowan = hub
+            .join("household-1", MEADOW_ROOM, "profile-a", "Rowan", None)
+            .unwrap();
+        let fern = hub
+            .join("household-1", MEADOW_ROOM, "profile-b", "Fern", None)
+            .unwrap();
+        let _ = rowan.receiver.recv().await.unwrap();
+
+        // Simulate a brief Wi-Fi drop for Fern.
+        hub.disconnect_with_grace("household-1", MEADOW_ROOM, "profile-b", fern.connection_id);
+        tokio::time::sleep(Duration::from_millis(30)).await;
+
+        // Fern reconnects before the 120ms grace period expires.
+        let fern_reconnected = hub
+            .join("household-1", MEADOW_ROOM, "profile-b", "Fern", None)
+            .unwrap();
+        assert!(!fern_reconnected.fresh_join);
+        assert_eq!(fern_reconnected.snapshot.len(), 1);
+        assert_eq!(fern_reconnected.snapshot[0].name, "Rowan");
+
+        // Wait past the original grace period; Rowan should see neither Left nor another Joined.
+        tokio::time::sleep(Duration::from_millis(140)).await;
+        assert!(rowan.receiver.try_recv().is_err());
+
+        // SNS should only have the 2 initial joins (no duplicate join for reconnect).
+        assert_eq!(spy.snapshot().len(), 2);
+
+        // Now Fern actually closes the tab and does not reconnect.
+        hub.disconnect_with_grace(
+            "household-1",
+            MEADOW_ROOM,
+            "profile-b",
+            fern_reconnected.connection_id,
+        );
+        let left = tokio::time::timeout(Duration::from_millis(300), rowan.receiver.recv())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            left,
+            ServerMessage::Left {
+                room: MEADOW_ROOM.into(),
+                profile_id: "profile-b".into(),
+                name: "Fern".into(),
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn explicit_leave_removes_immediately_and_enforces_household_isolation_and_capacity() {
+        let hub = PresenceHub::new(noop_publisher(), Duration::from_secs(10));
+
+        let mut p1 = hub
+            .join("household-a", MEADOW_ROOM, "profile-1", "Rowan", None)
+            .unwrap();
+        let p2 = hub
+            .join("household-a", MEADOW_ROOM, "profile-2", "Fern", None)
+            .unwrap();
+        let _ = p1.receiver.recv().await.unwrap();
+
+        // Third distinct explorer in the same household is rejected while 2 are present.
+        assert!(!hub.can_join("household-a", MEADOW_ROOM, "profile-3"));
+        assert_eq!(
+            hub.join("household-a", MEADOW_ROOM, "profile-3", "Moss", None)
+                .err(),
+            Some(PresenceError::RoomFull)
+        );
+
+        // Another household has its own isolated Meadow.
+        let other = hub
+            .join("household-b", MEADOW_ROOM, "profile-9", "Clover", None)
+            .unwrap();
+        assert!(other.snapshot.is_empty());
+        assert!(p1.receiver.try_recv().is_err());
+
+        // Explicit leave frees the slot immediately without waiting for grace period.
+        hub.leave_immediately("household-a", MEADOW_ROOM, "profile-2", p2.connection_id);
+        let left = p1.receiver.recv().await.unwrap();
+        assert_eq!(
+            left,
+            ServerMessage::Left {
+                room: MEADOW_ROOM.into(),
+                profile_id: "profile-2".into(),
+                name: "Fern".into(),
+            }
+        );
+        assert!(hub.can_join("household-a", MEADOW_ROOM, "profile-3"));
+    }
+
+    #[tokio::test]
+    async fn websocket_endpoint_enforces_origin_and_streams_presence_events() {
+        use crate::game::{
+            Identity,
+            http::{Authenticator, router},
+        };
+        use crate::identity::postgres::ChildProfile;
+        use crate::identity::workos::AuthStore;
+        use tokio_tungstenite::tungstenite::{
+            Message as WsMessage, client::IntoClientRequest, http::HeaderValue as WsHeaderValue,
+        };
+
+        const PROFILE_ROWAN: &str = "11111111-1111-4111-8111-111111111111";
+        const PROFILE_FERN: &str = "22222222-2222-4222-8222-222222222222";
+        const ORIGIN: &str = "http://127.0.0.1:5173";
+
+        struct TestAuth;
+        impl Authenticator for TestAuth {
+            fn authenticate(
+                &self,
+                headers: &HeaderMap,
+                _write: bool,
+                _now: u64,
+            ) -> Result<Identity, Error> {
+                let profile = headers
+                    .get("x-wonderwilds-profile")
+                    .and_then(|v| v.to_str().ok())
+                    .ok_or(Error::Forbidden)?;
+                if profile == PROFILE_ROWAN || profile == PROFILE_FERN {
+                    Ok(Identity {
+                        parent_id: "household-ws".into(),
+                        profile_id: profile.into(),
+                        session_id: "session-ws".into(),
+                    })
+                } else {
+                    Err(Error::Forbidden)
+                }
+            }
+        }
+
+        struct TestProfiles;
+        impl AuthStore for TestProfiles {
+            fn create_auth_state(&self, _: &[u8; 32], _: u64, _: Option<u8>) -> Result<(), Error> {
+                Err(Error::Unavailable)
+            }
+            fn consume_auth_state(&self, _: &[u8; 32]) -> Result<(bool, Option<u8>), Error> {
+                Err(Error::Unavailable)
+            }
+            fn complete_verified_login(
+                &self,
+                _: &str,
+                _: &str,
+                _: &[u8; 32],
+                _: &[u8; 32],
+                _: u64,
+                _: u64,
+            ) -> Result<(String, String), Error> {
+                Err(Error::Unavailable)
+            }
+            fn lookup_session_context(
+                &self,
+                _: &[u8; 32],
+                _: u64,
+            ) -> Result<Option<crate::identity::postgres::SessionSummary>, Error> {
+                Err(Error::Unavailable)
+            }
+            fn revoke_session(&self, _: &[u8; 32]) -> Result<(), Error> {
+                Err(Error::Unavailable)
+            }
+            fn list_profiles(&self, parent_id: &str) -> Result<Vec<ChildProfile>, Error> {
+                if parent_id != "household-ws" {
+                    return Ok(Vec::new());
+                }
+                Ok(vec![
+                    ChildProfile {
+                        id: PROFILE_ROWAN.into(),
+                        display_name: Some("Rowan".into()),
+                        learner_age: Some(7),
+                        adopted: true,
+                    },
+                    ChildProfile {
+                        id: PROFILE_FERN.into(),
+                        display_name: Some("Fern".into()),
+                        learner_age: Some(9),
+                        adopted: true,
+                    },
+                ])
+            }
+        }
+
+        let spy = SpyPublisher::new();
+        let mut state = AppState::development(None, ORIGIN.into()).unwrap();
+        state.auth = Arc::new(TestAuth);
+        state.auth_service.store = Arc::new(TestProfiles);
+        state.presence = PresenceHub::new(spy.clone(), Duration::from_millis(80));
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let _ = axum::serve(listener, router(state)).await;
+        });
+
+        // Cross-origin upgrade must fail closed.
+        let mut bad_req =
+            format!("ws://{addr}/api/v1/club/presence?profileId={PROFILE_ROWAN}&room=meadow")
+                .into_client_request()
+                .unwrap();
+        bad_req
+            .headers_mut()
+            .insert("origin", WsHeaderValue::from_static("https://evil.example"));
+        assert!(tokio_tungstenite::connect_async(bad_req).await.is_err());
+
+        // Rowan connects with valid Origin.
+        let mut rowan_req = format!(
+            "ws://{addr}/api/v1/club/presence?profileId={PROFILE_ROWAN}&room=meadow&x=61&y=137"
+        )
+        .into_client_request()
+        .unwrap();
+        rowan_req
+            .headers_mut()
+            .insert("origin", WsHeaderValue::from_static(ORIGIN));
+        let (mut rowan_ws, _) = tokio_tungstenite::connect_async(rowan_req).await.unwrap();
+        let first_frame = rowan_ws.next().await.unwrap().unwrap();
+        let first_msg: ServerMessage =
+            serde_json::from_str(first_frame.to_text().unwrap()).unwrap();
+        assert_eq!(
+            first_msg,
+            ServerMessage::Snapshot {
+                room: MEADOW_ROOM.into(),
+                self_profile_id: PROFILE_ROWAN.into(),
+                explorers: vec![],
+            }
+        );
+
+        // Fern connects to the same household Meadow.
+        let mut fern_req = format!(
+            "ws://{addr}/api/v1/club/presence?profileId={PROFILE_FERN}&room=meadow&x=80&y=140"
+        )
+        .into_client_request()
+        .unwrap();
+        fern_req
+            .headers_mut()
+            .insert("origin", WsHeaderValue::from_static(ORIGIN));
+        let (mut fern_ws, _) = tokio_tungstenite::connect_async(fern_req).await.unwrap();
+
+        let fern_snap: ServerMessage =
+            serde_json::from_str(fern_ws.next().await.unwrap().unwrap().to_text().unwrap())
+                .unwrap();
+        assert!(
+            matches!(fern_snap, ServerMessage::Snapshot { explorers, .. } if explorers.len() == 1 && explorers[0].name == "Rowan")
+        );
+
+        let rowan_join: ServerMessage =
+            serde_json::from_str(rowan_ws.next().await.unwrap().unwrap().to_text().unwrap())
+                .unwrap();
+        assert!(
+            matches!(rowan_join, ServerMessage::Joined { explorer, .. } if explorer.name == "Fern")
+        );
+
+        // Fern clicks a destination; Rowan receives the movement target.
+        let move_msg = serde_json::to_string(&ClientMessage::Move {
+            x: 80.0,
+            y: 140.0,
+            target_x: 200.0,
+            target_y: 120.0,
+            facing: "right".into(),
+        })
+        .unwrap();
+        fern_ws
+            .send(WsMessage::Text(move_msg.into()))
+            .await
+            .unwrap();
+        let rowan_move: ServerMessage =
+            serde_json::from_str(rowan_ws.next().await.unwrap().unwrap().to_text().unwrap())
+                .unwrap();
+        assert!(matches!(
+            rowan_move,
+            ServerMessage::Moved { explorer, .. }
+            if explorer.name == "Fern" && (explorer.target_x - 200.0).abs() < 0.01
+        ));
+
+        // Fern explicitly leaves; Rowan receives Left immediately.
+        let leave_msg = serde_json::to_string(&ClientMessage::Leave).unwrap();
+        fern_ws
+            .send(WsMessage::Text(leave_msg.into()))
+            .await
+            .unwrap();
+        let rowan_left: ServerMessage =
+            serde_json::from_str(rowan_ws.next().await.unwrap().unwrap().to_text().unwrap())
+                .unwrap();
+        assert_eq!(
+            rowan_left,
+            ServerMessage::Left {
+                room: MEADOW_ROOM.into(),
+                profile_id: PROFILE_FERN.into(),
+                name: "Fern".into(),
+            }
+        );
+
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        let events = spy.snapshot();
+        assert_eq!(events.len(), 2);
+        assert_eq!(events[1].explorer_name, "Fern");
+
+        server.abort();
+    }
+}
