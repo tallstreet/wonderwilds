@@ -368,6 +368,9 @@ pub(crate) async fn callback(
     if !constant_time_eq(&sha256_bytes(&returned_state), &sha256_bytes(&cookie_state)) {
         return Err(Error::Unauthenticated);
     }
+    let previous_session = extract_cookie(&headers, SESSION_COOKIE)
+        .filter(|v| (32..=256).contains(&v.len()))
+        .map(str::to_string);
 
     let permit = state
         .permits
@@ -395,6 +398,9 @@ pub(crate) async fn callback(
             now + SESSION_TTL_SECONDS,
             now,
         )?;
+        if let Some(prev) = previous_session {
+            let _ = auth_service.store.revoke_session(&sha256_bytes(&prev));
+        }
         let secure = auth_service.secure_cookies();
         let cookies = [
             build_cookie(
@@ -951,6 +957,63 @@ mod tests {
         assert_eq!(body["provider"], "workos");
         assert_eq!(body["csrf"], csrf_cookie);
         assert!(body["profileId"].as_str().unwrap().len() == 36);
+
+        // 6b. Re-signing in while holding an active session revokes the previous session
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/login")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let auth_state_2 = parse_cookie_value(res.headers(), AUTH_STATE_COOKIE).unwrap();
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid_workos_code&state={auth_state_2}"
+                    ))
+                    .header(
+                        header::COOKIE,
+                        format!(
+                            "{AUTH_STATE_COOKIE}={auth_state_2}; {SESSION_COOKIE}={session_cookie}"
+                        ),
+                    )
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let session_cookie_2 = parse_cookie_value(res.headers(), SESSION_COOKIE).unwrap();
+        let csrf_cookie_2 = parse_cookie_value(res.headers(), CSRF_COOKIE).unwrap();
+
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(header::COOKIE, &cookie_header)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let old_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(old_body["authenticated"], false);
+
+        let cookie_header =
+            format!("{SESSION_COOKIE}={session_cookie_2}; {CSRF_COOKIE}={csrf_cookie_2}");
+        let csrf_cookie = csrf_cookie_2;
 
         // 7. Logout rejects wrong origin (even without cookies) or wrong CSRF
         let res = app
