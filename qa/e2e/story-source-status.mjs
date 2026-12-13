@@ -8,7 +8,7 @@ const campaign = fixtures.find(item => item.contract === 'CampaignSnapshot' && i
 const origin = process.env.WONDERWILDS_TEST_URL ?? 'http://127.0.0.1:5173';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  for (const path of ['/', '/?guest=1', '/?story=1', '/story.html', '/demo.html']) {
+  for (const path of ['/?campaign=1', '/?campaign=1&guest=1', '/?campaign=1&story=1']) {
     for (const width of [1280, 390]) {
       console.log(`Legacy source status ${path} ${width}`);
       const page = await browser.newPage({ viewport: { width, height: 844 } });
@@ -16,6 +16,13 @@ try {
       page.on('pageerror', error => { errors.push(error.message); console.error(error.message); });
       let source = 'authored';
       let campaignWrites = 0;
+      await page.route('**/api/v1/auth/session', route => route.fulfill({ json: {
+        authenticated: true,
+        workosEnabled: true,
+        profileId: '00000000-0000-4000-8000-000000000001',
+        csrf: 'synthetic-token-for-browser-testing-only',
+      } }));
+      await page.route('**/api/v1/paired/profiles', route => route.fulfill({ json: { profiles: [] } }));
       await page.route('**/__demo/bootstrap', route => route.fulfill({ json: {
         profileId: '00000000-0000-4000-8000-000000000001', csrf: 'synthetic-token-for-browser-testing-only',
       } }));
@@ -27,8 +34,8 @@ try {
       await page.route('**/api/v1/campaign', route => route.fulfill({ json: campaign }));
       await page.route('**/api/v1/story', route => route.fulfill({ json: { ...snapshot, sceneSource: source } }));
       await page.goto(origin + path);
-      if (path === '/') await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
-      else if (path === '/?guest=1') {
+      if (path === '/?campaign=1') await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+      else if (path === '/?campaign=1&guest=1') {
         await page.locator('#campaign-start').waitFor();
         await page.keyboard.press('Escape');
       } else await page.locator('#campaign-legacy').click();

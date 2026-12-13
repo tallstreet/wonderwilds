@@ -214,6 +214,11 @@ body.club-page {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.club .header-tools button {
+  flex: none;
 }
 .club .masthead :focus-visible {
   outline-color: #ffdb89;
@@ -1744,9 +1749,9 @@ body.club-page {
   color: #a63d2d;
 }
 .club .header-tools .player-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
   width: auto;
   height: auto;
   padding: 6px 11px;
@@ -1833,6 +1838,19 @@ body.club-page {
   font:
     700 13.5px/1.2 Nunito,
     sans-serif;
+}
+@media (max-width: 540px) {
+  .club .header-tools .player-button {
+    max-width: 78px;
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .club .header-tools .player-button {
+    max-width: 56px;
+    padding: 4px 7px;
+  }
 }
 @media (max-width: 320px) {
   .club .header-tools .sound-button {
