@@ -98,6 +98,7 @@ pub enum PresenceError {
 struct MemberEntry {
     explorer: ExplorerPresence,
     connection_id: u64,
+    session_digest: Option<[u8; 32]>,
     sender: Option<mpsc::Sender<ServerMessage>>,
     grace_task: Option<tokio::task::JoinHandle<()>>,
 }
@@ -174,6 +175,18 @@ impl PresenceHub {
         name: &str,
         initial_pos: Option<(f64, f64)>,
     ) -> Result<JoinHandle, PresenceError> {
+        self.join_with_session(parent_id, room, profile_id, name, initial_pos, None)
+    }
+
+    pub fn join_with_session(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        name: &str,
+        initial_pos: Option<(f64, f64)>,
+        session_digest: Option<[u8; 32]>,
+    ) -> Result<JoinHandle, PresenceError> {
         let connection_id = self
             .inner
             .next_connection_id
@@ -193,6 +206,7 @@ impl PresenceHub {
                     handle.abort();
                 }
                 entry.connection_id = connection_id;
+                entry.session_digest = session_digest;
                 entry.sender = Some(tx);
                 entry.explorer.name = name.to_owned();
                 if initial_pos.is_some() {
@@ -220,6 +234,7 @@ impl PresenceHub {
                     MemberEntry {
                         explorer: explorer.clone(),
                         connection_id,
+                        session_digest,
                         sender: Some(tx),
                         grace_task: None,
                     },
@@ -388,6 +403,41 @@ impl PresenceHub {
         }));
     }
 
+    pub fn revoke_session(&self, session_digest: &[u8; 32]) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let mut empty_keys = Vec::new();
+        for (key, state) in rooms.iter_mut() {
+            let room_name = key.1.clone();
+            let matching_ids: Vec<String> = state
+                .members
+                .iter()
+                .filter(|(_, entry)| entry.session_digest.as_ref() == Some(session_digest))
+                .map(|(id, _)| id.clone())
+                .collect();
+            for profile_id in matching_ids {
+                if let Some(mut removed) = state.members.remove(&profile_id) {
+                    if let Some(handle) = removed.grace_task.take() {
+                        handle.abort();
+                    }
+                    let message = ServerMessage::Left {
+                        room: room_name.clone(),
+                        profile_id: removed.explorer.profile_id,
+                        name: removed.explorer.name,
+                    };
+                    for entry in state.members.values_mut() {
+                        try_send_or_evict(entry, message.clone());
+                    }
+                }
+            }
+            if state.members.is_empty() {
+                empty_keys.push(key.clone());
+            }
+        }
+        for key in empty_keys {
+            rooms.remove(&key);
+        }
+    }
+
     fn expire_grace(&self, parent_id: &str, room: &str, profile_id: &str, connection_id: u64) {
         let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
         let key = (parent_id.to_owned(), room.to_owned());
@@ -453,6 +503,7 @@ pub(crate) async fn websocket(
         _ => None,
     };
 
+    let session_digest = crate::identity::workos::session_token_digest(&headers);
     let mut auth_headers = headers.clone();
     let profile_header = HeaderValue::from_str(&query.profile_id).map_err(|_| Error::Forbidden)?;
     auth_headers.insert(
@@ -466,10 +517,11 @@ pub(crate) async fn websocket(
         .try_acquire_owned()
         .map_err(|_| Error::RateLimited)?;
     let auth_state = state.clone();
+    let check_headers = auth_headers.clone();
     let (identity, explorer_name) = tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = unix_now_seconds();
-        let identity = auth_state.auth.authenticate(&auth_headers, false, now)?;
+        let identity = auth_state.auth.authenticate(&check_headers, false, now)?;
         let explorer_name =
             resolve_explorer_name(&auth_state, &identity.parent_id, &identity.profile_id);
         Ok::<_, Error>((identity, explorer_name))
@@ -484,11 +536,12 @@ pub(crate) async fn websocket(
         return Err(Error::RevisionConflict);
     }
 
-    let hub = state.presence.clone();
     Ok(ws.max_message_size(4096).on_upgrade(move |socket| {
         handle_socket(
             socket,
-            hub,
+            state,
+            auth_headers,
+            session_digest,
             identity.parent_id,
             room,
             identity.profile_id,
@@ -520,16 +573,27 @@ fn resolve_explorer_name(state: &AppState, parent_id: &str, profile_id: &str) ->
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn handle_socket(
     socket: WebSocket,
-    hub: PresenceHub,
+    state: AppState,
+    auth_headers: HeaderMap,
+    session_digest: Option<[u8; 32]>,
     parent_id: String,
     room: String,
     profile_id: String,
     explorer_name: String,
     initial_pos: Option<(f64, f64)>,
 ) {
-    let Ok(join) = hub.join(&parent_id, &room, &profile_id, &explorer_name, initial_pos) else {
+    let hub = state.presence.clone();
+    let Ok(join) = hub.join_with_session(
+        &parent_id,
+        &room,
+        &profile_id,
+        &explorer_name,
+        initial_pos,
+        session_digest,
+    ) else {
         return;
     };
 
@@ -573,9 +637,20 @@ async fn handle_socket(
     });
 
     let mut explicit_leave = false;
+    let mut auth_recheck = tokio::time::interval(HEARTBEAT_INTERVAL);
+    auth_recheck.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    auth_recheck.tick().await;
     loop {
         let frame = tokio::select! {
             _ = &mut send_task => break,
+            _ = auth_recheck.tick() => {
+                if !recheck_session(&state, &auth_headers).await {
+                    explicit_leave = true;
+                    hub.leave_immediately(&parent_id, &room, &profile_id, join.connection_id);
+                    break;
+                }
+                continue;
+            }
             maybe_frame = ws_rx.next() => {
                 let Some(frame) = maybe_frame else { break };
                 frame
@@ -638,6 +713,21 @@ async fn handle_socket(
     if !explicit_leave {
         hub.disconnect_with_grace(&parent_id, &room, &profile_id, join.connection_id);
     }
+}
+
+async fn recheck_session(state: &AppState, auth_headers: &HeaderMap) -> bool {
+    let Ok(permit) = state.permits.clone().try_acquire_owned() else {
+        return true;
+    };
+    let auth_state = state.clone();
+    let headers = auth_headers.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = unix_now_seconds();
+        auth_state.auth.authenticate(&headers, false, now).is_ok()
+    })
+    .await
+    .unwrap_or(false)
 }
 
 fn clamp_point(x: f64, y: f64) -> (f64, f64) {
@@ -1137,5 +1227,49 @@ mod tests {
             received += 1;
         }
         assert_eq!(received, MAX_OUTBOUND_QUEUE);
+    }
+
+    #[tokio::test]
+    async fn revoking_session_immediately_removes_only_matching_connections() {
+        let hub = PresenceHub::new(noop_publisher(), Duration::from_secs(8));
+        let session_a = [1u8; 32];
+        let session_b = [2u8; 32];
+        let mut rowan = hub
+            .join_with_session(
+                "household-auth",
+                MEADOW_ROOM,
+                "profile-a",
+                "Rowan",
+                None,
+                Some(session_a),
+            )
+            .unwrap();
+        let mut fern = hub
+            .join_with_session(
+                "household-auth",
+                MEADOW_ROOM,
+                "profile-b",
+                "Fern",
+                None,
+                Some(session_b),
+            )
+            .unwrap();
+        assert!(matches!(
+            rowan.receiver.recv().await,
+            Some(ServerMessage::Joined { .. })
+        ));
+
+        hub.revoke_session(&session_a);
+
+        // Rowan's channel is closed immediately; Fern receives Left and stays connected.
+        assert!(rowan.receiver.recv().await.is_none());
+        assert_eq!(
+            fern.receiver.recv().await,
+            Some(ServerMessage::Left {
+                room: MEADOW_ROOM.into(),
+                profile_id: "profile-a".into(),
+                name: "Rowan".into(),
+            })
+        );
     }
 }
