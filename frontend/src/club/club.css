@@ -1747,13 +1747,15 @@ body.club-page {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  width: auto;
+  height: auto;
+  padding: 6px 11px;
   border-radius: 999px;
   border: 1.5px solid var(--paper-edge, #d2c3a4);
   background: #fffaf0;
   color: #4b3f2e;
   font:
-    800 12px/1 Nunito,
+    800 12px/1.1 Nunito,
     sans-serif;
   cursor: pointer;
   white-space: nowrap;

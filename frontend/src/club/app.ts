@@ -68,7 +68,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
     <section id="companion" aria-label="Trail companion"></section>
     <div class="header-tools">
-      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player" title="Switch or add player">${htmlText(activePlayerLabel())}</button>` : ''}
+      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
       <button class="sound-button" data-action="sound"></button>
       <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
       <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
@@ -546,7 +546,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
 
   function syncPlayerButton() {
     const btn = root.querySelector<HTMLElement>('#player-switch-btn');
-    if (btn) btn.textContent = activePlayerLabel();
+    if (btn) {
+      const label = activePlayerLabel();
+      btn.textContent = label;
+      btn.setAttribute('aria-label', `Switch player (${label})`);
+      btn.setAttribute('title', `Switch or add player (${label})`);
+    }
   }
 
   function updateProfiles(next: ChildProfile[]) {
