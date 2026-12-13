@@ -28,6 +28,7 @@ use tokio::sync::mpsc;
 
 pub const MEADOW_ROOM: &str = "meadow";
 pub const MAX_HOUSEHOLD_EXPLORERS: usize = 2;
+pub const MAX_OUTBOUND_QUEUE: usize = 64;
 pub const DEFAULT_GRACE_PERIOD: Duration = Duration::from_secs(8);
 pub const HEARTBEAT_INTERVAL: Duration = Duration::from_secs(25);
 pub const WORLD_WIDTH: f64 = 420.0;
@@ -97,8 +98,16 @@ pub enum PresenceError {
 struct MemberEntry {
     explorer: ExplorerPresence,
     connection_id: u64,
-    sender: Option<mpsc::UnboundedSender<ServerMessage>>,
+    sender: Option<mpsc::Sender<ServerMessage>>,
     grace_task: Option<tokio::task::JoinHandle<()>>,
+}
+
+fn try_send_or_evict(entry: &mut MemberEntry, message: ServerMessage) {
+    if let Some(sender) = &entry.sender
+        && sender.try_send(message).is_err()
+    {
+        entry.sender = None;
+    }
 }
 
 #[derive(Default)]
@@ -122,7 +131,7 @@ pub struct PresenceHub {
 
 pub struct JoinHandle {
     pub connection_id: u64,
-    pub receiver: mpsc::UnboundedReceiver<ServerMessage>,
+    pub receiver: mpsc::Receiver<ServerMessage>,
     pub snapshot: Vec<ExplorerPresence>,
     pub fresh_join: bool,
 }
@@ -169,7 +178,7 @@ impl PresenceHub {
             .inner
             .next_connection_id
             .fetch_add(1, Ordering::Relaxed);
-        let (tx, rx) = mpsc::unbounded_channel();
+        let (tx, rx) = mpsc::channel(MAX_OUTBOUND_QUEUE);
         let (x, y) = initial_pos
             .map(|(px, py)| clamp_point(px, py))
             .unwrap_or((MEADOW_SPAWN_X, MEADOW_SPAWN_Y));
@@ -231,11 +240,9 @@ impl PresenceHub {
                 room: room.to_owned(),
                 explorer: joined_explorer.clone(),
             };
-            for (other_id, entry) in &state.members {
-                if other_id != profile_id
-                    && let Some(sender) = &entry.sender
-                {
-                    let _ = sender.send(message.clone());
+            for (other_id, entry) in &mut state.members {
+                if other_id != profile_id {
+                    try_send_or_evict(entry, message.clone());
                 }
             }
             drop(rooms);
@@ -304,11 +311,9 @@ impl PresenceHub {
             room: room.to_owned(),
             explorer: moved_explorer,
         };
-        for (other_id, other) in &state.members {
-            if other_id != profile_id
-                && let Some(sender) = &other.sender
-            {
-                let _ = sender.send(message.clone());
+        for (other_id, other) in &mut state.members {
+            if other_id != profile_id {
+                try_send_or_evict(other, message.clone());
             }
         }
     }
@@ -341,10 +346,8 @@ impl PresenceHub {
                 profile_id: removed.explorer.profile_id,
                 name: removed.explorer.name,
             };
-            for entry in state.members.values() {
-                if let Some(sender) = &entry.sender {
-                    let _ = sender.send(message.clone());
-                }
+            for entry in state.members.values_mut() {
+                try_send_or_evict(entry, message.clone());
             }
         }
         if state.members.is_empty() {
@@ -404,10 +407,8 @@ impl PresenceHub {
                 profile_id: removed.explorer.profile_id,
                 name: removed.explorer.name,
             };
-            for entry in state.members.values() {
-                if let Some(sender) = &entry.sender {
-                    let _ = sender.send(message.clone());
-                }
+            for entry in state.members.values_mut() {
+                try_send_or_evict(entry, message.clone());
             }
         }
         if state.members.is_empty() {
@@ -605,13 +606,13 @@ async fn handle_socket(
                         }
                         ClientMessage::Ping => {
                             // Keepalive ping from client; reply with Pong via room channel.
-                            let rooms = hub.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
-                            if let Some(state) = rooms.get(&(parent_id.clone(), room.clone()))
-                                && let Some(entry) = state.members.get(&profile_id)
+                            let mut rooms =
+                                hub.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+                            if let Some(state) = rooms.get_mut(&(parent_id.clone(), room.clone()))
+                                && let Some(entry) = state.members.get_mut(&profile_id)
                                 && entry.connection_id == join.connection_id
-                                && let Some(sender) = &entry.sender
                             {
-                                let _ = sender.send(ServerMessage::Pong);
+                                try_send_or_evict(entry, ServerMessage::Pong);
                             }
                         }
                     }
@@ -1071,5 +1072,43 @@ mod tests {
         assert_eq!(events[1].explorer_name, "Fern");
 
         server.abort();
+    }
+
+    #[tokio::test]
+    async fn slow_socket_is_evicted_once_outbound_queue_is_full() {
+        let hub = PresenceHub::new(noop_publisher(), Duration::from_secs(5));
+        let mut slow = hub
+            .join("household-slow", MEADOW_ROOM, "profile-a", "Rowan", None)
+            .unwrap();
+        let fast = hub
+            .join("household-slow", MEADOW_ROOM, "profile-b", "Fern", None)
+            .unwrap();
+
+        // Drain initial Joined notification so the bounded queue starts empty.
+        assert!(matches!(
+            slow.receiver.recv().await,
+            Some(ServerMessage::Joined { .. })
+        ));
+
+        for i in 0..=MAX_OUTBOUND_QUEUE {
+            hub.move_explorer(
+                "household-slow",
+                MEADOW_ROOM,
+                "profile-b",
+                fast.connection_id,
+                10.0 + i as f64,
+                20.0,
+                30.0,
+                40.0,
+                "right",
+            );
+        }
+
+        // Exactly MAX_OUTBOUND_QUEUE messages were queued, then the sender was dropped (channel closed).
+        let mut received = 0;
+        while slow.receiver.recv().await.is_some() {
+            received += 1;
+        }
+        assert_eq!(received, MAX_OUTBOUND_QUEUE);
     }
 }
