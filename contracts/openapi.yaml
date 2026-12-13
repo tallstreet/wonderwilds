@@ -795,7 +795,7 @@
     "/api/v1/mission-learning/commands": {
       "post": {
         "operationId": "executeMissionLearningCommand",
-        "description": "set_age saves a profile-owned age band (4–12, endpoints include younger/older) as a practice starting estimate without granting evidence. It is rejected during an active activity. learnerAge is optional on snapshots for older saves. begin_step binds a supported story actionId and storyRevision. Correct answers or finish_together commit learning evidence. Optional variantId identifies an issued question and allows merging completion over an older learning revision. Answer IDs are assessed against that frozen question. The same story action is committed atomically only while still legal for the original mission/generation and location; expired story bindings do not block learning completion. Assisted completion is not a correct independent answer. Exact retries return the original response.",
+        "description": "set_age saves a profile-owned age band (4–12, endpoints include younger/older) as a practice starting estimate without granting evidence. It is rejected during an active activity. learnerAge is optional on snapshots for older saves. begin_step binds a supported story actionId and storyRevision. begin_campaign_step binds a supported campaign actionId and campaignRevision. begin_club_step binds a Pawbound Rescue Club mission or practice-post target (missionId, or sceneId with entityId) and clubRevision. Correct answers or finish_together commit learning evidence. Optional variantId identifies an issued question and allows merging completion over an older learning revision. Answer IDs are assessed against that frozen question. The same story action is committed atomically only while still legal for the original mission/generation and location; expired story bindings do not block learning completion. Assisted completion is not a correct independent answer. Exact retries return the original response.",
         "responses": {
           "200": {
             "description": "Successful response. A repeated exact command returns its original snapshot.",
@@ -1075,6 +1075,192 @@
         }
       },
       "description": "Adopt The Missing Moonlight or execute a revision-bound expedition command. Canonical companion grants and joined learning progress commit atomically. An exact command ID and body retry returns the original response, including after later progress."
+    }
+  },
+  "/api/v1/club": {
+    "get": {
+      "operationId": "getClub",
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClubSnapshot"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "INVALID_INPUT",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "REVISION_CONFLICT",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "429": {
+          "description": "RATE_LIMITED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        }
+      },
+      "description": "Read the Pawbound Rescue Club adoption status and authored snapshot for the owned profile. Existing story progress is preserved separately; resident dialogue, mission progress and rewards are server-authoritative. Coarse position updates do not verify browser walking."
+    }
+  },
+  "/api/v1/club/commands": {
+    "post": {
+      "operationId": "executeClubCommand",
+      "responses": {
+        "200": {
+          "description": "Successful response",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClubSnapshot"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "INVALID_INPUT",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "401": {
+          "description": "UNAUTHENTICATED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "403": {
+          "description": "FORBIDDEN",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "NOT_FOUND",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "409": {
+          "description": "REVISION_CONFLICT",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "429": {
+          "description": "RATE_LIMITED",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "UNAVAILABLE",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApiError"
+              }
+            }
+          }
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ClubCommand"
+            }
+          }
+        }
+      },
+      "description": "Adopt the Pawbound Rescue Club or execute a revision-bound club command. Mission completion requires server-assessed learning and commits atomically with it. An exact command ID and body retry returns the original response, including after later progress."
     }
   },
   "/api/v1/paired": {

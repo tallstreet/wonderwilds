@@ -1,4 +1,4 @@
-import { openCampaignPage } from './campaign-ui.mjs';
+import { campaignUrl, openCampaignPage } from './campaign-ui.mjs';
 // Two real synthetic household profiles; only actual authored rewards are offered.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -73,7 +73,7 @@ try {
     await page.locator('.campaign-status').filter({ hasText: 'Shared expedition saved.' }).waitFor();
     return get('paired', actor);
   };
-  await page.goto(origin); await page.locator('#campaign-more').waitFor(); await open();
+  await page.goto(campaignUrl(origin)); await page.locator('#campaign-more').waitFor(); await open();
   let pair = await choose({ type: 'start', partnerProfileId: second });
   assert.equal(pair.navigatorProfileId, first); assert.equal(pair.keeperProfileId, second);
   assert.deepEqual(pair.availableCompanions.map(friend => friend.id), ['pip']);

@@ -1,0 +1,52 @@
+{
+  "id": "ferry-manifest",
+  "kind": "errand",
+  "order": 121,
+  "title": "The Lost Ferry Parcel",
+  "area": "mistisle",
+  "resident": "bram",
+  "description": "A wooden crate with a smudged address label arrived on Mistisle Pier. Deduce who it belongs to!",
+  "requires": [
+    "tide-riddle",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "fm-1",
+      "scene": "orchard",
+      "entity": "bramble",
+      "prompt": "Clue: Ask Bramble in Sunbeam Orchard if he is expecting a ferry parcel.",
+      "solved": "Bramble is missing his copper pie molds and gave his wax receipt to verify them.",
+      "dialogue": "My copper honeyplum pie molds! They were supposed to come by boat from Starfall Cove — take my baker’s receipt to Finn first to stamp the harbor transfer."
+    },
+    {
+      "id": "fm-2",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Bring a spare Sunbeam Orchard treat to Finn at Starfall Cove to stamp the harbor receipt.",
+      "solved": "Traded a Honeyplum to Finn and got the stamped harbor transfer slip.",
+      "dialogue": "A golden Honeyplum! Stamped and signed — take this harbor transfer slip east to Captain Bram at Mistisle Pier!",
+      "after": "fm-1",
+      "needsItem": "honeyplum",
+      "missingItem": "I’d love to help with that trade — bring me a spare a golden plum from Sunbeam Orchard in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Bram in Mistisle Pier to begin the investigation.",
+    "Piece together all clues across the valley for Bram.",
+    "Return to Bram in Mistisle Pier to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "A mystery parcel arrived with a smudged tag reading: 'Golden... tart... west of the village.' Ask Bramble in Sunbeam Orchard if he’s missing a delivery!",
+    "progress": "Keep piecing together the clues in your Journal for The Lost Ferry Parcel!",
+    "completeTitle": "Parcel Delivered!",
+    "complete": "Mystery crate solved — it was Bramble’s copper pie molds! {friend} stamps the ferry logbook. You earned the Ferry Detective Patch!",
+    "after": "Bram’s ferry manifest hasn’t had a single missing crate since."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "ferry-manifest",
+    "patchName": "Ferry Detective Patch",
+    "gift": "reedpearl"
+  }
+}

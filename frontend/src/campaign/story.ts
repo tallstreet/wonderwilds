@@ -51,21 +51,21 @@ const challenges: Record<
     progress: 'Landing secured',
     goal: 'Rowan’s partner is safe and the bypass is open. Steady the landing so friends can cross the river together.',
     outcome:
-      'The landing is safe. Rowan has seen why one exhausted partner cannot do everything. Once the mill and river are both restored, the route to the cove opens.',
+      'The landing is safe. Rowan has seen why one exhausted partner cannot do everything. You can visit the cove whenever you choose; your work has made this landing safer.',
   },
   trial_tide: {
     title: 'Protect the animals’ refuge',
     progress: 'Refuge secured',
     goal: 'The tracks and pipes told a different story about the mysterious glow. Stabilise the refuge for the animals sheltering here.',
     outcome:
-      'The animals have a safe refuge. The glow was helping them, not harming them. Next, help Sail recover the lighthouse beam so we can reach the Observatory.',
+      'The animals have a safe refuge. The glow was helping them, not harming them. Sail could use help at the lighthouse, or you can choose another place to explore.',
   },
   trial_beacon: {
     title: 'Guide the lighthouse beam',
     progress: 'Lens aligned',
     goal: 'The missing lens has been recovered. Keep it steady and align the beam with the route to the Observatory.',
     outcome:
-      'The beam points towards the Observatory. The old beacon map offers another way to share the light. Take that plan and your evidence to Vell.',
+      'The beam points towards the Observatory. The old beacon map offers another way to share the light. You can share that plan with Vell, or choose another local project.',
   },
   trial_accord: {
     title: 'Return the stored moonlight',
@@ -201,7 +201,7 @@ const discoveries = [
   ],
   [
     'current_seal',
-    'You rescued Rowan’s tired partner and made the river safe. Sharing the work matters. Restoring both the river and mill opens the way to the cove.',
+    'You rescued Rowan’s tired partner and made the river safe. Sharing the work matters. You can explore the cove or return to another unfinished project.',
   ],
   [
     'tide_clue_complete',
@@ -244,6 +244,8 @@ const discoveries = [
     'The beacons shine together, and your friends have gathered. The new constellation points towards more discoveries.',
   ],
 ] as const;
-export function storySoFar(flags: string[]) {
-  return discoveries.filter(([flag]) => flags.includes(flag)).at(-1)?.[1];
+export function storySoFar(flags: string[], chapter?: string) {
+  return discoveries
+    .filter(([flag]) => flags.includes(flag) && (!chapter || flag.startsWith(chapter + '_')))
+    .at(-1)?.[1];
 }

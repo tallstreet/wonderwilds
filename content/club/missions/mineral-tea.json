@@ -1,0 +1,54 @@
+{
+  "id": "mineral-tea",
+  "kind": "errand",
+  "order": 128,
+  "title": "The Five-Herb Spring Blend",
+  "area": "glacierbay",
+  "resident": "elowen",
+  "description": "Elowen is brewing a legendary warming tea for every neighbor in the valley, using ingredients from distant biomes.",
+  "requires": [
+    "frost-runes",
+    "chimes"
+  ],
+  "clues": [
+    {
+      "id": "mt-1",
+      "scene": "village",
+      "entity": "juniper",
+      "prompt": "Clue: Trade a spare Cloverbrook Village berry to Juniper for dried sweet clover.",
+      "solved": "Traded a Sunberry to Juniper for a pouch of dried sweet clover.",
+      "dialogue": "Always happy to share sweet clover for Elowen’s tea! Next, visit Willow in Honeybell Meadow with a spare Moonflower for chamomile buds.",
+      "needsItem": "sunberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sweet red berry from Cloverbrook Village in your satchel first!"
+    },
+    {
+      "id": "mt-2",
+      "scene": "meadow",
+      "entity": "willow",
+      "prompt": "Clue: Trade a spare Honeybell Meadow blossom to Willow for meadow chamomile buds.",
+      "solved": "Traded a Moonflower to Willow for fragrant chamomile buds.",
+      "dialogue": "Lovely! Carry both the sweet clover and chamomile buds back to Elowen at Glacierbay Springs!",
+      "after": "mt-1",
+      "needsItem": "bellflower",
+      "missingItem": "I’d love to help with that trade — bring me a spare a chiming blossom from Honeybell Meadow in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Elowen in Glacierbay Springs to begin the investigation.",
+    "Piece together all clues across the valley for Elowen.",
+    "Return to Elowen in Glacierbay Springs to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "I’m brewing my Five-Herb Valley Tea for travelers! Bring a sweet Cloverbrook berry to Juniper to trade for dried clover, and a Meadow blossom to Willow for chamomile.",
+    "progress": "Keep piecing together the clues in your Journal for The Five-Herb Spring Blend!",
+    "completeTitle": "Valley Tea Brewed!",
+    "complete": "Steam curls with berries, blossoms, and alpine mint as {friend} sips happily! You earned the Master Herbalist Patch!",
+    "after": "Every traveler arriving on Bram’s ferry gets a warm mug of Five-Herb Tea."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "mineral-tea",
+    "patchName": "Master Herbalist Patch",
+    "gift": "frostmint"
+  }
+}

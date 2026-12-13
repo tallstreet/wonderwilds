@@ -1,0 +1,55 @@
+{
+  "id": "brook-mirror",
+  "kind": "errand",
+  "order": 94,
+  "title": "The Starlight Brook Mirror",
+  "area": "glade",
+  "resident": "rowan",
+  "description": "Rowan’s starlight reflector lens dimmed. Find the right polishing mineral and companion ability to restore its shine.",
+  "requires": [
+    "glade-lights",
+    "tide-riddle",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "bm-1",
+      "scene": "coralbay",
+      "entity": "maren",
+      "prompt": "Clue: Bring a spare Whispering Glade blossom to Maren in Coralbay Shallows for polishing chalk.",
+      "solved": "Traded a Glowblossom to Maren for fine tidepool polishing chalk.",
+      "dialogue": "A Glowblossom! Here’s fine coral chalk for Rowan’s lens — just have a Tide friend rinse it at Starfall Cove’s neighbor Finn so it’s crystal clear.",
+      "needsItem": "glowblossom",
+      "missingItem": "I’d love to help with that trade — bring me a spare a starlit blossom from Whispering Glade in your satchel first!"
+    },
+    {
+      "id": "bm-2",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Visit Finn at Starfall Cove with a Tide friend to prepare the lens polish.",
+      "solved": "Skipper’s Tide signal mixed the chalk with clear harbor water for Rowan’s reflector.",
+      "dialogue": "Skipper knows the exact balance of salt and spring water! Your polishing jar is ready — head back to Rowan in Whispering Glade!",
+      "after": "bm-1",
+      "friend": "skipper",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Tide friend who reads water with Tide signal."
+    }
+  ],
+  "steps": [
+    "Talk to Rowan in Whispering Glade to begin the investigation.",
+    "Piece together all clues across the valley for Rowan.",
+    "Return to Rowan in Whispering Glade to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My starlight reflector lens is fogged over! Ask Maren in Coralbay Shallows what tidepool mineral polishes brass glass without scratching.",
+    "progress": "Keep piecing together the clues in your Journal for The Starlight Brook Mirror!",
+    "completeTitle": "Reflector Gleaming!",
+    "complete": "Starlight bounces all the way across the brook! {friend} beams proudly. You earned the Brook Reflection Patch!",
+    "after": "The glade camp glows like a tiny constellation after sunset."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "brook-mirror",
+    "patchName": "Brook Reflection Patch",
+    "gift": "glowblossom"
+  }
+}

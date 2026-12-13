@@ -103,7 +103,7 @@ export class ItemImages {
     }
   }
 }
-export async function prepareItemImage(url: string) {
+async function prepareItemImage(url: string) {
   const image = new Image();
   image.src = url;
   await image.decode();

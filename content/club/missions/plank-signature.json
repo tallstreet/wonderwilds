@@ -1,0 +1,52 @@
+{
+  "id": "plank-signature",
+  "kind": "errand",
+  "order": 97,
+  "title": "The Bridgewright’s Mark",
+  "area": "mossbridge",
+  "resident": "hazel",
+  "description": "Hazel discovered an antique builder’s mark on Mossbridge and wants to trace which master carpenter signed it.",
+  "requires": [
+    "vine-bridge",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "ps-1",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Ask Finn at Starfall Cove about the clover-and-wave builder’s mark.",
+      "solved": "Finn confirmed the mark matches the pier and suggested checking Frostpass’s cairn post.",
+      "dialogue": "Aye, that’s Old Captain Rowan’s grandfather’s mark! He also built the snow shelters on Frostpass Trail — check the cairn post there with a Grove friend."
+    },
+    {
+      "id": "ps-2",
+      "scene": "frostpass",
+      "entity": "sign-frostpass",
+      "prompt": "Clue: Inspect the Frostpass Trail cairn post with a Grove friend.",
+      "solved": "Pip’s Leaf leap uncovered the builder’s full name carved above the snow line.",
+      "dialogue": "Pip leaps above the snowdrift and brushes off the plaque: 'Built by Master Alderwood — linking pine, sea, and summit.' Report back to Hazel at Mossbridge Crossing!",
+      "after": "ps-1",
+      "friend": "pip",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a nimble Grove friend who can Leaf leap."
+    }
+  ],
+  "steps": [
+    "Talk to Hazel in Mossbridge Crossing to begin the investigation.",
+    "Piece together all clues across the valley for Hazel.",
+    "Return to Hazel in Mossbridge Crossing to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Look at this carved clover-and-wave mark on my center bridge beam! Ask Finn at Starfall Cove if the same builder shaped the harbor pier.",
+    "progress": "Keep piecing together the clues in your Journal for The Bridgewright’s Mark!",
+    "completeTitle": "Builder’s Mystery Solved!",
+    "complete": "The same master carpenter built Mossbridge and Starfall Pier! {friend} admires the woodwork. You earned the Master Timber Patch!",
+    "after": "Hazel framed the rubbing of the builder’s clover-and-wave mark."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "plank-signature",
+    "patchName": "Master Timber Patch",
+    "gift": "pineberry"
+  }
+}

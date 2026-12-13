@@ -60,8 +60,8 @@ assessment are unchanged.
 ## Optional spoken and typed answers
 
 `ActivityCallbacks.recorder` supplies `start`, `finish` (transcript) and `cancel`.
-The backend-world host supplies the recorder only when the local bootstrap reports
-voice enabled and the browser supports microphone recording. The component
+Hosts can supply a recorder when the local bootstrap reports voice enabled and
+the browser supports microphone recording. The component
 provides typing for missing quantity and non-phonics single-choice activities;
 spoken transcripts fill that same editable field. Explicit **Use this answer**
 performs bounded numeric or unique exact-label matching, never assessment. Unknown

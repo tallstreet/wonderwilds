@@ -15,10 +15,10 @@
 ## Repository map
 
 - `frontend/`: strict TypeScript, Phaser 3, Vite, and accessible HTML activity UI.
-  `src/world.ts` renders the world; `src/main.ts` handles guest UI;
+  `src/main.ts` selects the adventure; `src/world.ts` renders the earlier world;
   `src/progress.ts` validates guest saves and evidence; `src/navigation.ts` handles
-  pathfinding. The older assessed-world coordinator was removed; `src/api/` owns the
-  typed client/import preparation, and `src/learning/` owns activity controls.
+  pathfinding. `src/api/` owns the typed client/import preparation, and
+  `src/learning/` owns activity controls.
 - `contracts/`: versioned JSON Schema and OpenAPI, generated Rust/TypeScript wire
   models, and shared positive/negative fixtures.
 - `backend/crates/`: `domain` for deterministic gameplay, `learning` for assessment
@@ -35,8 +35,8 @@
 - Use the Rust toolchain pinned in `rust-toolchain.toml` and committed `Cargo.lock`.
   Use Node 24 for repository tooling and Python 3 for generators/validators.
 - Install with `npm ci` separately in `frontend/`, `contracts/`, and `qa/e2e/`;
-  run `cargo fetch --locked` at the root. npm is the established package manager
-  despite the additional frontend pnpm lockfile. Avoid unrelated lockfile churn.
+  run `cargo fetch --locked` at the root. npm is the established package manager.
+  Avoid unrelated lockfile churn.
 - Guest frontend: from `frontend/`, run `npm run dev -- --host 127.0.0.1`.
 - macOS backend demo: install PostgreSQL 17 and run `sh scripts/local-demo.sh`
   from the root. See the root README for prerequisites and shutdown instructions.
@@ -110,8 +110,8 @@ node --import ./frontend/node_modules/tsx/dist/loader.mjs qa/fixtures/legacy/bas
   activity controls, `node frontend/src/learning/activity.browser.mjs`.
   Run `node qa/e2e/campaign-portrait.mjs` for campaign dialogue portrait loading.
   Set `CHROMIUM_PATH` when Chromium is not at `/usr/bin/chromium`.
-- For backend-world changes, follow the root README's fresh QA database and
-  separate-port setup for `qa/e2e/backend-demo.mjs`; do not run it on demo progress.
+- For server-backed story changes, use the disposable database setup in
+  `qa/e2e/README.md`; do not run destructive checks on demo progress.
 - Persistence changes need the real database checks in
   `sh scripts/check-postgres.sh` against its fresh temporary PostgreSQL cluster.
   The ordinary Rust suite deliberately ignores two database integration tests and is insufficient

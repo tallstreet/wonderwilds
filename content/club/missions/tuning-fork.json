@@ -1,0 +1,54 @@
+{
+  "id": "tuning-fork",
+  "kind": "errand",
+  "order": 106,
+  "title": "The Missing Bronze Fork",
+  "area": "redrock",
+  "resident": "tamsin",
+  "description": "Tamsin’s bronze tuning fork rolled into a rock crevice and was swept downstream toward the orchard.",
+  "requires": [
+    "canyon-cache",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "tf-1",
+      "scene": "orchard",
+      "entity": "sign-orchard",
+      "prompt": "Clue: Tap near the Sunbeam Orchard signpost with a Stone friend to listen for bronze.",
+      "solved": "Pebble’s Quake tap detected a bright ring pointing toward Bramble’s bakehouse.",
+      "dialogue": "Pebble hears a tiny bronze hum! A chalk note on the post says Bramble fished a shiny fork out of the orchard pond and will trade it for a sweet village berry.",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    },
+    {
+      "id": "tf-2",
+      "scene": "orchard",
+      "entity": "bramble",
+      "prompt": "Clue: Trade a spare Cloverbrook Village berry to Bramble in Sunbeam Orchard.",
+      "solved": "Traded a Sunberry to Bramble and recovered Tamsin’s bronze tuning fork.",
+      "dialogue": "A Sunberry for my next tart! Here’s that shiny bronze tuning fork I found by the pond — return it west to Tamsin in Redrock Echoes!",
+      "after": "tf-1",
+      "needsItem": "sunberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a sweet red berry from Cloverbrook Village in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Tamsin in Redrock Echoes to begin the investigation.",
+    "Piece together all clues across the valley for Tamsin.",
+    "Return to Tamsin in Redrock Echoes to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My bronze tuning fork bounced into the brook during a storm! Check the orchard signpost in Sunbeam Orchard with a Stone friend to listen for metallic echoes.",
+    "progress": "Keep piecing together the clues in your Journal for The Missing Bronze Fork!",
+    "completeTitle": "Tuning Fork Recovered!",
+    "complete": "Piiing! A pure golden note rings through the canyon with {friend} listening! You earned the Resonance Patch!",
+    "after": "Tamsin tied a bright red cord around the tuning fork so it never wanders again."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "tuning-fork",
+    "patchName": "Resonance Patch",
+    "gift": "amberfig"
+  }
+}

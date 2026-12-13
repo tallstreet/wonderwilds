@@ -1,0 +1,53 @@
+{
+  "id": "ice-lantern",
+  "kind": "errand",
+  "order": 124,
+  "title": "The Frozen Trail Lantern",
+  "area": "frostpass",
+  "resident": "freya",
+  "description": "Freya’s trail lantern freezes shut in alpine winds. Find a warm-burning oil blend across the valleys.",
+  "requires": [
+    "frost-runes",
+    "orchard-harvest",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "il-1",
+      "scene": "orchard",
+      "entity": "bramble",
+      "prompt": "Clue: Trade a spare Silverpeak Alpine mint leaf to Bramble in Sunbeam Orchard for warm lamp oil.",
+      "solved": "Traded a Frostmint to Bramble for a flask of golden orchard oil.",
+      "dialogue": "Frostmint for my spiced tarts! Here’s a flask of golden oil that never freezes — now ask Pippa at Reedfen Lanterns for a wind-guard chimney.",
+      "needsItem": "frostmint",
+      "missingItem": "I’d love to help with that trade — bring me a spare a crisp mint leaf from Silverpeak Alpine in your satchel first!"
+    },
+    {
+      "id": "il-2",
+      "scene": "reedfen",
+      "entity": "pippa",
+      "prompt": "Clue: Ask Pippa at Reedfen Lanterns for a stormproof lantern chimney.",
+      "solved": "Pippa gifted a glass wind-guard chimney for Freya’s alpine lantern.",
+      "dialogue": "Here’s my sturdiest storm chimney! Carry the oil and glass guard back to Freya on Frostpass Trail.",
+      "after": "il-1"
+    }
+  ],
+  "steps": [
+    "Talk to Freya in Frostpass Trail to begin the investigation.",
+    "Piece together all clues across the valley for Freya.",
+    "Return to Freya in Frostpass Trail to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Every winter night my trail lantern freezes solid! Ask Bramble in Sunbeam Orchard for golden orchard oil, then ask Pippa at Reedfen Lanterns how she keeps marsh lamps lit in damp gusts.",
+    "progress": "Keep piecing together the clues in your Journal for The Frozen Trail Lantern!",
+    "completeTitle": "Alpine Lantern Aglow!",
+    "complete": "A warm amber flame dances inside the ice lantern while {friend} warms its paws! You earned the Frost Flame Patch!",
+    "after": "Freya’s lantern glows bright golden through the heaviest snow flurries."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "ice-lantern",
+    "patchName": "Frost Flame Patch",
+    "gift": "frostmint"
+  }
+}

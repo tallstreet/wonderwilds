@@ -1,0 +1,339 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "coralbay",
+  "name": "Coralbay Shallows",
+  "region": "Tidewater Marshes",
+  "theme": "marsh",
+  "seed": 271,
+  "guide": {
+    "landmark": "Maren’s tidepool dock",
+    "text": "Warm shallow lagoons stretch east of Starfall Cove. Shimmering reedpearls glint among the marsh reeds.",
+    "weather": "Salty mist",
+    "weatherIcon": "wind"
+  },
+  "spawn": [
+    210,
+    132
+  ],
+  "arrivals": {
+    "cove": [
+      44,
+      130
+    ],
+    "reedfen": [
+      372,
+      130
+    ]
+  },
+  "water": {
+    "kind": "pond",
+    "center": [
+      332,
+      58
+    ],
+    "radii": [
+      36,
+      17
+    ]
+  },
+  "bridges": [],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          132
+        ],
+        [
+          56,
+          132
+        ],
+        [
+          130,
+          128
+        ],
+        [
+          208,
+          128
+        ],
+        [
+          286,
+          130
+        ],
+        [
+          358,
+          132
+        ],
+        [
+          426,
+          132
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          186,
+          128
+        ],
+        [
+          186,
+          102
+        ],
+        [
+          186,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          262,
+          129
+        ],
+        [
+          262,
+          104
+        ],
+        [
+          262,
+          86
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          108,
+          130
+        ],
+        [
+          108,
+          158
+        ],
+        [
+          108,
+          174
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          218,
+          128
+        ],
+        [
+          218,
+          158
+        ],
+        [
+          218,
+          178
+        ],
+        [
+          266,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          332,
+          131
+        ],
+        [
+          332,
+          156
+        ],
+        [
+          332,
+          170
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 20,
+      "y": 24,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 92,
+      "y": 20,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 146,
+      "y": 22,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 22,
+      "y": 198,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 152,
+      "y": 228,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 366,
+      "y": 224,
+      "variant": 0
+    },
+    {
+      "kind": "shed",
+      "x": 186,
+      "y": 82,
+      "variant": 1
+    },
+    {
+      "kind": "tent",
+      "x": 262,
+      "y": 84
+    },
+    {
+      "kind": "lantern",
+      "x": 224,
+      "y": 106
+    },
+    {
+      "kind": "reeds",
+      "x": 298,
+      "y": 58
+    },
+    {
+      "kind": "reeds",
+      "x": 364,
+      "y": 62
+    },
+    {
+      "kind": "reeds",
+      "x": 330,
+      "y": 78
+    },
+    {
+      "kind": "boat",
+      "x": 334,
+      "y": 58
+    },
+    {
+      "kind": "bench",
+      "x": 164,
+      "y": 152
+    },
+    {
+      "kind": "stone",
+      "x": 288,
+      "y": 168
+    },
+    {
+      "kind": "stump",
+      "x": 134,
+      "y": 198
+    },
+    {
+      "kind": "flag",
+      "x": 292,
+      "y": 196,
+      "variant": 2
+    }
+  ],
+  "entities": [
+    {
+      "id": "moss",
+      "kind": "person",
+      "x": 152,
+      "y": 112,
+      "label": "Meet Moss",
+      "name": "Moss",
+      "role": "Marsh friend",
+      "sprite": "moss",
+      "dialogue": "My mist sense spots hidden stepping-stones and lantern clues through any sea fog!"
+    },
+    {
+      "id": "maren",
+      "kind": "person",
+      "x": 244,
+      "y": 110,
+      "label": "Talk to Maren",
+      "name": "Maren",
+      "role": "Tide botanist",
+      "sprite": "willow",
+      "dialogue": "Low tide uncovers tiny glass bottles and reedpearls. Moss can sense trails even in thick fog!"
+    },
+    {
+      "id": "coralbay-treat1",
+      "kind": "shell",
+      "x": 110,
+      "y": 174,
+      "label": "Gather a Reedpearl",
+      "item": "reedpearl"
+    },
+    {
+      "id": "coralbay-treat2",
+      "kind": "shell",
+      "x": 226,
+      "y": 178,
+      "label": "Gather a Reedpearl",
+      "item": "reedpearl"
+    },
+    {
+      "id": "coralbay-treat3",
+      "kind": "shell",
+      "x": 332,
+      "y": 170,
+      "label": "Gather a Reedpearl",
+      "item": "reedpearl"
+    },
+    {
+      "id": "sign-coralbay",
+      "kind": "sign",
+      "x": 182,
+      "y": 116,
+      "label": "Read tide chart board",
+      "name": "Tide chart board",
+      "dialogue": "West sails back to Starfall Cove. East winds through the reeds to Reedfen Lanterns."
+    },
+    {
+      "id": "trail-cove-from-coralbay",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Starfall Cove",
+      "to": "cove"
+    },
+    {
+      "id": "trail-reedfen-from-coralbay",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Reedfen Lanterns",
+      "to": "reedfen"
+    },
+    {
+      "id": "practice-coralbay",
+      "kind": "practice",
+      "x": 268,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "orchard-harvest",
+  "kind": "errand",
+  "order": 40,
+  "title": "Orchard harvest",
+  "area": "orchard",
+  "resident": "maple",
+  "description": "Gather golden honeyplums with Maple for Bramble’s Starlight Picnic tarts.",
+  "item": "honeyplum",
+  "nodes": [
+    "plum1",
+    "plum2",
+    "plum3"
+  ],
+  "requires": [
+    "berries"
+  ],
+  "steps": [
+    "Meet Maple in Sunbeam Orchard",
+    "Gather 3 honeyplums",
+    "Bake the tarts with Maple"
+  ],
+  "dialogue": {
+    "blocked": "Juniper is still starting the picnic jam in Cloverbrook Village! Help her with the sunberries first, then race me through the orchard.",
+    "intro": "Hey, scout! Bramble’s oven is warm for the Starlight Picnic tarts. Help me gather three golden honeyplums from the orchard!",
+    "progress": "My sunbeam pounce is ready! You’ve gathered {current} of the {total} honeyplums we need.",
+    "completeTitle": "Maple joined your club!",
+    "complete": "Three golden honeyplums! Bramble’s tarts smell amazing. Maple pins an orchard patch to your satchel and bounds into your rescue club!",
+    "after": "The tarts are packed for Juniper’s table! Follow the western path to Whispering Glade — Luma is weaving starlight garlands by the brook.",
+    "finishedObjective": "Rescue patch earned"
+  },
+  "reward": {
+    "xp": 16,
+    "patch": "orchard-harvest",
+    "patchName": "Orchard patch",
+    "recruit": "maple",
+    "gift": "honeyplum"
+  }
+}

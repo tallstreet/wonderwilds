@@ -1,0 +1,63 @@
+{
+  "id": "bottle-cipher",
+  "kind": "errand",
+  "order": 89,
+  "title": "Message in the Starfall Bottle",
+  "area": "cove",
+  "resident": "finn",
+  "description": "A corked glass bottle washed onto Starfall Cove’s pier with a coded map inside.",
+  "requires": [
+    "lantern",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "bp-1",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "prompt": "Clue: Inspect the Coralbay Shallows tide chart with a Mist friend.",
+      "solved": "Moss’s Mist sense revealed a hidden harbor code matching Reedfen’s lanterns.",
+      "dialogue": "Moss traces a faint salt-line on the chart: 'Match two green marsh lanterns at Reedfen, then ask the firefly keeper who sealed the bottle.'",
+      "friend": "moss",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Mist friend who reads foggy trails with Mist sense."
+    },
+    {
+      "id": "bp-2",
+      "scene": "reedfen",
+      "entity": "pippa",
+      "prompt": "Clue: Ask Pippa at Reedfen Lanterns who sealed the coded bottle.",
+      "solved": "Pippa recognized Bram’s handwriting and said he’ll share the cipher key for a marsh pearl.",
+      "dialogue": "That swirling handwriting is Captain Bram’s! Sail east to Mistisle Pier with a spare Reedpearl and he’ll hand over the cipher wheel.",
+      "after": "bp-1"
+    },
+    {
+      "id": "bp-3",
+      "scene": "mistisle",
+      "entity": "bram",
+      "prompt": "Clue: Trade a spare Tidewater Marshes pearl to Captain Bram at Mistisle Pier.",
+      "solved": "Traded a Reedpearl to Bram and received the harbor cipher wheel.",
+      "dialogue": "Aha, you found my old greeting bottle! Take this brass cipher wheel back to Finn at Starfall Cove!",
+      "after": "bp-2",
+      "needsItem": "reedpearl",
+      "missingItem": "I’d love to help with that trade — bring me a spare a shimmering pearl from Tidewater Marshes in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Finn in Starfall Cove to begin the investigation.",
+    "Piece together all clues across the valley for Finn.",
+    "Return to Finn in Starfall Cove to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Look what washed up beneath the pier — a corked bottle with a coded tide riddle! Take a look at the tide chart board east in Coralbay Shallows with a Mist friend.",
+    "progress": "Keep piecing together the clues in your Journal for Message in the Starfall Bottle!",
+    "completeTitle": "Sea Cipher Cracked!",
+    "complete": "The bottle was a time-greeting from an old ferry captain! {friend} salutes the harbor. You earned the Sea Cipher Patch!",
+    "after": "Every sailor in Starfall Cove is talking about that decoded bottle message."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "bottle-cipher",
+    "patchName": "Sea Cipher Patch",
+    "gift": "shell"
+  }
+}

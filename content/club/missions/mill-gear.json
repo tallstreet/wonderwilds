@@ -1,0 +1,54 @@
+{
+  "id": "mill-gear",
+  "kind": "errand",
+  "order": 110,
+  "title": "The Brass Windmill Gear",
+  "area": "windmills",
+  "resident": "nora",
+  "description": "A tooth broke on Nora’s windmill gear. Gather the right blueprint and metal pin from across the ridges.",
+  "requires": [
+    "windmill-vane",
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "mg-1",
+      "scene": "mossbridge",
+      "entity": "hazel",
+      "prompt": "Clue: Trade a spare Breezebell Highlands blossom to Hazel at Mossbridge Crossing for a gear gauge.",
+      "solved": "Traded a Cloudpetal to Hazel for her brass gear-tooth gauge.",
+      "dialogue": "What a lovely Cloudpetal! Take my brass gear gauge to Bramble in Sunbeam Orchard — he keeps spare brass pins for his bakehouse oven.",
+      "needsItem": "cloudpetal",
+      "missingItem": "I’d love to help with that trade — bring me a spare an airy sky blossom from Breezebell Highlands in your satchel first!"
+    },
+    {
+      "id": "mg-2",
+      "scene": "orchard",
+      "entity": "bramble",
+      "prompt": "Clue: Visit Bramble in Sunbeam Orchard with Hazel’s gauge to pick the matching brass pin.",
+      "solved": "Bramble matched the exact brass gear pin for Nora’s windmill.",
+      "dialogue": "Tooth number four — I’ve got the exact brass pin right here! Take it back to Nora in Windmill Downs with Breeze!",
+      "after": "mg-1"
+    }
+  ],
+  "steps": [
+    "Talk to Nora in Windmill Downs to begin the investigation.",
+    "Piece together all clues across the valley for Nora.",
+    "Return to Nora in Windmill Downs to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "One tooth snapped off my flour mill gear! Hazel at Mossbridge Crossing knows every gear ratio — ask her how to measure a replacement.",
+    "progress": "Keep piecing together the clues in your Journal for The Brass Windmill Gear!",
+    "completeTitle": "Windmill Turning Again!",
+    "complete": "Whoosh-clack! The sails spin smooth and steady while {friend} applauds! You earned the Millwright Patch!",
+    "after": "Fresh highland flour is ready for Bramble’s picnic tarts."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "mill-gear",
+    "patchName": "Millwright Patch",
+    "gift": "cloudpetal"
+  },
+  "requiredFriend": "breeze",
+  "wrongFriend": "Breeze’s Gust glide gives the sails the gentle test push we need! Switch to Breeze first."
+}

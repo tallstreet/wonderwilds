@@ -10,7 +10,6 @@ import type {
   StorySnapshot,
 } from '../../../contracts/generated/contracts.ts';
 import type { WorldEncounter } from '../types.ts';
-import { isRecord } from '../types.ts';
 import { freshState } from '../progress.ts';
 import { createWorld } from '../world.ts';
 import { StoryClient, StorySession, type StoryPayload } from './client.ts';
@@ -749,34 +748,25 @@ export class StoryWorld {
     }
   }
 }
-export async function connectStoryWorld(hooks: Hooks, selectedProfileId?: string) {
-  const lifecycle = new AbortController();
-  const leave = () => lifecycle.abort();
-  window.addEventListener('pagehide', leave, { once: true });
-  const response = await fetch('/__demo/bootstrap', {
-    signal: AbortSignal.any([AbortSignal.timeout(10000), lifecycle.signal]),
-    redirect: 'error',
-  });
-  if (!response.ok) throw new Error('Local demo required');
-  const value: unknown = await response.json();
-  if (!isRecord(value) || typeof value.profileId !== 'string' || typeof value.csrf !== 'string')
-    throw new Error('Invalid local session');
-  if (lifecycle.signal.aborted) throw new Error('Story page is no longer active');
-  window.removeEventListener('pagehide', leave);
+export function createStoryWorld(
+  hooks: Hooks,
+  {
+    profileId,
+    csrf,
+    voiceInput,
+    characterGeneration,
+  }: { profileId: string; csrf: string; voiceInput: boolean; characterGeneration: boolean },
+) {
   return new StoryWorld(
-    new StoryClient(selectedProfileId ?? value.profileId, value.csrf),
-    selectedProfileId ?? value.profileId,
+    new StoryClient(profileId, csrf),
+    profileId,
     hooks,
-    new MissionLearningClient(selectedProfileId ?? value.profileId, value.csrf),
-    value.voiceInput === true &&
+    new MissionLearningClient(profileId, csrf),
+    voiceInput &&
       typeof MediaRecorder !== 'undefined' &&
       typeof navigator.mediaDevices?.getUserMedia === 'function'
-      ? createRecorder(value.csrf, selectedProfileId ?? value.profileId)
+      ? createRecorder(csrf, profileId)
       : undefined,
-    {
-      profile: selectedProfileId ?? value.profileId,
-      csrf: value.csrf,
-      enabled: value.characterGeneration === true,
-    },
+    { profile: profileId, csrf, enabled: characterGeneration },
   );
 }

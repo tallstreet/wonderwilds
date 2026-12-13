@@ -1,0 +1,370 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "reedfen",
+  "name": "Reedfen Lanterns",
+  "region": "Tidewater Marshes",
+  "theme": "marsh",
+  "seed": 277,
+  "guide": {
+    "landmark": "Pippa’s firefly reeds",
+    "text": "Glowing marsh lanterns bob over the wooden crossing where Pippa guides evening boats.",
+    "weather": "Lantern mist",
+    "weatherIcon": "moon"
+  },
+  "spawn": [
+    124,
+    130
+  ],
+  "arrivals": {
+    "coralbay": [
+      44,
+      130
+    ],
+    "mistisle": [
+      372,
+      130
+    ]
+  },
+  "water": {
+    "kind": "river",
+    "rows": [
+      [
+        0,
+        204,
+        18
+      ],
+      [
+        40,
+        200,
+        18
+      ],
+      [
+        80,
+        196,
+        18
+      ],
+      [
+        120,
+        192,
+        18
+      ],
+      [
+        160,
+        194,
+        18
+      ],
+      [
+        200,
+        198,
+        18
+      ],
+      [
+        240,
+        202,
+        18
+      ]
+    ]
+  },
+  "bridges": [
+    [
+      166,
+      118,
+      56,
+      26
+    ]
+  ],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          130
+        ],
+        [
+          54,
+          130
+        ],
+        [
+          124,
+          130
+        ],
+        [
+          194,
+          130
+        ],
+        [
+          268,
+          130
+        ],
+        [
+          340,
+          130
+        ],
+        [
+          426,
+          130
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          108,
+          130
+        ],
+        [
+          108,
+          102
+        ],
+        [
+          108,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          286,
+          130
+        ],
+        [
+          286,
+          102
+        ],
+        [
+          286,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          98,
+          130
+        ],
+        [
+          98,
+          158
+        ],
+        [
+          98,
+          176
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          268,
+          130
+        ],
+        [
+          268,
+          158
+        ],
+        [
+          268,
+          178
+        ],
+        [
+          296,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          338,
+          130
+        ],
+        [
+          338,
+          156
+        ],
+        [
+          338,
+          172
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 20,
+      "y": 22,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 134,
+      "y": 20,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 256,
+      "y": 18,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 364,
+      "y": 22,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 20,
+      "y": 196,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 134,
+      "y": 224,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 248,
+      "y": 226,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 384,
+      "y": 202,
+      "variant": 2
+    },
+    {
+      "kind": "tent",
+      "x": 106,
+      "y": 82
+    },
+    {
+      "kind": "cottage",
+      "x": 292,
+      "y": 82
+    },
+    {
+      "kind": "lantern",
+      "x": 154,
+      "y": 108
+    },
+    {
+      "kind": "lantern",
+      "x": 234,
+      "y": 108
+    },
+    {
+      "kind": "reeds",
+      "x": 176,
+      "y": 68
+    },
+    {
+      "kind": "reeds",
+      "x": 218,
+      "y": 168
+    },
+    {
+      "kind": "bench",
+      "x": 248,
+      "y": 154
+    },
+    {
+      "kind": "stone",
+      "x": 142,
+      "y": 174
+    },
+    {
+      "kind": "log",
+      "x": 62,
+      "y": 204
+    },
+    {
+      "kind": "flag",
+      "x": 318,
+      "y": 196,
+      "variant": 1
+    }
+  ],
+  "entities": [
+    {
+      "id": "pippa",
+      "kind": "person",
+      "x": 264,
+      "y": 110,
+      "label": "Talk to Pippa",
+      "name": "Pippa",
+      "role": "Firefly keeper",
+      "sprite": "juniper",
+      "dialogue": "Each lantern color along the marsh bridge tells passing boats which harbor lies ahead."
+    },
+    {
+      "id": "reedfen-treat1",
+      "kind": "shell",
+      "x": 98,
+      "y": 176,
+      "label": "Gather a Reedpearl",
+      "item": "reedpearl"
+    },
+    {
+      "id": "reedfen-treat2",
+      "kind": "shell",
+      "x": 268,
+      "y": 178,
+      "label": "Gather a Reedpearl",
+      "item": "reedpearl"
+    },
+    {
+      "id": "reedfen-treat3",
+      "kind": "shell",
+      "x": 338,
+      "y": 172,
+      "label": "Gather a Reedpearl",
+      "item": "reedpearl"
+    },
+    {
+      "id": "sign-reedfen",
+      "kind": "sign",
+      "x": 132,
+      "y": 116,
+      "label": "Read marsh lantern guide",
+      "name": "Marsh lantern guide",
+      "dialogue": "Two green flickers mean safe crossing. West to Coralbay Shallows; east to Mistisle Pier."
+    },
+    {
+      "id": "trail-coralbay-from-reedfen",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Coralbay Shallows",
+      "to": "coralbay"
+    },
+    {
+      "id": "trail-mistisle-from-reedfen",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Mistisle Pier",
+      "to": "mistisle"
+    },
+    {
+      "id": "practice-reedfen",
+      "kind": "practice",
+      "x": 296,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

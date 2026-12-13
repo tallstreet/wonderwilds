@@ -247,9 +247,15 @@ export function missionBrief(flags: string[], mission = '') {
 }
 
 export function campaignPages(hasStarter: boolean, inTrial: boolean) {
-  if (!hasStarter || inTrial) return [['missions', inTrial ? 'Current trial' : 'Your adventure']];
+  if (!hasStarter) return [['missions', 'Your adventure']];
+  if (inTrial)
+    return [
+      ['missions', 'Current project'],
+      ['map', 'Map & missions'],
+    ];
   return [
     ['missions', 'Your mission'],
+    ['map', 'Map & missions'],
     ['more', 'Friends & more'],
   ];
 }
@@ -321,27 +327,34 @@ export function openingDialogue(id: string) {
 }
 
 /** A direction hint only. The server's current travel list authorizes the move. */
-export function nextTrail(flags: string[], location: string, travel: string[]) {
-  const target = !flags.includes('bridge_seal')
-    ? 'bridge_bank'
-    : !flags.includes('bloom_seal')
-      ? 'flower_garden'
-      : !flags.includes('echo_seal')
-        ? flags.includes('echo_clue_complete')
-          ? 'old_watchtower'
-          : 'echo_hollow'
-        : !flags.includes('current_seal') &&
-            (location === 'courier_pond' || flags.includes('harvest_seal'))
-          ? 'courier_pond'
-          : !flags.includes('harvest_seal')
-            ? 'old_mill'
-            : !flags.includes('tide_seal')
-              ? 'shell_beach'
-              : !flags.includes('beacon_seal')
-                ? 'harbour_lookout'
-                : !flags.includes('finale_complete')
-                  ? 'observatory'
-                  : undefined;
+export function nextTrail(
+  flags: string[],
+  location: string,
+  travel: string[],
+  destination?: string,
+) {
+  const target =
+    destination ??
+    (!flags.includes('bridge_seal')
+      ? 'bridge_bank'
+      : !flags.includes('bloom_seal')
+        ? 'flower_garden'
+        : !flags.includes('echo_seal')
+          ? flags.includes('echo_clue_complete')
+            ? 'old_watchtower'
+            : 'echo_hollow'
+          : !flags.includes('current_seal') &&
+              (location === 'courier_pond' || flags.includes('harvest_seal'))
+            ? 'courier_pond'
+            : !flags.includes('harvest_seal')
+              ? 'old_mill'
+              : !flags.includes('tide_seal')
+                ? 'shell_beach'
+                : !flags.includes('beacon_seal')
+                  ? 'harbour_lookout'
+                  : !flags.includes('finale_complete')
+                    ? 'observatory'
+                    : undefined);
   if (!target || target === location) return undefined;
   const links: Record<string, string[]> = {
     bridge_bank: ['picnic_clearing', 'flower_garden', 'bridge_island'],

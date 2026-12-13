@@ -57,8 +57,7 @@ impl Authenticator for DatabaseAuth {
             None
         };
         let origin = headers.get("origin").and_then(|v| v.to_str().ok());
-        let client = postgres::Client::connect(&self.connection, postgres::NoTls)
-            .map_err(|_| Error::Unavailable)?;
+        let client = crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)?;
         let verified = PostgresIdentity::new(client)
             .authenticate_context(&token, csrf.as_ref(), origin, &self.origin, profile, now)
             .map_err(|error| match error {
@@ -116,6 +115,8 @@ impl crate::mission_learning::repository::Repository for DisabledMissionLearning
 pub struct AppState {
     pub(crate) paired_repository: crate::paired::repository::Repository,
     pub(crate) campaign_repository: crate::campaign::repository::Repository,
+    pub(crate) club_repository: crate::club::repository::Repository,
+    pub(crate) auth_service: crate::identity::workos::AuthService,
     repository: Arc<dyn Repository>,
     pub(crate) auth: Arc<dyn Authenticator>,
     pub(crate) story_provider:
@@ -153,6 +154,21 @@ impl AppState {
         Ok(self)
     }
 
+    /// Enables WorkOS AuthKit login when `WORKOS_API_KEY` and `WORKOS_CLIENT_ID`
+    /// are configured; otherwise auth login routes remain closed (503).
+    pub fn with_workos_from_env(mut self) -> Result<Self, &'static str> {
+        self.auth_service.workos =
+            crate::identity::workos::WorkOsConfig::from_env(&self.auth_service.origin)?;
+        if self.auth_service.workos.is_some() {
+            eprintln!("WorkOS AuthKit authentication enabled");
+        }
+        Ok(self)
+    }
+
+    pub fn workos_enabled(&self) -> bool {
+        self.auth_service.workos.is_some()
+    }
+
     /// Development server supports private Unix-socket PostgreSQL only. A
     /// production adapter must configure verified DB TLS and an identity issuer.
     pub fn development(connection: Option<String>, origin: String) -> Result<Self, Error> {
@@ -165,6 +181,8 @@ impl AppState {
             "HouseholdProfilesSnapshot",
             "CampaignCommand",
             "CampaignSnapshot",
+            "ClubCommand",
+            "ClubSnapshot",
             "GameCommand",
             "GameSnapshot",
             "StoryCommand",
@@ -183,6 +201,7 @@ impl AppState {
             wonderwilds_contracts::prepare(contract).map_err(|_| Error::Unavailable)?;
         }
         wonderwilds_content::campaign().map_err(|_| Error::Unavailable)?;
+        wonderwilds_content::club().map_err(|_| Error::Unavailable)?;
         wonderwilds_learning::mission::all_skill_projections(
             &wonderwilds_learning::mission::MissionState::default(),
         )
@@ -190,6 +209,7 @@ impl AppState {
         let content = development_content()?;
         let paired_repository = crate::paired::repository::Repository::new(connection.clone());
         let campaign_repository = crate::campaign::repository::Repository::new(connection.clone());
+        let club_repository = crate::club::repository::Repository::new(connection.clone());
         let story_repository: Arc<dyn crate::story::repository::Repository> = match &connection {
             Some(value) => Arc::new(crate::story::repository::PostgresRepository::new(
                 value.clone(),
@@ -203,19 +223,20 @@ impl AppState {
                 ),
                 None => Arc::new(DisabledMissionLearningRepository),
             };
+        let auth_store: Arc<dyn crate::identity::workos::AuthStore> = match &connection {
+            Some(value) => Arc::new(crate::identity::workos::PostgresAuthStore::new(
+                value.clone(),
+            )),
+            None => Arc::new(crate::identity::workos::DisabledAuthStore),
+        };
+        let auth_service = crate::identity::workos::AuthService {
+            workos: None,
+            store: auth_store,
+            origin: origin.clone(),
+        };
         let (repository, auth, configured): (Arc<dyn Repository>, Arc<dyn Authenticator>, bool) =
             if let Some(connection) = connection {
-                let config: postgres::Config =
-                    connection.parse().map_err(|_| Error::InvalidInput)?;
-                if config.get_hosts().is_empty()
-                    || !config.get_hostaddrs().is_empty()
-                    || config
-                        .get_hosts()
-                        .iter()
-                        .any(|host| !matches!(host, postgres::config::Host::Unix(_)))
-                {
-                    return Err(Error::InvalidInput);
-                }
+                crate::db::validate_connection(&connection).map_err(|_| Error::InvalidInput)?;
                 (
                     Arc::new(PostgresRepository::new(connection.clone(), content.clone())),
                     Arc::new(DatabaseAuth { connection, origin }),
@@ -227,6 +248,8 @@ impl AppState {
         Ok(Self {
             paired_repository,
             campaign_repository,
+            club_repository,
+            auth_service,
             repository,
             auth,
             story_repository,
@@ -262,6 +285,16 @@ pub fn router(state: AppState) -> Router {
             get(|| async { Json(json!({"status":"ok","mode":"authored-development"})) }),
         )
         .route("/readyz", get(ready))
+        .route("/api/v1/auth/login", get(crate::identity::workos::login))
+        .route(
+            "/api/v1/auth/callback",
+            get(crate::identity::workos::callback),
+        )
+        .route(
+            "/api/v1/auth/session",
+            get(crate::identity::workos::session),
+        )
+        .route("/api/v1/auth/logout", post(crate::identity::workos::logout))
         .route(
             "/api/v1/household/profiles",
             get(crate::paired::http::profiles),
@@ -271,6 +304,8 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/paired/commands",
             post(crate::paired::http::command),
         )
+        .route("/api/v1/club", get(crate::club::http::snapshot))
+        .route("/api/v1/club/commands", post(crate::club::http::command))
         .route("/api/v1/campaign", get(crate::campaign::http::snapshot))
         .route(
             "/api/v1/campaign/commands",

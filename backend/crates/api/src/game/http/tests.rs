@@ -50,6 +50,12 @@ fn app() -> (Router, Arc<MemoryRepository>) {
     let state = AppState {
         paired_repository: crate::paired::repository::Repository::new(None),
         campaign_repository: crate::campaign::repository::Repository::new(None),
+        club_repository: crate::club::repository::Repository::new(None),
+        auth_service: crate::identity::workos::AuthService {
+            workos: None,
+            store: Arc::new(crate::identity::workos::DisabledAuthStore),
+            origin: "https://game.example".into(),
+        },
         repository: repo.clone(),
         auth: Arc::new(SyntheticAuth),
         story_repository: Arc::new(StoryMemory::new()),
@@ -399,6 +405,20 @@ async fn configured_but_unavailable_database_is_not_ready() {
     assert!(matches!(
         AppState::development(
             Some("host=/tmp host=external.example user=unavailable".into()),
+            "https://game.example".into()
+        ),
+        Err(Error::InvalidInput)
+    ));
+    assert!(
+        AppState::development(
+            Some("postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=verify-full&sslrootcert=/etc/ssl/certs/global-bundle.pem".into()),
+            "https://game.example".into()
+        )
+        .is_ok()
+    );
+    assert!(matches!(
+        AppState::development(
+            Some("postgresql://ww_runtime:secret@cluster.example.rds.amazonaws.com:5432/wonderwilds?sslmode=prefer".into()),
             "https://game.example".into()
         ),
         Err(Error::InvalidInput)

@@ -1,0 +1,53 @@
+{
+  "id": "noon-shadow",
+  "kind": "errand",
+  "order": 107,
+  "title": "The Thirteenth Sundial Stone",
+  "area": "sundial",
+  "resident": "cyrus",
+  "description": "Cyrus’s giant mesa sundial has twelve hour stones, but old maps mention a secret thirteenth alignment stone.",
+  "requires": [
+    "canyon-cache",
+    "frost-runes",
+    "orchard-harvest"
+  ],
+  "clues": [
+    {
+      "id": "ns-1",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue: Ask Lyra at Skycrag Observatory where the solstice shadow from Sundial Mesa points.",
+      "solved": "Lyra’s star charts point straight at Silverpeak Summit’s beacon.",
+      "dialogue": "My transit chart lines up straight with Silverpeak Summit! Climb up and check the summit marker with a Sun friend to spot the bronze alignment stud."
+    },
+    {
+      "id": "ns-2",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
+      "prompt": "Clue: Inspect the Silverpeak Summit marker with a Sun friend.",
+      "solved": "Maple’s Sunbeam pounce spotted the bronze solstice stud bolted to the summit stone.",
+      "dialogue": "Maple catches the glint of a tiny bronze stud stamped 'XIII — SUNDIAL'! Report the exact alignment back to Cyrus on Sundial Mesa.",
+      "after": "ns-1",
+      "friend": "maple",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sun friend with quick Sunbeam pounce."
+    }
+  ],
+  "steps": [
+    "Talk to Cyrus in Sundial Mesa to begin the investigation.",
+    "Piece together all clues across the valley for Cyrus.",
+    "Return to Cyrus in Sundial Mesa to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Every solstice, the mesa shadow points past Stone Twelve toward an unknown landmark! Ask Lyra at Skycrag Observatory where the solstice beam lands.",
+    "progress": "Keep piecing together the clues in your Journal for The Thirteenth Sundial Stone!",
+    "completeTitle": "Solstice Alignment Found!",
+    "complete": "The thirteenth stone aligns Sundial Mesa with Silverpeak Summit! {friend} logs the bearing. You earned the Shadow Surveyor Patch!",
+    "after": "Cyrus engraved the solstice bearing right beside Stone Twelve."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "noon-shadow",
+    "patchName": "Shadow Surveyor Patch",
+    "gift": "amberfig"
+  }
+}

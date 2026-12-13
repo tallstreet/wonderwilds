@@ -1,0 +1,60 @@
+{
+  "id": "alpine-log",
+  "kind": "errand",
+  "order": 126,
+  "title": "The Cloudline Weather Log",
+  "area": "silverpeak",
+  "resident": "kael",
+  "description": "Kael’s weather almanac needs three barometer readings from Coast, Meadow, and Canyon to forecast the picnic.",
+  "requires": [
+    "frost-runes",
+    "lantern",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "al-1",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Ask Finn at Starfall Cove for the coastal barometer reading.",
+      "solved": "Finn reported steady sea air and bright horizons.",
+      "dialogue": "Barometer’s rising and the sea breeze is gentle! Check with Willow in Honeybell Meadow next."
+    },
+    {
+      "id": "al-2",
+      "scene": "meadow",
+      "entity": "willow",
+      "prompt": "Clue: Ask Willow in Honeybell Meadow for the meadow wind note.",
+      "solved": "Willow reported warm flower breezes drifting west.",
+      "dialogue": "Moonflowers are chiming soft and steady — clear weather ahead! Ask Tamsin in Redrock Echoes for the canyon reading.",
+      "after": "al-1"
+    },
+    {
+      "id": "al-3",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "prompt": "Clue: Ask Tamsin in Redrock Echoes for the canyon echo-clarity reading.",
+      "solved": "Tamsin confirmed dry, crystal-clear canyon air.",
+      "dialogue": "Three crisp echoes mean dry, sunny skies! Take all three weather readings back to Kael at Silverpeak Summit!",
+      "after": "al-2"
+    }
+  ],
+  "steps": [
+    "Talk to Kael in Silverpeak Summit to begin the investigation.",
+    "Piece together all clues across the valley for Kael.",
+    "Return to Kael in Silverpeak Summit to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "To forecast clear skies for the whole valley, I need pressure notes from the sea, the meadow, and the canyon! Ask Finn, Willow, and Tamsin for their sky notes.",
+    "progress": "Keep piecing together the clues in your Journal for The Cloudline Weather Log!",
+    "completeTitle": "Valley Forecast Ready!",
+    "complete": "Clear skies and gentle breezes across all 20 trails! {friend} cheers for picnic weather. You earned the Cloud Watcher Patch!",
+    "after": "Kael’s Cloudline Almanac is the most trusted forecast in Clover Valley."
+  },
+  "reward": {
+    "xp": 45,
+    "patch": "alpine-log",
+    "patchName": "Cloud Watcher Patch",
+    "gift": "frostmint"
+  }
+}

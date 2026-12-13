@@ -1,3 +1,4 @@
+import { laterProject } from './later-projects.ts';
 type Move = (label: string, movement: string, disabled?: boolean) => string;
 
 export function projectBoard(id: string, flags: string[], piece: string, move: Move) {
@@ -17,5 +18,5 @@ export function projectBoard(id: string, flags: string[], piece: string, move: M
     ].every(has);
     return `<section class="campaign-project" aria-label="Garden irrigation"><p>Send water to both beds, open each watering gate, then cover the damp soil with mulch. Watch where the water goes. There is no timer.</p><div class="garden-source">Water source 💧</div><div class="garden-beds">${['north', 'south'].map((bed) => `<article class="garden-bed ${has(`watered:${bed}`) ? 'watered' : ''}"><h3>${bed === 'north' ? 'North' : 'South'} seedlings</h3><div class="garden-channel ${has(`${bed}:beds`) ? 'flowing' : ''}" aria-hidden="true"></div><p class="garden-growth">${has(`mulched:${bed}`) ? '🌻 🌷 🌻' : has(`watered:${bed}`) ? '🌱 🌱 🌱' : '· 🥀 ·'}</p><p>${has(`mulched:${bed}`) ? 'Watered and protected' : has(`watered:${bed}`) ? 'Damp soil — add mulch' : 'Dry soil — needs water'}</p><div class="campaign-actions">${move(has(`${bed}:beds`) ? 'Water routed to bed ✓' : 'Route water to this bed', `garden_route:${bed}:beds`, has(`${bed}:beds`))}${move(has(`${bed}:collector`) ? 'Water going to collector' : 'Route water to collector', `garden_route:${bed}:collector`, has(`${bed}:collector`))}${move(has(`watered:${bed}`) ? 'Bed watered ✓' : 'Open watering gate', `garden_water:${bed}`, !has(`${bed}:beds`) || has(`watered:${bed}`))}${move(has(`mulched:${bed}`) ? 'Soil protected ✓' : 'Spread leaf mulch', `garden_mulch:${bed}`, !has(`watered:${bed}`) || has(`mulched:${bed}`))}</div></article>`).join('')}</div><p>The collector takes water away from the plants. Keep both channels flowing to the beds.</p><div class="campaign-actions">${move('Invite Fern to check the garden', 'garden_check', !ready)}</div></section>`;
   }
-  return undefined;
+  return laterProject(id, flags, piece, move);
 }

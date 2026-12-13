@@ -1,0 +1,58 @@
+{
+  "id": "summit-mirror",
+  "kind": "errand",
+  "order": 125,
+  "title": "The Beacon Signal Mirror",
+  "area": "silverpeak",
+  "resident": "kael",
+  "description": "Kael’s daytime sun-mirror dulled over winter. Restore its gleam with help from the observatory and coast.",
+  "requires": [
+    "frost-runes",
+    "windmill-vane",
+    "orchard-harvest",
+    "glade-lights"
+  ],
+  "clues": [
+    {
+      "id": "sm-1",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue: Trade a spare Silverpeak Alpine mint leaf to Lyra at Skycrag Observatory for silvering powder.",
+      "solved": "Traded a Frostmint to Lyra for fine observatory silvering powder.",
+      "dialogue": "Cool Frostmint for long stargazing nights! Take this silvering powder back to Kael at Silverpeak Summit — and bring Maple to test the sunbeam!",
+      "needsItem": "frostmint",
+      "missingItem": "I’d love to help with that trade — bring me a spare a crisp mint leaf from Silverpeak Alpine in your satchel first!"
+    },
+    {
+      "id": "sm-2",
+      "scene": "skycrag",
+      "entity": "sign-skycrag",
+      "prompt": "Clue: Check the Skycrag Observatory star plaque with a Star friend for the noon-flash angle.",
+      "solved": "Luma’s Starlight glow revealed the exact daytime mirror tilt.",
+      "dialogue": "Luma illuminates the angle: 'Tilt two notches south toward Cloverbrook.' Switch to Maple and return to Kael at Silverpeak Summit!",
+      "after": "sm-1",
+      "friend": "luma",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+    }
+  ],
+  "steps": [
+    "Talk to Kael in Silverpeak Summit to begin the investigation.",
+    "Piece together all clues across the valley for Kael.",
+    "Return to Kael in Silverpeak Summit to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "At noon I flash signals to every ridge with my sun-mirror, but winter ice dulled its silver! Ask Lyra at Skycrag Observatory for silvering powder.",
+    "progress": "Keep piecing together the clues in your Journal for The Beacon Signal Mirror!",
+    "completeTitle": "Sun-Mirror Shining!",
+    "complete": "A dazzling beam flashes from Silverpeak to Cloverbrook Village as {friend} waves! You earned the Summit Mirror Patch!",
+    "after": "Neighbors across five regions wave back at Kael’s noon flash."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "summit-mirror",
+    "patchName": "Summit Mirror Patch",
+    "gift": "frostmint"
+  },
+  "requiredFriend": "maple",
+  "wrongFriend": "Maple’s Sunbeam pounce catches the noon glint to aim the mirror! Switch to Maple first."
+}

@@ -1,0 +1,62 @@
+{
+  "id": "bell-harmony",
+  "kind": "errand",
+  "order": 111,
+  "title": "The Four-Region Chord",
+  "area": "bellcrest",
+  "resident": "gideon",
+  "description": "Gideon is composing a four-note chord representing Meadow, Cove, Canyon, and Summit. Gather each region’s tone!",
+  "requires": [
+    "windmill-vane",
+    "lantern",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "bh-1",
+      "scene": "meadow",
+      "entity": "willow",
+      "prompt": "Clue: Ask Willow in Honeybell Meadow for the meadow’s chime note.",
+      "solved": "Willow shared Note One: 'Soft C from the moonflower breeze.'",
+      "dialogue": "Meadow’s note is a gentle high C, soft as a moonflower petal! Next, ask Finn at Starfall Cove for the harbor tone."
+    },
+    {
+      "id": "bh-2",
+      "scene": "cove",
+      "entity": "finn",
+      "prompt": "Clue: Ask Finn at Starfall Cove for the harbor’s tide note.",
+      "solved": "Finn shared Note Two: 'Steady E from the harbor bell buoy.'",
+      "dialogue": "Starfall’s harbor buoy rings a steady E! Now climb up to Kael at Silverpeak Summit for the crisp alpine note.",
+      "after": "bh-1"
+    },
+    {
+      "id": "bh-3",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "prompt": "Clue: Trade a spare Breezebell Highlands blossom to Kael at Silverpeak Summit for the summit note.",
+      "solved": "Traded a Cloudpetal to Kael and learned Note Three: 'Bright G from the summit beacon.'",
+      "dialogue": "A Cloudpetal all the way up here! Our summit beacon rings a crystal-clear G. Carry all three notes back to Gideon on Bellcrest Terrace!",
+      "after": "bh-2",
+      "needsItem": "cloudpetal",
+      "missingItem": "I’d love to help with that trade — bring me a spare an airy sky blossom from Breezebell Highlands in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Gideon in Bellcrest Terrace to begin the investigation.",
+    "Piece together all clues across the valley for Gideon.",
+    "Return to Gideon in Bellcrest Terrace to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "I’m tuning four terrace bells to honor four corners of our world! Ask Willow for the meadow note, Finn for the harbor note, and Kael for the summit note.",
+    "progress": "Keep piecing together the clues in your Journal for The Four-Region Chord!",
+    "completeTitle": "Four-Region Chord Complete!",
+    "complete": "Four bells ring in shimmering harmony across the highlands as {friend} listens! You earned the Valley Harmony Patch!",
+    "after": "Every hour, Bellcrest Terrace plays the song of the whole valley."
+  },
+  "reward": {
+    "xp": 45,
+    "patch": "bell-harmony",
+    "patchName": "Valley Harmony Patch",
+    "gift": "cloudpetal"
+  }
+}

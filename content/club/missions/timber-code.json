@@ -1,0 +1,52 @@
+{
+  "id": "timber-code",
+  "kind": "errand",
+  "order": 99,
+  "title": "The Carved Cedar Code",
+  "area": "mossbridge",
+  "resident": "hazel",
+  "description": "Notches along Mossbridge’s railing spell out a directional riddle leading to a hidden lookout cache.",
+  "requires": [
+    "vine-bridge",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "tc-1",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "prompt": "Clue: Ask Kael at Silverpeak Summit about the notches carved on Mossbridge’s railing.",
+      "solved": "Kael said the notch key is etched onto the summit elevation marker in frost.",
+      "dialogue": "Those are old winter trail notches! Check our summit elevation marker with an Ice friend to read the frost-etched key."
+    },
+    {
+      "id": "tc-2",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
+      "prompt": "Clue: Inspect the Silverpeak Summit elevation marker with an Ice friend.",
+      "solved": "Frost’s Crystal chill revealed the three-notch winter shelter key.",
+      "dialogue": "Frost breathes a cool sparkle across the metal: 'Three notches = warm springs west; two notches = pine bridge east.' Bring the key back to Hazel at Mossbridge Crossing!",
+      "after": "tc-1",
+      "friend": "frost",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to an Ice friend whose Crystal chill reveals frost runes."
+    }
+  ],
+  "steps": [
+    "Talk to Hazel in Mossbridge Crossing to begin the investigation.",
+    "Piece together all clues across the valley for Hazel.",
+    "Return to Hazel in Mossbridge Crossing to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Count the notches on my railing: 'West to the summit, then east to the springs.' Ask Kael on Silverpeak Summit what those trail notches mean!",
+    "progress": "Keep piecing together the clues in your Journal for The Carved Cedar Code!",
+    "completeTitle": "Cedar Code Decoded!",
+    "complete": "It was an old winter rescue map for travelers! {friend} nods proudly. You earned the Timber Cipher Patch!",
+    "after": "Every scout can read the emergency notch code now."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "timber-code",
+    "patchName": "Timber Cipher Patch",
+    "gift": "pineberry"
+  }
+}

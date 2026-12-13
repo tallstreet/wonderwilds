@@ -3,6 +3,7 @@ import { finishLearningSetup } from './campaign-ui.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
+import { campaignUrl } from './campaign-ui.mjs';
 const origin = process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? '/usr/bin/chromium' });
 try {
@@ -21,7 +22,7 @@ try {
         },
       } });
     }, mode);
-    await page.goto(origin);
+    await page.goto(campaignUrl(origin));
     await page.locator('#campaign-start, #campaign-missions, #campaign-age').first().waitFor();
     if (await page.locator('#campaign-start').count()) await page.locator('#campaign-start').click();
     await finishLearningSetup(page);

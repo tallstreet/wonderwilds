@@ -1,0 +1,34 @@
+{
+  "id": "crest",
+  "kind": "finale",
+  "order": 60,
+  "title": "The Clover Crest",
+  "area": "village",
+  "resident": "juniper",
+  "description": "Gather all five rescue club friends for Clover Valley’s Starlight Picnic.",
+  "requires": [
+    "berries",
+    "chimes",
+    "lantern",
+    "orchard-harvest",
+    "glade-lights"
+  ],
+  "trainingSessions": 1,
+  "steps": [
+    "Earn all 5 rescue patches",
+    "Finish a practice run with a friend",
+    "Meet Juniper for the Starlight Picnic"
+  ],
+  "dialogue": {
+    "blocked": "The Starlight Picnic is coming together! Help the friends across Clover Valley in your journal to earn all five patches.",
+    "progress": "All five patches and the whole club together! Finish a practice run with one of your friends, then meet me here for our Starlight Picnic.",
+    "completeTitle": "The Clover Crest!",
+    "complete": "Pip, Mochi, Skipper, Maple, and Luma… everyone is here! The chimes sing, the boats are home, the honeyplum tarts are warm, and the glowblossoms shine like stars. This golden Clover Crest belongs to your rescue club!",
+    "after": "The chimes are ringing, the garlands are glowing, and there’s jam on Pip’s whiskers. Our scouts have earned the finest Starlight Picnic in Clover Valley!",
+    "finishedObjective": "The Starlight Picnic is in full swing!"
+  },
+  "reward": {
+    "xp": 24,
+    "item": "crest"
+  }
+}

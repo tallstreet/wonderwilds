@@ -1,0 +1,52 @@
+{
+  "id": "lantern-moth",
+  "kind": "errand",
+  "order": 93,
+  "title": "The Twilight Moth Trail",
+  "area": "glade",
+  "resident": "rowan",
+  "description": "Rare silver twilight moths visited Whispering Glade and left a trail of shimmering dust leading toward the highlands.",
+  "requires": [
+    "glade-lights",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "lm-1",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue: Ask Lyra at Skycrag Observatory if she spotted the silver twilight moths.",
+      "solved": "Lyra saw the moths glide over Sundial Mesa toward the marsh lanterns.",
+      "dialogue": "They flew right across my telescope lens! They’re drawn to marsh fireflies — check the Reedfen Lanterns guidepost with a Star friend."
+    },
+    {
+      "id": "lm-2",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "prompt": "Clue: Inspect the Reedfen Lanterns guidepost with a Star friend.",
+      "solved": "Luma’s Starlight glow revealed silver moth scales marking their safe roost.",
+      "dialogue": "Luma’s shimmer answers the silver dust on the post! Pippa’s note underneath confirms the moths safely roost above the reeds. Report back to Rowan in Whispering Glade!",
+      "after": "lm-1",
+      "friend": "luma",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+    }
+  ],
+  "steps": [
+    "Talk to Rowan in Whispering Glade to begin the investigation.",
+    "Piece together all clues across the valley for Rowan.",
+    "Return to Rowan in Whispering Glade to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Did you see those silver moths by the brook? They only nest near the clearest telescope in the valley! Check Skycrag Observatory’s plaque and ask Lyra where they roost.",
+    "progress": "Keep piecing together the clues in your Journal for The Twilight Moth Trail!",
+    "completeTitle": "Moth Sanctuary Mapped!",
+    "complete": "Now we know the twilight moths’ whole migration loop! {friend} sketches them in the logbook. You earned the Starlight Scout Patch!",
+    "after": "The twilight moths dance over Whispering Glade every dusk."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "lantern-moth",
+    "patchName": "Starlight Scout Patch",
+    "gift": "glowblossom"
+  }
+}

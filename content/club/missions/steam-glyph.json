@@ -1,0 +1,79 @@
+{
+  "id": "steam-glyph",
+  "kind": "errand",
+  "order": 129,
+  "title": "The Grand Valley Atlas",
+  "area": "glacierbay",
+  "resident": "elowen",
+  "description": "An ancient stone atlas beside Glacierbay Springs shows four vanished trail symbols across all five outer biomes.",
+  "requires": [
+    "vine-bridge",
+    "canyon-cache",
+    "windmill-vane",
+    "tide-riddle",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "sg-1",
+      "scene": "fernfall",
+      "entity": "sign-fernfall",
+      "prompt": "Clue: Inspect the Fernfall Hollow milepost with a Fern friend to copy the Pinewoods rune.",
+      "solved": "Clover’s Vine weave uncovered the Emerald Pinewoods atlas rune.",
+      "dialogue": "Rune 1 of 4 copied! Clover brushes aside the ferns to reveal the Cedar Crown symbol. Next, head to Sunstone Canyons with a Stone friend.",
+      "friend": "clover",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Fern friend who can reach high branches with Vine weave."
+    },
+    {
+      "id": "sg-2",
+      "scene": "amberwoods",
+      "entity": "sign-amberwoods",
+      "prompt": "Clue: Inspect the Amberleaf Gorge trail marker with a Stone friend to copy the Canyon rune.",
+      "solved": "Pebble’s Quake tap uncovered the Sunstone Canyons atlas rune.",
+      "dialogue": "Rune 2 of 4 copied! Pebble taps out the Sun Spiral symbol. Next, head to Breezebell Highlands with a Sky friend.",
+      "after": "sg-1",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    },
+    {
+      "id": "sg-3",
+      "scene": "windmills",
+      "entity": "sign-windmills",
+      "prompt": "Clue: Inspect the Windmill Downs weathervane with a Sky friend to copy the Highlands rune.",
+      "solved": "Breeze’s Gust glide uncovered the Breezebell Highlands atlas rune.",
+      "dialogue": "Rune 3 of 4 copied! Breeze clears the silver Winged Bell symbol. Finally, head to Tidewater Marshes with a Mist friend.",
+      "after": "sg-2",
+      "friend": "breeze",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sky friend who clears ridge dust with Gust glide."
+    },
+    {
+      "id": "sg-4",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "prompt": "Clue: Inspect the Coralbay Shallows tide chart with a Mist friend to copy the Marshes rune.",
+      "solved": "Moss’s Mist sense uncovered the Tidewater Marshes atlas rune.",
+      "dialogue": "Rune 4 of 4 copied! Moss traces the Lantern Wave symbol. Carry all four atlas runes back to Elowen at Glacierbay Springs!",
+      "after": "sg-3",
+      "friend": "moss",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Mist friend who reads foggy trails with Mist sense."
+    }
+  ],
+  "steps": [
+    "Talk to Elowen in Glacierbay Springs to begin the investigation.",
+    "Piece together all clues across the valley for Elowen.",
+    "Return to Elowen in Glacierbay Springs to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "When the hot springs steam, four ancient valley symbols appear on our rock wall! Visit the signposts in Fernfall Hollow, Amberleaf Gorge, Windmill Downs, and Coralbay Shallows with their matching companions to complete the Grand Valley Atlas!",
+    "progress": "Keep piecing together the clues in your Journal for The Grand Valley Atlas!",
+    "completeTitle": "Grand Valley Atlas Complete!",
+    "complete": "Every region from Cloverbrook to Silverpeak shines on one unified map! {friend} celebrates your master explorer rank. You earned the Grand Explorer Patch!",
+    "after": "Your Grand Valley Atlas guides every new Rescue Club scout across all 20 regions!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "steam-glyph",
+    "patchName": "Grand Explorer Patch",
+    "gift": "frostmint"
+  }
+}

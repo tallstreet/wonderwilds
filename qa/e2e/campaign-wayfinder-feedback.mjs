@@ -1,4 +1,4 @@
-import { finishLearningSetup, openCampaignPage } from './campaign-ui.mjs';
+import { campaignUrl, finishLearningSetup, openCampaignPage } from './campaign-ui.mjs';
 // Explicit trusted synthetic level-four fixture; real joined completion drives 4→5.
 // This verifies transient feedback, not a newly completed campaign.
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ try {
   assert.equal(friend(initial).level, 4, 'Trusted fixture must be canonical level four');
   assert.equal(friend(initial).appearance, 'base');
   assert.ok(initial.campaign.legal_actions.some(action => action.id === 'train_pip_wayfinder'));
-  await page.goto(origin); await finishLearningSetup(page); await page.locator('#campaign-missions').waitFor();
+  await page.goto(campaignUrl(origin)); await finishLearningSetup(page); await page.locator('#campaign-missions').waitFor();
   assert.equal(await page.locator('[data-form-notice]').count(), 0);
   await page.locator('.campaign-optional summary').click();
   await page.locator('[data-campaign-command="train_pip_wayfinder"]').click();

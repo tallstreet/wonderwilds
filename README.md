@@ -88,7 +88,12 @@ point. Hazel explains the missing lights, then you choose Pip, Tansy or Nib.
 the optional tools. After investigating the bridge, explore Picnic Clearing for
 three fallen branches and return to the woodcutter. Fit planks and braces on the
 bridge construction board; later, route water and tend separate garden beds.
-Mission links walk to people and objects, and completed steps return you to the world.
+Map & missions opens all sixteen places: walk any route, begin a local chapter,
+or leave a project and resume it later. Later chapters include chime signals,
+delivery sorting, raft navigation, animal shelters, mirror alignment and sharing
+the reserve. Twelve further discoveries lead to six additional learning activities
+with local characters. Mission links walk to people and objects, and completed
+steps return you to the world.
 Independent answers adjust practice forwards or back towards
 prerequisites, while help always lets the adventure continue.
 Restore eight beacons across three regions, and discover

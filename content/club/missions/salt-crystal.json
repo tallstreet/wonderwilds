@@ -1,0 +1,56 @@
+{
+  "id": "salt-crystal",
+  "kind": "errand",
+  "order": 117,
+  "title": "The Lagoon Salt Compass",
+  "area": "coralbay",
+  "resident": "maren",
+  "description": "Maren wants to grow a star-shaped lagoon salt crystal, which needs warm spring water and a cool alpine chill.",
+  "requires": [
+    "tide-riddle",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "sc-1",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "prompt": "Clue: Trade a spare Tidewater Marshes pearl to Elowen at Glacierbay Springs for mineral spring water.",
+      "solved": "Traded a Reedpearl to Elowen for a warm mineral flask.",
+      "dialogue": "A Reedpearl! Here’s a sealed flask of warm Glacierbay spring water — bring it back to Maren at Coralbay Shallows with Frost!",
+      "needsItem": "reedpearl",
+      "missingItem": "I’d love to help with that trade — bring me a spare a shimmering pearl from Tidewater Marshes in your satchel first!"
+    },
+    {
+      "id": "sc-2",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "prompt": "Clue: Check the Coralbay Shallows tide chart with a Mist friend for the exact salt-mixing hour.",
+      "solved": "Moss’s Mist sense spotted the low-tide mixing mark on the board.",
+      "dialogue": "Moss points to the teal notch: 'Mix at slack tide, then chill with an Ice friend.' Switch to Frost and talk to Maren!",
+      "after": "sc-1",
+      "friend": "moss",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Mist friend who reads foggy trails with Mist sense."
+    }
+  ],
+  "steps": [
+    "Talk to Maren in Coralbay Shallows to begin the investigation.",
+    "Piece together all clues across the valley for Maren.",
+    "Return to Maren in Coralbay Shallows to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Lagoon salt crystals only form a perfect star when mineral water meets crisp frost! Ask Elowen at Glacierbay Springs for a flask of warm mineral water first.",
+    "progress": "Keep piecing together the clues in your Journal for The Lagoon Salt Compass!",
+    "completeTitle": "Star Salt Crystal Grown!",
+    "complete": "Six shimmering points sparkle in the lagoon sunlight as {friend} cheers! You earned the Crystal Tide Patch!",
+    "after": "Maren’s six-pointed salt crystal hangs like a prism over her dock."
+  },
+  "reward": {
+    "xp": 40,
+    "patch": "salt-crystal",
+    "patchName": "Crystal Tide Patch",
+    "gift": "reedpearl"
+  },
+  "requiredFriend": "frost",
+  "wrongFriend": "We need Frost’s Crystal chill right here to crystallize the warm mineral water! Switch to Frost first."
+}

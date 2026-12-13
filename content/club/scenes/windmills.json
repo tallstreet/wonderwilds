@@ -1,0 +1,343 @@
+{
+  "$schema": "../schemas/scene.schema.json",
+  "id": "windmills",
+  "name": "Windmill Downs",
+  "region": "Breezebell Highlands",
+  "theme": "highland",
+  "seed": 257,
+  "guide": {
+    "landmark": "Nora’s kite mill",
+    "text": "Rolling highland hills rise east of Honeybell Meadow. Cloudpetals drift past Nora’s spinning windmill sails.",
+    "weather": "Highland gust",
+    "weatherIcon": "wind"
+  },
+  "spawn": [
+    210,
+    132
+  ],
+  "arrivals": {
+    "meadow": [
+      44,
+      130
+    ],
+    "bellcrest": [
+      372,
+      130
+    ]
+  },
+  "bridges": [],
+  "roads": [
+    {
+      "width": 22,
+      "points": [
+        [
+          -12,
+          132
+        ],
+        [
+          58,
+          132
+        ],
+        [
+          134,
+          128
+        ],
+        [
+          212,
+          126
+        ],
+        [
+          292,
+          128
+        ],
+        [
+          362,
+          132
+        ],
+        [
+          426,
+          132
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          162,
+          127
+        ],
+        [
+          162,
+          102
+        ],
+        [
+          162,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 16,
+      "points": [
+        [
+          272,
+          128
+        ],
+        [
+          272,
+          102
+        ],
+        [
+          272,
+          84
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          110,
+          130
+        ],
+        [
+          110,
+          156
+        ],
+        [
+          110,
+          176
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          224,
+          126
+        ],
+        [
+          224,
+          156
+        ],
+        [
+          224,
+          180
+        ],
+        [
+          264,
+          192
+        ]
+      ]
+    },
+    {
+      "width": 14,
+      "points": [
+        [
+          332,
+          130
+        ],
+        [
+          332,
+          156
+        ],
+        [
+          332,
+          172
+        ]
+      ]
+    }
+  ],
+  "props": [
+    {
+      "kind": "tree",
+      "x": 22,
+      "y": 26,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 86,
+      "y": 24,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 344,
+      "y": 24,
+      "variant": 1
+    },
+    {
+      "kind": "tree",
+      "x": 396,
+      "y": 46,
+      "variant": 2
+    },
+    {
+      "kind": "tree",
+      "x": 24,
+      "y": 206,
+      "variant": 0
+    },
+    {
+      "kind": "tree",
+      "x": 388,
+      "y": 206,
+      "variant": 1
+    },
+    {
+      "kind": "lighthouse",
+      "x": 274,
+      "y": 78
+    },
+    {
+      "kind": "market",
+      "x": 162,
+      "y": 82
+    },
+    {
+      "kind": "well",
+      "x": 216,
+      "y": 90
+    },
+    {
+      "kind": "fence",
+      "x": 58,
+      "y": 96
+    },
+    {
+      "kind": "endpost",
+      "x": 70,
+      "y": 96
+    },
+    {
+      "kind": "fence",
+      "x": 334,
+      "y": 96
+    },
+    {
+      "kind": "endpost",
+      "x": 346,
+      "y": 96
+    },
+    {
+      "kind": "stone",
+      "x": 148,
+      "y": 168
+    },
+    {
+      "kind": "stone",
+      "x": 290,
+      "y": 168,
+      "variant": 1
+    },
+    {
+      "kind": "bench",
+      "x": 176,
+      "y": 152
+    },
+    {
+      "kind": "lantern",
+      "x": 246,
+      "y": 106
+    },
+    {
+      "kind": "bunting",
+      "x": 206,
+      "y": 168,
+      "variant": 1
+    },
+    {
+      "kind": "crates",
+      "x": 134,
+      "y": 94
+    },
+    {
+      "kind": "barrel",
+      "x": 304,
+      "y": 94
+    }
+  ],
+  "entities": [
+    {
+      "id": "breeze",
+      "kind": "person",
+      "x": 152,
+      "y": 112,
+      "label": "Meet Breeze",
+      "name": "Breeze",
+      "role": "Highland friend",
+      "sprite": "breeze",
+      "dialogue": "With a gust glide I can loft a ribbon or clear dust off any high ridge sign!"
+    },
+    {
+      "id": "nora",
+      "kind": "person",
+      "x": 244,
+      "y": 110,
+      "label": "Talk to Nora",
+      "name": "Nora",
+      "role": "Miller & kite maker",
+      "sprite": "willow",
+      "dialogue": "The highland wind carries messages from every corner of the valley! Breeze helps me catch them."
+    },
+    {
+      "id": "windmills-treat1",
+      "kind": "flower",
+      "x": 110,
+      "y": 174,
+      "label": "Pick a Cloudpetal",
+      "item": "cloudpetal"
+    },
+    {
+      "id": "windmills-treat2",
+      "kind": "flower",
+      "x": 226,
+      "y": 178,
+      "label": "Pick a Cloudpetal",
+      "item": "cloudpetal"
+    },
+    {
+      "id": "windmills-treat3",
+      "kind": "flower",
+      "x": 332,
+      "y": 170,
+      "label": "Pick a Cloudpetal",
+      "item": "cloudpetal"
+    },
+    {
+      "id": "sign-windmills",
+      "kind": "sign",
+      "x": 182,
+      "y": 116,
+      "label": "Read windmill weathervane",
+      "name": "Windmill weathervane",
+      "dialogue": "West down to Honeybell Meadow. East up the ridge to Bellcrest Terrace."
+    },
+    {
+      "id": "trail-meadow-from-windmills",
+      "kind": "west",
+      "x": 22,
+      "y": 130,
+      "label": "Visit Honeybell Meadow",
+      "to": "meadow"
+    },
+    {
+      "id": "trail-bellcrest-from-windmills",
+      "kind": "east",
+      "x": 392,
+      "y": 130,
+      "label": "Visit Bellcrest Terrace",
+      "to": "bellcrest"
+    },
+    {
+      "id": "practice-windmills",
+      "kind": "practice",
+      "x": 268,
+      "y": 192,
+      "label": "Train together"
+    }
+  ]
+}

@@ -90,6 +90,8 @@ mod tests {
                     "HouseholdProfilesSnapshot" => round_trip!(HouseholdProfilesSnapshot),
                     "CampaignCommand" => round_trip!(CampaignCommand),
                     "CampaignSnapshot" => round_trip!(CampaignSnapshot),
+                    "ClubCommand" => round_trip!(ClubCommand),
+                    "ClubSnapshot" => round_trip!(ClubSnapshot),
                     "GameCommand" => round_trip!(GameCommand),
                     "GameSnapshot" => round_trip!(GameSnapshot),
                     "EncounterInstance" => round_trip!(EncounterInstance),

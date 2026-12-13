@@ -1,0 +1,54 @@
+{
+  "id": "lullaby-notes",
+  "kind": "errand",
+  "order": 88,
+  "title": "The Stolen Chime Score",
+  "area": "meadow",
+  "resident": "willow",
+  "description": "Three pages of Mochi’s evening chime score went missing. Piece the melody back together across the valley.",
+  "requires": [
+    "chimes",
+    "lantern"
+  ],
+  "clues": [
+    {
+      "id": "ln-1",
+      "scene": "bellcrest",
+      "entity": "gideon",
+      "prompt": "Clue: Ask Gideon on Bellcrest Terrace about Mochi’s missing chime score.",
+      "solved": "Gideon passed the score to the echoing canyon sculptor to test its acoustics.",
+      "dialogue": "I lent that measure to Tamsin in Redrock Echoes so she could test how it bounces off the canyon walls!"
+    },
+    {
+      "id": "ln-2",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "prompt": "Clue: Bring a spare Honeybell Meadow blossom to Tamsin in Redrock Echoes to trade for the score.",
+      "solved": "Traded a Moonflower to Tamsin in Redrock Echoes and recovered the chime score.",
+      "dialogue": "A real Honeybell Moonflower! Here’s the missing middle measure, annotated with canyon echoes. Return to Willow in Honeybell Meadow with Mochi!",
+      "after": "ln-1",
+      "needsItem": "bellflower",
+      "missingItem": "I’d love to help with that trade — bring me a spare a chiming blossom from Honeybell Meadow in your satchel first!"
+    }
+  ],
+  "steps": [
+    "Talk to Willow in Honeybell Meadow to begin the investigation.",
+    "Piece together all clues across the valley for Willow.",
+    "Return to Willow in Honeybell Meadow to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "Mochi’s favorite chime score is missing its middle measure! Start by asking the chime tuner on Bellcrest Terrace if he borrowed the sheet music.",
+    "progress": "Keep piecing together the clues in your Journal for The Stolen Chime Score!",
+    "completeTitle": "Evening Song Restored!",
+    "complete": "{friend} plays the restored chime melody across the meadow! You earned the Melody Keeper Patch!",
+    "after": "The evening chime sounds richer than ever across Honeybell Meadow."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "lullaby-notes",
+    "patchName": "Melody Keeper Patch",
+    "gift": "bellflower"
+  },
+  "requiredFriend": "mochi",
+  "wrongFriend": "We have the whole score, but only Mochi’s Dream chime can test the notes! Switch to Mochi and talk to me again."
+}

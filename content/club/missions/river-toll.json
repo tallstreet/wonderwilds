@@ -1,0 +1,56 @@
+{
+  "id": "river-toll",
+  "kind": "errand",
+  "order": 98,
+  "title": "The Mossbridge Counterweight",
+  "area": "mossbridge",
+  "resident": "hazel",
+  "description": "Hazel’s wooden rope-pulley needs a smooth river counterweight from another biome.",
+  "requires": [
+    "vine-bridge",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "rt-1",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "prompt": "Clue: Trade a spare Emerald Pinewoods berry to Tamsin in Redrock Echoes for a smooth counterweight stone.",
+      "solved": "Traded a Pineberry to Tamsin for a balanced sandstone counterweight.",
+      "dialogue": "A Pineberry! Here’s my smoothest river-worn counterweight stone — check the echo plaque with Pebble to confirm it has zero hollow cracks!",
+      "needsItem": "pineberry",
+      "missingItem": "I’d love to help with that trade — bring me a spare a tart emerald berry from the Emerald Pinewoods in your satchel first!"
+    },
+    {
+      "id": "rt-2",
+      "scene": "redrock",
+      "entity": "sign-redrock",
+      "prompt": "Clue: Check the Redrock Echoes plaque with a Stone friend to verify the stone’s weight mark.",
+      "solved": "Pebble’s Quake tap confirmed the stone is solid all the way through.",
+      "dialogue": "Pebble taps the counterweight — a clean, solid ring with zero cracks! Carry it back to Hazel at Mossbridge Crossing with Pebble.",
+      "after": "rt-1",
+      "friend": "pebble",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Stone friend who checks hollow rock with Quake tap."
+    }
+  ],
+  "steps": [
+    "Talk to Hazel in Mossbridge Crossing to begin the investigation.",
+    "Piece together all clues across the valley for Hazel.",
+    "Return to Hazel in Mossbridge Crossing to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My bridge pulley wobbles whenever heavy supply carts cross! Ask Tamsin in Redrock Echoes for a perfectly round canyon stone.",
+    "progress": "Keep piecing together the clues in your Journal for The Mossbridge Counterweight!",
+    "completeTitle": "Pulley Balanced!",
+    "complete": "One finger lifts the whole rope basket now! {friend} tests the smooth pulley. You earned the Balance Beam Patch!",
+    "after": "Heavy supply crates glide across Mossbridge without a creak."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "river-toll",
+    "patchName": "Balance Beam Patch",
+    "gift": "pineberry"
+  },
+  "requiredFriend": "pebble",
+  "wrongFriend": "We need Pebble’s Quake tap to seat the stone counterweight evenly! Switch to Pebble first."
+}

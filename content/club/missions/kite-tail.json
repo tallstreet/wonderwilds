@@ -1,0 +1,52 @@
+{
+  "id": "kite-tail",
+  "kind": "errand",
+  "order": 109,
+  "title": "The Runaway Ribbon Kite",
+  "area": "windmills",
+  "resident": "nora",
+  "description": "Nora’s prize festival kite snapped its string and sailed across the valley. Trace its colored ribbons!",
+  "requires": [
+    "windmill-vane",
+    "vine-bridge"
+  ],
+  "clues": [
+    {
+      "id": "kt-1",
+      "scene": "meadow",
+      "entity": "willow",
+      "prompt": "Clue: Ask Willow in Honeybell Meadow which direction Nora’s ribbon kite drifted.",
+      "solved": "Willow saw the kite’s ribbons catch on a tall pine west of Cloverbrook Village.",
+      "dialogue": "I saw bright red ribbons sailing straight west over the village toward Fernfall Hollow! Bring a Fern friend to check the milepost there."
+    },
+    {
+      "id": "kt-2",
+      "scene": "fernfall",
+      "entity": "sign-fernfall",
+      "prompt": "Clue: Inspect the Fernfall Hollow milepost with a Fern friend to untangle the kite.",
+      "solved": "Clover’s Vine weave gently freed Nora’s prize ribbon kite without a single tear.",
+      "dialogue": "Clover weaves a soft vine hook and lifts the kite right off the cedar branch! Carry it safely back to Nora in Windmill Downs.",
+      "after": "kt-1",
+      "friend": "clover",
+      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Fern friend who can reach high branches with Vine weave."
+    }
+  ],
+  "steps": [
+    "Talk to Nora in Windmill Downs to begin the investigation.",
+    "Piece together all clues across the valley for Nora.",
+    "Return to Nora in Windmill Downs to complete the mystery."
+  ],
+  "dialogue": {
+    "intro": "My prize ribbon kite snapped its line in the morning gale! Look where the highland wind blows — start by asking Willow in Honeybell Meadow if she saw red ribbons go by.",
+    "progress": "Keep piecing together the clues in your Journal for The Runaway Ribbon Kite!",
+    "completeTitle": "Festival Kite Rescued!",
+    "complete": "The ribbon kite dances high above Windmill Downs again as {friend} cheers! You earned the Kite Chaser Patch!",
+    "after": "You can spot Nora’s ribbon kite all the way from Cloverbrook Village."
+  },
+  "reward": {
+    "xp": 35,
+    "patch": "kite-tail",
+    "patchName": "Kite Chaser Patch",
+    "gift": "cloudpetal"
+  }
+}

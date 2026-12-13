@@ -1,0 +1,64 @@
+{
+  "id": "time-capsule",
+  "kind": "errand",
+  "order": 75,
+  "title": "The Founders’ Time Capsule",
+  "area": "glade",
+  "resident": "rowan",
+  "description": "Rowan unearthed the original Rescue Club’s locked time capsule. Solve three valley-wide riddles using your friends and satchel to unlock it.",
+  "requires": [
+    "glade-lights"
+  ],
+  "clues": [
+    {
+      "id": "capsule-glade-glyph",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "friend": "luma",
+      "wrongFriend": "Faint silver letters are etched into the glade post, but they’re too dim for {friend} to read. A Star friend whose whiskers glow in twilight could light them up!",
+      "prompt": "Riddle I: Beside the twilight brook, invisible ink only glows for a Star friend’s shimmer.",
+      "solved": "Luma revealed Word One (COURAGE) and a clue to share golden orchard fruit in the breezy meadow.",
+      "dialogue": "Luma’s whiskers shimmer softly, lighting up silver ink! ‘Word One: COURAGE. Next, share a golden fruit from Sunbeam Orchard with the neighbor who watches the meadow wind chimes.’"
+    },
+    {
+      "id": "capsule-meadow-trade",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "capsule-glade-glyph",
+      "needsItem": "honeyplum",
+      "missingItem": "Solving the founders’ time capsule? I’d love to share my grandmother’s clue over a golden Honeyplum from Sunbeam Orchard — bring a spare one in your satchel!",
+      "prompt": "Riddle II: Bring a spare golden orchard fruit to the neighbor watching the breezy meadow.",
+      "solved": "Shared a Honeyplum with Willow to learn Word Two (KINDNESS) and a clue to the village signpost.",
+      "dialogue": "What a sweet Honeyplum! My grandmother was a Rescue Club founder — Word Two is KINDNESS. She hid the third word beneath the signpost at the heart of Cloverbrook Village, where only the club’s first Grove scout can leap to pry it open!"
+    },
+    {
+      "id": "capsule-village-oath",
+      "scene": "village",
+      "entity": "sign-village",
+      "after": "capsule-meadow-trade",
+      "friend": "pip",
+      "wrongFriend": "There’s a mossy wooden flap tucked beneath the village signpost, but {friend} can’t pry it open. Bring the club’s very first Grove scout back to the garden!",
+      "prompt": "Riddle III: Bring the club’s very first Grove scout to the signpost at the heart of Cloverbrook Village.",
+      "solved": "Pip uncovered Word Three (CURIOSITY) beneath the Cloverbrook Village signpost.",
+      "dialogue": "Pip hops up with a Leaf leap and flips open the hidden latch! Inside gleams a brass plaque: ‘Word Three: CURIOSITY.’ You have all three founders’ words — return to Rowan in Whispering Glade!"
+    }
+  ],
+  "steps": [
+    "Talk to Rowan in Whispering Glade about the locked time capsule.",
+    "Piece together all three founders’ riddles across Clover Valley.",
+    "Return to Rowan in Whispering Glade to unlock the time capsule."
+  ],
+  "dialogue": {
+    "intro": "I unearthed the very first Pawbound Rescue Club’s wooden time capsule! It’s sealed with three founders’ words. Riddle I is etched in invisible ink on the glade signpost right here — only a Star friend’s twilight glow can read it.",
+    "progress": "Check your Journal for the latest riddle — each clue leads to the next piece of the puzzle.",
+    "completeTitle": "The Detective Patch!",
+    "complete": "COURAGE, KINDNESS, CURIOSITY — the latch clicks open! Inside is a sketch of the first five scouts and a note for future clubs. You earned the Detective Patch and a spare glowblossom!",
+    "after": "The founders’ time capsule sits proudly in the glade camp — your club solved every riddle they left behind!"
+  },
+  "reward": {
+    "xp": 45,
+    "patch": "time-capsule",
+    "patchName": "Detective Patch",
+    "gift": "glowblossom"
+  }
+}

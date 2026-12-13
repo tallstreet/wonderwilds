@@ -1,7 +1,9 @@
 //! Separate profile-owned story persistence. Never imports browser checkpoints.
 use super::planning::ValidatedPlan;
 use crate::game::{Error, Identity};
-use postgres::{Client, NoTls, Transaction};
+#[cfg(test)]
+use postgres::NoTls;
+use postgres::{Client, Transaction};
 use serde_json::Value;
 use wonderwilds_contracts::validate;
 use wonderwilds_domain::story::{CONTENT_VERSION, State};
@@ -243,7 +245,7 @@ impl PostgresRepository {
         Ok(response)
     }
     fn connect(&self) -> Result<Client, Error> {
-        Client::connect(&self.connection, NoTls).map_err(|_| Error::Unavailable)
+        crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)
     }
 }
 
