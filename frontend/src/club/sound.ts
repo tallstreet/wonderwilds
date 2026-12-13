@@ -1,7 +1,7 @@
 let context: AudioContext | null = null;
 let enabled = true;
 try {
-  enabled = localStorage.getItem('pawbound.sound') !== 'off';
+  enabled = localStorage.getItem('wonderwilds.sound') !== 'off';
 } catch {}
 
 export function soundEnabled() {
@@ -11,7 +11,7 @@ export function soundEnabled() {
 export function toggleSound() {
   enabled = !enabled;
   try {
-    localStorage.setItem('pawbound.sound', enabled ? 'on' : 'off');
+    localStorage.setItem('wonderwilds.sound', enabled ? 'on' : 'off');
   } catch {}
   if (enabled) playSound('select');
   return enabled;

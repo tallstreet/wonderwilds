@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Pawbound mission",
+  "title": "Wonderwilds mission",
   "description": "A neighbor's errand or a finale. Each collection node belongs to one errand.",
   "type": "object", "additionalProperties": false,
   "required": ["id", "kind", "order", "title", "area", "resident", "description", "steps", "dialogue", "reward"],

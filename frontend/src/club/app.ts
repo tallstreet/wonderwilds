@@ -29,7 +29,7 @@ export interface ClubApp {
 }
 
 /**
- * Mount the Pawbound Rescue Club shell against the club API. Game state is the
+ * Mount the Wonderwilds Rescue Club shell against the club API. Game state is the
  * server snapshot; local state is only presentation (panels, toast, walking).
  */
 export function startClubApp(options: ClubAppOptions): ClubApp {
@@ -38,8 +38,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   root.classList.add('club');
   root.innerHTML = `
   <header class="masthead"><div class="mast-inner">
-    <a class="brand" href="#" data-panel="explore" aria-label="Pawbound Rescue Club, explore">
-      <span class="brand-art"><img src="${import.meta.env.BASE_URL}assets/club/club-mark.svg" alt=""></span><span class="brand-type"><strong>Pawbound</strong><small>RESCUE CLUB</small></span>
+    <a class="brand" href="#" data-panel="explore" aria-label="Wonderwilds Rescue Club, explore">
+      <span class="brand-art"><img src="${import.meta.env.BASE_URL}assets/club/club-mark.svg" alt=""></span><span class="brand-type"><strong>Wonderwilds</strong><small>RESCUE CLUB</small></span>
     </a>
     <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
     <section id="companion" aria-label="Trail companion"></section>
@@ -137,7 +137,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     const v = view();
     $('#location-name').textContent = v.area.name;
     $('#region-name').textContent = v.area.region;
-    document.title = `${v.area.name} · Pawbound`;
+    document.title = `${v.area.name} · Wonderwilds`;
     const notes = regionNotes[v.area.id]!;
     $('#weather').innerHTML = icon(notes.weatherIcon);
     $('#weather').title = notes.weather;
@@ -753,7 +753,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (!snapshot!.adopted) {
       displayPanel(
         'adopt',
-        'Pawbound Rescue Club',
+        'Wonderwilds Rescue Club',
         'paw',
         `<div class="result-body"><div class="result-art">${portrait({ id: CLUB.starterFriend, name: CLUB.companions[CLUB.starterFriend]!.name, art: CLUB.companions[CLUB.starterFriend]!.art })}</div>
         <h3>A new friend is waiting</h3><p>${htmlText(CLUB.companions[CLUB.starterFriend]!.description)} Adopt ${htmlText(CLUB.companions[CLUB.starterFriend]!.name)} to open your rescue club.</p>
