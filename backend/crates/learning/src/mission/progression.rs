@@ -190,6 +190,12 @@ fn effective_year(
     graph: &CurriculumGraph,
     state: &MissionState,
 ) -> u8 {
+    let other_subject_seqs: BTreeSet<u64> = graph
+        .nodes()
+        .filter(|n| n.subject != subject)
+        .filter_map(|n| state.practice.get(&n.id))
+        .flat_map(|p| p.checks.values().map(|c| c.sequence))
+        .collect();
     let mut history: Vec<(u64, u8, bool)> = graph
         .nodes()
         .filter(|n| n.subject == subject)
@@ -207,7 +213,16 @@ fn effective_year(
     let mut level = starting_year;
     let mut correct_streak: u8 = 0;
     let mut wrong_streak: u8 = 0;
-    for (_, item_year, correct) in history {
+    let mut prev_sequence: Option<u64> = None;
+    for (sequence, item_year, correct) in history {
+        if let Some(prev) = prev_sequence
+            && sequence > prev + 1
+            && ((prev + 1)..sequence).any(|seq| !other_subject_seqs.contains(&seq))
+        {
+            correct_streak = 0;
+            wrong_streak = 0;
+        }
+        prev_sequence = Some(sequence);
         if correct {
             wrong_streak = 0;
             if item_year >= level {
@@ -738,5 +753,31 @@ mod tests {
             .and_then(|s| s.parse::<u8>().ok())
             .unwrap_or(0);
         assert!(english_year <= 2, "got {next_english}");
+    }
+
+    #[test]
+    fn repeating_correct_item_never_creates_false_downward_streak() {
+        let graph = CurriculumGraph::active().unwrap();
+        let mut state = MissionState::default();
+        let start = select_for_age(&state, Some(9), Some("maths"), 1)
+            .unwrap()
+            .unwrap()
+            .skill_id;
+        assert!(start.starts_with("M-4-"), "got {start}");
+
+        // Two wrong checks, then a correct check on item-c (breaks streak), then one wrong check.
+        let obs = |item: &str, seq: u64, correct: bool| {
+            let mut e = event(&start, seq, correct, false);
+            e.parameter_fingerprint = item.into();
+            e
+        };
+        record(&mut state, &obs("item-a", 1, false));
+        record(&mut state, &obs("item-b", 2, false));
+        record(&mut state, &obs("item-c", 3, true));
+        record(&mut state, &obs("item-d", 4, false));
+        // Repeating item-c correctly overwrites its sequence 3 -> 5; must NOT drop a year.
+        record(&mut state, &obs("item-c", 5, true));
+
+        assert_eq!(effective_year(4, "maths", graph, &state), 4);
     }
 }
