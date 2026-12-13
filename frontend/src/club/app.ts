@@ -199,6 +199,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       world.setRemoteExplorers([]);
       return;
     }
+    if (!world) return;
+    const pos = world.getPosition();
+    if (pos.area !== MEADOW_ROOM) return;
     if (!presenceClient) {
       presenceClient = new MeadowPresenceClient({
         profileId,
