@@ -57,29 +57,38 @@ task_workos=''
 task_api=''
 task_vite=''
 task_pg_started=0
+task_socket=''
 cleanup() {
   kill "$task_vite" "$task_api" "$task_workos" 2>/dev/null || true
   wait "$task_vite" "$task_api" "$task_workos" 2>/dev/null || true
   if [ "$task_pg_started" = '1' ]; then
     "$task_bin/pg_ctl" -D "$task_dir/data" -m fast -w stop >/dev/null 2>&1 || true
   fi
+  if [ -n "$task_socket" ] && [ -d "$task_socket" ]; then
+    rmdir "$task_socket" 2>/dev/null || rm -rf "$task_socket"
+  fi
 }
 trap cleanup EXIT
 trap 'exit 0' INT TERM
 
-mkdir -p "$task_dir/socket"
-chmod 700 "$task_dir" "$task_dir/socket"
+mkdir -p "$task_dir"
+chmod 700 "$task_dir"
 if [ ! -f "$task_dir/data/PG_VERSION" ]; then
   "$task_bin/initdb" -D "$task_dir/data" --auth-local=trust --auth-host=reject --encoding=UTF8 --no-locale >/dev/null
 fi
-if ! "$task_bin/pg_ctl" -D "$task_dir/data" status >/dev/null 2>&1; then
-  "$task_bin/pg_ctl" -D "$task_dir/data" -l "$task_dir/postgres.log" -o "-k '$task_dir/socket' -h '' -p 55433" -w start >/dev/null
-  task_pg_started=1
+if "$task_bin/pg_ctl" -D "$task_dir/data" status >/dev/null 2>&1; then
+  echo "An existing PostgreSQL server is already running for $task_dir/data. Stop it before starting local-dev.sh." >&2
+  exit 1
 fi
+# Short /tmp socket path avoids OS Unix-socket length limits in deeply nested checkouts.
+task_socket=$(mktemp -d /tmp/ww-dev-sock.XXXXXX)
+chmod 700 "$task_socket"
+"$task_bin/pg_ctl" -D "$task_dir/data" -l "$task_dir/postgres.log" -o "-k '$task_socket' -h '' -p 55433" -w start >/dev/null
+task_pg_started=1
 
-task_admin_db="host='$task_dir/socket' port=55433 dbname=wonderwilds_local"
-if [ "$("$task_bin/psql" -h "$task_dir/socket" -p 55433 -d postgres -Atqc "SELECT count(*) FROM pg_database WHERE datname='wonderwilds_local'")" = 0 ]; then
-  "$task_bin/createdb" -h "$task_dir/socket" -p 55433 wonderwilds_local
+task_admin_db="host='$task_socket' port=55433 dbname=wonderwilds_local"
+if [ "$("$task_bin/psql" -h "$task_socket" -p 55433 -d postgres -Atqc "SELECT count(*) FROM pg_database WHERE datname='wonderwilds_local'")" = 0 ]; then
+  "$task_bin/createdb" -h "$task_socket" -p 55433 wonderwilds_local
 fi
 
 WONDERWILDS_DATABASE_URL=$task_admin_db sh scripts/migrate-postgres.sh > "$task_dir/migrations.log"
