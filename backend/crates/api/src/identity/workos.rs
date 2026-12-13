@@ -140,15 +140,23 @@ impl WorkOsConfig {
             .map_err(|_| Error::Unavailable)?;
         let status = response.status();
         if !status.is_success() {
+            eprintln!(
+                "WorkOS authorization code exchange returned HTTP {}",
+                status.as_u16()
+            );
             return Err(if status.is_client_error() {
                 Error::Unauthenticated
             } else {
                 Error::Unavailable
             });
         }
-        let payload: WorkOsAuthResponse = response.json().map_err(|_| Error::Unauthenticated)?;
+        let payload: WorkOsAuthResponse = response.json().map_err(|_| {
+            eprintln!("WorkOS authorization code exchange returned an invalid user response");
+            Error::Unauthenticated
+        })?;
         let user_id = payload.user.id.trim().to_string();
         if user_id.is_empty() || user_id.len() > 256 {
+            eprintln!("WorkOS authorization code exchange returned an invalid user ID");
             return Err(Error::Unauthenticated);
         }
         Ok(VerifiedWorkOsUser { id: user_id })
@@ -360,12 +368,19 @@ pub(crate) async fn callback(
         .as_deref()
         .map(str::trim)
         .filter(|v| v.len() >= 32 && v.len() <= 256)
-        .ok_or(Error::Unauthenticated)?
+        .ok_or_else(|| {
+            eprintln!("WorkOS callback rejected: missing or invalid state parameter");
+            Error::Unauthenticated
+        })?
         .to_string();
     let cookie_state = extract_cookie(&headers, AUTH_STATE_COOKIE)
-        .ok_or(Error::Unauthenticated)?
+        .ok_or_else(|| {
+            eprintln!("WorkOS callback rejected: missing or ambiguous state cookie");
+            Error::Unauthenticated
+        })?
         .to_string();
     if !constant_time_eq(&sha256_bytes(&returned_state), &sha256_bytes(&cookie_state)) {
+        eprintln!("WorkOS callback rejected: state parameter and cookie do not match");
         return Err(Error::Unauthenticated);
     }
     let previous_session = extract_cookie(&headers, SESSION_COOKIE)
@@ -383,6 +398,7 @@ pub(crate) async fn callback(
         let now = now_seconds()?;
         let state_digest = sha256_bytes(&returned_state);
         if !auth_service.store.consume_auth_state(&state_digest)? {
+            eprintln!("WorkOS callback rejected: state is expired or already used");
             return Err(Error::Unauthenticated);
         }
         let user = workos.exchange_code(&code)?;

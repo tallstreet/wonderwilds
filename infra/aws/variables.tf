@@ -41,13 +41,15 @@ variable "ecr_repository_name" {
 }
 
 variable "staging_ipv4_cidrs" {
-  description = "Public IPv4 CIDRs permitted to access CloudFront. Use /32 for individual tester IPs."
+  description = "Optional public IPv4 allowlist for CloudFront. An empty set allows viewers from any IP."
   type        = set(string)
+  default     = []
+
   validation {
-    condition = length(var.staging_ipv4_cidrs) > 0 && alltrue([
+    condition = alltrue([
       for cidr in var.staging_ipv4_cidrs : can(cidrnetmask(cidr)) && !endswith(cidr, "/0")
     ])
-    error_message = "Set at least one specific IPv4 CIDR. A /0 is not allowed."
+    error_message = "If configured, use specific IPv4 CIDRs. A /0 is not allowed."
   }
 }
 
@@ -92,13 +94,26 @@ variable "workos_client_id" {
 }
 
 variable "workos_api_key_secret_arn" {
-  description = "Optional ARN of a Sydney Secrets Manager secret containing the plain WorkOS API key."
+  description = "Optional ARN of a Sydney Secrets Manager secret containing the WorkOS API key."
   type        = string
   default     = null
 
   validation {
     condition     = (var.workos_client_id == null) == (var.workos_api_key_secret_arn == null)
     error_message = "Set both WorkOS inputs or leave both unset."
+  }
+}
+
+variable "workos_api_key_secret_json_key" {
+  description = "Optional JSON field containing the WorkOS API key. Leave unset for a plain-text secret."
+  type        = string
+  default     = null
+
+  validation {
+    condition = var.workos_api_key_secret_json_key == null ? true : (
+      var.workos_api_key_secret_arn != null && can(regex("^[^:]+$", var.workos_api_key_secret_json_key))
+    )
+    error_message = "Specify a WorkOS secret ARN and a nonempty JSON field name without a colon."
   }
 }
 

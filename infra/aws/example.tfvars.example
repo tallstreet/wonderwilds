@@ -1,6 +1,6 @@
 account_id         = "123456789012"
 domain_name        = "wonderwilds.tallstreet.com"
-staging_ipv4_cidrs = ["203.0.113.10/32"]
+staging_ipv4_cidrs = [] # Optional IPv4 allowlist. Leave empty for public access.
 
 # On the AWS Free plan, enable the Express bootstrap and use one-day retention.
 # aurora_express_bootstrap      = true
@@ -14,6 +14,8 @@ staging_ipv4_cidrs = ["203.0.113.10/32"]
 # Enable after authenticating the GitHub provider, or copy the Terraform outputs.
 # configure_github_variables = true
 
-# For hosted sign-in, provide both values. The secret holds the WorkOS API key.
+# For hosted sign-in, provide the Client ID and secret ARN.
+# If the secret is JSON, set its field name as well.
 # workos_client_id          = "client_..."
-# workos_api_key_secret_arn = "arn:aws:secretsmanager:ap-southeast-2:123456789012:secret:..."
+# workos_api_key_secret_arn      = "arn:aws:secretsmanager:ap-southeast-2:123456789012:secret:..."
+# workos_api_key_secret_json_key = "WORKOS_API_KEY"

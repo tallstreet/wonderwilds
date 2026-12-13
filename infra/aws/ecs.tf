@@ -135,7 +135,12 @@ resource "aws_ecs_task_definition" "api" {
     secrets = concat([
       { name = "WONDERWILDS_DATABASE_SECRET", valueFrom = aws_secretsmanager_secret.runtime.arn },
       ], local.workos_enabled ? [
-      { name = "WORKOS_API_KEY", valueFrom = var.workos_api_key_secret_arn },
+      {
+        name = "WORKOS_API_KEY"
+        valueFrom = var.workos_api_key_secret_json_key == null ? var.workos_api_key_secret_arn : (
+          "${var.workos_api_key_secret_arn}:${var.workos_api_key_secret_json_key}::"
+        )
+      },
     ] : [])
   }])
 }

@@ -1,8 +1,8 @@
 # Rebuild Wonderwilds in a fresh AWS account
 
-This stack provisions a restricted staging site in Sydney. It creates the VPC,
+This stack provisions a staging site in Sydney. It creates the VPC,
 private endpoints, ECS execution roles, internal ALB and VPC origin, Aurora,
-frontend bucket, CloudFront distribution, WAF allowlist, ACM certificates,
+frontend bucket, CloudFront distribution, WAF web ACL, ACM certificates,
 Route 53 hosted zone and GitHub OIDC deployment role. The release script builds
 the images, runs the numbered migrations in the VPC, starts the ECS service
 and publishes the frontend.
@@ -13,7 +13,7 @@ Terraform also needs access to a new AWS account, authority over the parent
 DNS zone, and a copy of the source repository. Hosted sign-in additionally
 needs access to the WorkOS project or a new WorkOS configuration.
 
-## 1. Set the target account and tester IPs
+## 1. Set the target account and hostname
 
 Use Terraform 1.11+, AWS CLI v2, Docker with Buildx, Node 24, npm, jq and curl.
 Sign in with a role authorized to provision the stack in the **new** AWS
@@ -26,8 +26,9 @@ cp infra/aws/example.tfvars.example infra/aws/terraform.tfvars
 ```
 
 Edit `infra/aws/terraform.tfvars`. Set the new account ID, the desired site
-hostname, and your tester IPs as CIDRs such as a public IPv4 address followed
-by `/32`. CloudFront blocks everyone outside that list. The stack runs one API
+hostname. Viewer access is public by default. If you need an IP allowlist,
+set `staging_ipv4_cidrs` to specific IPv4 CIDRs such as tester IPs with `/32`.
+The stack runs one API
 task and one Aurora writer by default. Aurora, the ALB, and the interface VPC
 endpoints incur charges even when idle.
 
@@ -186,8 +187,8 @@ WorkOS key.
 
 The script then applies the ECS release, records the chosen image tag in
 `zz-release.auto.tfvars.json`, uploads the frontend, invalidates CloudFront,
-and checks the homepage and unauthenticated story API. Run it from an allowlisted
-network. Preserve the active image tag alongside the state or set
+and checks the homepage and unauthenticated story API. If you configured an IP
+allowlist, run it from an allowed network. Preserve the active image tag alongside the state or set
 `api_image_tag` explicitly when using another operator checkout. Terraform protects the ECS service against accidental removal if the image
 tag is missing. Use the ALB target group
 and the API and migration CloudWatch log groups to diagnose a failed release.
@@ -210,10 +211,12 @@ Use the release script from the desired commit to apply migrations and update
 ECS. GitHub's publishing role cannot push the migration image or launch its task.
 
 For hosted sign-in, create a Sydney Secrets Manager secret holding the WorkOS
-API key and set `workos_api_key_secret_arn` and `workos_client_id`. Register
+API key and set `workos_api_key_secret_arn` and `workos_client_id`. For a
+key/value secret, set `workos_api_key_secret_json_key = "WORKOS_API_KEY"` (or
+the field name in your secret) so ECS injects the key value. Then register
 `https://<your-hostname>/api/v1/auth/callback` in WorkOS. The stack then creates
 NAT egress for HTTPS from ECS in both AZs. Use a secret encrypted with the AWS
 managed Secrets Manager key, or also grant the API execution role decrypt access
 to your customer-managed key. Without WorkOS configured, the stack supports
-infrastructure checks and anonymous API responses. Keep the allowlist in place
-for synthetic staging and test hosted sign-in separately before using real data.
+infrastructure checks and anonymous API responses. Use synthetic staging data
+and test hosted sign-in separately before using real data.

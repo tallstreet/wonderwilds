@@ -204,7 +204,7 @@ preview or production deployment is created. See the feature READMEs under
 
 Use the [Terraform rebuild runbook](infra/aws/README.md) to provision staging in
 a fresh AWS account and release the frontend and API. The stack starts with an empty
-database and restricts access to a tester IP allowlist.
+database. Tester IP allowlisting is optional.
 
 ## Activity control UI review
 

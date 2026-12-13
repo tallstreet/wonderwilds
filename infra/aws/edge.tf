@@ -185,24 +185,36 @@ resource "aws_wafv2_web_acl" "staging" {
   scope    = "CLOUDFRONT"
 
   default_action {
-    block {}
+    dynamic "allow" {
+      for_each = length(var.staging_ipv4_cidrs) == 0 ? [1] : []
+      content {}
+    }
+
+    dynamic "block" {
+      for_each = length(var.staging_ipv4_cidrs) > 0 ? [1] : []
+      content {}
+    }
   }
 
-  rule {
-    name     = "allow-testers"
-    priority = 1
-    action {
-      allow {}
-    }
-    statement {
-      ip_set_reference_statement {
-        arn = aws_wafv2_ip_set.testers.arn
+  dynamic "rule" {
+    for_each = length(var.staging_ipv4_cidrs) > 0 ? [1] : []
+
+    content {
+      name     = "allow-testers"
+      priority = 1
+      action {
+        allow {}
       }
-    }
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      metric_name                = "allow-testers"
-      sampled_requests_enabled   = false
+      statement {
+        ip_set_reference_statement {
+          arn = aws_wafv2_ip_set.testers.arn
+        }
+      }
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        metric_name                = "allow-testers"
+        sampled_requests_enabled   = false
+      }
     }
   }
 
