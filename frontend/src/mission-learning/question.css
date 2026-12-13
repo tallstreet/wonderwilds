@@ -86,6 +86,8 @@
 }
 .ww-question-stimulus p {
   white-space: pre-line;
+  font-size: clamp(20px, 2.4vw, 24px);
+  line-height: 1.45;
 }
 .ww-question-stimulus svg {
   display: block;
@@ -104,7 +106,7 @@
   color: #76619b;
 }
 .ww-question-passage {
-  font-size: 17px;
+  font-size: 20px;
   line-height: 1.8;
   background: #fffefa;
 }
@@ -301,9 +303,9 @@
   color: #293e36;
 }
 .ww-question-shell .ww-mission-prompt {
-  font-size: clamp(23px, 3vw, 30px);
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: clamp(28px, 3.6vw, 38px);
+  font-weight: 600;
+  line-height: 1.35;
 }
 .ww-question-shell .ww-mission-prompt strong {
   color: #365c3e;

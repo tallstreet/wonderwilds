@@ -1228,6 +1228,24 @@ body.club-page {
   border-color: #b2d2be;
   background: #f7fcf5;
 }
+.club .region-thumbnail-button {
+  display: flex;
+  align-self: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+}
+.club .region-thumbnail-button:hover .region-thumbnail {
+  filter: brightness(1.04);
+  box-shadow: 0 0 0 2px #8aa97a;
+}
+.club .region-thumbnail-button:focus-visible {
+  outline: 3px solid #7654ae;
+  outline-offset: 2px;
+}
 .club .region-thumbnail {
   width: 132px;
   height: auto;
