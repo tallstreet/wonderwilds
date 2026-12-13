@@ -12,7 +12,7 @@ use axum::{
     extract::{DefaultBodyLimit, Path, State as App},
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
-    routing::{get, post},
+    routing::{get, patch, post},
 };
 use sha2::{Digest, Sha256};
 use std::sync::{
@@ -295,6 +295,15 @@ pub fn router(state: AppState) -> Router {
             get(crate::identity::workos::session),
         )
         .route("/api/v1/auth/logout", post(crate::identity::workos::logout))
+        .route(
+            "/api/v1/auth/profiles",
+            get(crate::identity::workos::list_profiles)
+                .post(crate::identity::workos::create_profile),
+        )
+        .route(
+            "/api/v1/auth/profiles/{profile_id}",
+            patch(crate::identity::workos::rename_profile),
+        )
         .route(
             "/api/v1/household/profiles",
             get(crate::paired::http::profiles),

@@ -81,6 +81,155 @@ export async function fetchSessionBootstrap(
   throw new Error('Sign-in unavailable');
 }
 
+export interface ChildProfile {
+  id: string;
+  displayName?: string;
+  learnerAge?: number;
+  adopted: boolean;
+}
+
+export interface ProfileDirectory {
+  defaultProfileId: string;
+  profiles: ChildProfile[];
+  maxProfiles: number;
+}
+
+export const ACTIVE_PROFILE_STORAGE_KEY = 'wonderwilds.active_profile.v1';
+
+export function childDisplayLabel(profile: ChildProfile, index: number): string {
+  const trimmed = profile.displayName?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : `Player ${index + 1}`;
+}
+
+export function resolveActiveProfileId(
+  requested: string | null,
+  stored: string | null,
+  defaultProfileId: string,
+  profiles: ChildProfile[],
+): string {
+  const validIds = new Set(profiles.map((p) => p.id));
+  if (requested && validIds.has(requested)) return requested;
+  if (stored && validIds.has(stored)) return stored;
+  return defaultProfileId;
+}
+
+function parseChildProfile(raw: unknown): ChildProfile | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  if (typeof record.id !== 'string' || record.id.length !== 36) return null;
+  const displayName =
+    typeof record.displayName === 'string' && record.displayName.trim().length > 0
+      ? record.displayName.trim()
+      : undefined;
+  const learnerAge =
+    typeof record.learnerAge === 'number' && validLearnerAge(record.learnerAge)
+      ? record.learnerAge
+      : undefined;
+  return {
+    id: record.id,
+    displayName,
+    learnerAge,
+    adopted: Boolean(record.adopted),
+  };
+}
+
+export async function fetchChildProfiles(
+  fetcher: typeof fetch = (...args) => fetch(...args),
+): Promise<ProfileDirectory> {
+  const response = await fetcher('/api/v1/auth/profiles', {
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`Could not load player profiles (${response.status})`);
+  }
+  const body = (await response.json()) as Record<string, unknown>;
+  const profiles = Array.isArray(body.profiles)
+    ? body.profiles.map(parseChildProfile).filter((p): p is ChildProfile => p !== null)
+    : [];
+  const defaultProfileId =
+    typeof body.defaultProfileId === 'string' && body.defaultProfileId.length === 36
+      ? body.defaultProfileId
+      : (profiles[0]?.id ?? '');
+  const maxProfiles =
+    typeof body.maxProfiles === 'number' && Number.isInteger(body.maxProfiles)
+      ? body.maxProfiles
+      : 12;
+  return { defaultProfileId, profiles, maxProfiles };
+}
+
+export async function createChildProfile(
+  csrf: string,
+  displayName: string,
+  age: number,
+  fetcher: typeof fetch = (...args) => fetch(...args),
+): Promise<{ profile: ChildProfile; profiles: ChildProfile[] }> {
+  const cleanName = displayName.trim();
+  if (!cleanName || cleanName.length > 40) {
+    throw new Error('Enter a name between 1 and 40 characters');
+  }
+  if (!validLearnerAge(age)) {
+    throw new Error('Choose a player age between 4 and 12');
+  }
+  const response = await fetcher('/api/v1/auth/profiles', {
+    method: 'POST',
+    credentials: 'same-origin',
+    redirect: 'error',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrf,
+    },
+    body: JSON.stringify({ displayName: cleanName, age }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`Could not add player (${response.status})`);
+  }
+  const body = (await response.json()) as Record<string, unknown>;
+  const profile = parseChildProfile(body.profile);
+  if (!profile) {
+    throw new Error('Invalid player profile response');
+  }
+  const profiles = Array.isArray(body.profiles)
+    ? body.profiles.map(parseChildProfile).filter((p): p is ChildProfile => p !== null)
+    : [profile];
+  return { profile, profiles };
+}
+
+export async function renameChildProfile(
+  csrf: string,
+  profileId: string,
+  displayName: string,
+  fetcher: typeof fetch = (...args) => fetch(...args),
+): Promise<ChildProfile[]> {
+  const cleanName = displayName.trim();
+  if (!cleanName || cleanName.length > 40) {
+    throw new Error('Enter a name between 1 and 40 characters');
+  }
+  const response = await fetcher(`/api/v1/auth/profiles/${encodeURIComponent(profileId)}`, {
+    method: 'PATCH',
+    credentials: 'same-origin',
+    redirect: 'error',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': csrf,
+    },
+    body: JSON.stringify({ displayName: cleanName }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    throw new Error(`Could not rename player (${response.status})`);
+  }
+  const body = (await response.json()) as Record<string, unknown>;
+  return Array.isArray(body.profiles)
+    ? body.profiles.map(parseChildProfile).filter((p): p is ChildProfile => p !== null)
+    : [];
+}
+
 export async function logoutSession(
   csrf: string,
   fetcher: typeof fetch = (...args) => fetch(...args),

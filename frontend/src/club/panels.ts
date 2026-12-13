@@ -174,7 +174,7 @@ function helpPanel() {
     <div><span class="help-glyph">${icon('flag')}</span><section><h3>Follow a quest</h3><p>Select the quest at the top of the world to walk toward its objective. Open the journal to track a different errand.</p></section></div>
     <div><span class="help-glyph">${icon('paw')}</span><section><h3>Grow together</h3><p>Practice the pawprint patterns, finish errands, or give a friend a spare item. Each kitten earns its own levels and new rescue-club insignia.</p></section></div>
     <div><span class="help-glyph">${icon('check')}</span><section><h3>Resume your adventure</h3><p>The game saves on this device as you play. Close a panel with Escape to return to the trail.</p></section></div>
-    <div><span class="help-glyph">${icon('spark')}</span><section><h3>Learning starting point</h3><p>A grown-up can set or update the player’s age. Practice starts around that age and automatically steps back or ahead from answers.</p><p><button class="button small" data-panel="age">Set player age</button></p></section></div>
+    <div><span class="help-glyph">${icon('spark')}</span><section><h3>Learning starting point</h3><p>A grown-up can set or update the player’s age. Practice starts around that age and automatically steps back or ahead from answers.</p><p><button class="button small" data-panel="age">Set player age</button> <button class="button small" data-panel="players">Manage players</button></p></section></div>
   </div>`;
 }
 

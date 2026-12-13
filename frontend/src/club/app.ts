@@ -1,5 +1,13 @@
 import type { ClubSnapshot } from '../../../contracts/generated/contracts.ts';
-import { LEARNER_AGES, ageLabel, validLearnerAge } from '../api/auth.ts';
+import {
+  LEARNER_AGES,
+  ageLabel,
+  childDisplayLabel,
+  createChildProfile,
+  renameChildProfile,
+  validLearnerAge,
+  type ChildProfile,
+} from '../api/auth.ts';
 import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
@@ -21,6 +29,10 @@ export interface ClubAppOptions {
   profileId: string;
   csrf: string;
   fetcher?: typeof fetch;
+  profiles?: ChildProfile[];
+  maxProfiles?: number;
+  onProfilesChanged?: (profiles: ChildProfile[]) => void;
+  onSwitchProfile?: (profileId: string) => void;
   onSignOut?: () => Promise<void> | void;
 }
 
@@ -35,6 +47,16 @@ export interface ClubApp {
  */
 export function startClubApp(options: ClubAppOptions): ClubApp {
   const { root, profileId } = options;
+  let profiles: ChildProfile[] =
+    options.profiles && options.profiles.length > 0
+      ? [...options.profiles]
+      : [{ id: profileId, adopted: false }];
+  const maxProfiles = options.maxProfiles ?? 12;
+  const activePlayerLabel = () => {
+    const idx = profiles.findIndex((p) => p.id === profileId);
+    const current = idx >= 0 ? profiles[idx]! : { id: profileId, adopted: false };
+    return childDisplayLabel(current, Math.max(0, idx));
+  };
   document.body.classList.add('club-page');
   root.classList.add('club');
   root.innerHTML = `
@@ -45,6 +67,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
     <section id="companion" aria-label="Trail companion"></section>
     <div class="header-tools">
+      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player" title="Switch or add player">${htmlText(activePlayerLabel())}</button>` : ''}
       <button class="sound-button" data-action="sound"></button>
       <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
       <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
@@ -227,6 +250,11 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (name === 'age') {
       playSound('select');
       void openAgePanel();
+      return;
+    }
+    if (name === 'players') {
+      playSound('select');
+      openPlayersPanel();
       return;
     }
     const page = panels[name];
@@ -515,6 +543,146 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     );
   }
 
+  function syncPlayerButton() {
+    const btn = root.querySelector<HTMLElement>('#player-switch-btn');
+    if (btn) btn.textContent = activePlayerLabel();
+  }
+
+  function updateProfiles(next: ChildProfile[]) {
+    profiles = next;
+    options.onProfilesChanged?.(next);
+    syncPlayerButton();
+  }
+
+  function openPlayersPanel(editingProfileId?: string) {
+    const busy = session.busy || learning.busy;
+    const cards = profiles
+      .map((profile, idx) => {
+        const isCurrent = profile.id === profileId;
+        const label = childDisplayLabel(profile, idx);
+        const ageText =
+          typeof profile.learnerAge === 'number'
+            ? ageLabel(profile.learnerAge)
+            : isCurrent && typeof learning.snapshot?.learnerAge === 'number'
+              ? ageLabel(learning.snapshot.learnerAge)
+              : 'Age not set';
+        if (editingProfileId === profile.id) {
+          return `<div class="player-card${isCurrent ? ' active' : ''}">
+            <form class="player-rename-form" data-rename-form="${htmlText(profile.id)}">
+              <label for="rename-player-input" class="sr-only">Player name</label>
+              <input id="rename-player-input" type="text" maxlength="40" value="${htmlText(profile.displayName ?? '')}" placeholder="${htmlText(label)}" required />
+              <div class="player-actions">
+                <button type="submit" class="button small primary">Save</button>
+                <button type="button" class="button small" data-cancel-rename>Cancel</button>
+              </div>
+              <p class="age-status" id="rename-player-status" role="status"></p>
+            </form>
+          </div>`;
+        }
+        return `<div class="player-card${isCurrent ? ' active' : ''}">
+          <div class="player-meta">
+            <strong>${htmlText(label)}</strong>
+            <small>${htmlText(ageText)}${isCurrent ? ' · Playing now' : ''}</small>
+          </div>
+          <div class="player-actions">
+            <button type="button" class="button small" data-edit-profile="${htmlText(profile.id)}">Rename</button>
+            ${
+              isCurrent
+                ? '<span class="active-label">Active</span>'
+                : `<button type="button" class="button small primary" data-switch-profile="${htmlText(profile.id)}"${busy ? ' disabled' : ''}>Switch</button>`
+            }
+          </div>
+        </div>`;
+      })
+      .join('');
+    const addForm =
+      profiles.length < maxProfiles
+        ? `<form class="add-player-form" id="add-player-form" novalidate>
+            <h3>Add another child</h3>
+            <label for="new-player-name">Name or nickname</label>
+            <input id="new-player-name" type="text" maxlength="40" placeholder="e.g. Mia" required />
+            <label for="new-player-age">Age</label>
+            <select id="new-player-age" required>
+              <option value="">Choose an age</option>
+              ${ageOptionsHtml()}
+            </select>
+            <p class="age-note">Each child gets their own saved adventure, companions, and age-adapted curriculum.</p>
+            <p class="age-status" id="add-player-status" role="status"></p>
+            <button type="submit" class="button primary">Add player & switch ${icon('arrow')}</button>
+          </form>`
+        : `<p class="age-note">Maximum of ${maxProfiles} players per account reached.</p>`;
+
+    displayPanel(
+      'players',
+      'Players',
+      'paw',
+      `<div class="result-body">
+        <p>Switch between children on this account. Each player keeps their own saved world, companions, and learning progress.</p>
+        <div class="player-list">${cards}</div>
+        ${addForm}
+      </div>`,
+    );
+
+    panel
+      .querySelector<HTMLFormElement>('#add-player-form')
+      ?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const nameInput = panel.querySelector<HTMLInputElement>('#new-player-name');
+        const ageSelect = panel.querySelector<HTMLSelectElement>('#new-player-age');
+        const status = panel.querySelector<HTMLElement>('#add-player-status');
+        const name = nameInput?.value.trim() ?? '';
+        const age = Number(ageSelect?.value);
+        if (!name || name.length > 40) {
+          if (status) status.textContent = 'Please enter a name or nickname.';
+          nameInput?.focus();
+          return;
+        }
+        if (!validLearnerAge(age)) {
+          if (status) status.textContent = 'Please choose an age between 4 and 12.';
+          ageSelect?.focus();
+          return;
+        }
+        if (status) status.textContent = 'Adding player…';
+        void createChildProfile(options.csrf, name, age, options.fetcher)
+          .then(({ profile, profiles: updated }) => {
+            updateProfiles(updated);
+            if (options.onSwitchProfile) {
+              options.onSwitchProfile(profile.id);
+            } else {
+              openPlayersPanel();
+            }
+          })
+          .catch(() => {
+            if (status) status.textContent = 'Could not add player right now. Please try again.';
+          });
+      });
+
+    panel
+      .querySelector<HTMLFormElement>('[data-rename-form]')
+      ?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const form = event.currentTarget as HTMLFormElement;
+        const targetId = form.dataset.renameForm!;
+        const input = form.querySelector<HTMLInputElement>('#rename-player-input');
+        const status = form.querySelector<HTMLElement>('#rename-player-status');
+        const name = input?.value.trim() ?? '';
+        if (!name || name.length > 40) {
+          if (status) status.textContent = 'Enter a name between 1 and 40 characters.';
+          input?.focus();
+          return;
+        }
+        if (status) status.textContent = 'Saving…';
+        void renameChildProfile(options.csrf, targetId, name, options.fetcher)
+          .then((updated) => {
+            if (updated.length > 0) updateProfiles(updated);
+            openPlayersPanel();
+          })
+          .catch(() => {
+            if (status) status.textContent = 'Could not rename right now. Please try again.';
+          });
+      });
+  }
+
   async function saveClubAge(selectId: string, statusId: string): Promise<boolean> {
     const select = panel.querySelector<HTMLSelectElement>(`#${selectId}`);
     const status = panel.querySelector<HTMLElement>(`#${statusId}`);
@@ -532,6 +700,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         await learning.refresh();
       }
       await learningCommand({ type: 'set_age', age });
+      updateProfiles(profiles.map((p) => (p.id === profileId ? { ...p, learnerAge: age } : p)));
       return true;
     } catch {
       if (status) status.textContent = 'Could not save right now. Please try again.';
@@ -679,6 +848,23 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     }
     if (data.route) {
       navigate(data.route);
+      return;
+    }
+    if (data.switchProfile) {
+      if (session.busy || learning.busy) {
+        toast('Finishing save before switching players…', 'paw');
+        return;
+      }
+      persistPosition(true);
+      options.onSwitchProfile?.(data.switchProfile);
+      return;
+    }
+    if (data.editProfile) {
+      openPlayersPanel(data.editProfile);
+      return;
+    }
+    if (data.cancelRename !== undefined) {
+      openPlayersPanel();
       return;
     }
     if (data.saveAge !== undefined) {

@@ -41,6 +41,28 @@ pub struct SessionSummary {
     pub expires_at: u64,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChildProfile {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub learner_age: Option<u8>,
+    pub adopted: bool,
+}
+
+pub const MAX_PROFILES_PER_PARENT: usize = 12;
+
+pub fn validate_display_name(raw: &str) -> Result<String, Error> {
+    let trimmed = raw.trim();
+    let len = trimmed.chars().count();
+    if len == 0 || len > 40 || trimmed.chars().any(|c| c.is_control()) {
+        return Err(Error::InvalidInput);
+    }
+    Ok(trimmed.to_string())
+}
+
 pub(crate) fn allowed_configured_origin(origin: &str) -> bool {
     origin.starts_with("https://")
         || origin.starts_with("http://127.0.0.1:")
@@ -134,6 +156,101 @@ impl PostgresIdentity {
         )?.get(0);
         transaction.commit()?;
         Ok(profile_id)
+    }
+
+    pub fn list_profiles(
+        &mut self,
+        verified_parent_id: &str,
+    ) -> Result<Vec<ChildProfile>, RepositoryError> {
+        let mut transaction = self.client.transaction()?;
+        transaction.query_one(
+            "SELECT set_config('app.parent_id', $1, true)",
+            &[&verified_parent_id],
+        )?;
+        let rows = transaction.query(
+            "SELECT p.id::text, p.display_name, mlp.checkpoint->>'learnerAge', cp.profile_id IS NOT NULL \
+             FROM wonderwilds.profiles p \
+             LEFT JOIN wonderwilds.mission_learning_progress mlp ON mlp.profile_id = p.id \
+             LEFT JOIN wonderwilds.club_progress cp ON cp.profile_id = p.id \
+             WHERE p.parent_id::text = $1 \
+             ORDER BY p.created_at ASC, p.id ASC \
+             LIMIT $2",
+            &[&verified_parent_id, &(MAX_PROFILES_PER_PARENT as i64)],
+        )?;
+        let mut profiles = Vec::with_capacity(rows.len());
+        for row in rows {
+            let id: String = row.get(0);
+            let display_name: Option<String> = row.get(1);
+            let age_text: Option<String> = row.get(2);
+            let learner_age = age_text
+                .and_then(|s| s.parse::<u8>().ok())
+                .filter(|age| (4..=12).contains(age));
+            let adopted: bool = row.get(3);
+            profiles.push(ChildProfile {
+                id,
+                display_name,
+                learner_age,
+                adopted,
+            });
+        }
+        transaction.commit()?;
+        Ok(profiles)
+    }
+
+    pub fn create_child_profile(
+        &mut self,
+        verified_parent_id: &str,
+        display_name: &str,
+    ) -> Result<String, RepositoryError> {
+        let clean = validate_display_name(display_name).map_err(RepositoryError::Access)?;
+        let mut transaction = self.client.transaction()?;
+        transaction.query_one(
+            "SELECT set_config('app.parent_id', $1, true)",
+            &[&verified_parent_id],
+        )?;
+        let existing: i64 = transaction
+            .query_one(
+                "SELECT count(*) FROM wonderwilds.profiles WHERE parent_id::text = $1",
+                &[&verified_parent_id],
+            )?
+            .get(0);
+        if existing >= MAX_PROFILES_PER_PARENT as i64 {
+            return Err(RepositoryError::Access(Error::InvalidInput));
+        }
+        let profile_id: String = transaction
+            .query_one(
+                "INSERT INTO wonderwilds.profiles(parent_id, ability_band, display_name) VALUES($1::text::uuid, 'beginning', $2) RETURNING id::text",
+                &[&verified_parent_id, &clean],
+            )?
+            .get(0);
+        transaction.commit()?;
+        Ok(profile_id)
+    }
+
+    pub fn rename_child_profile(
+        &mut self,
+        verified_parent_id: &str,
+        profile_id: &str,
+        display_name: &str,
+    ) -> Result<(), RepositoryError> {
+        if profile_id.len() != 36 {
+            return Err(RepositoryError::Access(Error::InvalidInput));
+        }
+        let clean = validate_display_name(display_name).map_err(RepositoryError::Access)?;
+        let mut transaction = self.client.transaction()?;
+        transaction.query_one(
+            "SELECT set_config('app.parent_id', $1, true)",
+            &[&verified_parent_id],
+        )?;
+        let updated = transaction.execute(
+            "UPDATE wonderwilds.profiles SET display_name = $1 WHERE id::text = $2 AND parent_id::text = $3",
+            &[&clean, &profile_id, &verified_parent_id],
+        )?;
+        if updated == 0 {
+            return Err(RepositoryError::Access(Error::Forbidden));
+        }
+        transaction.commit()?;
+        Ok(())
     }
 
     pub fn export_profile(
@@ -463,7 +580,7 @@ mod tests {
         assert_eq!(alice_parent, alice_parent_2);
         assert_eq!(alice_profile, alice_profile_2);
 
-        let (_bob_parent, bob_profile) = repository
+        let (bob_parent, bob_profile) = repository
             .complete_verified_login(
                 "workos",
                 "user_01BOB",
@@ -490,6 +607,40 @@ mod tests {
                 Some("http://127.0.0.1:5173"),
                 "http://127.0.0.1:5173",
                 &alice_profile,
+                now_ts + 1,
+            )
+            .unwrap();
+        // Multi-child profile creation, listing, renaming, and cross-parent isolation
+        assert!(matches!(
+            repository.create_child_profile(&alice_parent, "   "),
+            Err(RepositoryError::Access(Error::InvalidInput))
+        ));
+        let alice_second = repository
+            .create_child_profile(&alice_parent, "  Mia  ")
+            .unwrap();
+        repository
+            .rename_child_profile(&alice_parent, &alice_profile, "Leo")
+            .unwrap();
+        assert!(matches!(
+            repository.rename_child_profile(&alice_parent, &bob_profile, "Intruder"),
+            Err(RepositoryError::Access(Error::Forbidden))
+        ));
+        let alice_profiles = repository.list_profiles(&alice_parent).unwrap();
+        assert_eq!(alice_profiles.len(), 2);
+        assert_eq!(alice_profiles[0].id, alice_profile);
+        assert_eq!(alice_profiles[0].display_name.as_deref(), Some("Leo"));
+        assert_eq!(alice_profiles[1].id, alice_second);
+        assert_eq!(alice_profiles[1].display_name.as_deref(), Some("Mia"));
+        let bob_profiles = repository.list_profiles(&bob_parent).unwrap();
+        assert_eq!(bob_profiles.len(), 1);
+        assert_eq!(bob_profiles[0].id, bob_profile);
+        let alice_second_ctx = repository
+            .authenticate_context(
+                &[11u8; 32],
+                Some(&[12u8; 32]),
+                Some("http://127.0.0.1:5173"),
+                "http://127.0.0.1:5173",
+                &alice_second,
                 now_ts + 1,
             )
             .unwrap();
@@ -525,6 +676,9 @@ mod tests {
         );
 
         repository.delete_profile(&alice_ctx, now_ts + 2).unwrap();
+        repository
+            .delete_profile(&alice_second_ctx, now_ts + 2)
+            .unwrap();
         repository.delete_profile(&bob_ctx, now_ts + 2).unwrap();
 
         operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer IN ('synthetic-adapter','workos'); DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();

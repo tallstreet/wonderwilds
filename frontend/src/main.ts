@@ -8,12 +8,16 @@ import type { HouseholdProfile } from '../../contracts/generated/contracts.ts';
 import { CampaignClient } from './campaign/client.ts';
 import { adventureUrl, earlierAdventureRequested } from './campaign/presentation.ts';
 import {
+  ACTIVE_PROFILE_STORAGE_KEY,
   LEARNER_AGES,
   ageLabel,
   buildAuthUrl,
+  fetchChildProfiles,
   fetchSessionBootstrap,
   logoutSession,
+  resolveActiveProfileId,
   validLearnerAge,
+  type ChildProfile,
 } from './api/auth.ts';
 import './style.css';
 import './redesign.css';
@@ -261,16 +265,75 @@ async function bootClub() {
       showSignInDialog(bootstrap.loginUrl);
       return;
     }
+    let directory: { defaultProfileId: string; profiles: ChildProfile[]; maxProfiles: number };
+    try {
+      directory = await fetchChildProfiles();
+      if (!directory.profiles.length) {
+        directory = {
+          defaultProfileId: bootstrap.profileId,
+          profiles: [{ id: bootstrap.profileId, adopted: false }],
+          maxProfiles: 12,
+        };
+      }
+    } catch {
+      directory = {
+        defaultProfileId: bootstrap.profileId,
+        profiles: [{ id: bootstrap.profileId, adopted: false }],
+        maxProfiles: 12,
+      };
+    }
+    const readStoredProfile = (): string | null => {
+      try {
+        return localStorage.getItem(ACTIVE_PROFILE_STORAGE_KEY);
+      } catch {
+        return null;
+      }
+    };
+    const saveStoredProfile = (profileId: string) => {
+      try {
+        localStorage.setItem(ACTIVE_PROFILE_STORAGE_KEY, profileId);
+      } catch {
+        // Ignore blocked storage; URL query parameter still preserves selection.
+      }
+      const nextUrl = new URL(location.href);
+      nextUrl.searchParams.set('player', profileId);
+      history.replaceState(null, '', nextUrl);
+    };
     const { startClubApp } = await import('./club/app.ts');
-    startClubApp({
-      root: $('#app'),
-      profileId: bootstrap.profileId,
-      csrf: bootstrap.csrf,
-      onSignOut: async () => {
-        await logoutSession(bootstrap.csrf);
-        location.reload();
-      },
-    });
+    let activeApp: ReturnType<typeof startClubApp> | null = null;
+    const mountProfile = (profileId: string) => {
+      activeApp?.destroy();
+      saveStoredProfile(profileId);
+      activeApp = startClubApp({
+        root: $('#app'),
+        profileId,
+        csrf: bootstrap.csrf,
+        profiles: directory.profiles,
+        maxProfiles: directory.maxProfiles,
+        onProfilesChanged: (updated) => {
+          directory = { ...directory, profiles: updated };
+        },
+        onSwitchProfile: (nextProfileId) => {
+          mountProfile(nextProfileId);
+        },
+        onSignOut: async () => {
+          try {
+            localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
+          } catch {
+            // Ignore blocked storage.
+          }
+          await logoutSession(bootstrap.csrf);
+          location.reload();
+        },
+      });
+    };
+    const initialProfile = resolveActiveProfileId(
+      new URL(location.href).searchParams.get('player'),
+      readStoredProfile(),
+      directory.defaultProfileId || bootstrap.profileId,
+      directory.profiles,
+    );
+    mountProfile(initialProfile);
   } catch (error) {
     console.error(
       'Rescue club startup failed',

@@ -8,7 +8,10 @@
 use crate::game::{Error, http::AppState};
 use crate::identity::{
     constant_time_eq,
-    postgres::{PostgresIdentity, RepositoryError, SessionSummary, allowed_configured_origin},
+    postgres::{
+        ChildProfile, MAX_PROFILES_PER_PARENT, PostgresIdentity, RepositoryError, SessionSummary,
+        allowed_configured_origin, validate_display_name,
+    },
 };
 use axum::{
     Json,
@@ -206,6 +209,20 @@ pub trait AuthStore: Send + Sync {
         now: u64,
     ) -> Result<Option<SessionSummary>, Error>;
     fn revoke_session(&self, token_digest: &[u8; 32]) -> Result<(), Error>;
+    fn list_profiles(&self, _parent_id: &str) -> Result<Vec<ChildProfile>, Error> {
+        Err(Error::Unavailable)
+    }
+    fn create_child_profile(&self, _parent_id: &str, _display_name: &str) -> Result<String, Error> {
+        Err(Error::Unavailable)
+    }
+    fn rename_child_profile(
+        &self,
+        _parent_id: &str,
+        _profile_id: &str,
+        _display_name: &str,
+    ) -> Result<(), Error> {
+        Err(Error::Unavailable)
+    }
 }
 
 pub struct PostgresAuthStore {
@@ -275,6 +292,29 @@ impl AuthStore for PostgresAuthStore {
     fn revoke_session(&self, token_digest: &[u8; 32]) -> Result<(), Error> {
         self.connect()?
             .revoke_session(token_digest)
+            .map_err(map_repo_error)
+    }
+
+    fn list_profiles(&self, parent_id: &str) -> Result<Vec<ChildProfile>, Error> {
+        self.connect()?
+            .list_profiles(parent_id)
+            .map_err(map_repo_error)
+    }
+
+    fn create_child_profile(&self, parent_id: &str, display_name: &str) -> Result<String, Error> {
+        self.connect()?
+            .create_child_profile(parent_id, display_name)
+            .map_err(map_repo_error)
+    }
+
+    fn rename_child_profile(
+        &self,
+        parent_id: &str,
+        profile_id: &str,
+        display_name: &str,
+    ) -> Result<(), Error> {
+        self.connect()?
+            .rename_child_profile(parent_id, profile_id, display_name)
             .map_err(map_repo_error)
     }
 }
@@ -640,6 +680,160 @@ pub(crate) async fn logout(
     .map_err(|_| Error::Unavailable)?
 }
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct CreateProfileRequest {
+    display_name: String,
+    age: u16,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct RenameProfileRequest {
+    display_name: String,
+}
+
+fn require_authenticated_session(
+    auth_service: &AuthService,
+    headers: &HeaderMap,
+    write: bool,
+    now: u64,
+) -> Result<SessionSummary, Error> {
+    if write {
+        let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+        if !allowed_configured_origin(&auth_service.origin)
+            || origin != Some(auth_service.origin.as_str())
+        {
+            return Err(Error::Forbidden);
+        }
+    }
+    let session_token = extract_cookie(headers, SESSION_COOKIE)
+        .filter(|v| (32..=256).contains(&v.len()))
+        .ok_or(Error::Unauthenticated)?;
+    let token_digest = sha256_bytes(session_token);
+    let summary = auth_service
+        .store
+        .lookup_session_context(&token_digest, now)?
+        .ok_or(Error::Unauthenticated)?;
+    if write {
+        let csrf = headers
+            .get("x-csrf-token")
+            .and_then(|v| v.to_str().ok())
+            .filter(|v| (32..=256).contains(&v.len()))
+            .ok_or(Error::Forbidden)?;
+        if !constant_time_eq(&summary.csrf_digest, &sha256_bytes(csrf)) {
+            return Err(Error::Forbidden);
+        }
+    }
+    Ok(summary)
+}
+
+pub(crate) async fn list_profiles(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> Result<Response, Error> {
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = now_seconds()?;
+        let summary = require_authenticated_session(&auth_service, &headers, false, now)?;
+        let profiles = auth_service.store.list_profiles(&summary.parent_id)?;
+        json_no_store(json!({
+            "defaultProfileId": summary.profile_id,
+            "profiles": profiles,
+            "maxProfiles": MAX_PROFILES_PER_PARENT,
+        }))
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+pub(crate) async fn create_profile(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    axum::Json(payload): axum::Json<CreateProfileRequest>,
+) -> Result<Response, Error> {
+    if !(4..=12).contains(&payload.age) {
+        return Err(Error::InvalidInput);
+    }
+    let clean_name =
+        validate_display_name(&payload.display_name).map_err(|_| Error::InvalidInput)?;
+    let age = payload.age as u8;
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    let mission_learning = state.mission_learning_repository.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = now_seconds()?;
+        let summary = require_authenticated_session(&auth_service, &headers, true, now)?;
+        let profile_id = auth_service
+            .store
+            .create_child_profile(&summary.parent_id, &clean_name)?;
+        let identity = crate::game::Identity {
+            parent_id: summary.parent_id.clone(),
+            profile_id: profile_id.clone(),
+            session_id: "child-profile-create".into(),
+        };
+        mission_learning.initialize_signup_age(&identity, age)?;
+        let profiles = auth_service.store.list_profiles(&summary.parent_id)?;
+        let mut response = json_no_store(json!({
+            "profile": {
+                "id": profile_id,
+                "displayName": clean_name,
+                "learnerAge": age,
+                "adopted": false,
+            },
+            "profiles": profiles,
+        }))?;
+        *response.status_mut() = StatusCode::CREATED;
+        Ok(response)
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+pub(crate) async fn rename_profile(
+    State(state): State<AppState>,
+    axum::extract::Path(profile_id): axum::extract::Path<String>,
+    headers: HeaderMap,
+    axum::Json(payload): axum::Json<RenameProfileRequest>,
+) -> Result<Response, Error> {
+    if profile_id.len() != 36 {
+        return Err(Error::InvalidInput);
+    }
+    let clean_name =
+        validate_display_name(&payload.display_name).map_err(|_| Error::InvalidInput)?;
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let now = now_seconds()?;
+        let summary = require_authenticated_session(&auth_service, &headers, true, now)?;
+        auth_service
+            .store
+            .rename_child_profile(&summary.parent_id, &profile_id, &clean_name)?;
+        let profiles = auth_service.store.list_profiles(&summary.parent_id)?;
+        json_no_store(json!({
+            "profiles": profiles,
+        }))
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
 fn env_non_empty(name: &str) -> Option<String> {
     std::env::var(name)
         .ok()
@@ -770,6 +964,7 @@ mod tests {
     struct MemoryAuthStore {
         states: Mutex<HashMap<[u8; 32], StoredAuthState>>,
         parents: Mutex<HashMap<(String, String), (String, String)>>,
+        profiles: Mutex<HashMap<String, Vec<ChildProfile>>>,
         sessions: Mutex<HashMap<[u8; 32], (SessionSummary, bool)>>,
         counter: Mutex<u64>,
     }
@@ -823,6 +1018,18 @@ mod tests {
                     )
                 })
                 .clone();
+            self.profiles
+                .lock()
+                .unwrap()
+                .entry(parent_id.clone())
+                .or_insert_with(|| {
+                    vec![ChildProfile {
+                        id: profile_id.clone(),
+                        display_name: None,
+                        learner_age: None,
+                        adopted: false,
+                    }]
+                });
             self.sessions.lock().unwrap().insert(
                 *token_digest,
                 (
@@ -857,6 +1064,57 @@ mod tests {
             if let Some((_, revoked)) = self.sessions.lock().unwrap().get_mut(token_digest) {
                 *revoked = true;
             }
+            Ok(())
+        }
+
+        fn list_profiles(&self, parent_id: &str) -> Result<Vec<ChildProfile>, Error> {
+            Ok(self
+                .profiles
+                .lock()
+                .unwrap()
+                .get(parent_id)
+                .cloned()
+                .unwrap_or_default())
+        }
+
+        fn create_child_profile(
+            &self,
+            parent_id: &str,
+            display_name: &str,
+        ) -> Result<String, Error> {
+            let clean = validate_display_name(display_name).map_err(|_| Error::InvalidInput)?;
+            let mut map = self.profiles.lock().unwrap();
+            let list = map.entry(parent_id.to_string()).or_default();
+            if list.len() >= MAX_PROFILES_PER_PARENT {
+                return Err(Error::InvalidInput);
+            }
+            let mut n = self.counter.lock().unwrap();
+            *n += 1;
+            let id = format!("10000000-0000-0000-0000-{:012}", *n);
+            list.push(ChildProfile {
+                id: id.clone(),
+                display_name: Some(clean),
+                learner_age: None,
+                adopted: false,
+            });
+            Ok(id)
+        }
+
+        fn rename_child_profile(
+            &self,
+            parent_id: &str,
+            profile_id: &str,
+            display_name: &str,
+        ) -> Result<(), Error> {
+            let clean = validate_display_name(display_name).map_err(|_| Error::InvalidInput)?;
+            let mut map = self.profiles.lock().unwrap();
+            let Some(list) = map.get_mut(parent_id) else {
+                return Err(Error::Forbidden);
+            };
+            let Some(profile) = list.iter_mut().find(|p| p.id == profile_id) else {
+                return Err(Error::Forbidden);
+            };
+            profile.display_name = Some(clean);
             Ok(())
         }
     }
@@ -1031,8 +1289,109 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(res.status(), StatusCode::FOUND);
-        let ages = learning_repo.ages.lock().unwrap();
-        assert_eq!(ages.values().copied().collect::<Vec<_>>(), vec![9]);
+        {
+            let ages = learning_repo.ages.lock().unwrap();
+            assert_eq!(ages.values().copied().collect::<Vec<_>>(), vec![9]);
+        }
+
+        // Multi-child profile management: list, create with age, rename, and CSRF/validation guards
+        let session_cookie = parse_cookie_value(res.headers(), SESSION_COOKIE).unwrap();
+        let csrf_cookie = parse_cookie_value(res.headers(), CSRF_COOKIE).unwrap();
+        let cookie_header =
+            format!("{SESSION_COOKIE}={session_cookie}; {CSRF_COOKIE}={csrf_cookie}");
+
+        let list_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/profiles")
+                    .header(header::COOKIE, &cookie_header)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(list_res.status(), StatusCode::OK);
+        let list_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(list_res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(list_body["profiles"].as_array().unwrap().len(), 1);
+        let first_profile_id = list_body["defaultProfileId"].as_str().unwrap().to_string();
+
+        // Missing CSRF or wrong origin fails closed with 403
+        let bad_csrf = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/profiles")
+                    .header(header::COOKIE, &cookie_header)
+                    .header("origin", &origin)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(r#"{"displayName":"Mia","age":6}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(bad_csrf.status(), StatusCode::FORBIDDEN);
+
+        // Create second child profile with age 6
+        let create_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/profiles")
+                    .header(header::COOKIE, &cookie_header)
+                    .header("origin", &origin)
+                    .header("x-csrf-token", &csrf_cookie)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(r#"{"displayName":"Mia","age":6}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(create_res.status(), StatusCode::CREATED);
+        let create_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(create_res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        let second_id = create_body["profile"]["id"].as_str().unwrap().to_string();
+        assert_eq!(create_body["profile"]["displayName"], "Mia");
+        assert_eq!(create_body["profile"]["learnerAge"], 6);
+        assert_eq!(create_body["profiles"].as_array().unwrap().len(), 2);
+        assert_eq!(learning_repo.ages.lock().unwrap().get(&second_id), Some(&6));
+
+        // Rename first child profile
+        let rename_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PATCH")
+                    .uri(format!("/api/v1/auth/profiles/{first_profile_id}"))
+                    .header(header::COOKIE, &cookie_header)
+                    .header("origin", &origin)
+                    .header("x-csrf-token", &csrf_cookie)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(r#"{"displayName":"Leo"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(rename_res.status(), StatusCode::OK);
+        let rename_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(rename_res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(rename_body["profiles"][0]["displayName"], "Leo");
+
         server.abort();
     }
 
