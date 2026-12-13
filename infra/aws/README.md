@@ -185,9 +185,11 @@ initial schema permissions, and opens a TLS-verified connection with the runtime
 credential. The API task receives only the runtime secret and any configured
 WorkOS key.
 
-The script then applies the ECS release, records the chosen image tag in
-`zz-release.auto.tfvars.json`, uploads the frontend, invalidates CloudFront,
-and checks the homepage and unauthenticated story API. If you configured an IP
+The script then applies the ECS release and polls for up to five minutes until
+the exact task revision is primary and completed. It prints recent ECS events if
+the rollout fails or times out. After the rollout succeeds, it records the image
+tag in `zz-release.auto.tfvars.json`, uploads the frontend, invalidates
+CloudFront, and checks the homepage and unauthenticated story API. If you configured an IP
 allowlist, run it from an allowed network. Preserve the active image tag alongside the state or set
 `api_image_tag` explicitly when using another operator checkout. Terraform protects the ECS service against accidental removal if the image
 tag is missing. Use the ALB target group

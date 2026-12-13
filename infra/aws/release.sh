@@ -61,13 +61,62 @@ tf apply -var="api_image_tag=$commit"
 outputs=$(tf output -json release)
 expected_task=$(read_output '.api_task_definition')
 service=$(read_output '.api_service')
-deployment=$(aws ecs describe-services --cluster "$cluster" --services "$service")
-if ! jq -e --arg task "$expected_task" '
-  .services[0].deployments | any(
-    .status == "PRIMARY" and .taskDefinition == $task and .rolloutState == "COMPLETED"
-  )
-' <<< "$deployment" > /dev/null; then
-  echo "The ECS service did not complete deployment of $expected_task." >&2
+printf 'Waiting for ECS to complete deployment of %s (up to five minutes)\n' "$expected_task"
+deadline=$((SECONDS + 300))
+seen_expected=false
+rollout_error="Timed out waiting for the expected ECS revision."
+while true; do
+  deployment=$(aws ecs describe-services --cluster "$cluster" --services "$service" \
+    --cli-connect-timeout 5 --cli-read-timeout 10)
+  rollout=$(jq -r --arg task "$expected_task" '
+    ([.services[0].deployments[]? | select(.taskDefinition == $task)]
+      | sort_by(.createdAt) | last) as $expected
+    | if .services[0] == null then "missing-service"
+      elif $expected == null then "not-visible"
+      elif $expected.rolloutState == "FAILED" then "failed"
+      elif $expected.status == "PRIMARY" and $expected.rolloutState == "COMPLETED" then "completed"
+      else "pending"
+      end
+  ' <<< "$deployment")
+
+  case "$rollout" in
+    completed)
+      break
+      ;;
+    failed)
+      rollout_error="ECS marked the expected revision as failed."
+      break
+      ;;
+    missing-service)
+      rollout_error="ECS did not return the requested service."
+      break
+      ;;
+    not-visible)
+      if [[ "$seen_expected" == true ]]; then
+        rollout_error="The expected ECS revision disappeared during the rollout."
+        break
+      fi
+      ;;
+    pending)
+      seen_expected=true
+      ;;
+  esac
+
+  if (( SECONDS >= deadline )); then
+    break
+  fi
+  sleep 5
+done
+
+if [[ "$rollout" != completed ]]; then
+  printf '%s Expected revision: %s\n' "$rollout_error" "$expected_task" >&2
+  jq '{
+    failures: (.failures // []),
+    deployments: [.services[0].deployments[]? | {
+      status, taskDefinition, rolloutState, rolloutStateReason, desiredCount, runningCount, failedTasks
+    }],
+    recent_events: [(.services[0].events // [])[:5][] | {createdAt, message}]
+  }' <<< "$deployment" >&2
   exit 1
 fi
 
