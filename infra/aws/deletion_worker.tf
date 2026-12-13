@@ -142,6 +142,10 @@ resource "aws_lambda_function" "deletion_worker" {
     }
   }
 
+  lifecycle {
+    prevent_destroy = true
+  }
+
   depends_on = [
     aws_cloudwatch_log_group.deletion_worker,
     aws_iam_role_policy.deletion_worker,
@@ -193,6 +197,10 @@ resource "aws_scheduler_schedule" "deletion_outbox" {
     retry_policy {
       maximum_retry_attempts = 0
     }
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 
   depends_on = [aws_iam_role_policy.deletion_scheduler]
