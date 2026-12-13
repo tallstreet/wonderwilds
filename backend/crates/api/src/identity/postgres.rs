@@ -208,6 +208,11 @@ impl PostgresIdentity {
             "SELECT set_config('app.parent_id', $1, true)",
             &[&verified_parent_id],
         )?;
+        // Serialize concurrent profile creations for the same parent so the cap cannot be bypassed.
+        transaction.query_one(
+            "SELECT pg_advisory_xact_lock(hashtext($1))",
+            &[&verified_parent_id],
+        )?;
         let existing: i64 = transaction
             .query_one(
                 "SELECT count(*) FROM wonderwilds.profiles WHERE parent_id::text = $1",
