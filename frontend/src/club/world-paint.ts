@@ -1,5 +1,5 @@
 // Paint in map units, then cache the illustration at four samples per unit.
-export const ART_SCALE = 4;
+const ART_SCALE = 4;
 
 export type Paint = ReturnType<typeof painting>;
 

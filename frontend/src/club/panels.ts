@@ -1,8 +1,7 @@
-import { CLUB, SCENES as AREAS, firstTrail as routeSign } from './content.ts';
+import { CLUB, SCENES as AREAS } from './content.ts';
 import { htmlText, icon, itemImage, patchIcon, portrait, typeIcons } from './ui-art.ts';
 import type { ClubView, ClubFriend } from './view.ts';
 
-export { routeSign };
 export { targetForQuest } from './view.ts';
 
 export const regionNotes = Object.fromEntries(
