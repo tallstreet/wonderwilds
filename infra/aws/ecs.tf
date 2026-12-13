@@ -98,10 +98,15 @@ resource "aws_ecs_task_definition" "migration" {
     secrets = [
       { name = "DB_MASTER", valueFrom = aws_rds_cluster.main.master_user_secret[0].secret_arn },
       { name = "DB_RUNTIME", valueFrom = aws_secretsmanager_secret.runtime.arn },
+      { name = "DB_DELETION_WORKER", valueFrom = aws_secretsmanager_secret.deletion_worker.arn },
     ]
   }])
 
-  depends_on = [aws_iam_role_policy.execution, aws_secretsmanager_secret_version.runtime]
+  depends_on = [
+    aws_iam_role_policy.execution,
+    aws_secretsmanager_secret_version.runtime,
+    aws_secretsmanager_secret_version.deletion_worker,
+  ]
 }
 
 resource "aws_ecs_task_definition" "api" {

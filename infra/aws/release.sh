@@ -28,6 +28,7 @@ fi
 commit=$(git rev-parse HEAD)
 repository=$(read_output '.registry_repository')
 migration_repository=$(read_output '.migration_repository')
+deletion_worker_repository=$(read_output '.deletion_worker_repository')
 registry=${repository%%/*}
 cluster=$(read_output '.ecs_cluster')
 bucket=$(read_output '.bucket')
@@ -38,6 +39,9 @@ aws ecr get-login-password | docker login --username AWS --password-stdin "$regi
 docker buildx build --platform linux/amd64 --push --tag "$repository:$commit" .
 docker buildx build --platform linux/amd64 --push --file infra/aws/migration.Dockerfile \
   --tag "$migration_repository:bootstrap" .
+docker buildx build --platform linux/amd64 --provenance=false --sbom=false --push \
+  --file infra/aws/deletion-worker.Dockerfile \
+  --tag "$deletion_worker_repository:$commit" .
 
 network=$(read_output '{awsvpcConfiguration: {subnets: .migration_subnets, securityGroups: [.migration_sg], assignPublicIp: "DISABLED"}}')
 task_response=$(aws ecs run-task --cluster "$cluster" --launch-type FARGATE \
@@ -57,7 +61,7 @@ if ! jq -e '.tasks[0].containers[] | select(.name == "migration" and .exitCode =
   exit 1
 fi
 
-tf apply -var="api_image_tag=$commit"
+tf apply -var="api_image_tag=$commit" -var="deletion_worker_image_tag=$commit"
 outputs=$(tf output -json release)
 expected_task=$(read_output '.api_task_definition')
 service=$(read_output '.api_service')
@@ -121,7 +125,7 @@ if [[ "$rollout" != completed ]]; then
 fi
 
 release_vars=$(mktemp "$infra_dir/.release.XXXXXX")
-jq -n --arg tag "$commit" '{api_image_tag: $tag}' > "$release_vars"
+jq -n --arg tag "$commit" '{api_image_tag: $tag, deletion_worker_image_tag: $tag}' > "$release_vars"
 mv "$release_vars" "$infra_dir/zz-release.auto.tfvars.json"
 
 (

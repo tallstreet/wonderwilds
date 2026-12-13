@@ -2,10 +2,11 @@
 
 This stack provisions a staging site in Sydney. It creates the VPC,
 private endpoints, ECS execution roles, internal ALB and VPC origin, Aurora,
-frontend bucket, CloudFront distribution, WAF web ACL, ACM certificates,
-Route 53 hosted zone and GitHub OIDC deployment role. The release script builds
-the images, runs the numbered migrations in the VPC, starts the ECS service
-and publishes the frontend.
+frontend and private exports buckets, a scheduled Lambda worker for
+`wonderwilds.deletion_outbox`, CloudFront distribution, WAF web ACL, ACM
+certificates, Route 53 hosted zone and GitHub OIDC deployment role. The release
+script builds the images, runs the numbered migrations in the VPC, starts the
+ECS service and deletion worker, and publishes the frontend.
 
 A rebuild starts with an empty database. To recover progress after losing an
 account, keep and test a restorable database backup outside that account.
@@ -190,8 +191,8 @@ the exact task revision is primary and completed. It prints recent ECS events if
 the rollout fails or times out. After the rollout succeeds, it records the image
 tag in `zz-release.auto.tfvars.json`, uploads the frontend, invalidates
 CloudFront, and checks the homepage and unauthenticated story API. If you configured an IP
-allowlist, run it from an allowed network. Preserve the active image tag alongside the state or set
-`api_image_tag` explicitly when using another operator checkout. Terraform protects the ECS service against accidental removal if the image
+allowlist, run it from an allowed network. Preserve the active image tags alongside the state or set
+`api_image_tag` and `deletion_worker_image_tag` explicitly when using another operator checkout. Terraform protects the ECS service, deletion worker, and its schedule against accidental removal if an image
 tag is missing. Use the ALB target group
 and the API and migration CloudWatch log groups to diagnose a failed release.
 

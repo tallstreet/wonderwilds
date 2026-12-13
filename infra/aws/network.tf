@@ -64,7 +64,7 @@ resource "aws_route_table_association" "private" {
 }
 
 resource "aws_security_group" "tier" {
-  for_each    = toset(["alb", "ecs", "db", "migration", "endpoints"])
+  for_each    = toset(["alb", "ecs", "db", "migration", "deletion_worker", "endpoints"])
   name        = "${var.name}-${each.key}"
   description = "Wonderwilds ${each.key} traffic"
   vpc_id      = aws_vpc.main.id
@@ -80,11 +80,13 @@ resource "aws_vpc_security_group_ingress_rule" "cloudfront" {
 
 locals {
   private_flows = {
-    alb_to_api             = { source = "alb", target = "ecs", port = local.api_port }
-    api_to_db              = { source = "ecs", target = "db", port = 5432 }
-    migrations_to_db       = { source = "migration", target = "db", port = 5432 }
-    api_to_endpoints       = { source = "ecs", target = "endpoints", port = 443 }
-    migration_to_endpoints = { source = "migration", target = "endpoints", port = 443 }
+    alb_to_api                   = { source = "alb", target = "ecs", port = local.api_port }
+    api_to_db                    = { source = "ecs", target = "db", port = 5432 }
+    migrations_to_db             = { source = "migration", target = "db", port = 5432 }
+    deletion_worker_to_db        = { source = "deletion_worker", target = "db", port = 5432 }
+    api_to_endpoints             = { source = "ecs", target = "endpoints", port = 443 }
+    migration_to_endpoints       = { source = "migration", target = "endpoints", port = 443 }
+    deletion_worker_to_endpoints = { source = "deletion_worker", target = "endpoints", port = 443 }
   }
 }
 
@@ -107,7 +109,7 @@ resource "aws_vpc_security_group_egress_rule" "private" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "s3" {
-  for_each          = toset(["ecs", "migration"])
+  for_each          = toset(["ecs", "migration", "deletion_worker"])
   security_group_id = aws_security_group.tier[each.key].id
   prefix_list_id    = data.aws_prefix_list.s3.id
   ip_protocol       = "tcp"
