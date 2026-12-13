@@ -1,0 +1,28 @@
+output "dns_name_servers" {
+  value = aws_route53_zone.site.name_servers
+}
+
+output "site_url" {
+  value = local.site_url
+}
+
+output "github_actions_variables" {
+  value = local.github_variables
+}
+
+output "release" {
+  value = {
+    account_id           = var.account_id
+    region               = local.region
+    registry_repository  = aws_ecr_repository.api.repository_url
+    migration_repository = aws_ecr_repository.migration.repository_url
+    ecs_cluster          = aws_ecs_cluster.main.name
+    migration_task       = aws_ecs_task_definition.migration.arn
+    migration_subnets    = local.ecs_subnets
+    migration_sg         = aws_security_group.tier["migration"].id
+    migration_log_group  = aws_cloudwatch_log_group.tasks["migration"].name
+    target_group         = aws_lb_target_group.api.arn
+    bucket               = aws_s3_bucket.frontend.id
+    distribution_id      = aws_cloudfront_distribution.site.id
+  }
+}

@@ -200,6 +200,12 @@ preview or production deployment is created. See the feature READMEs under
 `frontend/src/api/`, `frontend/src/learning/`, `content/`, and
 `backend/crates/api/` for trust boundaries and limitations.
 
+## AWS staging rebuild
+
+Use the [Terraform rebuild runbook](infra/aws/README.md) to provision staging in
+a fresh AWS account and release the frontend and API. The stack starts with an empty
+database and restricts access to a tester IP allowlist.
+
 ## Activity control UI review
 
 Run `npm run dev -- --host 127.0.0.1` from `frontend/`, then open
