@@ -1,0 +1,13 @@
+.git
+.github
+.local-demo
+.env
+.env.*
+target
+frontend
+qa
+docs
+scripts
+node_modules
+**/node_modules
+**/*.log

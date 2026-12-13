@@ -1,0 +1,221 @@
+name: Validate, build and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-rust:
+    name: Validate Rust workspace
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install repository-pinned Rust toolchain
+        shell: bash
+        run: |
+          toolchain=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
+          rustup toolchain install "$toolchain" --profile minimal --component rustfmt --component clippy
+          rustc --version
+      - name: Fetch locked dependencies
+        run: cargo fetch --locked
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Check Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Run workspace tests
+        run: cargo test --workspace --locked
+
+  validate-web-and-content:
+    name: Validate contracts, content and frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            contracts/package-lock.json
+            frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install locked contracts dependencies
+        working-directory: contracts
+        run: npm ci
+      - name: Install locked frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Check contracts, fixtures and generated code
+        working-directory: contracts
+        run: |
+          npm test
+          npm run typecheck
+          npm run check:generated
+      - name: Check authored content, club bundle and artwork
+        run: |
+          python3 content/club/build.py --check
+          python3 content/curriculum/validate.py
+          python3 -m unittest discover -s content/curriculum -p 'test_*.py'
+          node content/curriculum/check-schema.mjs
+          python3 content/activities/validate.py
+          python3 -m unittest discover -s content/activities -p 'test_*.py'
+          python3 content/story/validate.py
+          python3 content/creatures/art/validate.py
+          python3 -m unittest discover -s content/story -p 'test_*.py'
+      - name: Check offline story evaluation workflow
+        run: python3 -m unittest discover -s qa/story-eval -p 'test_*.py'
+      - name: Validate and build frontend
+        working-directory: frontend
+        run: npm run check
+      - name: Check legacy guest saves
+        run: node --import ./frontend/node_modules/tsx/dist/loader.mjs qa/fixtures/legacy/baseline.test.ts
+
+  validate-database:
+    name: Validate PostgreSQL migrations and transactions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      WONDERWILDS_PG_BIN: /usr/lib/postgresql/17/bin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install PostgreSQL 17
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-17
+      - name: Install repository-pinned Rust toolchain
+        run: |
+          toolchain=$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')
+          rustup toolchain install "$toolchain" --profile minimal
+      - name: Run disposable PostgreSQL integration checks
+        run: sh scripts/check-postgres.sh
+
+  deploy-frontend:
+    name: Build frontend and sync to S3
+    needs: [validate-rust, validate-web-and-content, validate-database]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Verify S3 deployment configuration
+        shell: bash
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME || vars.AWS_ROLE_TO_ASSUME }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          for name in AWS_REGION AWS_ROLE_TO_ASSUME S3_BUCKET; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required deployment variable/secret: $name" >&2
+              exit 1
+            fi
+          done
+      - name: Install locked frontend dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Build production frontend
+        working-directory: frontend
+        run: npm run build
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME || vars.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Sync hashed frontend assets to S3
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_PREFIX: ${{ vars.S3_PREFIX }}
+        run: |
+          prefix="${S3_PREFIX#/}"
+          prefix="${prefix%/}"
+          dest="s3://${S3_BUCKET}${prefix:+/${prefix}}"
+          aws s3 sync frontend/dist/assets "${dest}/assets" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable"
+      - name: Sync HTML entrypoints and root files to S3
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_PREFIX: ${{ vars.S3_PREFIX }}
+        run: |
+          prefix="${S3_PREFIX#/}"
+          prefix="${prefix%/}"
+          dest="s3://${S3_BUCKET}${prefix:+/${prefix}}"
+          aws s3 sync frontend/dist "${dest}" \
+            --delete \
+            --exclude "assets/*" \
+            --cache-control "no-cache, no-store, must-revalidate"
+      - name: Invalidate CloudFront distribution (optional)
+        if: vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+        env:
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+            --paths "/*"
+
+  deploy-backend:
+    name: Build backend container and push to ECR
+    needs: [validate-rust, validate-web-and-content, validate-database]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify ECR deployment configuration
+        shell: bash
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME || vars.AWS_ROLE_TO_ASSUME }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+        run: |
+          for name in AWS_REGION AWS_ROLE_TO_ASSUME ECR_REPOSITORY; do
+            if [ -z "${!name}" ]; then
+              echo "Missing required deployment variable/secret: $name" >&2
+              exit 1
+            fi
+          done
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME || vars.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build and push container image to ECR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
