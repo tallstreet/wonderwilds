@@ -159,7 +159,11 @@ function mapPanel(view: ClubView) {
       .sort((a, b) => Number(b.id === view.area.id) - Number(a.id === view.area.id))
       .map((area) => {
         const here = area.id === view.area.id;
-        return `<article class="region-entry${here ? ' here' : ''}"><img class="region-thumbnail game-art" ${area.thumbnail ? `src="${htmlText(area.thumbnail)}"` : `data-postcard="${area.id}"`} alt="${htmlText(area.name)} landscape"><div>
+        const thumbnail = `<img class="region-thumbnail game-art" ${area.thumbnail ? `src="${htmlText(area.thumbnail)}"` : `data-postcard="${area.id}"`} alt="${htmlText(area.name)} landscape">`;
+        const media = here
+          ? thumbnail
+          : `<button type="button" class="region-thumbnail-button" data-route="${area.id}" aria-label="Follow the trail to ${htmlText(area.name)}" title="Follow the trail to ${htmlText(area.name)}">${thumbnail}</button>`;
+        return `<article class="region-entry${here ? ' here' : ''}">${media}<div>
         <div class="region-status">${here ? `${icon('pin')} You are here` : htmlText(`${area.region} · ${regionNotes[area.id]?.landmark ?? ''}`)}</div>
         <h3>${htmlText(area.name)}</h3><p>${htmlText(regionNotes[area.id]?.text ?? '')}</p>
         ${here ? '' : `<button class="text-button" data-route="${area.id}">Follow the trail ${icon('arrow')}</button>`}</div></article>`;
