@@ -6,6 +6,17 @@ CREATE TABLE wonderwilds.auth_states (
 );
 REVOKE ALL ON wonderwilds.auth_states FROM PUBLIC;
 
+-- Maps verified external (issuer, subject) tuples to their parent_id so
+-- complete_verified_login can bind app.parent_id before touching RLS-enforced
+-- wonderwilds.parents, even when the migration owner does not have BYPASSRLS.
+CREATE TABLE wonderwilds.identity_bindings (
+    identity_issuer text NOT NULL,
+    identity_subject text NOT NULL,
+    parent_id uuid NOT NULL UNIQUE REFERENCES wonderwilds.parents(id) ON DELETE CASCADE,
+    PRIMARY KEY (identity_issuer, identity_subject)
+);
+REVOKE ALL ON wonderwilds.identity_bindings FROM PUBLIC;
+
 CREATE FUNCTION wonderwilds.create_auth_state(
     p_state_digest bytea,
     p_expires_at timestamptz
@@ -63,13 +74,34 @@ BEGIN
         RAISE EXCEPTION 'invalid identity subject' USING ERRCODE = '22023';
     END IF;
 
-    INSERT INTO wonderwilds.parents(identity_issuer, identity_subject)
-    VALUES (p_issuer, p_subject)
-    ON CONFLICT (identity_issuer, identity_subject)
-    DO UPDATE SET identity_issuer = EXCLUDED.identity_issuer
-    RETURNING id INTO v_parent_id;
+    SELECT b.parent_id
+      INTO v_parent_id
+      FROM wonderwilds.identity_bindings b
+     WHERE b.identity_issuer = p_issuer
+       AND b.identity_subject = p_subject;
 
-    PERFORM set_config('app.parent_id', v_parent_id::text, true);
+    IF v_parent_id IS NULL THEN
+        BEGIN
+            v_parent_id := gen_random_uuid();
+            PERFORM set_config('app.parent_id', v_parent_id::text, true);
+            INSERT INTO wonderwilds.parents(id, identity_issuer, identity_subject)
+            VALUES (v_parent_id, p_issuer, p_subject);
+            INSERT INTO wonderwilds.identity_bindings(identity_issuer, identity_subject, parent_id)
+            VALUES (p_issuer, p_subject, v_parent_id);
+        EXCEPTION WHEN unique_violation THEN
+            SELECT b.parent_id
+              INTO v_parent_id
+              FROM wonderwilds.identity_bindings b
+             WHERE b.identity_issuer = p_issuer
+               AND b.identity_subject = p_subject;
+            IF v_parent_id IS NULL THEN
+                RAISE;
+            END IF;
+            PERFORM set_config('app.parent_id', v_parent_id::text, true);
+        END;
+    ELSE
+        PERFORM set_config('app.parent_id', v_parent_id::text, true);
+    END IF;
 
     SELECT p.id
       INTO v_profile_id
