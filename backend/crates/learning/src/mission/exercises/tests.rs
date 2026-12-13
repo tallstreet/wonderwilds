@@ -90,7 +90,9 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
             Ok(true)
         );
     }
-    for value in ["1/0", "NaN", "Infinity", "1+1", "0.5.0", "", ",", ",,,"] {
+    for value in [
+        "1/0", "NaN", "Infinity", "1+1", "0.5.0", "", ",", ",,,", "2 .45", "1 / 2",
+    ] {
         assert_eq!(
             assess(
                 &item,

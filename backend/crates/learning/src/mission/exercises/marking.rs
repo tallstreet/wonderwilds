@@ -49,7 +49,6 @@ fn rational(text: &str) -> Option<(i128, i128)> {
     Some((integer(text)?, 1))
 }
 fn integer(text: &str) -> Option<i128> {
-    let text = text.trim();
     if text.len() > 32 {
         return None;
     }
