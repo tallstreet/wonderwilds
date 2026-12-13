@@ -459,8 +459,14 @@ pub(crate) async fn websocket(
         profile_header,
     );
 
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
     let auth_state = state.clone();
     let (identity, explorer_name) = tokio::task::spawn_blocking(move || {
+        let _permit = permit;
         let now = unix_now_seconds();
         let identity = auth_state.auth.authenticate(&auth_headers, false, now)?;
         let explorer_name =
