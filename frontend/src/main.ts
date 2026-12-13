@@ -27,7 +27,7 @@ let game: Phaser.Game;
 let story: StoryWorld | CampaignWorld | undefined;
 let returnFocus: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout> | undefined;
-// The Pawbound Rescue Club is the default backend adventure. The Missing
+// The Wonderwilds Rescue Club is the default backend adventure. The Missing
 // Moonlight campaign stays available at ?campaign=1, and the earlier story at
 // ?adventure=earlier.
 const clubDefault =

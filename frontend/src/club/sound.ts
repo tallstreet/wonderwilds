@@ -1,7 +1,10 @@
+const SOUND_KEY = 'wonderwilds.sound';
+const LEGACY_SOUND_KEY = 'pawbound.sound';
+
 let context: AudioContext | null = null;
 let enabled = true;
 try {
-  enabled = localStorage.getItem('pawbound.sound') !== 'off';
+  enabled = (localStorage.getItem(SOUND_KEY) ?? localStorage.getItem(LEGACY_SOUND_KEY)) !== 'off';
 } catch {}
 
 export function soundEnabled() {
@@ -11,7 +14,8 @@ export function soundEnabled() {
 export function toggleSound() {
   enabled = !enabled;
   try {
-    localStorage.setItem('pawbound.sound', enabled ? 'on' : 'off');
+    localStorage.setItem(SOUND_KEY, enabled ? 'on' : 'off');
+    localStorage.removeItem(LEGACY_SOUND_KEY);
   } catch {}
   if (enabled) playSound('select');
   return enabled;

@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Pawbound rescue club",
+  "title": "Wonderwilds rescue club",
   "description": "The adventure's starting point, collectible items, companions, training and friendship progression.",
   "type": "object", "additionalProperties": false,
   "required": ["startScene", "starterFriend", "patchItem", "pickupXp", "giftXp", "levelXp", "stages", "companions", "items", "training"],
