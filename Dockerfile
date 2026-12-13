@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1.7
 
-FROM rust:1-bookworm AS builder
+FROM rust:1.99-bookworm AS builder
 WORKDIR /app
 
-COPY rust-toolchain.toml Cargo.toml Cargo.lock ./
+COPY Cargo.toml Cargo.lock ./
 COPY contracts ./contracts
 COPY backend ./backend
 COPY content ./content
 
-RUN cargo build --release --locked --bin wonderwilds-api
+RUN cargo build --release -p wonderwilds-api --locked
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
@@ -18,7 +18,6 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY --from=builder /app/target/release/wonderwilds-api /usr/local/bin/wonderwilds-api
-COPY --from=builder /app/backend/migrations /app/migrations
 
 ENV WONDERWILDS_BIND_ADDR=0.0.0.0
 ENV WONDERWILDS_PORT=3001
