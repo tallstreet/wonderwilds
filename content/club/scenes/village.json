@@ -176,6 +176,17 @@
       "dialogue": "The chimes are ringing, the boats are home, and there’s jam on Pip’s whiskers. Our scouts have earned a picnic!"
     },
     {
+      "id": "bloom",
+      "kind": "person",
+      "x": 164,
+      "y": 174,
+      "label": "Talk to Bloom",
+      "name": "Bloom",
+      "role": "Garden unicorn",
+      "sprite": "bloom",
+      "dialogue": "My unicorn plant power can grow any tiny sprout into a shady tree — and Cloverbrook Garden’s berries are juicy and bright again!"
+    },
+    {
       "id": "berry1",
       "kind": "berry",
       "x": 92,
@@ -198,6 +209,30 @@
       "y": 172,
       "label": "Pick a Sunberry",
       "item": "sunberry"
+    },
+    {
+      "id": "dewleaf1",
+      "kind": "flower",
+      "x": 190,
+      "y": 92,
+      "label": "Gather Wellspring Dewleaf",
+      "item": "dewleaf"
+    },
+    {
+      "id": "dewleaf2",
+      "kind": "flower",
+      "x": 286,
+      "y": 166,
+      "label": "Gather Riverside Dewleaf",
+      "item": "dewleaf"
+    },
+    {
+      "id": "dewleaf3",
+      "kind": "flower",
+      "x": 66,
+      "y": 198,
+      "label": "Gather Garden Dewleaf",
+      "item": "dewleaf"
     },
     {
       "id": "sign-village",

@@ -2461,4 +2461,38 @@ mod tests {
         );
         assert!(!started_chart.state.clues.contains("bell-cove-trade"));
     }
+
+    #[test]
+    fn bloom_garden_potion_mission_collects_dewleaf_and_rewards_patch() {
+        let (def, state) = started();
+        let out = interact(&def, &state, "bloom");
+        assert!(matches!(out.effect, ClubEffect::Dialogue { .. }));
+        assert!(out.state.started.contains("garden-potion"));
+
+        let mut s = out.state;
+        for node in ["dewleaf1", "dewleaf2", "dewleaf3"] {
+            s = interact(&def, &s, node).state;
+        }
+        let mission = def
+            .missions
+            .iter()
+            .find(|m| m.id == "garden-potion")
+            .expect("garden-potion mission");
+        assert_eq!(progress(&s, mission), 3);
+
+        let ready = interact(&def, &s, "bloom");
+        let ClubEffect::Learning { target, .. } = &ready.effect else {
+            panic!("expected learning gate once all Dewleaf ingredients are gathered");
+        };
+        let step = learning_step(&def, &ready.state, target, 1).expect("step");
+        let mut committed = ready.state.clone();
+        complete_learning(&def, &mut committed, &step)
+            .expect("complete")
+            .expect("legal");
+        assert!(committed.completed.contains("garden-potion"));
+        assert_eq!(committed.gifts.get("dewleaf").copied().unwrap_or(0), 1);
+
+        let after = interact(&def, &committed, "bloom");
+        assert!(matches!(after.effect, ClubEffect::Dialogue { .. }));
+    }
 }

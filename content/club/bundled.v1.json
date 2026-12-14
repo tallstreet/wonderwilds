@@ -153,6 +153,15 @@
       "description": "A sweet red berry for Juniper’s picnic jam.",
       "giftText": "{friend} enjoys the sweet sunberry and earns {xp} friendship XP."
     },
+    "dewleaf": {
+      "id": "dewleaf",
+      "name": "Dewleaf",
+      "art": "dewleaf",
+      "icon": "leaf",
+      "area": "village",
+      "description": "A shimmering leaf beaded with magic dew for Bloom’s tree-growing potion.",
+      "giftText": "{friend} sniffs the dewy magical leaf with sparkling eyes and earns {xp} friendship XP."
+    },
     "bellflower": {
       "id": "bellflower",
       "name": "Moonflower",
@@ -1961,6 +1970,17 @@
           "dialogue": "The chimes are ringing, the boats are home, and there’s jam on Pip’s whiskers. Our scouts have earned a picnic!"
         },
         {
+          "id": "bloom",
+          "kind": "person",
+          "x": 164,
+          "y": 174,
+          "label": "Talk to Bloom",
+          "name": "Bloom",
+          "role": "Garden unicorn",
+          "sprite": "bloom",
+          "dialogue": "My unicorn plant power can grow any tiny sprout into a shady tree — and Cloverbrook Garden’s berries are juicy and bright again!"
+        },
+        {
           "id": "berry1",
           "kind": "berry",
           "x": 92,
@@ -1983,6 +2003,30 @@
           "y": 172,
           "label": "Pick a Sunberry",
           "item": "sunberry"
+        },
+        {
+          "id": "dewleaf1",
+          "kind": "flower",
+          "x": 190,
+          "y": 92,
+          "label": "Gather Wellspring Dewleaf",
+          "item": "dewleaf"
+        },
+        {
+          "id": "dewleaf2",
+          "kind": "flower",
+          "x": 286,
+          "y": 166,
+          "label": "Gather Riverside Dewleaf",
+          "item": "dewleaf"
+        },
+        {
+          "id": "dewleaf3",
+          "kind": "flower",
+          "x": 66,
+          "y": 198,
+          "label": "Gather Garden Dewleaf",
+          "item": "dewleaf"
         },
         {
           "id": "sign-village",
@@ -2151,6 +2195,40 @@
         "patch": "berries",
         "patchName": "Garden patch",
         "gift": "sunberry"
+      }
+    },
+    {
+      "id": "garden-potion",
+      "kind": "errand",
+      "order": 15,
+      "title": "Bloom’s Garden Potion",
+      "area": "village",
+      "resident": "bloom",
+      "description": "The berries in Cloverbrook Garden are starting to dry up! Help Bloom the unicorn collect 3 magical Dewleaf ingredients to brew a potion so her plant power can grow shady trees and save the berries.",
+      "item": "dewleaf",
+      "nodes": [
+        "dewleaf1",
+        "dewleaf2",
+        "dewleaf3"
+      ],
+      "steps": [
+        "Talk to Bloom the unicorn by Cloverbrook Garden",
+        "Collect 3 Dewleaf potion ingredients around Cloverbrook Village",
+        "Bring the potion ingredients to Bloom to save the berries"
+      ],
+      "dialogue": {
+        "intro": "Oh, scout, I’m so glad you’re here! The berries in Cloverbrook Garden are starting to dry up in the hot sun. My unicorn plant power can make tiny sprouts grow into tall shady trees to save them — but first I need to brew a magical potion! Please help me collect 3 shimmering Dewleaf ingredients around Cloverbrook Village.",
+        "progress": "My potion kettle is bubbling softly! You’ve collected {current} of the {total} Dewleaf ingredients we need to brew the magical potion and save Cloverbrook Garden’s berries.",
+        "completeTitle": "Garden Saved — Bloom Grove Patch!",
+        "complete": "Swirl, sparkle, and sprout! {friend} helps stir the magical Dewleaf potion as my horn glows bright — look, the garden sprouts are growing into tall shady trees, and every drying berry in Cloverbrook Garden is plump and juicy again! You earned the Bloom Grove Patch and a spare Dewleaf.",
+        "after": "The new trees keep Cloverbrook Garden cool and shady, and the berries are sweeter than ever — thank you for helping brew my magical potion!",
+        "finishedObjective": "Cloverbrook Garden’s berries are saved!"
+      },
+      "reward": {
+        "xp": 20,
+        "patch": "garden-potion",
+        "patchName": "Bloom Grove Patch",
+        "gift": "dewleaf"
       }
     },
     {
