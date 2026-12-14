@@ -152,6 +152,15 @@
       "description": "A sweet red berry for Juniper’s picnic jam.",
       "giftText": "{friend} enjoys the sweet sunberry and earns {xp} friendship XP."
     },
+    "dewleaf": {
+      "id": "dewleaf",
+      "name": "Dewleaf",
+      "art": "dewleaf",
+      "icon": "leaf",
+      "area": "village",
+      "description": "A shimmering leaf beaded with magic dew for Bloom’s tree-growing potion.",
+      "giftText": "{friend} sniffs the dewy magical leaf with sparkling eyes and earns {xp} friendship XP."
+    },
     "bellflower": {
       "id": "bellflower",
       "name": "Moonflower",

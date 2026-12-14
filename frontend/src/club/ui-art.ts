@@ -142,6 +142,15 @@ const patchColors: Record<string, PatchPalette> = {
     mark: '#66a9e8',
     accent: '#ff8cb3',
   },
+  'garden-potion': {
+    edge: '#346648',
+    ribbon: '#62bf82',
+    stitch: '#e3ffe9',
+    ring: '#93de9f',
+    face: '#f1fff2',
+    mark: '#48ab6c',
+    accent: '#ffd45c',
+  },
   bellkeeper: {
     edge: '#7c5328',
     ribbon: '#e8a246',
@@ -226,6 +235,14 @@ function patchEmblem(id: string, colors: PatchPalette) {
     <circle cx="24" cy="31" r="4.5" fill="${mark}"/>
     <circle cx="21.5" cy="23.5" r="4.5" fill="${mark}"/>
     <circle cx="28" cy="25.5" r="4.2" fill="${accent}"/>
+  </g>`;
+  if (id === 'garden-potion')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <path d="M26 35.5v-8.5h4v8.5Z" fill="#a8764c"/>
+    <circle cx="28" cy="22.5" r="7.2" fill="${mark}"/>
+    <circle cx="22.5" cy="26" r="4.6" fill="${mark}"/>
+    <circle cx="33.5" cy="26" r="4.6" fill="${mark}"/>
+    <path d="m28 11.8 1.5 3.4 3.4 1.5-3.4 1.5-1.5 3.4-1.5-3.4-3.4-1.5 3.4-1.5Z" fill="${accent}"/>
   </g>`;
   if (id === 'bellkeeper')
     return `<g stroke="${edge}" stroke-width="1.5">
