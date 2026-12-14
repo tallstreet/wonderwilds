@@ -37,13 +37,30 @@
 - Install with `npm ci` separately in `frontend/`, `contracts/`, and `qa/e2e/`;
   run `cargo fetch --locked` at the root. npm is the established package manager.
   Avoid unrelated lockfile churn.
-- Guest frontend: from `frontend/`, run `npm run dev -- --host 127.0.0.1`.
-- macOS backend demo: install PostgreSQL 17 and run `sh scripts/local-demo.sh`
-  from the root. See the root README for prerequisites and shutdown instructions.
-  Ports 5173 and 3001 must be free. `WONDERWILDS_PG_BIN` overrides the PostgreSQL
-  binary directory. `/?guest=1` selects the original guest adventure.
-- `.local-demo/` contains persistent synthetic data and session secrets. Keep it
-  ignored, preserve its data, and never expose the demo bridge through a tunnel.
+- Frontend-only (no backend, database, or WorkOS): from `frontend/`, run
+  `npm run dev -- --host 127.0.0.1` for the standalone activity playground
+  (`/activity-review.html`) or the original guest adventure (`/?guest=1`).
+- Full stack without real WorkOS: install PostgreSQL 17 and run
+  `sh scripts/local-dev.sh` from the root. It starts an isolated PostgreSQL 17
+  cluster under `.local-dev/`, applies migrations, launches the loopback-only
+  mock WorkOS AuthKit server (`scripts/mock-workos.py` on port `4100`), builds
+  and runs `wonderwilds-api` on port `3001`, and serves Vite on port `5173`.
+  Open `http://127.0.0.1:5173/` (use `127.0.0.1`, not `localhost`).
+  - Set `MOCK_WORKOS_AUTO_USER=user_local_alice` for zero-click auto-login
+    (otherwise clicking Sign in / Sign up opens the local mock account picker
+    with `MOCK_WORKOS_USERS`, defaulting to `user_local_alice`,
+    `user_local_bob`, `user_local_charlie`).
+  - Override defaults with `WONDERWILDS_PG_BIN`, `WONDERWILDS_PORT`,
+    `WONDERWILDS_VITE_PORT`, `MOCK_WORKOS_PORT`, or `WONDERWILDS_SKIP_BUILD=1`.
+  - To run `scripts/mock-workos.py` standalone against a custom API process,
+    point the API at `WORKOS_API_BASE=http://127.0.0.1:<port>`,
+    `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, and
+    `WORKOS_REDIRECT_URI=http://127.0.0.1:<vite_port>/api/v1/auth/callback`.
+  - For automated Playwright E2E against a fresh disposable database and mock
+    WorkOS auto-login, run `node qa/e2e/run-training-qa.mjs` (or call
+    `signInWithMockWorkOs(page, origin)` from `qa/e2e/auth.mjs`).
+- `.local-dev/` contains persistent local synthetic data and logs. Keep it
+  ignored, preserve its data, and never expose local mock auth through a tunnel.
 - Legacy development setup scripts assume the prepared Linux `/workspace`
   environment; inspect them before running locally. `scripts/check.sh` uses
   standard user Cargo/rustup homes unless overridden. Database and training QA
