@@ -171,7 +171,7 @@ resource "aws_ecs_service" "api" {
   network_configuration {
     subnets          = local.ecs_subnets
     security_groups  = [aws_security_group.tier["ecs"].id]
-    assign_public_ip = false
+    assign_public_ip = true
   }
 
   load_balancer {
@@ -189,8 +189,7 @@ resource "aws_ecs_service" "api" {
     aws_iam_role_policy.execution,
     aws_iam_role_policy.task_api,
     aws_secretsmanager_secret_version.runtime,
-    aws_vpc_endpoint.interface,
     aws_vpc_endpoint.s3,
-    aws_route.workos,
+    aws_route.ecs_egress,
   ]
 }
