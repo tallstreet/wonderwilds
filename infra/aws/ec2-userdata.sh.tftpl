@@ -23,10 +23,10 @@ DELETION_WORKER_SSM_PARAM=${deletion_worker_ssm_param}
 MASTER_SECRET_ARN=${master_secret_arn}
 PRESENCE_SNS_TOPIC_ARN=${presence_sns_topic_arn}
 EXPORTS_BUCKET=${exports_bucket}
-WORKOS_CLIENT_ID=${workos_client_id}
-WORKOS_SSM_PARAM=${workos_ssm_param}
-WORKOS_SECRET_ARN=${workos_secret_arn}
-WORKOS_SECRET_JSON_KEY=${workos_secret_json_key}
+WORKOS_CLIENT_ID='${replace(workos_client_id, "'", "'\"'\"'")}'
+WORKOS_SSM_PARAM='${replace(workos_ssm_param, "'", "'\"'\"'")}'
+WORKOS_SECRET_ARN='${replace(workos_secret_arn, "'", "'\"'\"'")}'
+WORKOS_SECRET_JSON_KEY='${replace(workos_secret_json_key, "'", "'\"'\"'")}'
 EOF
 chmod 0644 /etc/wonderwilds/config.env
 
