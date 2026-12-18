@@ -2,10 +2,6 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
-data "aws_prefix_list" "s3" {
-  name = "com.amazonaws.${local.region}.s3"
-}
-
 data "aws_ec2_managed_prefix_list" "cloudfront" {
   name = "com.amazonaws.global.cloudfront.origin-facing"
 }
@@ -64,7 +60,7 @@ resource "aws_route_table_association" "private" {
 }
 
 resource "aws_security_group" "tier" {
-  for_each    = toset(["alb", "ecs", "db", "migration", "deletion_worker", "endpoints"])
+  for_each    = toset(["alb", "ecs", "db", "migration", "deletion_worker"])
   name        = "${var.name}-${each.key}"
   description = "Wonderwilds ${each.key} traffic"
   vpc_id      = aws_vpc.main.id
@@ -80,13 +76,10 @@ resource "aws_vpc_security_group_ingress_rule" "cloudfront" {
 
 locals {
   private_flows = {
-    alb_to_api                   = { source = "alb", target = "ecs", port = local.api_port }
-    api_to_db                    = { source = "ecs", target = "db", port = 5432 }
-    migrations_to_db             = { source = "migration", target = "db", port = 5432 }
-    deletion_worker_to_db        = { source = "deletion_worker", target = "db", port = 5432 }
-    api_to_endpoints             = { source = "ecs", target = "endpoints", port = 443 }
-    migration_to_endpoints       = { source = "migration", target = "endpoints", port = 443 }
-    deletion_worker_to_endpoints = { source = "deletion_worker", target = "endpoints", port = 443 }
+    alb_to_api            = { source = "alb", target = "ecs", port = local.api_port }
+    api_to_db             = { source = "ecs", target = "db", port = 5432 }
+    migrations_to_db      = { source = "migration", target = "db", port = 5432 }
+    deletion_worker_to_db = { source = "deletion_worker", target = "db", port = 5432 }
   }
 }
 
@@ -108,23 +101,13 @@ resource "aws_vpc_security_group_egress_rule" "private" {
   to_port                      = each.value.port
 }
 
-resource "aws_vpc_security_group_egress_rule" "s3" {
+resource "aws_vpc_security_group_egress_rule" "https_egress" {
   for_each          = toset(["ecs", "migration", "deletion_worker"])
   security_group_id = aws_security_group.tier[each.key].id
-  prefix_list_id    = data.aws_prefix_list.s3.id
+  cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443
-}
-
-resource "aws_vpc_endpoint" "interface" {
-  for_each            = toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager", "sns"])
-  vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${local.region}.${each.key}"
-  vpc_endpoint_type   = "Interface"
-  subnet_ids          = local.ecs_subnets
-  private_dns_enabled = true
-  security_group_ids  = [aws_security_group.tier["endpoints"].id]
 }
 
 resource "aws_vpc_endpoint" "s3" {
@@ -134,52 +117,9 @@ resource "aws_vpc_endpoint" "s3" {
   route_table_ids   = [aws_route_table.private["ecs-a"].id, aws_route_table.private["ecs-b"].id]
 }
 
-resource "aws_subnet" "nat" {
-  for_each          = local.workos_enabled ? local.zones : {}
-  vpc_id            = aws_vpc.main.id
-  availability_zone = each.value
-  cidr_block        = each.key == "a" ? "10.40.30.0/24" : "10.40.31.0/24"
-}
-
-resource "aws_route_table" "nat" {
-  count  = local.workos_enabled ? 1 : 0
-  vpc_id = aws_vpc.main.id
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.main.id
-  }
-}
-
-resource "aws_route_table_association" "nat" {
-  for_each       = aws_subnet.nat
-  subnet_id      = each.value.id
-  route_table_id = aws_route_table.nat[0].id
-}
-
-resource "aws_eip" "nat" {
-  for_each = aws_subnet.nat
-  domain   = "vpc"
-}
-
-resource "aws_nat_gateway" "workos" {
-  for_each      = aws_subnet.nat
-  allocation_id = aws_eip.nat[each.key].id
-  subnet_id     = each.value.id
-  depends_on    = [aws_route_table_association.nat]
-}
-
-resource "aws_route" "workos" {
-  for_each               = aws_nat_gateway.workos
-  route_table_id         = aws_route_table.private["ecs-${each.key}"].id
+resource "aws_route" "ecs_egress" {
+  for_each               = toset(["ecs-a", "ecs-b"])
+  route_table_id         = aws_route_table.private[each.key].id
   destination_cidr_block = "0.0.0.0/0"
-  nat_gateway_id         = each.value.id
-}
-
-resource "aws_vpc_security_group_egress_rule" "workos" {
-  count             = local.workos_enabled ? 1 : 0
-  security_group_id = aws_security_group.tier["ecs"].id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "tcp"
-  from_port         = 443
-  to_port           = 443
+  gateway_id             = aws_internet_gateway.main.id
 }

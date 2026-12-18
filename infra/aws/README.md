@@ -1,12 +1,12 @@
 # Rebuild Wonderwilds in a fresh AWS account
 
 This stack provisions a staging site in Sydney. It creates the VPC,
-private endpoints, ECS execution roles, internal ALB and VPC origin, Aurora,
-frontend and private exports buckets, a scheduled Lambda worker for
+an S3 gateway endpoint, ECS execution roles, internal ALB and VPC origin, Aurora,
+frontend and private exports buckets, a scheduled ECS Fargate worker for
 `wonderwilds.deletion_outbox`, CloudFront distribution, WAF web ACL, ACM
 certificates, Route 53 hosted zone and GitHub OIDC deployment role. The release
 script builds the images, runs the numbered migrations in the VPC, starts the
-ECS service and deletion worker, and publishes the frontend.
+ECS service and deletion worker schedule, and publishes the frontend.
 
 A rebuild starts with an empty database. To recover progress after losing an
 account, keep and test a restorable database backup outside that account.
@@ -30,8 +30,9 @@ Edit `infra/aws/terraform.tfvars`. Set the new account ID, the desired site
 hostname. Viewer access is public by default. If you need an IP allowlist,
 set `staging_ipv4_cidrs` to specific IPv4 CIDRs such as tester IPs with `/32`.
 The stack runs one API
-task and one Aurora writer by default. Aurora, the ALB, and the interface VPC
-endpoints incur charges even when idle.
+task and one Aurora writer by default. Aurora and the ALB incur charges even
+when idle; ECS tasks use direct HTTPS egress via the internet gateway so no
+NAT gateways or interface VPC endpoints are provisioned.
 
 ## 2. Set up Terraform state
 
@@ -90,8 +91,10 @@ This requests certificates for the same hostname in Sydney and US East
 (N. Virginia), validates both through the delegated zone, and sets up the S3 and
 private API origins. The API service is created during release once its image
 exists. The ALB accepts HTTPS on 443 from the CloudFront origin-facing managed
-prefix list. The private ALB-to-ECS hop is HTTP on 3001. Aurora requires
-verified PostgreSQL TLS. There is no general internet egress by default.
+prefix list. The private ALB-to-ECS hop is HTTP on 3001. ECS tasks run with
+assigned public IPv4 addresses for outbound HTTPS (AWS APIs and WorkOS) while
+security groups reject all inbound traffic except ALB-to-API on 3001. Aurora
+remains in private subnets and requires verified PostgreSQL TLS.
 
 ### Bootstrap Aurora on the AWS Free plan
 
@@ -179,7 +182,7 @@ bash infra/aws/release.sh
 ```
 
 The script builds Linux x86-64 images and pushes them to separate repositories.
-It runs the migration task in private subnets and stops if the task fails. That
+It runs the migration task on Fargate and stops if the task fails. That
 task alone can read the Aurora master secret. It creates the restricted
 PostgreSQL runtime user, applies the normal checksummed migrations, grants the
 initial schema permissions, and opens a TLS-verified connection with the runtime
@@ -217,8 +220,9 @@ For hosted sign-in, create a Sydney Secrets Manager secret holding the WorkOS
 API key and set `workos_api_key_secret_arn` and `workos_client_id`. For a
 key/value secret, set `workos_api_key_secret_json_key = "WORKOS_API_KEY"` (or
 the field name in your secret) so ECS injects the key value. Then register
-`https://<your-hostname>/api/v1/auth/callback` in WorkOS. The stack then creates
-NAT egress for HTTPS from ECS in both AZs. Use a secret encrypted with the AWS
+`https://<your-hostname>/api/v1/auth/callback` in WorkOS. ECS tasks already
+have outbound HTTPS egress via the internet gateway, so enabling WorkOS adds
+no NAT gateways. Use a secret encrypted with the AWS
 managed Secrets Manager key, or also grant the API execution role decrypt access
 to your customer-managed key. Without WorkOS configured, the stack supports
 infrastructure checks and anonymous API responses. Use synthetic staging data

@@ -1,4 +1,4 @@
-"""Unit tests for the deletion-outbox Lambda worker and migration role helpers."""
+"""Unit tests for the deletion-outbox Fargate worker and migration role helpers."""
 
 import json
 import unittest
@@ -243,6 +243,20 @@ class DeletionWorkerTests(unittest.TestCase):
             deletion_worker.parse_batch_size("0")
         with self.assertRaises(ValueError):
             deletion_worker.parse_batch_size("1001")
+
+    def test_parse_time_budget_and_deadline_context(self):
+        self.assertEqual(
+            deletion_worker.parse_time_budget_seconds(None),
+            deletion_worker.DEFAULT_TIME_BUDGET_SECONDS,
+        )
+        self.assertEqual(deletion_worker.parse_time_budget_seconds("60"), 60)
+        with self.assertRaises(ValueError):
+            deletion_worker.parse_time_budget_seconds("0")
+
+        ticks = iter([100.0, 100.5, 165.0])
+        ctx = deletion_worker._DeadlineContext(60, clock=lambda: next(ticks))
+        self.assertEqual(ctx.get_remaining_time_in_millis(), 59_500)
+        self.assertEqual(ctx.get_remaining_time_in_millis(), 0)
 
     def test_migrate_rejects_unsupported_role_and_mismatched_secret(self):
         with self.assertRaises(ValueError):

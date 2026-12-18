@@ -60,7 +60,7 @@ variable "api_image_tag" {
 }
 
 variable "deletion_worker_image_tag" {
-  description = "Existing ECR tag for the deletion-outbox Lambda worker. Leave null for initial provisioning, then use the release script."
+  description = "Existing ECR tag for the deletion-outbox ECS Fargate worker. Leave null for initial provisioning, then use the release script."
   type        = string
   default     = null
 }

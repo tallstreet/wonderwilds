@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import time
 
 LOGGER = logging.getLogger("wonderwilds.deletion_worker")
 LOGGER.setLevel(logging.INFO)
@@ -10,6 +11,7 @@ LOGGER.setLevel(logging.INFO)
 EXPECTED_DB_USER = "ww_deletion_worker"
 DEFAULT_BATCH_SIZE = 100
 MAX_BATCH_SIZE = 1000
+DEFAULT_TIME_BUDGET_SECONDS = 120
 DEFAULT_MIN_REMAINING_MS = 15_000
 DEFAULT_SSL_ROOT_CERT = "/etc/ssl/certs/rds-global-bundle.pem"
 
@@ -21,6 +23,24 @@ def parse_batch_size(raw_value):
     if value < 1 or value > MAX_BATCH_SIZE:
         raise ValueError(f"BATCH_SIZE must be between 1 and {MAX_BATCH_SIZE}")
     return value
+
+
+def parse_time_budget_seconds(raw_value):
+    if raw_value is None or raw_value == "":
+        return DEFAULT_TIME_BUDGET_SECONDS
+    value = int(raw_value)
+    if value < 1:
+        raise ValueError("TIME_BUDGET_SECONDS must be at least 1")
+    return value
+
+
+class _DeadlineContext:
+    def __init__(self, budget_seconds, *, clock=time.monotonic):
+        self._clock = clock
+        self._deadline = clock() + budget_seconds
+
+    def get_remaining_time_in_millis(self):
+        return max(0, int((self._deadline - self._clock()) * 1000))
 
 
 def validate_db_secret(secret):
@@ -182,3 +202,13 @@ def handler(event, context):
 
     LOGGER.info("Deletion outbox run finished: %s", json.dumps(result, sort_keys=True))
     return result
+
+
+def main():
+    logging.basicConfig(level=logging.INFO)
+    budget_seconds = parse_time_budget_seconds(os.environ.get("TIME_BUDGET_SECONDS"))
+    handler({}, _DeadlineContext(budget_seconds))
+
+
+if __name__ == "__main__":
+    main()

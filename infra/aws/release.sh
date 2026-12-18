@@ -39,11 +39,11 @@ aws ecr get-login-password | docker login --username AWS --password-stdin "$regi
 docker buildx build --platform linux/amd64 --push --tag "$repository:$commit" .
 docker buildx build --platform linux/amd64 --push --file infra/aws/migration.Dockerfile \
   --tag "$migration_repository:bootstrap" .
-docker buildx build --platform linux/amd64 --provenance=false --sbom=false --push \
+docker buildx build --platform linux/amd64 --push \
   --file infra/aws/deletion-worker.Dockerfile \
   --tag "$deletion_worker_repository:$commit" .
 
-network=$(read_output '{awsvpcConfiguration: {subnets: .migration_subnets, securityGroups: [.migration_sg], assignPublicIp: "DISABLED"}}')
+network=$(read_output '{awsvpcConfiguration: {subnets: .migration_subnets, securityGroups: [.migration_sg], assignPublicIp: "ENABLED"}}')
 task_response=$(aws ecs run-task --cluster "$cluster" --launch-type FARGATE \
   --task-definition "$(read_output '.migration_task')" --network-configuration "$network")
 if ! task=$(jq -er '.tasks[0].taskArn' <<< "$task_response"); then
