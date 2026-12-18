@@ -1,12 +1,16 @@
 # Rebuild Wonderwilds in a fresh AWS account
 
 This stack provisions a staging site in Sydney. It creates the VPC,
-an S3 gateway endpoint, ECS execution roles, internal ALB and VPC origin, Aurora,
-frontend and private exports buckets, a scheduled ECS Fargate worker for
-`wonderwilds.deletion_outbox`, CloudFront distribution, WAF web ACL, ACM
-certificates, Route 53 hosted zone and GitHub OIDC deployment role. The release
-script builds the images, runs the numbered migrations in the VPC, starts the
-ECS service and deletion worker schedule, and publishes the frontend.
+an S3 gateway endpoint, a `t4g.micro` ARM64 EC2 instance (managed via SSM with
+Docker and a daily systemd timer for `wonderwilds.deletion_outbox`), CloudFront
+VPC Origin, Aurora PostgreSQL Serverless v2 (with auto-pause to 0 ACU), SSM
+Parameter Store `SecureString` credentials, frontend and private exports
+buckets (with lifecycle policies), ECR repositories (with lifecycle policies),
+CloudFront distribution, optional WAFv2 web ACL (created only when
+`staging_ipv4_cidrs` is non-empty), ACM viewer certificate, Route 53 hosted
+zone, and GitHub OIDC deployment role. The release script builds ARM64 images,
+runs the numbered migrations on the EC2 host via SSM, rolls out the API
+container, updates the daily deletion worker image, and publishes the frontend.
 
 A rebuild starts with an empty database. To recover progress after losing an
 account, keep and test a restorable database backup outside that account.
@@ -26,13 +30,13 @@ aws sts get-caller-identity
 cp infra/aws/example.tfvars.example infra/aws/terraform.tfvars
 ```
 
-Edit `infra/aws/terraform.tfvars`. Set the new account ID, the desired site
-hostname. Viewer access is public by default. If you need an IP allowlist,
-set `staging_ipv4_cidrs` to specific IPv4 CIDRs such as tester IPs with `/32`.
-The stack runs one API
-task and one Aurora writer by default. Aurora and the ALB incur charges even
-when idle; ECS tasks use direct HTTPS egress via the internet gateway so no
-NAT gateways or interface VPC endpoints are provisioned.
+Edit `infra/aws/terraform.tfvars`. Set the new account ID and the desired site
+hostname. Viewer access is public by default (no WAFv2 Web ACL is created). If
+you need an IP allowlist, set `staging_ipv4_cidrs` to specific IPv4 CIDRs such
+as tester IPs with `/32`. The stack runs a single `t4g.micro` ARM64 EC2 host
+and one Aurora Serverless v2 writer that auto-pauses to 0 ACU after 5 minutes
+idle (adjustable via `aurora_auto_pause_seconds`). No ALB, NAT gateways, or
+interface VPC endpoints are provisioned.
 
 ## 2. Set up Terraform state
 
@@ -87,14 +91,14 @@ terraform -chdir=infra/aws plan
 terraform -chdir=infra/aws apply
 ```
 
-This requests certificates for the same hostname in Sydney and US East
-(N. Virginia), validates both through the delegated zone, and sets up the S3 and
-private API origins. The API service is created during release once its image
-exists. The ALB accepts HTTPS on 443 from the CloudFront origin-facing managed
-prefix list. The private ALB-to-ECS hop is HTTP on 3001. ECS tasks run with
-assigned public IPv4 addresses for outbound HTTPS (AWS APIs and WorkOS) while
-security groups reject all inbound traffic except ALB-to-API on 3001. Aurora
-remains in private subnets and requires verified PostgreSQL TLS.
+This requests a CloudFront viewer certificate in US East (N. Virginia),
+validates it through the delegated zone, and sets up the S3 and EC2 VPC
+origins. CloudFront VPC Origin connects privately to the EC2 instance on HTTP
+port 3001; security groups reject all inbound traffic except CloudFront on 3001
+(no SSH port is open — administration and releases use AWS Systems Manager).
+The EC2 instance uses its public IPv4 address for outbound HTTPS (ECR, SSM,
+Secrets Manager, CloudWatch Logs, SNS, WorkOS). Aurora remains in private
+subnets and requires verified PostgreSQL TLS.
 
 ### Bootstrap Aurora on the AWS Free plan
 
@@ -181,23 +185,21 @@ From a clean checkout of the commit you want to deploy:
 bash infra/aws/release.sh
 ```
 
-The script builds Linux x86-64 images and pushes them to separate repositories.
-It runs the migration task on Fargate and stops if the task fails. That
-task alone can read the Aurora master secret. It creates the restricted
-PostgreSQL runtime user, applies the normal checksummed migrations, grants the
-initial schema permissions, and opens a TLS-verified connection with the runtime
-credential. The API task receives only the runtime secret and any configured
-WorkOS key.
+The script builds Linux ARM64 images and pushes them to separate ECR
+repositories (each with a lifecycle policy keeping the 5 most recent images).
+It runs the migration container on the EC2 instance via SSM (`AWS-RunShellScript`)
+and stops if migrations fail. Migrations create the restricted PostgreSQL
+runtime and deletion-worker users, apply the numbered migrations, grant schema
+permissions, and verify TLS connections.
 
-The script then applies the ECS release and polls for up to five minutes until
-the exact task revision is primary and completed. It prints recent ECS events if
-the rollout fails or times out. After the rollout succeeds, it records the image
-tag in `zz-release.auto.tfvars.json`, uploads the frontend, invalidates
-CloudFront, and checks the homepage and unauthenticated story API. If you configured an IP
-allowlist, run it from an allowed network. Preserve the active image tags alongside the state or set
-`api_image_tag` and `deletion_worker_image_tag` explicitly when using another operator checkout. Terraform protects the ECS service, deletion worker, and its schedule against accidental removal if an image
-tag is missing. Use the ALB target group
-and the API and migration CloudWatch log groups to diagnose a failed release.
+The script then pulls and restarts the `wonderwilds-api` container on the EC2
+host (waiting for `/healthz` to return 200), updates the daily deletion-worker
+image tag (`wonderwilds-deletion-worker.timer`), records the image tags in
+`zz-release.auto.tfvars.json`, uploads the frontend, invalidates CloudFront,
+and checks the homepage and unauthenticated story API. If you configured an IP
+allowlist, run it from an allowed network. Use the `/wonderwilds/api`,
+`/wonderwilds/migration`, and `/wonderwilds/deletion-worker` CloudWatch log
+groups (14-day retention) to diagnose a failed release.
 
 ## 5. Reconnect GitHub Actions and hosted sign-in
 
@@ -212,18 +214,19 @@ secret precedence. For a repository using immutable OIDC subjects, set
 terraform -chdir=infra/aws output -json github_actions_variables
 ```
 
-The existing GitHub workflow publishes the frontend and pushes the API image.
-Use the release script from the desired commit to apply migrations and update
-ECS. GitHub's publishing role cannot push the migration image or launch its task.
+The existing GitHub workflow publishes the frontend and pushes the ARM64 API
+image. Use the release script from the desired commit to apply migrations and
+restart the API container on EC2. GitHub's publishing role cannot push the
+migration image or run SSM commands on EC2.
 
-For hosted sign-in, create a Sydney Secrets Manager secret holding the WorkOS
-API key and set `workos_api_key_secret_arn` and `workos_client_id`. For a
-key/value secret, set `workos_api_key_secret_json_key = "WORKOS_API_KEY"` (or
-the field name in your secret) so ECS injects the key value. Then register
-`https://<your-hostname>/api/v1/auth/callback` in WorkOS. ECS tasks already
-have outbound HTTPS egress via the internet gateway, so enabling WorkOS adds
-no NAT gateways. Use a secret encrypted with the AWS
-managed Secrets Manager key, or also grant the API execution role decrypt access
-to your customer-managed key. Without WorkOS configured, the stack supports
+For hosted sign-in, store the WorkOS API key in a Sydney SSM Parameter Store
+`SecureString` parameter (no monthly fee) and set `workos_client_id` and
+`workos_api_key_ssm_parameter_name` (or continue using a Sydney Secrets Manager
+secret via `workos_api_key_secret_arn` and optional
+`workos_api_key_secret_json_key`). Then register
+`https://<your-hostname>/api/v1/auth/callback` in WorkOS. If you enable WorkOS
+after initial EC2 creation, replace the instance (`terraform apply
+-replace=aws_instance.api`) or update `/etc/wonderwilds/config.env` and re-run
+`wonderwilds-run-api`. Without WorkOS configured, the stack supports
 infrastructure checks and anonymous API responses. Use synthetic staging data
 and test hosted sign-in separately before using real data.

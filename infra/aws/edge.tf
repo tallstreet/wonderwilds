@@ -12,15 +12,6 @@ resource "aws_acm_certificate" "viewer" {
   }
 }
 
-resource "aws_acm_certificate" "origin" {
-  domain_name       = var.domain_name
-  validation_method = "DNS"
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
 resource "aws_route53_record" "certificate" {
   zone_id = aws_route53_zone.site.zone_id
   name    = one(aws_acm_certificate.viewer.domain_validation_options).resource_record_name
@@ -35,11 +26,6 @@ resource "aws_acm_certificate_validation" "viewer" {
   validation_record_fqdns = [aws_route53_record.certificate.fqdn]
 }
 
-resource "aws_acm_certificate_validation" "origin" {
-  certificate_arn         = aws_acm_certificate.origin.arn
-  validation_record_fqdns = [aws_route53_record.certificate.fqdn]
-}
-
 resource "aws_route53_zone" "parallel" {
   count = local.parallel_site ? 1 : 0
   name  = var.parallel_domain_name
@@ -48,16 +34,6 @@ resource "aws_route53_zone" "parallel" {
 resource "aws_acm_certificate" "parallel_viewer" {
   count             = local.parallel_site ? 1 : 0
   provider          = aws.edge
-  domain_name       = var.parallel_domain_name
-  validation_method = "DNS"
-
-  lifecycle {
-    create_before_destroy = true
-  }
-}
-
-resource "aws_acm_certificate" "parallel_origin" {
-  count             = local.parallel_site ? 1 : 0
   domain_name       = var.parallel_domain_name
   validation_method = "DNS"
 
@@ -79,12 +55,6 @@ resource "aws_acm_certificate_validation" "parallel_viewer" {
   count                   = local.parallel_site ? 1 : 0
   provider                = aws.edge
   certificate_arn         = aws_acm_certificate.parallel_viewer[0].arn
-  validation_record_fqdns = [aws_route53_record.parallel_certificate[0].fqdn]
-}
-
-resource "aws_acm_certificate_validation" "parallel_origin" {
-  count                   = local.parallel_site ? 1 : 0
-  certificate_arn         = aws_acm_certificate.parallel_origin[0].arn
   validation_record_fqdns = [aws_route53_record.parallel_certificate[0].fqdn]
 }
 
@@ -114,6 +84,28 @@ resource "aws_s3_bucket_versioning" "frontend" {
   }
 }
 
+resource "aws_s3_bucket_lifecycle_configuration" "frontend" {
+  bucket = aws_s3_bucket.frontend.id
+
+  rule {
+    id     = "expire-old-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days           = 30
+      newer_noncurrent_versions = 3
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.frontend]
+}
+
 resource "aws_cloudfront_origin_access_control" "frontend" {
   name                              = "${var.name}-s3"
   origin_access_control_origin_type = "s3"
@@ -124,10 +116,10 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
 resource "aws_cloudfront_vpc_origin" "api" {
   vpc_origin_endpoint_config {
     name                   = "${var.name}-api"
-    arn                    = aws_lb.api.arn
-    http_port              = 80
+    arn                    = aws_instance.api.arn
+    http_port              = local.api_port
     https_port             = 443
-    origin_protocol_policy = "https-only"
+    origin_protocol_policy = "http-only"
 
     origin_ssl_protocols {
       items    = ["TLSv1.2"]
@@ -137,7 +129,6 @@ resource "aws_cloudfront_vpc_origin" "api" {
 
   depends_on = [
     aws_internet_gateway.main,
-    aws_lb_listener.api,
     aws_vpc_security_group_ingress_rule.cloudfront,
   ]
 }
@@ -172,6 +163,7 @@ resource "aws_cloudfront_cache_policy" "frontend" {
 }
 
 resource "aws_wafv2_ip_set" "testers" {
+  count              = length(var.staging_ipv4_cidrs) > 0 ? 1 : 0
   provider           = aws.edge
   name               = "${var.name}-testers"
   scope              = "CLOUDFRONT"
@@ -180,41 +172,30 @@ resource "aws_wafv2_ip_set" "testers" {
 }
 
 resource "aws_wafv2_web_acl" "staging" {
+  count    = length(var.staging_ipv4_cidrs) > 0 ? 1 : 0
   provider = aws.edge
   name     = "${var.name}-staging"
   scope    = "CLOUDFRONT"
 
   default_action {
-    dynamic "allow" {
-      for_each = length(var.staging_ipv4_cidrs) == 0 ? [1] : []
-      content {}
-    }
-
-    dynamic "block" {
-      for_each = length(var.staging_ipv4_cidrs) > 0 ? [1] : []
-      content {}
-    }
+    block {}
   }
 
-  dynamic "rule" {
-    for_each = length(var.staging_ipv4_cidrs) > 0 ? [1] : []
-
-    content {
-      name     = "allow-testers"
-      priority = 1
-      action {
-        allow {}
+  rule {
+    name     = "allow-testers"
+    priority = 1
+    action {
+      allow {}
+    }
+    statement {
+      ip_set_reference_statement {
+        arn = aws_wafv2_ip_set.testers[0].arn
       }
-      statement {
-        ip_set_reference_statement {
-          arn = aws_wafv2_ip_set.testers.arn
-        }
-      }
-      visibility_config {
-        cloudwatch_metrics_enabled = true
-        metric_name                = "allow-testers"
-        sampled_requests_enabled   = false
-      }
+    }
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "allow-testers"
+      sampled_requests_enabled   = false
     }
   }
 
@@ -230,7 +211,7 @@ resource "aws_cloudfront_distribution" "site" {
   aliases             = [local.site_hostname]
   default_root_object = "index.html"
   http_version        = "http2"
-  web_acl_id          = aws_wafv2_web_acl.staging.arn
+  web_acl_id          = length(var.staging_ipv4_cidrs) > 0 ? aws_wafv2_web_acl.staging[0].arn : null
 
   origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
@@ -239,7 +220,7 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   origin {
-    domain_name = aws_lb.api.dns_name
+    domain_name = aws_instance.api.private_dns
     origin_id   = "api"
     vpc_origin_config {
       vpc_origin_id = aws_cloudfront_vpc_origin.api.id
