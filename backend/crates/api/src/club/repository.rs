@@ -247,5 +247,10 @@ mod tests {
         let value = super::projection(&def, 1, Some(&state), Some(effect))
             .expect("adopted snapshot validates against ClubSnapshot");
         assert_eq!(value["adopted"], true);
+        assert!(
+            value.to_string().len() <= 262_144,
+            "adopted ClubSnapshot receipt ({} bytes) must fit within 0016_club_receipt_capacity.sql limit",
+            value.to_string().len()
+        );
     }
 }
