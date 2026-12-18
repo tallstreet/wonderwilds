@@ -2,10 +2,10 @@
   "id": "compass-shard-4",
   "kind": "errand",
   "order": 133,
-  "title": "Starlight Compass IV: The Frozen Bearing Key",
+  "title": "Starlight Compass IV: The Frozen Key",
   "area": "silverpeak",
   "resident": "kael",
-  "description": "Captain Lin sealed the fourth and final bearing in alpine ice at the roof of the valley. Decode the altitude cipher across the mountain and pinewood passes.",
+  "description": "Part 4 of the Starlight Compass story: Captain Lin froze the last compass piece in clear mountain ice. Follow five chilly clues to free it!",
   "requires": [
     "compass-shard-3",
     "frost-runes"
@@ -16,10 +16,10 @@
       "scene": "silverpeak",
       "entity": "sign-silverpeak",
       "friend": "frost",
-      "wrongFriend": "A thick lens of clear glacier ice seals the summit marker’s brass dial, and {friend} can’t chip it safely. Bring a Frost friend with Crystal chill!",
-      "prompt": "Clue 1: Temper the ice lens on the Silverpeak Summit marker with a Frost friend to read the altitude cipher.",
-      "solved": "Frost cleared the summit ice lens, revealing Freya’s alpine code at Frostpass Camp.",
-      "dialogue": "Frost’s Crystal chill refracts the ice into a crisp magnifying glass! Beneath it shines Captain Lin’s engraving: ‘Bearing IV is locked by mountain code — trade Frostmint with Freya at Frostpass Camp for the surveyor’s wheel.’"
+      "wrongFriend": "Thick clear ice covers the clue on the Silverpeak marker, and {friend} can’t shape it safely. Switch to Frost (Frost) with Crystal chill!",
+      "prompt": "Riddle 1: Shape the clear ice on the Silverpeak Summit marker with a Frost friend.",
+      "solved": "Frost turned the ice into a clear glass showing a clue to Freya at Frostpass Camp.",
+      "dialogue": "Frost’s Crystal chill polishes the ice like a magnifying glass! Inside it reads: ‘Piece 4 is locked by mountain code — trade a Frostmint with Freya at Frostpass Camp for the brass wheel!’"
     },
     {
       "id": "cs4-2",
@@ -27,19 +27,19 @@
       "entity": "freya",
       "after": "cs4-1",
       "needsItem": "frostmint",
-      "missingItem": "Captain Lin’s surveyor wheel? I kept it greased beside my stove! Bring a spare Frostmint so I can warm up a kettle while I fetch the key.",
-      "prompt": "Clue 2: Trade a spare Frostmint with Freya at Frostpass Camp for Captain Lin’s surveyor wheel.",
-      "solved": "Traded a Frostmint to Freya and learned Oren at Cedarwatch Lookout holds the compass alignment angle.",
-      "dialogue": "Nothing beats fresh Frostmint! Here’s the brass surveyor wheel — its pointer locks onto Cedarwatch Lookout. Ask Oren which ridge star lines up with the notch!"
+      "missingItem": "Captain Lin’s brass wheel? I’ve kept it warm beside my cocoa stove! Trade me a spare Frostmint so I can make a mug while I fetch it.",
+      "prompt": "Riddle 2: Trade a spare Frostmint with Freya at Frostpass Camp for the brass wheel.",
+      "solved": "Freya gave you the brass wheel pointing straight toward Oren at Cedarwatch Lookout.",
+      "dialogue": "Yum, fresh Frostmint! Here’s the brass wheel — its arrow points down the trail to Cedarwatch Lookout. Ask Oren which tall tree it lines up with!"
     },
     {
       "id": "cs4-3",
       "scene": "cedarwatch",
       "entity": "oren",
       "after": "cs4-2",
-      "prompt": "Clue 3: Ask Oren at Cedarwatch Lookout to sight the surveyor wheel’s ridge star.",
-      "solved": "Oren aligned the surveyor wheel toward Mossbridge Creek’s bridgewright plaque.",
-      "dialogue": "Look through the notch — it points straight down the pine gorge to Mossbridge Creek! Captain Lin carved a twin timber wedge beneath the Bridgewright’s plaque where only a Fern friend’s vines can pull it free."
+      "prompt": "Riddle 3: Ask Oren at Cedarwatch Lookout where the brass wheel points.",
+      "solved": "Oren spotted the wooden key hidden behind the Mossbridge Creek plaque.",
+      "dialogue": "Look through the spyglass — it points right down to Mossbridge Creek! Captain Lin hid a wooden key behind the Bridgewright’s plaque where only a Fern friend’s vines can pull it out."
     },
     {
       "id": "cs4-4",
@@ -47,32 +47,32 @@
       "entity": "sign-mossbridge",
       "after": "cs4-3",
       "friend": "clover",
-      "wrongFriend": "The cedar key-wedge sits tightly wedged behind the Bridgewright’s plaque where {friend} can’t grip it. Bring a Fern friend with Vine weave!",
-      "prompt": "Clue 4: Pull the cedar key-wedge from the Mossbridge Creek plaque with a Fern friend.",
-      "solved": "Clover retrieved the cedar key-wedge inscribed with Bearing IV (‘West by Glacier Arch’).",
-      "dialogue": "Clover’s Vine weave loops cleanly around the peg and slides it out! Burned into the cedar is ‘Bearing IV — West by Glacier Arch.’ Have Elowen at Glacierbay Springs warm the wax seal before returning to Kael!"
+      "wrongFriend": "The wooden key is tucked tightly behind the Mossbridge plaque where {friend} can’t reach. Switch to Clover (Fern) with Vine weave!",
+      "prompt": "Riddle 4: Pull the wooden key from behind the Mossbridge Creek plaque with a Fern friend.",
+      "solved": "Clover pulled out Piece 4 (‘West by Glacier Arch’) sealed in warm wax.",
+      "dialogue": "Clover loops a neat vine around the key and slides it out! It’s sealed in thick wax — bring it to Elowen at Glacierbay Springs so the warm steam melts the wax off!"
     },
     {
       "id": "cs4-5",
       "scene": "glacierbay",
       "entity": "elowen",
       "after": "cs4-4",
-      "prompt": "Clue 5: Have Elowen at Glacierbay Springs melt the protective wax off the Bearing IV key.",
-      "solved": "Elowen steamed open the wax seal, revealing the Starlight Compass’s final crystal needle.",
-      "dialogue": "A breath of hot-spring steam melts the century-old wax right away — inside gleams the compass’s star-quartz needle! Carry Bearing IV and the needle back up to Kael on Silverpeak Summit!"
+      "prompt": "Riddle 5: Ask Elowen at Glacierbay Springs to steam the wax off Piece 4.",
+      "solved": "Elowen melted the wax, revealing the shiny Starlight Needle inside!",
+      "dialogue": "One puff of warm spring steam melts the wax right away — inside gleams the compass’s Starlight Needle! Carry Piece 4 back up to Kael on Silverpeak Summit!"
     }
   ],
   "steps": [
-    "Talk to Kael on Silverpeak Summit about Captain Lin’s frozen fourth bearing.",
-    "Decode the altitude cipher across Silverpeak, Frostpass, Cedarwatch, Mossbridge, and Glacierbay.",
-    "Return to Kael on Silverpeak Summit with Bearing IV and the crystal needle."
+    "Talk to Kael on Silverpeak Summit about Captain Lin’s frozen fourth piece.",
+    "Solve all 5 mountain clues across Silverpeak, Frostpass, Cedarwatch, Mossbridge, and Glacierbay.",
+    "Return to Kael on Silverpeak Summit with the Starlight Needle."
   ],
   "dialogue": {
-    "intro": "You’ve recovered three bearings of the Starlight Compass! Captain Lin climbed Silverpeak herself to seal Bearing IV in clear summit ice. Start at the Silverpeak elevation marker right here with a Frost friend!",
-    "progress": "Follow the alpine cipher in your Journal — the final bearing is almost in your hands.",
-    "completeTitle": "Bearing IV Unlocked!",
-    "complete": "The crystal needle floats free and points straight toward Skycrag Observatory! {friend} cheers as all four bearings chime in harmony. Take the complete Starlight Compass to Lyra at Skycrag Observatory for the grand alignment! You earned the Frozen Bearing Patch!",
-    "after": "All four bearings are recovered — Lyra at Skycrag Observatory is ready to awaken the Starlight Compass!"
+    "intro": "You’re one piece away from finishing the Starlight Compass! Captain Lin climbed all the way up Silverpeak to hide Piece 4 in clear ice. Start right here at the Silverpeak marker with a Frost friend!",
+    "progress": "Check your Journal for the next Frozen Key clue.",
+    "completeTitle": "Compass Piece 4 Found!",
+    "complete": "All four pieces and the Starlight Needle are together! {friend} cheers as the needle points straight to Skycrag Observatory. Take the finished compass to Lyra for the Chapter 5 finale! You earned the Frozen Bearing Patch!",
+    "after": "All four pieces are ready! Visit Lyra at Skycrag Observatory for the Starlight Compass Finale."
   },
   "reward": {
     "xp": 65,

@@ -2,11 +2,12 @@
   "id": "root-song-1",
   "kind": "errand",
   "order": 135,
-  "title": "Whispering Roots I: The Silent Sapling",
+  "title": "Whispering Roots I: The Quiet Giant Tree",
   "area": "fernfall",
   "resident": "alder",
-  "description": "The ancient heart-cedar in Fernfall Hollow has stopped humming its seasonal root-song. Trace the silence back to the valley’s oldest groves.",
+  "description": "Part 1 of the Whispering Roots story: Fernfall’s giant heart-tree has stopped humming its happy song. Trace the roots to find out why!",
   "requires": [
+    "crest",
     "vine-bridge",
     "glade-lights"
   ],
@@ -16,61 +17,43 @@
       "scene": "fernfall",
       "entity": "sign-fernfall",
       "friend": "clover",
-      "wrongFriend": "Thick mossy tendrils wrap the root-chart on the Fernfall milepost, too tangled for {friend}. Switch to a Fern friend with Vine weave!",
-      "prompt": "Clue 1: Part the moss on the Fernfall Hollow milepost with a Fern friend to inspect the root-chart.",
-      "solved": "Clover uncovered the root-chart showing the silent root running east toward Whispering Glade.",
-      "dialogue": "Clover gently weaves the moss aside! Carved into the cedar post is a living root map — the pale line runs straight toward Rowan’s camp in Whispering Glade."
+      "wrongFriend": "Mossy vines cover the root map on the Fernfall post, too tangled for {friend}. Switch to Clover (Fern) with Vine weave!",
+      "prompt": "Riddle 1: Part the moss on the Fernfall Hollow milepost with a Fern friend to see the root map.",
+      "solved": "Clover uncovered the root map leading east to Bramble’s trees in Sunbeam Orchard.",
+      "dialogue": "Clover weaves the moss gently aside! The carved map shows the giant tree’s roots running straight under Sunbeam Orchard — bring Bramble a spare Pineberry to check his soil!"
     },
     {
       "id": "rs1-2",
-      "scene": "glade",
-      "entity": "rowan",
+      "scene": "orchard",
+      "entity": "bramble",
       "after": "rs1-1",
-      "prompt": "Clue 2: Ask Rowan in Whispering Glade if the twilight brook roots have gone quiet too.",
-      "solved": "Rowan confirmed the glade roots went silent and pointed to Bramble’s orchard grafts.",
-      "dialogue": "I noticed it last night — the glade roots usually hum like distant bees! Their sap channel passes right under Sunbeam Orchard. Bring Bramble a spare Pineberry so he’ll share his soil sample!"
+      "needsItem": "pineberry",
+      "missingItem": "Checking the valley roots? My orchard soil is happy and damp! Trade me a spare Pineberry from the Emerald Pinewoods and I’ll share my garden map.",
+      "prompt": "Riddle 2: Trade a spare Pineberry with Bramble in Sunbeam Orchard for his garden map.",
+      "solved": "Bramble showed that the quiet roots pass beneath Mossbridge Creek.",
+      "dialogue": "Yum, sweet Pineberry! My garden map shows the orchard roots are healthy, so the quiet spot must be under Mossbridge Creek. Go ask Hazel to peek under her bridge!"
     },
     {
       "id": "rs1-3",
-      "scene": "orchard",
-      "entity": "bramble",
-      "after": "rs1-2",
-      "needsItem": "pineberry",
-      "missingItem": "Checking the deep roots? My orchard soil is sweet as ever, so the blockage isn’t here! Bring a spare Pineberry from the Emerald Pinewoods and I’ll pack my grafting notes for you.",
-      "prompt": "Clue 3: Trade a spare Pineberry with Bramble in Sunbeam Orchard for his deep-soil notes.",
-      "solved": "Traded a Pineberry to Bramble and learned the root hum stops between Cloverbrook and Mossbridge.",
-      "dialogue": "Crisp Pineberries — marvelous! My soil notes prove the orchard roots are healthy, which means the signal splits in Cloverbrook Village. Check with Juniper, then trace the creek to Mossbridge!"
-    },
-    {
-      "id": "rs1-4",
-      "scene": "village",
-      "entity": "juniper",
-      "after": "rs1-3",
-      "prompt": "Clue 4: Ask Juniper in Cloverbrook Village about the old root-song split.",
-      "solved": "Juniper recalled that the glowing mycelium beneath Mossbridge Creek carries the valley’s root-song.",
-      "dialogue": "Grandpa’s field journal says the heart-cedar sings through glowing underground threads that cross beneath Mossbridge Creek! Ask Hazel there to check the bridge pilings before reporting back to Alder."
-    },
-    {
-      "id": "rs1-5",
       "scene": "mossbridge",
       "entity": "hazel",
-      "after": "rs1-4",
-      "prompt": "Clue 5: Ask Hazel at Mossbridge Creek if the glowing root threads beneath the bridge are dim.",
-      "solved": "Hazel confirmed the underbridge mycelium has faded to pale silver, pointing to an upstream drought.",
-      "dialogue": "You’re right — the golden threads under the creek pilings have faded to pale silver! Something further along the network is starving them of water or music. Tell Alder right away!"
+      "after": "rs1-2",
+      "prompt": "Riddle 3: Ask Hazel at Mossbridge Creek if the glowing root threads under her bridge look dim.",
+      "solved": "Hazel confirmed the glowing root threads under the bridge have faded to pale silver.",
+      "dialogue": "Oh dear — the golden root threads under my bridge posts have gone pale and sleepy! They must be thirsty for water or music. Tell Alder in Fernfall Hollow right away!"
     }
   ],
   "steps": [
-    "Talk to Alder in Fernfall Hollow about the silent heart-cedar.",
-    "Trace the valley root network across Fernfall, Whispering Glade, Sunbeam Orchard, Cloverbrook, and Mossbridge.",
-    "Return to Alder in Fernfall Hollow with Hazel’s discovery."
+    "Talk to Alder in Fernfall Hollow about the quiet giant tree.",
+    "Follow all 3 root clues across Fernfall, Sunbeam Orchard, and Mossbridge.",
+    "Return to Alder in Fernfall Hollow with Hazel’s news."
   ],
   "dialogue": {
-    "intro": "Listen closely — for the first time in fifty seasons, our heart-cedar has stopped humming! Every tree in Wonderwilds shares news through the Whispering Root Network. Start at the Fernfall milepost with a Fern friend to see where the silence begins!",
-    "progress": "Follow the silent root trail in your Journal to find where the network faded.",
-    "completeTitle": "Root Network Mapped!",
-    "complete": "The underbridge mycelium has gone pale silver — now we know where to look next! {friend} pats the mossy trunk reassuringly. Visit Hazel at Mossbridge Creek to trace those glowing threads. You earned the Root Listener Patch!",
-    "after": "The heart-cedar rests quietly — Hazel at Mossbridge Creek is ready to investigate the underbridge mycelium!"
+    "intro": "Listen closely — our giant heart-tree usually hums a gentle song that helps every forest grow, and today it went totally quiet! Start at the Fernfall milepost with a Fern friend to see where the roots lead.",
+    "progress": "Check your Journal for the next Whispering Roots clue.",
+    "completeTitle": "Quiet Roots Found!",
+    "complete": "The glowing root threads under Mossbridge Creek have gone sleepy — now we know how to help! {friend} gives the tree trunk a gentle pat. Visit Hazel at Mossbridge Creek for Chapter 2. You earned the Root Listener Patch!",
+    "after": "Visit Hazel at Mossbridge Creek for Whispering Roots Chapter 2!"
   },
   "reward": {
     "xp": 50,

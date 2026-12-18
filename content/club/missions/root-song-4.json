@@ -2,10 +2,10 @@
   "id": "root-song-4",
   "kind": "errand",
   "order": 138,
-  "title": "Whispering Roots IV: The Choir of Pollen Bells",
+  "title": "Whispering Roots IV: The Four-Note Tree Song",
   "area": "bellcrest",
   "resident": "gideon",
-  "description": "Now that water flows through the Whispering Root Network again, four seasonal wind-notes must be gathered to wake the valley’s ancient root-song.",
+  "description": "Part 4 of the Whispering Roots story: Now that the roots have fresh water, gather four musical notes across the valley to wake the giant tree’s song!",
   "requires": [
     "root-song-3",
     "windmill-vane"
@@ -16,19 +16,19 @@
       "scene": "bellcrest",
       "entity": "sign-bellcrest",
       "friend": "breeze",
-      "wrongFriend": "The high tuning bells above the Bellcrest board stay silent for {friend}. Switch to a Sky friend with Gust glide!",
-      "prompt": "Clue 1: Sound the high tuning bells above the Bellcrest Terraces board with a Sky friend.",
-      "solved": "Breeze captured Note One (the Highland Air Note) from the Bellcrest tuning bells.",
-      "dialogue": "Breeze’s Gust glide sets all seven terrace bells ringing in a bright chord! Note One captured — ask Nora at Windmill Downs how the valley carries low notes down to the meadow."
+      "wrongFriend": "The tall bells above the Bellcrest board stay quiet for {friend}. Switch to Breeze (Sky) with Gust glide!",
+      "prompt": "Riddle 1: Ring the tall bells above the Bellcrest Terraces board with a Sky friend for Note 1.",
+      "solved": "Breeze captured Note 1 (the Highland Wind Note)!",
+      "dialogue": "Breeze’s Gust glide sets all seven bells chiming! Note 1 captured — ask Nora at Windmill Downs for the valley’s warm low note."
     },
     {
       "id": "rs4-2",
       "scene": "windmills",
       "entity": "nora",
       "after": "rs4-1",
-      "prompt": "Clue 2: Ask Nora at Windmill Downs for the valley’s second seasonal wind-note.",
-      "solved": "Nora shared the Mill-Sail Bass Note and pointed to Starfall Cove’s tide bells.",
-      "dialogue": "Our great sails hum the Bass Note whenever the breeze shifts south! Pair it with the Tide Note at Starfall Cove — bring a Tide friend to Finn so the sea-bells answer."
+      "prompt": "Riddle 2: Ask Nora at Windmill Downs for Note 2 of the Tree Song.",
+      "solved": "Nora shared Note 2 (the Windmill Hum) and pointed to Finn’s sea-bells at Starfall Cove.",
+      "dialogue": "Our spinning windmill sails hum Note 2 whenever the breeze blows! Next, visit Finn at Starfall Cove with a Tide friend to hear Note 3 from the sea-bells."
     },
     {
       "id": "rs4-3",
@@ -36,10 +36,10 @@
       "entity": "finn",
       "after": "rs4-2",
       "friend": "skipper",
-      "wrongFriend": "The harbour’s bronze tide-buoys won’t chime back for {friend}. Bring a Tide friend with Tide signal!",
-      "prompt": "Clue 3: Call the Starfall Cove tide-buoys with a Tide friend while talking to Finn.",
-      "solved": "Skipper’s Tide signal captured Note Three (the Coastal Tide Note) at Starfall Cove.",
-      "dialogue": "Skipper’s Tide signal echoes across the cove and every bronze buoy chimes in reply! Note Three captured — only the Alpine Silver Note remains with Freya at Frostpass Camp."
+      "wrongFriend": "The floating harbour bells won’t chime back for {friend}. Switch to Skipper (Tide) with Tide signal!",
+      "prompt": "Riddle 3: Call the Starfall Cove harbour bells with a Tide friend while talking to Finn.",
+      "solved": "Skipper’s Tide signal captured Note 3 (the Sea-Wave Note)!",
+      "dialogue": "Ding-dong! Every harbour bell answers Skipper’s Tide signal! Note 3 captured — now bring a Moonflower to Freya at Frostpass Camp for Note 4."
     },
     {
       "id": "rs4-4",
@@ -47,23 +47,32 @@
       "entity": "freya",
       "after": "rs4-3",
       "needsItem": "bellflower",
-      "missingItem": "Gathering the Pollen Bell Choir? My ice-chimes sing sharpest beside a fresh Moonflower from Honeybell Meadow — bring a spare one in your satchel!",
-      "prompt": "Clue 4: Trade a spare Moonflower with Freya at Frostpass Camp for the Alpine Silver Note.",
-      "solved": "Traded a Moonflower to Freya and recorded Note Four (the Alpine Silver Note).",
-      "dialogue": "A fragrant Moonflower! Hear how the frost-chimes ring clear as glass? You now have all four seasonal notes of the Choir — bring them back to Gideon at Bellcrest Terraces!"
+      "missingItem": "Collecting the Four-Note Tree Song? My icicle chimes sing brightest beside a fresh Moonflower from Honeybell Meadow — bring a spare one!",
+      "prompt": "Riddle 4: Trade a spare Moonflower with Freya at Frostpass Camp for Note 4.",
+      "solved": "Freya rang Note 4 (the Snow-Bell Note) and pointed to Willow for the meadow harmony!",
+      "dialogue": "A lovely Moonflower! Hear those icicle chimes sparkle? Have Willow in Honeybell Meadow add a soft clover hum, then carry all four notes back to Gideon!"
+    },
+    {
+      "id": "rs4-5",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "rs4-4",
+      "prompt": "Riddle 5: Ask Willow in Honeybell Meadow to tie all four notes together.",
+      "solved": "Willow tied all four Tree Song notes onto one ribbon for Gideon!",
+      "dialogue": "Wind, Mill, Wave, and Snow-Bell — what a happy song! Carry this musical ribbon back to Gideon at Bellcrest Terraces!"
     }
   ],
   "steps": [
-    "Talk to Gideon at Bellcrest Terraces about the Choir of Pollen Bells.",
-    "Gather all four seasonal notes across Bellcrest, Windmill Downs, Starfall Cove, and Frostpass.",
-    "Return to Gideon at Bellcrest Terraces to transcribe the full valley chord."
+    "Talk to Gideon at Bellcrest Terraces about the Four-Note Tree Song.",
+    "Gather all 4 notes and Willow’s ribbon across Bellcrest, Windmill Downs, Starfall Cove, Frostpass, and Honeybell Meadow.",
+    "Return to Gideon at Bellcrest Terraces with the complete song."
   ],
   "dialogue": {
-    "intro": "With the canyon aquifer flowing again, the roots are ready to sing — they just need their four seasonal notes! Start by sounding our Terrace tuning board right here with a Sky friend!",
-    "progress": "Check your Journal for the next note in the Pollen Bell Choir.",
-    "completeTitle": "Pollen Bell Choir Transcribed!",
-    "complete": "Air, Mill-Sail, Tide, and Alpine Silver — all four chords shimmer on one brass scroll! {friend} dances to the ringing bells. Carry this score to Rowan in Whispering Glade for the Heart of the Living Valley! You earned the Choir Conductor Patch!",
-    "after": "The Choir of Pollen Bells rings across Bellcrest — Rowan in Whispering Glade is waiting to wake the valley’s heart-song!"
+    "intro": "The canyon river is flowing again, and now the giant trees need their Four-Note Song! Start right here at our Bellcrest board with a Sky friend to catch Note 1!",
+    "progress": "Check your Journal for the next note in the Tree Song.",
+    "completeTitle": "Tree Song Complete!",
+    "complete": "All four notes chime together like sunshine! {friend} bounces happily to the beat. Bring this song to Rowan in Whispering Glade for the Chapter 5 finale! You earned the Choir Conductor Patch!",
+    "after": "Visit Rowan in Whispering Glade for the Whispering Roots Finale!"
   },
   "reward": {
     "xp": 65,

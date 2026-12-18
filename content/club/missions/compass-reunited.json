@@ -2,26 +2,26 @@
   "id": "compass-reunited",
   "kind": "errand",
   "order": 134,
-  "title": "Starlight Compass V: The Hidden Constellation Route",
+  "title": "Starlight Compass V: The Secret Star-Map",
   "area": "skycrag",
   "resident": "lyra",
-  "description": "All four bearings of Captain Lin’s Starlight Compass are reunited. Attune its crystal needle at six valley landmarks with your companions to unveil the Hidden Constellation Route.",
+  "description": "Finale of the Starlight Compass story: Light up five Star-Posts across Wonderwilds with your companions, then return with Luma to unveil Captain Lin’s Secret Star-Map!",
   "requires": [
     "compass-shard-4",
     "steam-glyph"
   ],
   "requiredFriend": "luma",
-  "wrongFriend": "The observatory dome is ready to project the Starlight Compass, but {friend}’s lantern can’t ignite the star-ink. Switch to Luma so Starlight glow awakens the map!",
+  "wrongFriend": "The observatory dome is ready to shine Captain Lin’s Star-Map, but only Luma’s Starlight glow can light the star-ink — switch to Luma instead of {friend}!",
   "clues": [
     {
       "id": "cs5-1",
       "scene": "sundial",
       "entity": "sign-sundial",
       "friend": "pebble",
-      "wrongFriend": "The canyon plinth vibrates softly, waiting for a Stone friend’s Quake tap rather than {friend}.",
-      "prompt": "Attunement 1 of 6: Tap the Sundial Mesa inscription with a Stone friend to anchor the Noon Star.",
-      "solved": "Pebble anchored the Noon Star bearing at Sundial Mesa.",
-      "dialogue": "Pebble’s Quake tap sends a golden ring racing across the dial! Anchor 1 of 6 lit — next, ride the ridge wind to Windmill Downs with a Sky friend."
+      "wrongFriend": "The stone sun-post needs Pebble’s Quake tap instead of {friend}!",
+      "prompt": "Star-Post 1 of 5: Tap the Sundial Mesa sign with a Stone friend to light the Noon Star.",
+      "solved": "Pebble lit the Noon Star at Sundial Mesa.",
+      "dialogue": "Pebble’s Quake tap sends a golden spark shooting up into the sky! Star-Post 1 lit — next, visit Windmill Downs with a Sky friend."
     },
     {
       "id": "cs5-2",
@@ -29,67 +29,56 @@
       "entity": "sign-windmills",
       "after": "cs5-1",
       "friend": "breeze",
-      "wrongFriend": "The brass weathervane won’t spin to true north for {friend}. Switch to a Sky friend with Gust glide!",
-      "prompt": "Attunement 2 of 6: Spin the Windmill Downs weathervane with a Sky friend to lock the Gale Star.",
-      "solved": "Breeze locked the Gale Star bearing at Windmill Downs.",
-      "dialogue": "Breeze’s Gust glide spins the weathervane until a silver chime rings out! Anchor 2 of 6 lit — next, visit Whispering Glade with a Star friend."
+      "wrongFriend": "The weathervane needs Breeze’s Gust glide instead of {friend}!",
+      "prompt": "Star-Post 2 of 5: Spin the Windmill Downs weathervane with a Sky friend to light the Wind Star.",
+      "solved": "Breeze lit the Wind Star at Windmill Downs.",
+      "dialogue": "Breeze spins the vane until a silver star sparkles! Star-Post 2 lit — next, visit Coralbay Shallows with a Mist friend."
     },
     {
       "id": "cs5-3",
-      "scene": "glade",
-      "entity": "sign-glade",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
       "after": "cs5-2",
-      "friend": "luma",
-      "wrongFriend": "The twilight mirror beside the Glade sign stays dark for {friend}. Bring a Star friend with Starlight glow!",
-      "prompt": "Attunement 3 of 6: Illuminate the Whispering Glade signpost with a Star friend to wake the Twilight Star.",
-      "solved": "Luma awakened the Twilight Star bearing in Whispering Glade.",
-      "dialogue": "Luma’s Starlight glow reflects a shimmering star-arc across the brook! Anchor 3 of 6 lit — next, head to Coralbay Shallows with a Mist friend."
+      "friend": "moss",
+      "wrongFriend": "Sea-mist hides the star-mark from {friend}. Switch to Moss (Mist) with Mist sense!",
+      "prompt": "Star-Post 3 of 5: Clear the Coralbay Shallows tide board with a Mist friend to light the Sea Star.",
+      "solved": "Moss lit the Sea Star at Coralbay Shallows.",
+      "dialogue": "Moss traces a glowing blue star across the bay! Star-Post 3 lit — next, climb to Silverpeak Summit with a Frost friend."
     },
     {
       "id": "cs5-4",
-      "scene": "coralbay",
-      "entity": "sign-coralbay",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
       "after": "cs5-3",
-      "friend": "moss",
-      "wrongFriend": "Sea-mist blurs the brass tide notch for {friend}. Bring a Mist friend with Mist sense!",
-      "prompt": "Attunement 4 of 6: Align the Coralbay Shallows tide chart with a Mist friend to tune the Tide Star.",
-      "solved": "Moss tuned the Tide Star bearing at Coralbay Shallows.",
-      "dialogue": "Moss’s Mist sense traces the glowing tide arc straight across the bay! Anchor 4 of 6 lit — next, climb to Silverpeak Summit with a Frost friend."
+      "friend": "frost",
+      "wrongFriend": "The icy summit star-mark needs Frost’s Crystal chill instead of {friend}!",
+      "prompt": "Star-Post 4 of 5: Polish the Silverpeak Summit marker with a Frost friend to light the Snow Star.",
+      "solved": "Frost lit the Snow Star on Silverpeak Summit.",
+      "dialogue": "Frost’s Crystal chill sends a bright diamond beam over the peaks! Star-Post 4 lit — last, visit Cloverbrook Village’s signpost with Pip!"
     },
     {
       "id": "cs5-5",
-      "scene": "silverpeak",
-      "entity": "sign-silverpeak",
-      "after": "cs5-4",
-      "friend": "frost",
-      "wrongFriend": "The summit prism frosts over when {friend} touches it. Bring a Frost friend with Crystal chill!",
-      "prompt": "Attunement 5 of 6: Polish the Silverpeak elevation marker with a Frost friend to ignite the Crown Star.",
-      "solved": "Frost ignited the Crown Star bearing on Silverpeak Summit.",
-      "dialogue": "Frost’s Crystal chill turns the summit prism into a brilliant diamond beam! Anchor 5 of 6 lit — finally, return to Cloverbrook Village’s signpost with a Grove friend."
-    },
-    {
-      "id": "cs5-6",
       "scene": "village",
       "entity": "sign-village",
-      "after": "cs5-5",
+      "after": "cs5-4",
       "friend": "pip",
-      "wrongFriend": "The compass’s home-notch sits at the very peak of the Cloverbrook signpost, too high for {friend}. Bring a Grove friend with Leaf leap!",
-      "prompt": "Attunement 6 of 6: Seat the compass’s home-notch on the Cloverbrook Village signpost with a Grove friend.",
-      "solved": "Pip seated the Home Star bearing in Cloverbrook Village, completing all six constellation anchors.",
-      "dialogue": "Pip leaps up with a Leaf leap and clicks the compass home! All six starlines connect in a glowing map across the valley sky — bring Luma back to Lyra at Skycrag Observatory!"
+      "wrongFriend": "The Home Star sits at the top of the Cloverbrook signpost — switch to Pip (Grove) with Leaf leap instead of {friend}!",
+      "prompt": "Star-Post 5 of 5: Tap the Home Star on the Cloverbrook Village signpost with a Grove friend.",
+      "solved": "Pip lit the Home Star in Cloverbrook Village, connecting all five Star-Posts!",
+      "dialogue": "Pip leaps up and clicks the Home Star bright! All five stars connect across the valley sky — bring Luma back to Lyra at Skycrag Observatory!"
     }
   ],
   "steps": [
-    "Talk to Lyra at Skycrag Observatory to begin the Starlight Compass alignment.",
-    "Attune all six constellation anchors across the valley with your companions.",
-    "Return to Lyra at Skycrag Observatory with Luma active to unveil the Hidden Constellation Route."
+    "Talk to Lyra at Skycrag Observatory to start the Starlight Compass finale.",
+    "Light all 5 Star-Posts across Wonderwilds with your companions.",
+    "Return to Lyra at Skycrag Observatory with Luma active to reveal the Secret Star-Map."
   ],
   "dialogue": {
-    "intro": "All four bearings and the crystal needle are together at last! To unveil Captain Lin’s Hidden Constellation Route, we must attune six valley landmarks in sequence — starting at Sundial Mesa with a Stone friend, then ending back in Cloverbrook Village!",
-    "progress": "Follow the constellation sequence in your Journal — each lit star wakes the next anchor.",
-    "completeTitle": "Starlight Compass Awakened!",
-    "complete": "Luma’s Starlight glow floods the observatory dome, projecting Captain Lin’s Hidden Constellation Route connecting all 20 regions of Wonderwilds! Every scout in the valley can now navigate by starlight. You earned the Starlight Captain Patch!",
-    "after": "Captain Lin’s Starlight Compass shines inside Skycrag Observatory, charting every trail from Cloverbrook to Silverpeak!"
+    "intro": "Captain Lin’s Starlight Compass is complete! To unlock her Secret Star-Map — the Founders’ gift for CURIOSITY — light five Star-Posts across the valley, starting at Sundial Mesa with Pebble, then bring Luma back here!",
+    "progress": "Check your Journal for the next Star-Post to light.",
+    "completeTitle": "Secret Star-Map Unlocked!",
+    "complete": "Luma’s Starlight glow fills the dome with a twinkling Star-Map showing every trail across all 20 regions! You proved the Founders’ word CURIOSITY and earned the Starlight Captain Patch!",
+    "after": "Captain Lin’s Secret Star-Map twinkles above Skycrag Observatory for every young explorer!"
   },
   "reward": {
     "xp": 80,

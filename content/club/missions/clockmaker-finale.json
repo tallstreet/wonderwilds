@@ -2,25 +2,25 @@
   "id": "clockmaker-finale",
   "kind": "errand",
   "order": 144,
-  "title": "Phantom Clockmaker V: The Solstice Orrery Unveiled",
+  "title": "Mystery Clockmaker V: The Starlight Sun-Clock",
   "area": "sundial",
   "resident": "cyrus",
-  "description": "All four pieces of Arthur Vane’s Solstice Orrery are ready. Set the six valley time-beacons with your companions to launch the thirteenth-hour chime across Wonderwilds.",
+  "description": "Finale of the Mystery Clockmaker story: Set five valley clock-bells with your companions, then return with Pebble to unveil Grandpa Arthur’s Starlight Sun-Clock!",
   "requires": [
     "clockmaker-4"
   ],
   "requiredFriend": "pebble",
-  "wrongFriend": "The stone pedestal on Sundial Mesa is primed for the Solstice Orrery, but {friend} can’t lock the heavy granite capstone. Switch to Pebble so Quake tap seats the orrery!",
+  "wrongFriend": "The big stone base on Sundial Mesa is ready for the Starlight Sun-Clock, and only Pebble’s Quake tap can lock the stone in place — switch to Pebble instead of {friend}!",
   "clues": [
     {
       "id": "cm5-1",
       "scene": "windmills",
       "entity": "sign-windmills",
       "friend": "breeze",
-      "wrongFriend": "The brass wind-dial needs a Sky friend’s Gust glide rather than {friend}.",
-      "prompt": "Beacon 1 of 6: Set the Windmill Downs weathervane to Solstice Noon with a Sky friend.",
-      "solved": "Breeze locked Time-Beacon 1 at Windmill Downs.",
-      "dialogue": "Breeze spins the weathervane until the brass bell clicks! Time-Beacon 1 of 6 set — next, chime Bellcrest Terraces with a Dream friend."
+      "wrongFriend": "The wind-bell needs Breeze’s Gust glide instead of {friend}!",
+      "prompt": "Clock-Bell 1 of 5: Spin the Windmill Downs weathervane with a Sky friend.",
+      "solved": "Breeze set Clock-Bell 1 at Windmill Downs!",
+      "dialogue": "Ding! Breeze locks the wind-bell right on noon! Clock-Bell 1 set — next, visit Bellcrest Terraces with a Dream friend."
     },
     {
       "id": "cm5-2",
@@ -28,67 +28,56 @@
       "entity": "sign-bellcrest",
       "after": "cm5-1",
       "friend": "mochi",
-      "wrongFriend": "The terrace resonance gong waits for a Dream friend’s Dream chime rather than {friend}.",
-      "prompt": "Beacon 2 of 6: Tune the Bellcrest Terraces board with a Dream friend.",
-      "solved": "Mochi locked Time-Beacon 2 at Bellcrest Terraces.",
-      "dialogue": "Mochi’s Dream chime sets the terrace gong humming in pure gold! Time-Beacon 2 of 6 set — next, tap Amberleaf Gorge with a Stone friend."
+      "wrongFriend": "The terrace gong waits for Mochi’s Dream chime instead of {friend}!",
+      "prompt": "Clock-Bell 2 of 5: Ring the Bellcrest Terraces board with a Dream friend.",
+      "solved": "Mochi set Clock-Bell 2 at Bellcrest Terraces!",
+      "dialogue": "Mochi’s Dream chime rings bright and golden! Clock-Bell 2 set — next, visit Coralbay Shallows with a Tide friend."
     },
     {
       "id": "cm5-3",
-      "scene": "amberwoods",
-      "entity": "sign-amberwoods",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
       "after": "cm5-2",
-      "friend": "pebble",
-      "wrongFriend": "The sandstone chime-marker waits for a Stone friend’s Quake tap rather than {friend}.",
-      "prompt": "Beacon 3 of 6: Ring the Amberleaf Gorge trail marker with a Stone friend.",
-      "solved": "Pebble locked Time-Beacon 3 at Amberleaf Gorge.",
-      "dialogue": "Pebble’s Quake tap echoes cleanly down the canyon! Time-Beacon 3 of 6 set — next, align Coralbay Shallows with a Tide friend."
+      "friend": "skipper",
+      "wrongFriend": "The coastal tide-clock waits for Skipper’s Tide signal instead of {friend}!",
+      "prompt": "Clock-Bell 3 of 5: Signal the Coralbay Shallows tide board with a Tide friend.",
+      "solved": "Skipper set Clock-Bell 3 at Coralbay Shallows!",
+      "dialogue": "Skipper’s Tide signal matches the waves right on time! Clock-Bell 3 set — next, visit Silverpeak Summit with a Frost friend."
     },
     {
       "id": "cm5-4",
-      "scene": "coralbay",
-      "entity": "sign-coralbay",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
       "after": "cm5-3",
-      "friend": "skipper",
-      "wrongFriend": "The coastal tide-clock needs a Tide friend’s Tide signal rather than {friend}.",
-      "prompt": "Beacon 4 of 6: Synchronize the Coralbay Shallows tide chart with a Tide friend.",
-      "solved": "Skipper locked Time-Beacon 4 at Coralbay Shallows.",
-      "dialogue": "Skipper’s Tide signal matches the harbour tide-clock to the second! Time-Beacon 4 of 6 set — next, set Silverpeak Summit with a Frost friend."
+      "friend": "frost",
+      "wrongFriend": "The icy mountain bell needs Frost’s Crystal chill instead of {friend}!",
+      "prompt": "Clock-Bell 4 of 5: Chill the Silverpeak Summit marker with a Frost friend.",
+      "solved": "Frost set Clock-Bell 4 on Silverpeak Summit!",
+      "dialogue": "Sparkling snow-bells chime across the peak! Clock-Bell 4 set — last, light the Skycrag Observatory star plaque with a Star friend!"
     },
     {
       "id": "cm5-5",
-      "scene": "silverpeak",
-      "entity": "sign-silverpeak",
-      "after": "cm5-4",
-      "friend": "frost",
-      "wrongFriend": "The summit crystal dial needs a Frost friend’s Crystal chill rather than {friend}.",
-      "prompt": "Beacon 5 of 6: Freeze-lock the Silverpeak Summit marker with a Frost friend.",
-      "solved": "Frost locked Time-Beacon 5 on Silverpeak Summit.",
-      "dialogue": "Frost’s Crystal chill locks the summit dial in a ring of silver sparks! Time-Beacon 5 of 6 set — finally, light the Skycrag Observatory star plaque with a Star friend."
-    },
-    {
-      "id": "cm5-6",
       "scene": "skycrag",
       "entity": "sign-skycrag",
-      "after": "cm5-5",
+      "after": "cm5-4",
       "friend": "luma",
-      "wrongFriend": "The observatory solstice mirror needs a Star friend’s Starlight glow rather than {friend}.",
-      "prompt": "Beacon 6 of 6: Ignite the Skycrag Observatory star plaque with a Star friend.",
-      "solved": "Luma locked Time-Beacon 6 at Skycrag Observatory, waking the thirteenth-hour chime!",
-      "dialogue": "Luma’s Starlight glow ignites the observatory dome! Across the valley, all six time-beacons chime the joyous thirteenth hour — bring Pebble back to Cyrus on Sundial Mesa!"
+      "wrongFriend": "The observatory sun-mirror waits for Luma’s Starlight glow instead of {friend}!",
+      "prompt": "Clock-Bell 5 of 5: Light the Skycrag Observatory star plaque with a Star friend.",
+      "solved": "Luma set Clock-Bell 5, ringing Hour 13 across all of Wonderwilds!",
+      "dialogue": "Luma’s Starlight glow lights up the dome, and all five bells chime Hour 13 together! Bring Pebble back to Cyrus on Sundial Mesa!"
     }
   ],
   "steps": [
-    "Talk to Cyrus on Sundial Mesa to begin the Solstice Orrery launch.",
-    "Set all six valley time-beacons with your companions.",
-    "Return to Cyrus on Sundial Mesa with Pebble active to unveil the Solstice Orrery."
+    "Talk to Cyrus on Sundial Mesa to start the Starlight Sun-Clock finale.",
+    "Set all 5 valley clock-bells with your companions.",
+    "Return to Cyrus on Sundial Mesa with Pebble active to unveil the Starlight Sun-Clock."
   ],
   "dialogue": {
-    "intro": "Arthur Vane left a final note: ‘When the six valley time-beacons chime together, the thirteenth hour will unveil my gift for the Rescue Club!’ Start at Windmill Downs with a Sky friend and bring Pebble back when all six beacons sing!",
-    "progress": "Follow the six time-beacons in your Journal to launch the Solstice Orrery.",
-    "completeTitle": "The Solstice Orrery Unveiled!",
-    "complete": "Pebble’s Quake tap seats the granite capstone, and Arthur Vane’s golden Solstice Orrery rises from the mesa, orbiting ten glowing companion stars while the thirteenth hour chimes across every valley! You earned the Master Clockmaker Patch!",
-    "after": "Arthur Vane’s Solstice Orrery turns gently above Sundial Mesa, marking every Rescue Club adventure!"
+    "intro": "Grandpa Arthur left one last note: ‘When five valley bells ring together, Hour 13 will reveal my gift for brave scouts!’ To honor the Founders’ word COURAGE, set all five clock-bells starting at Windmill Downs with Breeze, then bring Pebble back here!",
+    "progress": "Check your Journal for the next valley clock-bell.",
+    "completeTitle": "The Starlight Sun-Clock Unveiled!",
+    "complete": "Pebble’s Quake tap clicks the stone base into place, and Grandpa Arthur’s golden Starlight Sun-Clock rises up with ten glowing companion stars spinning around the sun! You proved the Founders’ word COURAGE and earned the Master Clockmaker Patch!",
+    "after": "Grandpa Arthur’s Starlight Sun-Clock spins brightly on Sundial Mesa for every Rescue Club scout!"
   },
   "reward": {
     "xp": 80,

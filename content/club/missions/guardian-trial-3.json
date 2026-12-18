@@ -2,10 +2,10 @@
   "id": "guardian-trial-3",
   "kind": "errand",
   "order": 147,
-  "title": "Council of Guardians III: Trial of Stone and Sky",
+  "title": "Ten Guardians III: Trial of Stone and Sky",
   "area": "cedarwatch",
   "resident": "oren",
-  "description": "Chart the canyon bedrock and highland winds alongside Pebble and Breeze to claim the third Guardian Emblem.",
+  "description": "Grand Finale Part 3: Team up with Pebble and Breeze across the canyons and windy hills to earn your third Guardian Emblem!",
   "requires": [
     "guardian-trial-2",
     "clockmaker-1"
@@ -16,10 +16,10 @@
       "scene": "cedarwatch",
       "entity": "sign-cedarwatch",
       "friend": "clover",
-      "wrongFriend": "The ridge compass rope on the Cedarwatch post is tangled high out of {friend}’s reach. Switch to Clover (Fern) with Vine weave!",
-      "prompt": "Trial Step 1: Untangle the ridge compass cord on the Cedarwatch Lookout post with a Fern friend.",
-      "solved": "Clover unlocked the Ridge Seal at Cedarwatch Lookout.",
-      "dialogue": "Clover’s Vine weave frees the brass compass cord! Ridge Seal earned — next, tap the Amberleaf Gorge trail marker with a Stone friend."
+      "wrongFriend": "The high ridge rope on the Cedarwatch post is tangled out of {friend}’s reach. Switch to Clover (Fern) with Vine weave!",
+      "prompt": "Trial 3, Step 1: Untangle the Ridge Seal on the Cedarwatch Lookout post with a Fern friend.",
+      "solved": "Clover unlocked the Ridge Seal at Cedarwatch Lookout!",
+      "dialogue": "Clover frees the brass compass cord! Next, tap the Stone Seal at Amberleaf Gorge with a Stone friend."
     },
     {
       "id": "gt3-2",
@@ -27,10 +27,10 @@
       "entity": "sign-amberwoods",
       "after": "gt3-1",
       "friend": "pebble",
-      "wrongFriend": "The canyon Stone Seal is set deep in granite where {friend} can’t ring it. Switch to Pebble (Stone) with Quake tap!",
-      "prompt": "Trial Step 2: Claim the Stone Seal at the Amberleaf Gorge trail marker with a Stone friend.",
-      "solved": "Pebble unlocked the Stone Seal at Amberleaf Gorge.",
-      "dialogue": "Pebble’s Quake tap rings the canyon granite like a drum! Stone Seal earned — next, sweep the Windmill Downs weathervane with a Sky friend."
+      "wrongFriend": "The canyon Stone Seal only opens for Pebble’s Quake tap instead of {friend}!",
+      "prompt": "Trial 3, Step 2: Tap the Stone Seal at the Amberleaf Gorge trail marker with a Stone friend.",
+      "solved": "Pebble unlocked the Stone Seal at Amberleaf Gorge!",
+      "dialogue": "Pebble’s Quake tap rings the canyon stone like a drum! Next, catch the Sky Seal at Windmill Downs with a Sky friend."
     },
     {
       "id": "gt3-3",
@@ -38,10 +38,10 @@
       "entity": "sign-windmills",
       "after": "gt3-2",
       "friend": "breeze",
-      "wrongFriend": "The highland Sky Seal spins high on the Windmill weathervane, out of {friend}’s reach. Switch to Breeze (Sky) with Gust glide!",
-      "prompt": "Trial Step 3: Claim the Sky Seal at the Windmill Downs weathervane with a Sky friend.",
-      "solved": "Breeze unlocked the Sky Seal at Windmill Downs.",
-      "dialogue": "Breeze glides upward and catches the silver Sky Seal! Now trade a spare Cloudpetal with Gideon at Bellcrest Terraces for the Ridge Chime Witness."
+      "wrongFriend": "The Sky Seal spins high on the Windmill weathervane, out of {friend}’s reach. Switch to Breeze (Sky) with Gust glide!",
+      "prompt": "Trial 3, Step 3: Catch the Sky Seal on the Windmill Downs weathervane with a Sky friend.",
+      "solved": "Breeze caught the Sky Seal at Windmill Downs!",
+      "dialogue": "Breeze swoops up and snags the silver Sky Seal! Last, trade a spare Cloudpetal with Gideon at Bellcrest Terraces for his Bell Stamp."
     },
     {
       "id": "gt3-4",
@@ -49,32 +49,23 @@
       "entity": "gideon",
       "after": "gt3-3",
       "needsItem": "cloudpetal",
-      "missingItem": "Passing the Trial of Stone and Sky? Bring a spare Cloudpetal from the Breezebell Highlands to scent the trial bell!",
-      "prompt": "Trial Step 4: Trade a spare Cloudpetal with Gideon at Bellcrest Terraces for the Ridge Chime Witness.",
-      "solved": "Traded a Cloudpetal to Gideon and earned the Ridge Chime Witness.",
-      "dialogue": "Pure highland Cloudpetal! Have Lyra at Skycrag Observatory add her star-seal to your ribbon, then return to Oren at Cedarwatch Lookout!"
-    },
-    {
-      "id": "gt3-5",
-      "scene": "skycrag",
-      "entity": "lyra",
-      "after": "gt3-4",
-      "prompt": "Trial Step 5: Have Lyra at Skycrag Observatory stamp your Stone and Sky Trial ribbon.",
-      "solved": "Lyra stamped the Stone and Sky Trial ribbon.",
-      "dialogue": "Solid as canyon stone and swift as ridge wind — Trial III is stamped! Carry it back to Oren at Cedarwatch Lookout!"
+      "missingItem": "Passing the Trial of Stone and Sky? Bring a spare Cloudpetal from the Breezebell Highlands and I’ll ring the trial bell for you!",
+      "prompt": "Trial 3, Step 4: Trade a spare Cloudpetal with Gideon at Bellcrest Terraces for his Bell Stamp.",
+      "solved": "Gideon stamped your Trial of Stone and Sky ribbon!",
+      "dialogue": "Soft highland Cloudpetal! Strong as stone and fast as the wind — bring your stamped ribbon back to Oren at Cedarwatch Lookout!"
     }
   ],
   "steps": [
-    "Talk to Oren at Cedarwatch Lookout to begin the Trial of Stone and Sky.",
-    "Earn the Ridge, Stone, and Sky Seals and gather Gideon’s and Lyra’s blessings.",
-    "Return to Oren at Cedarwatch Lookout to complete Trial III."
+    "Talk to Oren at Cedarwatch Lookout to start Trial 3 of the Ten Guardians.",
+    "Earn the Ridge, Stone, and Sky Seals and Gideon’s Bell Stamp.",
+    "Return to Oren at Cedarwatch Lookout to finish Trial 3."
   ],
   "dialogue": {
-    "intro": "Two Guardian Trials down — welcome to Trial III: Stone and Sky! Start right here at our Cedarwatch compass post with Clover to unlock the ridge route, then pair Pebble and Breeze across the canyons and highlands!",
-    "progress": "Follow the Trial of Stone and Sky steps in your Journal.",
+    "intro": "Two Guardian Trials down — welcome to Trial 3: Stone and Sky! Start right here at our Cedarwatch post with Clover, then team up with Pebble and Breeze across the canyons and highlands!",
+    "progress": "Check your Journal for the next Trial of Stone and Sky step.",
     "completeTitle": "Trial of Stone and Sky Passed!",
-    "complete": "From deep sandstone gorges to the highest observatory ridge, your team stood steady! {friend} salutes the lookout tower. Visit Elowen at Glacierbay Springs next for Trial IV: Star, Chime, and Frost. You earned the Sky Guardian Patch!",
-    "after": "Trial III is sealed at Cedarwatch — Elowen at Glacierbay Springs awaits you for Trial IV!"
+    "complete": "Pebble and Breeze shine on Page 3 of the Grand Storybook! {friend} salutes the lookout tower. Visit Elowen at Glacierbay Springs next for Trial 4: Star, Chime, and Frost! You earned the Sky Guardian Patch!",
+    "after": "Visit Elowen at Glacierbay Springs for Ten Guardians Trial 4!"
   },
   "reward": {
     "xp": 70,
