@@ -1,0 +1,85 @@
+{
+  "id": "guardian-trial-1",
+  "kind": "errand",
+  "order": 145,
+  "title": "Council of Guardians I: Trial of Leaf and Sun",
+  "area": "village",
+  "resident": "juniper",
+  "description": "The valley elders invite your Rescue Club to earn the Grand Chronicle by passing four Guardian Trials. Begin with the Trial of Leaf and Sun alongside Pip, Maple, and Clover.",
+  "requires": [
+    "crest",
+    "root-song-1"
+  ],
+  "clues": [
+    {
+      "id": "gt1-1",
+      "scene": "village",
+      "entity": "sign-village",
+      "friend": "pip",
+      "wrongFriend": "The first Guardian ribbon hangs high on the Cloverbrook Village signpost — bring Pip (Grove) with Leaf leap instead of {friend}!",
+      "prompt": "Trial Step 1: Claim the Grove Seal from the Cloverbrook Village signpost with a Grove friend.",
+      "solved": "Pip claimed the Grove Seal in Cloverbrook Village.",
+      "dialogue": "Pip bounds up with a Leaf leap and rings the Grove Seal! Next, prove your Sun bond at the Sunbeam Orchard signpost with a Sun friend."
+    },
+    {
+      "id": "gt1-2",
+      "scene": "orchard",
+      "entity": "sign-orchard",
+      "after": "gt1-1",
+      "friend": "maple",
+      "wrongFriend": "The Sun Seal rests atop the Sunbeam Orchard signpost — bring Maple (Sun) with Sunbeam pounce instead of {friend}!",
+      "prompt": "Trial Step 2: Claim the Sun Seal from the Sunbeam Orchard signpost with a Sun friend.",
+      "solved": "Maple claimed the Sun Seal in Sunbeam Orchard.",
+      "dialogue": "Maple’s Sunbeam pounce strikes the golden Sun Seal! Next, prove your Fern bond at the Fernfall Hollow milepost with a Fern friend."
+    },
+    {
+      "id": "gt1-3",
+      "scene": "fernfall",
+      "entity": "sign-fernfall",
+      "after": "gt1-2",
+      "friend": "clover",
+      "wrongFriend": "The Fern Seal is braided into the Fernfall Hollow milepost — bring Clover (Fern) with Vine weave instead of {friend}!",
+      "prompt": "Trial Step 3: Claim the Fern Seal from the Fernfall Hollow milepost with a Fern friend.",
+      "solved": "Clover claimed the Fern Seal in Fernfall Hollow.",
+      "dialogue": "Clover’s Vine weave unbraids the emerald Fern Seal! Now carry a spare Sunberry to Willow in Honeybell Meadow for the Hearth Blessing."
+    },
+    {
+      "id": "gt1-4",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "gt1-3",
+      "needsItem": "sunberry",
+      "missingItem": "Passing the Trial of Leaf and Sun? Bring a spare Sunberry from Cloverbrook Village so we can toast the valley’s oldest groves!",
+      "prompt": "Trial Step 4: Share a spare Sunberry with Willow in Honeybell Meadow for the Hearth Blessing.",
+      "solved": "Shared a Sunberry with Willow and received the Hearth Blessing for Rowan.",
+      "dialogue": "To Leaf, Sun, and Fern! Take this woven clover ribbon to Rowan in Whispering Glade for his elder witness stamp, then return to Juniper!"
+    },
+    {
+      "id": "gt1-5",
+      "scene": "glade",
+      "entity": "rowan",
+      "after": "gt1-4",
+      "prompt": "Trial Step 5: Have Rowan in Whispering Glade stamp your Leaf and Sun Trial ribbon.",
+      "solved": "Rowan stamped the Trial of Leaf and Sun complete.",
+      "dialogue": "Three woodland companions working as one — stamped and sealed! Return to Juniper in Cloverbrook Village to claim your first Guardian Emblem!"
+    }
+  ],
+  "steps": [
+    "Talk to Juniper in Cloverbrook Village to begin the Trial of Leaf and Sun.",
+    "Earn the Grove, Sun, and Fern Seals and gather Willow’s and Rowan’s blessings.",
+    "Return to Juniper in Cloverbrook Village to complete Trial I."
+  ],
+  "dialogue": {
+    "intro": "Every elder across our 20 regions agrees your Rescue Club is ready for the Council of the Ten Guardians! Trial I honors Leaf and Sun — start right here at the Cloverbrook Village signpost with Pip!",
+    "progress": "Follow the Trial of Leaf and Sun steps in your Journal.",
+    "completeTitle": "Trial of Leaf and Sun Passed!",
+    "complete": "Pip, Maple, and Clover shine together on the Council ledger! {friend} beams with pride. Seek Pippa in Reedfen Bog next for Trial II: Tide and Mist. You earned the Hearth Guardian Patch!",
+    "after": "Trial I is sealed in Cloverbrook — Pippa in Reedfen Bog awaits you for Trial II!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "guardian-trial-1",
+    "patchName": "Hearth Guardian Patch",
+    "gift": "sunberry"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "id": "guardian-trial-4",
+  "kind": "errand",
+  "order": 148,
+  "title": "Council of Guardians IV: Trial of Star, Chime, and Frost",
+  "area": "glacierbay",
+  "resident": "elowen",
+  "description": "Unite Frost, Luma, and Mochi across the alpine peaks, twilight glade, and breezy meadow to earn the fourth and final Guardian Emblem.",
+  "requires": [
+    "guardian-trial-3"
+  ],
+  "clues": [
+    {
+      "id": "gt4-1",
+      "scene": "glacierbay",
+      "entity": "sign-glacierbay",
+      "friend": "frost",
+      "wrongFriend": "Warm spring steam hides the ice-etched seal on the Glacierbay trailhead from {friend}. Switch to Frost (Frost) with Crystal chill!",
+      "prompt": "Trial Step 1: Crystallize the Glacierbay Springs trailhead seal with a Frost friend.",
+      "solved": "Frost unlocked the Spring Seal at Glacierbay Springs.",
+      "dialogue": "Frost’s Crystal chill forms a clear sapphire emblem right out of the steam! Next, climb to Silverpeak Summit with a Frost friend."
+    },
+    {
+      "id": "gt4-2",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
+      "after": "gt4-1",
+      "friend": "frost",
+      "wrongFriend": "The Alpine Seal on the Silverpeak marker only opens for Frost’s Crystal chill, not {friend}!",
+      "prompt": "Trial Step 2: Claim the Alpine Seal on the Silverpeak Summit elevation marker with a Frost friend.",
+      "solved": "Frost unlocked the Alpine Seal on Silverpeak Summit.",
+      "dialogue": "Silver sparks cascade across the snow as Frost claims the Alpine Seal! Next, illuminate the Whispering Glade signpost with a Star friend."
+    },
+    {
+      "id": "gt4-3",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "after": "gt4-2",
+      "friend": "luma",
+      "wrongFriend": "The Twilight Seal on the Glade signpost stays dim for {friend}. Switch to Luma (Star) with Starlight glow!",
+      "prompt": "Trial Step 3: Claim the Twilight Seal at the Whispering Glade signpost with a Star friend.",
+      "solved": "Luma unlocked the Twilight Seal in Whispering Glade.",
+      "dialogue": "Luma’s Starlight glow paints the glade with silver fireflies! Next, ring the Dream Seal with Willow in Honeybell Meadow using a Dream friend."
+    },
+    {
+      "id": "gt4-4",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "gt4-3",
+      "friend": "mochi",
+      "wrongFriend": "The Dream Seal chimes in a soft lullaby that only Mochi’s Dream chime can answer, not {friend}!",
+      "prompt": "Trial Step 4: Answer Willow’s lullaby chime in Honeybell Meadow with a Dream friend.",
+      "solved": "Mochi unlocked the Dream Seal in Honeybell Meadow.",
+      "dialogue": "Mochi’s Dream chime completes the triad of Star, Chime, and Frost! Carry a spare Glowblossom to Cyrus on Sundial Mesa for the Final Elder Witness."
+    },
+    {
+      "id": "gt4-5",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "after": "gt4-4",
+      "needsItem": "glowblossom",
+      "missingItem": "The final Guardian Trial witness! Bring a spare Glowblossom from Whispering Glade so its petals light the mesa seal.",
+      "prompt": "Trial Step 5: Trade a spare Glowblossom with Cyrus on Sundial Mesa for the Final Elder Witness.",
+      "solved": "Traded a Glowblossom to Cyrus and received the Final Elder Witness for Elowen.",
+      "dialogue": "Starlight, lullaby, and mountain frost — all four Guardian Trials stand ready! Return to Elowen at Glacierbay Springs!"
+    }
+  ],
+  "steps": [
+    "Talk to Elowen at Glacierbay Springs to begin the Trial of Star, Chime, and Frost.",
+    "Earn the Spring, Alpine, Twilight, and Dream Seals and gather Cyrus’s witness.",
+    "Return to Elowen at Glacierbay Springs to complete Trial IV."
+  ],
+  "dialogue": {
+    "intro": "You stand at the threshold of the final Guardian Trial — Star, Chime, and Frost! Begin right here at our Hot-spring trailhead with Frost to crystallize the Spring Seal.",
+    "progress": "Follow the Trial of Star, Chime, and Frost steps in your Journal.",
+    "completeTitle": "Trial of Star, Chime, and Frost Passed!",
+    "complete": "All four Guardian Emblems shine on your sash! {friend} leaps with joy beside the steaming springs. Juniper in Cloverbrook Village has convened the Council for the Wonderwilds Grand Chronicle! You earned the Starlight Guardian Patch!",
+    "after": "All four Guardian Trials are complete — return to Juniper in Cloverbrook Village for the Grand Chronicle!"
+  },
+  "reward": {
+    "xp": 75,
+    "patch": "guardian-trial-4",
+    "patchName": "Starlight Guardian Patch",
+    "gift": "glowblossom"
+  }
+}

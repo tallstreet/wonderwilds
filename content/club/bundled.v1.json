@@ -5402,6 +5402,1675 @@
         "patchName": "Grand Explorer Patch",
         "gift": "frostmint"
       }
+    },
+    {
+      "id": "compass-shard-1",
+      "kind": "errand",
+      "order": 130,
+      "title": "Starlight Compass I: The Drifting Brass Dial",
+      "area": "cove",
+      "resident": "finn",
+      "description": "A salt-worn brass half-compass washed into Starfall Cove with a mysterious survey stamp. Trace its drift across the coast and marshes.",
+      "requires": [
+        "star-chart",
+        "tide-riddle"
+      ],
+      "clues": [
+        {
+          "id": "cs1-1",
+          "scene": "coralbay",
+          "entity": "sign-coralbay",
+          "friend": "moss",
+          "wrongFriend": "Sea-fog coats the Coralbay tide chart too thickly for {friend} to read the old shipwreck column. Bring a Mist friend who reads foggy trails with Mist sense!",
+          "prompt": "Clue 1: Inspect the Coralbay Shallows tide chart with a Mist friend to match the compass’s brass survey stamp.",
+          "solved": "Moss read the fog-stained Coralbay tide chart and linked the stamp to the old survey sloop Dawnstar.",
+          "dialogue": "Moss’s Mist sense clears the salt haze on the board! A faded margin note reads: ‘Survey sloop Dawnstar — drifted east toward Reedfen Bog during the gale. Ask the marsh keeper for the cargo tag over a Star Shell.’"
+        },
+        {
+          "id": "cs1-2",
+          "scene": "reedfen",
+          "entity": "pippa",
+          "after": "cs1-1",
+          "needsItem": "shell",
+          "missingItem": "The Dawnstar’s brass dial? I fished a matching cargo tag from the reeds! Bring a spare Star Shell from Starfall Cove so I can trade you the marsh record.",
+          "prompt": "Clue 2: Trade a spare Star Shell with Pippa in Reedfen Bog for the Dawnstar’s cargo tag.",
+          "solved": "Traded a Star Shell to Pippa and learned the ferryman at Mistisle took the second crate.",
+          "dialogue": "A gleaming Star Shell — thank you! Here’s the Dawnstar’s waterproof tag: it says the captain split his Starlight Compass into four bearings so no storm could sink the whole map. Bram at Mistisle Ferry hauled Crate Two ashore!"
+        },
+        {
+          "id": "cs1-3",
+          "scene": "mistisle",
+          "entity": "bram",
+          "after": "cs1-2",
+          "prompt": "Clue 3: Ask Bram at Mistisle Ferry what was packed inside the Dawnstar’s second crate.",
+          "solved": "Bram revealed the crate held a brass dial rim and a note pointing to Cloverbrook Village’s signpost.",
+          "dialogue": "Aye, I remember that heavy brass crate! Inside was a curved dial rim stamped ‘Bearing I’ and a riddle: ‘When a sailor comes home, the first nail hangs at the heart of Cloverbrook Village — only a Grove scout can leap high enough to spot it.’"
+        },
+        {
+          "id": "cs1-4",
+          "scene": "village",
+          "entity": "sign-village",
+          "after": "cs1-3",
+          "friend": "pip",
+          "wrongFriend": "There’s a tiny brass notch tucked high under the Cloverbrook Village signpost eaves, out of {friend}’s reach. Switch to a Grove friend with Leaf leap!",
+          "prompt": "Clue 4: Inspect the Cloverbrook Village signpost with a Grove friend to uncover Bearing I.",
+          "solved": "Pip leaped up to uncover Bearing I (‘North by Starfall’) tucked beneath the Cloverbrook signpost.",
+          "dialogue": "Pip springs up with a Leaf leap and hooks a stamped brass tab from the eaves! It reads: ‘Bearing I — North by Starfall, anchored to Maren’s tide ledger in Coralbay.’ Bring this back to Finn at Starfall Cove!"
+        }
+      ],
+      "steps": [
+        "Talk to Finn at Starfall Cove about the brass half-compass.",
+        "Trace the Dawnstar’s trail across Coralbay, Reedfen, Mistisle, and Cloverbrook.",
+        "Return to Finn at Starfall Cove with Bearing I of the Starlight Compass."
+      ],
+      "dialogue": {
+        "intro": "Look what rolled in at low tide — half of an ancient Starlight Compass! The rim has a survey stamp I’ve never seen, and the other three bearings are missing. Start at the Coralbay Shallows tide chart with a Mist friend to see which ship carried it!",
+        "progress": "Check your Journal for the latest Dawnstar clue — each witness narrows down Bearing I.",
+        "completeTitle": "Bearing I Recovered!",
+        "complete": "‘North by Starfall’ — the brass rim snaps straight onto my dial! {friend} watches the needle twitch toward Coralbay. Maren’s tide ledger must hold the next piece of the Starlight Compass. You earned the Brass Dial Patch!",
+        "after": "Bearing I sits locked into the Starlight Compass — Maren in Coralbay Shallows may know where the captain’s ledger went!"
+      },
+      "reward": {
+        "xp": 50,
+        "patch": "compass-shard-1",
+        "patchName": "Brass Dial Patch",
+        "gift": "shell"
+      }
+    },
+    {
+      "id": "compass-shard-2",
+      "kind": "errand",
+      "order": 131,
+      "title": "Starlight Compass II: The Smuggler’s Tide Ledger",
+      "area": "coralbay",
+      "resident": "maren",
+      "description": "Maren recognizes the Dawnstar’s stamp from an old tide ledger hidden along the coast. Uncover why the compass was deliberately split into four pieces.",
+      "requires": [
+        "compass-shard-1"
+      ],
+      "clues": [
+        {
+          "id": "cs2-1",
+          "scene": "mistisle",
+          "entity": "sign-mistisle",
+          "friend": "moss",
+          "wrongFriend": "Mist clings to the Mistisle Ferry timetable, hiding the penciled tide numbers from {friend}. Bring a Mist friend with Mist sense!",
+          "prompt": "Clue 1: Inspect the Mistisle Ferry timetable with a Mist friend to decode the circled high-tide dates.",
+          "solved": "Moss decoded the circled Mistisle ferry dates, pointing to a fruit-crate courier in Sunbeam Orchard.",
+          "dialogue": "Moss clears the fog from the timetable! Three penciled dates line up with a single shipment: ‘Orchard cider barrels — delivered to Bramble in Sunbeam Orchard, paid in Reedpearls.’"
+        },
+        {
+          "id": "cs2-2",
+          "scene": "orchard",
+          "entity": "bramble",
+          "after": "cs2-1",
+          "needsItem": "reedpearl",
+          "missingItem": "The old Dawnstar barrel? Sure, I kept the waterproof scroll hidden under its lid! Trade me a spare Reedpearl from the Tidewater Marshes and it’s yours.",
+          "prompt": "Clue 2: Trade a spare Reedpearl with Bramble in Sunbeam Orchard for the scroll inside the cider barrel.",
+          "solved": "Traded a Reedpearl to Bramble and uncovered the captain’s journal page naming Rowan in Whispering Glade.",
+          "dialogue": "A real Reedpearl! Here’s the scroll from the false barrel lid — it wasn’t smugglers at all! Captain Lin hid the compass so storm-hunters couldn’t misuse it, and entrusted the cipher key to a Star-lit signpost in Whispering Glade."
+        },
+        {
+          "id": "cs2-3",
+          "scene": "glade",
+          "entity": "sign-glade",
+          "after": "cs2-2",
+          "friend": "luma",
+          "wrongFriend": "Faint sea-salt phosphorus lines the Whispering Glade signpost, too dim for {friend} to see. Bring a Star friend with Starlight glow!",
+          "prompt": "Clue 3: Inspect the Whispering Glade signpost with a Star friend to illuminate Captain Lin’s cipher key.",
+          "solved": "Luma illuminated Captain Lin’s cipher key, revealing Bearing II (‘East by Lantern Reef’).",
+          "dialogue": "Luma’s Starlight glow makes the sea-salt ink shimmer bright blue! It reads: ‘Bearing II — East by Lantern Reef. Confirm the harbour angle with Finn at Starfall Cove before returning to Coralbay.’"
+        },
+        {
+          "id": "cs2-4",
+          "scene": "cove",
+          "entity": "finn",
+          "after": "cs2-3",
+          "prompt": "Clue 4: Verify Captain Lin’s Lantern Reef angle with Finn at Starfall Cove.",
+          "solved": "Finn cross-checked Bearing II against the cove charts and pointed toward Skycrag’s lighthouse lens.",
+          "dialogue": "Lantern Reef! That lines up straight with our cove shoals — and look at the back of the rubbing: ‘Bearing III only bends through the Echoing Lighthouse Lens.’ Take this verified bearing back to Maren in Coralbay Shallows!"
+        }
+      ],
+      "steps": [
+        "Talk to Maren in Coralbay Shallows about Captain Lin’s tide ledger.",
+        "Follow the Dawnstar’s hidden shipment across Mistisle, Sunbeam Orchard, Whispering Glade, and Starfall Cove.",
+        "Return to Maren in Coralbay Shallows with Bearing II verified."
+      ],
+      "dialogue": {
+        "intro": "Finn sent word you found Bearing I! Folks always whispered the Dawnstar carried smugglers, yet my grandfather’s ledger says Captain Lin was protecting something precious. Check the Mistisle Ferry timetable with a Mist friend to trace where the ledger’s barrel went!",
+        "progress": "Keep tracing Captain Lin’s tide ledger in your Journal — every clue clears the captain’s name.",
+        "completeTitle": "Bearing II Verified!",
+        "complete": "Captain Lin wasn’t a smuggler at all — she hid the Starlight Compass to protect the valley’s hidden sanctuary! {friend} salutes the restored ledger. Bram at Mistisle Ferry will know about the Lighthouse Lens next. You earned the Tide Ledger Patch!",
+        "after": "The Tide Ledger now rests proudly in Coralbay Shallows — Bram at Mistisle Ferry holds the lead on Bearing III!"
+      },
+      "reward": {
+        "xp": 55,
+        "patch": "compass-shard-2",
+        "patchName": "Tide Ledger Patch",
+        "gift": "reedpearl"
+      }
+    },
+    {
+      "id": "compass-shard-3",
+      "kind": "errand",
+      "order": 132,
+      "title": "Starlight Compass III: The Echoing Lighthouse Lens",
+      "area": "mistisle",
+      "resident": "bram",
+      "description": "The Starlight Compass needle refuses to spin without Captain Lin’s prism lens. Follow its trail from the misty docks up to the highland observatory and canyon echoes.",
+      "requires": [
+        "compass-shard-2"
+      ],
+      "clues": [
+        {
+          "id": "cs3-1",
+          "scene": "skycrag",
+          "entity": "lyra",
+          "prompt": "Clue 1: Ask Lyra at Skycrag Observatory if Captain Lin’s lighthouse prism was brought uphill.",
+          "solved": "Lyra confirmed the prism’s crystal mounting was tuned on Bellcrest Terraces.",
+          "dialogue": "Captain Lin’s lighthouse lens! Years ago she brought its prism here to calibrate it against the solstice stars, then left the mounting sketch pinned behind the Bellcrest Terraces tuning board where only a Sky friend can sweep the ridge dust away."
+        },
+        {
+          "id": "cs3-2",
+          "scene": "bellcrest",
+          "entity": "sign-bellcrest",
+          "after": "cs3-1",
+          "friend": "breeze",
+          "wrongFriend": "Highland chalk dust cakes the recessed sketch behind the Bellcrest tuning board, too thick for {friend}. Bring a Sky friend with Gust glide!",
+          "prompt": "Clue 2: Clear the Bellcrest Terraces tuning board with a Sky friend to read the prism sketch.",
+          "solved": "Breeze uncovered the prism sketch pointing to a hollow sandstone niche in Redrock Echoes.",
+          "dialogue": "Breeze sweeps the board spotless with Gust glide! The blueprint shows a three-sided glass lens hidden inside a hollow niche beside the Redrock Echoes plaque — ‘Tap the hollow stone with a Stone friend.’"
+        },
+        {
+          "id": "cs3-3",
+          "scene": "redrock",
+          "entity": "sign-redrock",
+          "after": "cs3-2",
+          "friend": "pebble",
+          "wrongFriend": "The sandstone around the Redrock Echoes plaque rings hollow, but {friend} can’t pop the stone latch. Bring a Stone friend with Quake tap!",
+          "prompt": "Clue 3: Tap the hollow sandstone beside the Redrock Echoes plaque with a Stone friend.",
+          "solved": "Pebble opened the sandstone niche and retrieved the brass prism ring plus a meadow wrapping note.",
+          "dialogue": "Pebble’s Quake tap pops the hidden stone drawer right open! Inside lies the compass’s brass prism ring, wrapped in silk that smells of Honeybell Meadow — Willow must have kept the crystal lens safe in wool!"
+        },
+        {
+          "id": "cs3-4",
+          "scene": "meadow",
+          "entity": "willow",
+          "after": "cs3-3",
+          "needsItem": "cloudpetal",
+          "missingItem": "That silk cloth is mine! I’ve kept Captain Lin’s wrapped prism lens in my tea cupboard for years. Trade me a spare Cloudpetal from the Breezebell Highlands so I can brew a celebration pot!",
+          "prompt": "Clue 4: Trade a spare Cloudpetal with Willow in Honeybell Meadow for the wrapped prism lens.",
+          "solved": "Traded a Cloudpetal to Willow and recovered Bearing III (‘South by Prism Ridge’).",
+          "dialogue": "Oh, fragrant Cloudpetal! Here is Captain Lin’s crystal prism — hold it to the light and you can read ‘Bearing III: South by Prism Ridge’ etched inside the glass! Carry it back to Bram at Mistisle Ferry!"
+        }
+      ],
+      "steps": [
+        "Talk to Bram at Mistisle Ferry about Captain Lin’s lighthouse lens.",
+        "Recover the prism ring and crystal lens across Skycrag, Bellcrest, Redrock, and Honeybell Meadow.",
+        "Return to Bram at Mistisle Ferry with Bearing III."
+      ],
+      "dialogue": {
+        "intro": "So Captain Lin hid the Starlight Compass to keep the valley safe! Without her Echoing Lighthouse Lens, the compass needle stays asleep. Start by asking Lyra up at Skycrag Observatory if she ever calibrated that prism!",
+        "progress": "Follow the lens trail in your Journal — every piece brings the Starlight Compass closer to waking.",
+        "completeTitle": "Bearing III Recovered!",
+        "complete": "Sunlight splits into silver starbeams right through the crystal lens! {friend} watches the brass dial hum to life. Only Bearing IV remains, sealed somewhere high on Silverpeak Summit — Kael will know where to start. You earned the Prism Lens Patch!",
+        "after": "The Echoing Lighthouse Lens gleams in Bram’s lantern box — seek Kael on Silverpeak Summit for the final bearing!"
+      },
+      "reward": {
+        "xp": 60,
+        "patch": "compass-shard-3",
+        "patchName": "Prism Lens Patch",
+        "gift": "cloudpetal"
+      }
+    },
+    {
+      "id": "compass-shard-4",
+      "kind": "errand",
+      "order": 133,
+      "title": "Starlight Compass IV: The Frozen Bearing Key",
+      "area": "silverpeak",
+      "resident": "kael",
+      "description": "Captain Lin sealed the fourth and final bearing in alpine ice at the roof of the valley. Decode the altitude cipher across the mountain and pinewood passes.",
+      "requires": [
+        "compass-shard-3",
+        "frost-runes"
+      ],
+      "clues": [
+        {
+          "id": "cs4-1",
+          "scene": "silverpeak",
+          "entity": "sign-silverpeak",
+          "friend": "frost",
+          "wrongFriend": "A thick lens of clear glacier ice seals the summit marker’s brass dial, and {friend} can’t chip it safely. Bring a Frost friend with Crystal chill!",
+          "prompt": "Clue 1: Temper the ice lens on the Silverpeak Summit marker with a Frost friend to read the altitude cipher.",
+          "solved": "Frost cleared the summit ice lens, revealing Freya’s alpine code at Frostpass Camp.",
+          "dialogue": "Frost’s Crystal chill refracts the ice into a crisp magnifying glass! Beneath it shines Captain Lin’s engraving: ‘Bearing IV is locked by mountain code — trade Frostmint with Freya at Frostpass Camp for the surveyor’s wheel.’"
+        },
+        {
+          "id": "cs4-2",
+          "scene": "frostpass",
+          "entity": "freya",
+          "after": "cs4-1",
+          "needsItem": "frostmint",
+          "missingItem": "Captain Lin’s surveyor wheel? I kept it greased beside my stove! Bring a spare Frostmint so I can warm up a kettle while I fetch the key.",
+          "prompt": "Clue 2: Trade a spare Frostmint with Freya at Frostpass Camp for Captain Lin’s surveyor wheel.",
+          "solved": "Traded a Frostmint to Freya and learned Oren at Cedarwatch Lookout holds the compass alignment angle.",
+          "dialogue": "Nothing beats fresh Frostmint! Here’s the brass surveyor wheel — its pointer locks onto Cedarwatch Lookout. Ask Oren which ridge star lines up with the notch!"
+        },
+        {
+          "id": "cs4-3",
+          "scene": "cedarwatch",
+          "entity": "oren",
+          "after": "cs4-2",
+          "prompt": "Clue 3: Ask Oren at Cedarwatch Lookout to sight the surveyor wheel’s ridge star.",
+          "solved": "Oren aligned the surveyor wheel toward Mossbridge Creek’s bridgewright plaque.",
+          "dialogue": "Look through the notch — it points straight down the pine gorge to Mossbridge Creek! Captain Lin carved a twin timber wedge beneath the Bridgewright’s plaque where only a Fern friend’s vines can pull it free."
+        },
+        {
+          "id": "cs4-4",
+          "scene": "mossbridge",
+          "entity": "sign-mossbridge",
+          "after": "cs4-3",
+          "friend": "clover",
+          "wrongFriend": "The cedar key-wedge sits tightly wedged behind the Bridgewright’s plaque where {friend} can’t grip it. Bring a Fern friend with Vine weave!",
+          "prompt": "Clue 4: Pull the cedar key-wedge from the Mossbridge Creek plaque with a Fern friend.",
+          "solved": "Clover retrieved the cedar key-wedge inscribed with Bearing IV (‘West by Glacier Arch’).",
+          "dialogue": "Clover’s Vine weave loops cleanly around the peg and slides it out! Burned into the cedar is ‘Bearing IV — West by Glacier Arch.’ Have Elowen at Glacierbay Springs warm the wax seal before returning to Kael!"
+        },
+        {
+          "id": "cs4-5",
+          "scene": "glacierbay",
+          "entity": "elowen",
+          "after": "cs4-4",
+          "prompt": "Clue 5: Have Elowen at Glacierbay Springs melt the protective wax off the Bearing IV key.",
+          "solved": "Elowen steamed open the wax seal, revealing the Starlight Compass’s final crystal needle.",
+          "dialogue": "A breath of hot-spring steam melts the century-old wax right away — inside gleams the compass’s star-quartz needle! Carry Bearing IV and the needle back up to Kael on Silverpeak Summit!"
+        }
+      ],
+      "steps": [
+        "Talk to Kael on Silverpeak Summit about Captain Lin’s frozen fourth bearing.",
+        "Decode the altitude cipher across Silverpeak, Frostpass, Cedarwatch, Mossbridge, and Glacierbay.",
+        "Return to Kael on Silverpeak Summit with Bearing IV and the crystal needle."
+      ],
+      "dialogue": {
+        "intro": "You’ve recovered three bearings of the Starlight Compass! Captain Lin climbed Silverpeak herself to seal Bearing IV in clear summit ice. Start at the Silverpeak elevation marker right here with a Frost friend!",
+        "progress": "Follow the alpine cipher in your Journal — the final bearing is almost in your hands.",
+        "completeTitle": "Bearing IV Unlocked!",
+        "complete": "The crystal needle floats free and points straight toward Skycrag Observatory! {friend} cheers as all four bearings chime in harmony. Take the complete Starlight Compass to Lyra at Skycrag Observatory for the grand alignment! You earned the Frozen Bearing Patch!",
+        "after": "All four bearings are recovered — Lyra at Skycrag Observatory is ready to awaken the Starlight Compass!"
+      },
+      "reward": {
+        "xp": 65,
+        "patch": "compass-shard-4",
+        "patchName": "Frozen Bearing Patch",
+        "gift": "frostmint"
+      }
+    },
+    {
+      "id": "compass-reunited",
+      "kind": "errand",
+      "order": 134,
+      "title": "Starlight Compass V: The Hidden Constellation Route",
+      "area": "skycrag",
+      "resident": "lyra",
+      "description": "All four bearings of Captain Lin’s Starlight Compass are reunited. Attune its crystal needle at six valley landmarks with your companions to unveil the Hidden Constellation Route.",
+      "requires": [
+        "compass-shard-4",
+        "steam-glyph"
+      ],
+      "requiredFriend": "luma",
+      "wrongFriend": "The observatory dome is ready to project the Starlight Compass, but {friend}’s lantern can’t ignite the star-ink. Switch to Luma so Starlight glow awakens the map!",
+      "clues": [
+        {
+          "id": "cs5-1",
+          "scene": "sundial",
+          "entity": "sign-sundial",
+          "friend": "pebble",
+          "wrongFriend": "The canyon plinth vibrates softly, waiting for a Stone friend’s Quake tap rather than {friend}.",
+          "prompt": "Attunement 1 of 6: Tap the Sundial Mesa inscription with a Stone friend to anchor the Noon Star.",
+          "solved": "Pebble anchored the Noon Star bearing at Sundial Mesa.",
+          "dialogue": "Pebble’s Quake tap sends a golden ring racing across the dial! Anchor 1 of 6 lit — next, ride the ridge wind to Windmill Downs with a Sky friend."
+        },
+        {
+          "id": "cs5-2",
+          "scene": "windmills",
+          "entity": "sign-windmills",
+          "after": "cs5-1",
+          "friend": "breeze",
+          "wrongFriend": "The brass weathervane won’t spin to true north for {friend}. Switch to a Sky friend with Gust glide!",
+          "prompt": "Attunement 2 of 6: Spin the Windmill Downs weathervane with a Sky friend to lock the Gale Star.",
+          "solved": "Breeze locked the Gale Star bearing at Windmill Downs.",
+          "dialogue": "Breeze’s Gust glide spins the weathervane until a silver chime rings out! Anchor 2 of 6 lit — next, visit Whispering Glade with a Star friend."
+        },
+        {
+          "id": "cs5-3",
+          "scene": "glade",
+          "entity": "sign-glade",
+          "after": "cs5-2",
+          "friend": "luma",
+          "wrongFriend": "The twilight mirror beside the Glade sign stays dark for {friend}. Bring a Star friend with Starlight glow!",
+          "prompt": "Attunement 3 of 6: Illuminate the Whispering Glade signpost with a Star friend to wake the Twilight Star.",
+          "solved": "Luma awakened the Twilight Star bearing in Whispering Glade.",
+          "dialogue": "Luma’s Starlight glow reflects a shimmering star-arc across the brook! Anchor 3 of 6 lit — next, head to Coralbay Shallows with a Mist friend."
+        },
+        {
+          "id": "cs5-4",
+          "scene": "coralbay",
+          "entity": "sign-coralbay",
+          "after": "cs5-3",
+          "friend": "moss",
+          "wrongFriend": "Sea-mist blurs the brass tide notch for {friend}. Bring a Mist friend with Mist sense!",
+          "prompt": "Attunement 4 of 6: Align the Coralbay Shallows tide chart with a Mist friend to tune the Tide Star.",
+          "solved": "Moss tuned the Tide Star bearing at Coralbay Shallows.",
+          "dialogue": "Moss’s Mist sense traces the glowing tide arc straight across the bay! Anchor 4 of 6 lit — next, climb to Silverpeak Summit with a Frost friend."
+        },
+        {
+          "id": "cs5-5",
+          "scene": "silverpeak",
+          "entity": "sign-silverpeak",
+          "after": "cs5-4",
+          "friend": "frost",
+          "wrongFriend": "The summit prism frosts over when {friend} touches it. Bring a Frost friend with Crystal chill!",
+          "prompt": "Attunement 5 of 6: Polish the Silverpeak elevation marker with a Frost friend to ignite the Crown Star.",
+          "solved": "Frost ignited the Crown Star bearing on Silverpeak Summit.",
+          "dialogue": "Frost’s Crystal chill turns the summit prism into a brilliant diamond beam! Anchor 5 of 6 lit — finally, return to Cloverbrook Village’s signpost with a Grove friend."
+        },
+        {
+          "id": "cs5-6",
+          "scene": "village",
+          "entity": "sign-village",
+          "after": "cs5-5",
+          "friend": "pip",
+          "wrongFriend": "The compass’s home-notch sits at the very peak of the Cloverbrook signpost, too high for {friend}. Bring a Grove friend with Leaf leap!",
+          "prompt": "Attunement 6 of 6: Seat the compass’s home-notch on the Cloverbrook Village signpost with a Grove friend.",
+          "solved": "Pip seated the Home Star bearing in Cloverbrook Village, completing all six constellation anchors.",
+          "dialogue": "Pip leaps up with a Leaf leap and clicks the compass home! All six starlines connect in a glowing map across the valley sky — bring Luma back to Lyra at Skycrag Observatory!"
+        }
+      ],
+      "steps": [
+        "Talk to Lyra at Skycrag Observatory to begin the Starlight Compass alignment.",
+        "Attune all six constellation anchors across the valley with your companions.",
+        "Return to Lyra at Skycrag Observatory with Luma active to unveil the Hidden Constellation Route."
+      ],
+      "dialogue": {
+        "intro": "All four bearings and the crystal needle are together at last! To unveil Captain Lin’s Hidden Constellation Route, we must attune six valley landmarks in sequence — starting at Sundial Mesa with a Stone friend, then ending back in Cloverbrook Village!",
+        "progress": "Follow the constellation sequence in your Journal — each lit star wakes the next anchor.",
+        "completeTitle": "Starlight Compass Awakened!",
+        "complete": "Luma’s Starlight glow floods the observatory dome, projecting Captain Lin’s Hidden Constellation Route connecting all 20 regions of Wonderwilds! Every scout in the valley can now navigate by starlight. You earned the Starlight Captain Patch!",
+        "after": "Captain Lin’s Starlight Compass shines inside Skycrag Observatory, charting every trail from Cloverbrook to Silverpeak!"
+      },
+      "reward": {
+        "xp": 80,
+        "patch": "compass-reunited",
+        "patchName": "Starlight Captain Patch",
+        "gift": "glowblossom"
+      }
+    },
+    {
+      "id": "root-song-1",
+      "kind": "errand",
+      "order": 135,
+      "title": "Whispering Roots I: The Silent Sapling",
+      "area": "fernfall",
+      "resident": "alder",
+      "description": "The ancient heart-cedar in Fernfall Hollow has stopped humming its seasonal root-song. Trace the silence back to the valley’s oldest groves.",
+      "requires": [
+        "vine-bridge",
+        "glade-lights"
+      ],
+      "clues": [
+        {
+          "id": "rs1-1",
+          "scene": "fernfall",
+          "entity": "sign-fernfall",
+          "friend": "clover",
+          "wrongFriend": "Thick mossy tendrils wrap the root-chart on the Fernfall milepost, too tangled for {friend}. Switch to a Fern friend with Vine weave!",
+          "prompt": "Clue 1: Part the moss on the Fernfall Hollow milepost with a Fern friend to inspect the root-chart.",
+          "solved": "Clover uncovered the root-chart showing the silent root running east toward Whispering Glade.",
+          "dialogue": "Clover gently weaves the moss aside! Carved into the cedar post is a living root map — the pale line runs straight toward Rowan’s camp in Whispering Glade."
+        },
+        {
+          "id": "rs1-2",
+          "scene": "glade",
+          "entity": "rowan",
+          "after": "rs1-1",
+          "prompt": "Clue 2: Ask Rowan in Whispering Glade if the twilight brook roots have gone quiet too.",
+          "solved": "Rowan confirmed the glade roots went silent and pointed to Bramble’s orchard grafts.",
+          "dialogue": "I noticed it last night — the glade roots usually hum like distant bees! Their sap channel passes right under Sunbeam Orchard. Bring Bramble a spare Pineberry so he’ll share his soil sample!"
+        },
+        {
+          "id": "rs1-3",
+          "scene": "orchard",
+          "entity": "bramble",
+          "after": "rs1-2",
+          "needsItem": "pineberry",
+          "missingItem": "Checking the deep roots? My orchard soil is sweet as ever, so the blockage isn’t here! Bring a spare Pineberry from the Emerald Pinewoods and I’ll pack my grafting notes for you.",
+          "prompt": "Clue 3: Trade a spare Pineberry with Bramble in Sunbeam Orchard for his deep-soil notes.",
+          "solved": "Traded a Pineberry to Bramble and learned the root hum stops between Cloverbrook and Mossbridge.",
+          "dialogue": "Crisp Pineberries — marvelous! My soil notes prove the orchard roots are healthy, which means the signal splits in Cloverbrook Village. Check with Juniper, then trace the creek to Mossbridge!"
+        },
+        {
+          "id": "rs1-4",
+          "scene": "village",
+          "entity": "juniper",
+          "after": "rs1-3",
+          "prompt": "Clue 4: Ask Juniper in Cloverbrook Village about the old root-song split.",
+          "solved": "Juniper recalled that the glowing mycelium beneath Mossbridge Creek carries the valley’s root-song.",
+          "dialogue": "Grandpa’s field journal says the heart-cedar sings through glowing underground threads that cross beneath Mossbridge Creek! Ask Hazel there to check the bridge pilings before reporting back to Alder."
+        },
+        {
+          "id": "rs1-5",
+          "scene": "mossbridge",
+          "entity": "hazel",
+          "after": "rs1-4",
+          "prompt": "Clue 5: Ask Hazel at Mossbridge Creek if the glowing root threads beneath the bridge are dim.",
+          "solved": "Hazel confirmed the underbridge mycelium has faded to pale silver, pointing to an upstream drought.",
+          "dialogue": "You’re right — the golden threads under the creek pilings have faded to pale silver! Something further along the network is starving them of water or music. Tell Alder right away!"
+        }
+      ],
+      "steps": [
+        "Talk to Alder in Fernfall Hollow about the silent heart-cedar.",
+        "Trace the valley root network across Fernfall, Whispering Glade, Sunbeam Orchard, Cloverbrook, and Mossbridge.",
+        "Return to Alder in Fernfall Hollow with Hazel’s discovery."
+      ],
+      "dialogue": {
+        "intro": "Listen closely — for the first time in fifty seasons, our heart-cedar has stopped humming! Every tree in Wonderwilds shares news through the Whispering Root Network. Start at the Fernfall milepost with a Fern friend to see where the silence begins!",
+        "progress": "Follow the silent root trail in your Journal to find where the network faded.",
+        "completeTitle": "Root Network Mapped!",
+        "complete": "The underbridge mycelium has gone pale silver — now we know where to look next! {friend} pats the mossy trunk reassuringly. Visit Hazel at Mossbridge Creek to trace those glowing threads. You earned the Root Listener Patch!",
+        "after": "The heart-cedar rests quietly — Hazel at Mossbridge Creek is ready to investigate the underbridge mycelium!"
+      },
+      "reward": {
+        "xp": 50,
+        "patch": "root-song-1",
+        "patchName": "Root Listener Patch",
+        "gift": "pineberry"
+      }
+    },
+    {
+      "id": "root-song-2",
+      "kind": "errand",
+      "order": 136,
+      "title": "Whispering Roots II: The Underbridge Mycelium",
+      "area": "mossbridge",
+      "resident": "hazel",
+      "description": "The glowing fungal threads beneath Mossbridge Creek carry messages between every forest in the valley. Trace their fading pulse to find what interrupted them.",
+      "requires": [
+        "root-song-1"
+      ],
+      "clues": [
+        {
+          "id": "rs2-1",
+          "scene": "mossbridge",
+          "entity": "sign-mossbridge",
+          "friend": "clover",
+          "wrongFriend": "Delicate silver root-threads curl behind the Bridgewright’s plaque, too fragile for {friend} to lift. Bring a Fern friend with Vine weave!",
+          "prompt": "Clue 1: Lift the silver threads behind the Mossbridge Creek plaque with a Fern friend.",
+          "solved": "Clover uncovered a spore-trail heading uphill toward Cedarwatch Lookout.",
+          "dialogue": "Clover’s Vine weave lifts the threads without snapping a single strand! Faint golden spores pulse uphill toward Cedarwatch Lookout — Oren must have seen where the dry streak starts."
+        },
+        {
+          "id": "rs2-2",
+          "scene": "cedarwatch",
+          "entity": "oren",
+          "after": "rs2-1",
+          "needsItem": "glowblossom",
+          "missingItem": "Golden spores on the ridge? I spotted a whole ribbon of them drifting from the meadow! Bring me a spare Glowblossom from Whispering Glade so I can light my spore-glass.",
+          "prompt": "Clue 2: Trade a spare Glowblossom with Oren at Cedarwatch Lookout to inspect the spore-ribbon.",
+          "solved": "Traded a Glowblossom to Oren and tracked the drifting spores to Honeybell Meadow.",
+          "dialogue": "The Glowblossom lights my lens right up! Look — the mycelium isn’t sick, it’s listening for a missing chime note from Honeybell Meadow. Ask Willow and bring a Dream friend!"
+        },
+        {
+          "id": "rs2-3",
+          "scene": "meadow",
+          "entity": "willow",
+          "after": "rs2-2",
+          "friend": "mochi",
+          "wrongFriend": "Willow’s meadow chimes are humming a soft lullaby that {friend} can’t echo back. Switch to a Dream friend with Dream chime!",
+          "prompt": "Clue 3: Harmonize with Willow’s wind chimes in Honeybell Meadow using a Dream friend.",
+          "solved": "Mochi echoed the meadow chime, waking a green pulse that raced toward Reedfen Bog.",
+          "dialogue": "Mochi’s Dream chime rings clear as spring water! Suddenly the clover roots beneath our boots glow emerald green and ripple east toward the Reedfen Bog lantern guide!"
+        },
+        {
+          "id": "rs2-4",
+          "scene": "reedfen",
+          "entity": "sign-reedfen",
+          "after": "rs2-3",
+          "friend": "moss",
+          "wrongFriend": "Marsh fog hides the glowing root-pulse along the Reedfen lantern guide from {friend}. Bring a Mist friend with Mist sense!",
+          "prompt": "Clue 4: Follow the emerald root-pulse on the Reedfen Bog lantern guide with a Mist friend.",
+          "solved": "Moss tracked the root-pulse deep underground toward the hidden aquifer beneath Sunstone Canyons.",
+          "dialogue": "Moss’s Mist sense spots the emerald vein diving straight under the marsh bedrock — heading west toward Amberleaf Gorge! The roots aren’t just missing a song; their underground canyon river has dropped. Report back to Hazel at Mossbridge Creek!"
+        }
+      ],
+      "steps": [
+        "Talk to Hazel at Mossbridge Creek about the fading underbridge mycelium.",
+        "Follow the spore pulse across Mossbridge, Cedarwatch, Honeybell Meadow, and Reedfen Bog.",
+        "Return to Hazel at Mossbridge Creek with the underground aquifer clue."
+      ],
+      "dialogue": {
+        "intro": "The mycelium under Mossbridge Creek connects Fernfall to the whole valley, and right now its pulse is barely a whisper. Start by checking behind the Bridgewright’s plaque right here with a Fern friend!",
+        "progress": "Keep tracing the glowing mycelium in your Journal — every stop reveals why the roots went quiet.",
+        "completeTitle": "Mycelium Pulse Restored!",
+        "complete": "Half the puzzle is solved! The meadow chime woke the threads, and Moss proved their deep water comes from a hidden aquifer under Sunstone Canyons. {friend} grins as the bridge pilings glow gold again. Seek Sora in Amberleaf Gorge next! You earned the Mycelium Weaver Patch!",
+        "after": "The underbridge mycelium glows steadily again — Sora in Amberleaf Gorge can help you find the canyon aquifer!"
+      },
+      "reward": {
+        "xp": 55,
+        "patch": "root-song-2",
+        "patchName": "Mycelium Weaver Patch",
+        "gift": "glowblossom"
+      }
+    },
+    {
+      "id": "root-song-3",
+      "kind": "errand",
+      "order": 137,
+      "title": "Whispering Roots III: The Canyon Aquifer Secret",
+      "area": "amberwoods",
+      "resident": "sora",
+      "description": "The Whispering Root Network drinks from a hidden underground river beneath Sunstone Canyons. Sound the bedrock to find what shifted the water.",
+      "requires": [
+        "root-song-2",
+        "canyon-cache"
+      ],
+      "clues": [
+        {
+          "id": "rs3-1",
+          "scene": "amberwoods",
+          "entity": "sign-amberwoods",
+          "friend": "pebble",
+          "wrongFriend": "The bedrock under the Gorge trail marker is too dense for {friend} to sound. Bring a Stone friend with Quake tap!",
+          "prompt": "Clue 1: Sound the bedrock beside the Amberleaf Gorge trail marker with a Stone friend.",
+          "solved": "Pebble heard the dry underground channel running west toward Redrock Echoes.",
+          "dialogue": "Pebble’s Quake tap echoes back hollow and dry! The underground stream shifted course toward Redrock Echoes — ask Tamsin if she’s heard rumbling in the canyon walls."
+        },
+        {
+          "id": "rs3-2",
+          "scene": "redrock",
+          "entity": "tamsin",
+          "after": "rs3-1",
+          "prompt": "Clue 2: Ask Tamsin in Redrock Echoes where the canyon’s underground river echoed last.",
+          "solved": "Tamsin pointed to a sun-warmed fissure beside the Sundial Mesa inscription.",
+          "dialogue": "Yesterday at noon I heard a booming splash straight under Sundial Mesa! A fallen sandstone slab must have wedged the sluice gate shut. Check the Sundial Mesa inscription with a Sun friend to spot the shadow-valve!"
+        },
+        {
+          "id": "rs3-3",
+          "scene": "sundial",
+          "entity": "sign-sundial",
+          "after": "rs3-2",
+          "friend": "maple",
+          "wrongFriend": "The bronze sluice lever sits tucked on a high sun-ledge above the Sundial inscription, out of {friend}’s reach. Switch to a Sun friend with Sunbeam pounce!",
+          "prompt": "Clue 3: Release the bronze shadow-valve above the Sundial Mesa inscription with a Sun friend.",
+          "solved": "Maple pounced onto the shadow-valve and sent the canyon aquifer rushing back toward the valley roots.",
+          "dialogue": "Maple leaps with a Sunbeam pounce and trips the bronze lever! A deep rumble rolls beneath the mesa as cool spring water rushes back into the root channels — check with Elowen at Glacierbay Springs to verify the spring pressure!"
+        },
+        {
+          "id": "rs3-4",
+          "scene": "glacierbay",
+          "entity": "elowen",
+          "after": "rs3-3",
+          "needsItem": "amberfig",
+          "missingItem": "The spring pressure just surged back to full height! Bring a spare Amberfig from Sunstone Canyons so I can test the mineral balance before signing off.",
+          "prompt": "Clue 4: Trade a spare Amberfig with Elowen at Glacierbay Springs to verify the aquifer’s mineral balance.",
+          "solved": "Traded an Amberfig to Elowen and confirmed the underground river is flowing fresh and clean to every grove.",
+          "dialogue": "Sweet Amberfig — thank you! The water gauge shows crystal-clear flow reaching all the way back to Fernfall Hollow! Tell Sora in Amberleaf Gorge the canyon aquifer is free!"
+        }
+      ],
+      "steps": [
+        "Talk to Sora in Amberleaf Gorge about the hidden canyon aquifer.",
+        "Locate and clear the blocked underground river across Amberleaf, Redrock, Sundial Mesa, and Glacierbay.",
+        "Return to Sora in Amberleaf Gorge with Elowen’s water confirmation."
+      ],
+      "dialogue": {
+        "intro": "Hazel sent word the valley roots are thirsty! Beneath Sunstone Canyons flows a secret aquifer that feeds the Whispering Root Network. Sound the bedrock at our Gorge trail marker with a Stone friend to find where the water stopped!",
+        "progress": "Keep following the underground river in your Journal — the roots need that canyon water.",
+        "completeTitle": "Canyon Aquifer Freed!",
+        "complete": "You can actually feel the cool water humming under the canyon floor again! {friend} listens happily to the rushing stone. Now the roots only need their seasonal harmony — visit Gideon at Bellcrest Terraces next. You earned the Aquifer Keeper Patch!",
+        "after": "The hidden canyon aquifer flows strong once more — Gideon at Bellcrest Terraces holds the clue to the Pollen Bells!"
+      },
+      "reward": {
+        "xp": 60,
+        "patch": "root-song-3",
+        "patchName": "Aquifer Keeper Patch",
+        "gift": "amberfig"
+      }
+    },
+    {
+      "id": "root-song-4",
+      "kind": "errand",
+      "order": 138,
+      "title": "Whispering Roots IV: The Choir of Pollen Bells",
+      "area": "bellcrest",
+      "resident": "gideon",
+      "description": "Now that water flows through the Whispering Root Network again, four seasonal wind-notes must be gathered to wake the valley’s ancient root-song.",
+      "requires": [
+        "root-song-3",
+        "windmill-vane"
+      ],
+      "clues": [
+        {
+          "id": "rs4-1",
+          "scene": "bellcrest",
+          "entity": "sign-bellcrest",
+          "friend": "breeze",
+          "wrongFriend": "The high tuning bells above the Bellcrest board stay silent for {friend}. Switch to a Sky friend with Gust glide!",
+          "prompt": "Clue 1: Sound the high tuning bells above the Bellcrest Terraces board with a Sky friend.",
+          "solved": "Breeze captured Note One (the Highland Air Note) from the Bellcrest tuning bells.",
+          "dialogue": "Breeze’s Gust glide sets all seven terrace bells ringing in a bright chord! Note One captured — ask Nora at Windmill Downs how the valley carries low notes down to the meadow."
+        },
+        {
+          "id": "rs4-2",
+          "scene": "windmills",
+          "entity": "nora",
+          "after": "rs4-1",
+          "prompt": "Clue 2: Ask Nora at Windmill Downs for the valley’s second seasonal wind-note.",
+          "solved": "Nora shared the Mill-Sail Bass Note and pointed to Starfall Cove’s tide bells.",
+          "dialogue": "Our great sails hum the Bass Note whenever the breeze shifts south! Pair it with the Tide Note at Starfall Cove — bring a Tide friend to Finn so the sea-bells answer."
+        },
+        {
+          "id": "rs4-3",
+          "scene": "cove",
+          "entity": "finn",
+          "after": "rs4-2",
+          "friend": "skipper",
+          "wrongFriend": "The harbour’s bronze tide-buoys won’t chime back for {friend}. Bring a Tide friend with Tide signal!",
+          "prompt": "Clue 3: Call the Starfall Cove tide-buoys with a Tide friend while talking to Finn.",
+          "solved": "Skipper’s Tide signal captured Note Three (the Coastal Tide Note) at Starfall Cove.",
+          "dialogue": "Skipper’s Tide signal echoes across the cove and every bronze buoy chimes in reply! Note Three captured — only the Alpine Silver Note remains with Freya at Frostpass Camp."
+        },
+        {
+          "id": "rs4-4",
+          "scene": "frostpass",
+          "entity": "freya",
+          "after": "rs4-3",
+          "needsItem": "bellflower",
+          "missingItem": "Gathering the Pollen Bell Choir? My ice-chimes sing sharpest beside a fresh Moonflower from Honeybell Meadow — bring a spare one in your satchel!",
+          "prompt": "Clue 4: Trade a spare Moonflower with Freya at Frostpass Camp for the Alpine Silver Note.",
+          "solved": "Traded a Moonflower to Freya and recorded Note Four (the Alpine Silver Note).",
+          "dialogue": "A fragrant Moonflower! Hear how the frost-chimes ring clear as glass? You now have all four seasonal notes of the Choir — bring them back to Gideon at Bellcrest Terraces!"
+        }
+      ],
+      "steps": [
+        "Talk to Gideon at Bellcrest Terraces about the Choir of Pollen Bells.",
+        "Gather all four seasonal notes across Bellcrest, Windmill Downs, Starfall Cove, and Frostpass.",
+        "Return to Gideon at Bellcrest Terraces to transcribe the full valley chord."
+      ],
+      "dialogue": {
+        "intro": "With the canyon aquifer flowing again, the roots are ready to sing — they just need their four seasonal notes! Start by sounding our Terrace tuning board right here with a Sky friend!",
+        "progress": "Check your Journal for the next note in the Pollen Bell Choir.",
+        "completeTitle": "Pollen Bell Choir Transcribed!",
+        "complete": "Air, Mill-Sail, Tide, and Alpine Silver — all four chords shimmer on one brass scroll! {friend} dances to the ringing bells. Carry this score to Rowan in Whispering Glade for the Heart of the Living Valley! You earned the Choir Conductor Patch!",
+        "after": "The Choir of Pollen Bells rings across Bellcrest — Rowan in Whispering Glade is waiting to wake the valley’s heart-song!"
+      },
+      "reward": {
+        "xp": 65,
+        "patch": "root-song-4",
+        "patchName": "Choir Conductor Patch",
+        "gift": "bellflower"
+      }
+    },
+    {
+      "id": "root-song-finale",
+      "kind": "errand",
+      "order": 139,
+      "title": "Whispering Roots V: Heart of the Living Valley",
+      "area": "glade",
+      "resident": "rowan",
+      "description": "Both the canyon water and the Pollen Bell Choir are restored. Conduct the six-biome resonance walk with your companions so the entire Whispering Root Network blooms anew.",
+      "requires": [
+        "root-song-4"
+      ],
+      "requiredFriend": "clover",
+      "wrongFriend": "The glade’s ancient heart-root is ready to bloom, but {friend} can’t weave the final vine crown. Switch to Clover so Vine weave completes the root-song!",
+      "clues": [
+        {
+          "id": "rs5-1",
+          "scene": "fernfall",
+          "entity": "sign-fernfall",
+          "friend": "clover",
+          "wrongFriend": "The heart-cedar root awaits a Fern friend’s Vine weave rather than {friend}.",
+          "prompt": "Resonance 1 of 6: Wake the Fernfall Hollow heart-cedar milepost with a Fern friend.",
+          "solved": "Clover awakened the Emerald Pinewoods root-song at Fernfall Hollow.",
+          "dialogue": "The heart-cedar hums deep and warm under Clover’s vines! Resonance 1 of 6 awake — carry the chord east to Sunbeam Orchard with a Sun friend."
+        },
+        {
+          "id": "rs5-2",
+          "scene": "orchard",
+          "entity": "sign-orchard",
+          "after": "rs5-1",
+          "friend": "maple",
+          "wrongFriend": "The orchard blossom-roots need a Sun friend’s Sunbeam pounce rather than {friend}.",
+          "prompt": "Resonance 2 of 6: Wake the Sunbeam Orchard signpost with a Sun friend.",
+          "solved": "Maple awakened the Sunbeam Orchard blossom-roots.",
+          "dialogue": "Golden blossoms open along the orchard boughs as Maple pounces! Resonance 2 of 6 awake — carry the pulse into Amberleaf Gorge with a Stone friend."
+        },
+        {
+          "id": "rs5-3",
+          "scene": "amberwoods",
+          "entity": "sign-amberwoods",
+          "after": "rs5-2",
+          "friend": "pebble",
+          "wrongFriend": "The deep canyon root-bed needs a Stone friend’s Quake tap rather than {friend}.",
+          "prompt": "Resonance 3 of 6: Tap the Amberleaf Gorge trail marker with a Stone friend to ring the canyon aquifer.",
+          "solved": "Pebble echoed the root-song through the Sunstone Canyons aquifer.",
+          "dialogue": "Pebble’s Quake tap sends the root-song singing through the canyon water! Resonance 3 of 6 awake — next, carry it to Reedfen Bog with a Mist friend."
+        },
+        {
+          "id": "rs5-4",
+          "scene": "reedfen",
+          "entity": "sign-reedfen",
+          "after": "rs5-3",
+          "friend": "moss",
+          "wrongFriend": "The marsh reeds wait for a Mist friend’s Mist sense rather than {friend}.",
+          "prompt": "Resonance 4 of 6: Guide the root-song along the Reedfen Bog lantern guide with a Mist friend.",
+          "solved": "Moss lit the emerald marsh roots across Reedfen Bog.",
+          "dialogue": "Moss’s Mist sense lights a trail of glowing emerald reeds across the fen! Resonance 4 of 6 awake — next, carry the song to Glacierbay Springs with a Frost friend."
+        },
+        {
+          "id": "rs5-5",
+          "scene": "glacierbay",
+          "entity": "sign-glacierbay",
+          "after": "rs5-4",
+          "friend": "frost",
+          "wrongFriend": "The alpine hot-spring moss needs a Frost friend’s Crystal chill rather than {friend}.",
+          "prompt": "Resonance 5 of 6: Balance the Glacierbay Springs trailhead with a Frost friend.",
+          "solved": "Frost harmonized the alpine springs with the valley’s root-song.",
+          "dialogue": "Frost’s Crystal chill turns the spring mist into shimmering musical droplets! Resonance 5 of 6 awake — finally, anchor the heart-song at Cloverbrook Village with a Grove friend."
+        },
+        {
+          "id": "rs5-6",
+          "scene": "village",
+          "entity": "sign-village",
+          "after": "rs5-5",
+          "friend": "pip",
+          "wrongFriend": "The original Cloverbrook sapling-post calls for a Grove friend’s Leaf leap rather than {friend}.",
+          "prompt": "Resonance 6 of 6: Anchor the living root-song at the Cloverbrook Village signpost with a Grove friend.",
+          "solved": "Pip anchored the living root-song in Cloverbrook Village, uniting every grove in Wonderwilds.",
+          "dialogue": "Pip leaps high with a Leaf leap as golden clover leaves shimmer all down the lane! Every tree from Fernfall to Glacierbay is singing again — bring Clover back to Rowan in Whispering Glade!"
+        }
+      ],
+      "steps": [
+        "Talk to Rowan in Whispering Glade to begin the valley resonance walk.",
+        "Wake all six biome root-nodes across Wonderwilds with your companions.",
+        "Return to Rowan in Whispering Glade with Clover active to crown the Living Valley."
+      ],
+      "dialogue": {
+        "intro": "You freed the canyon aquifer and gathered the Pollen Bell Choir! Now walk the six root-nodes in sequence — starting at Fernfall Hollow with a Fern friend — so every biome’s trees join the song together!",
+        "progress": "Follow the resonance walk in your Journal — each awakened grove passes the chord to the next.",
+        "completeTitle": "Heart of the Living Valley!",
+        "complete": "Clover weaves a glowing vine crown around the glade oak, and a warm emerald chord ripples across all 20 regions! The Whispering Root Network will sing for another hundred seasons. You earned the Living Grove Patch!",
+        "after": "The Whispering Root Network hums softly under every trail in Wonderwilds — thank you, Master Botanist!"
+      },
+      "reward": {
+        "xp": 80,
+        "patch": "root-song-finale",
+        "patchName": "Living Grove Patch",
+        "gift": "pineberry"
+      }
+    },
+    {
+      "id": "clockmaker-1",
+      "kind": "errand",
+      "order": 140,
+      "title": "Phantom Clockmaker I: The Thirteenth Hour Mark",
+      "area": "sundial",
+      "resident": "cyrus",
+      "description": "Someone secretly carved a shining thirteenth hour onto the ancient stone sundial at Sundial Mesa. Follow the mysterious tinkerer’s clues before the solstice.",
+      "requires": [
+        "canyon-cache",
+        "windmill-vane"
+      ],
+      "clues": [
+        {
+          "id": "cm1-1",
+          "scene": "sundial",
+          "entity": "sign-sundial",
+          "friend": "maple",
+          "wrongFriend": "The thirteenth hour glint is perched high on the sundial’s top gnomon where {friend} can’t see it. Switch to a Sun friend with Sunbeam pounce!",
+          "prompt": "Clue 1: Inspect the top of the Sundial Mesa inscription with a Sun friend to examine the thirteenth hour mark.",
+          "solved": "Maple spotted a tiny gear-initial (‘A.V.’) and brass filings pointing toward Redrock Echoes.",
+          "dialogue": "Maple pounces onto the sun-ledge! Etched beside the thirteenth hour are the initials ‘A.V.’ and a riddle: ‘Thirteen hours only strike when canyon echoes answer the wind. Ask Tamsin who borrowed her tuning mallet.’"
+        },
+        {
+          "id": "cm1-2",
+          "scene": "redrock",
+          "entity": "tamsin",
+          "after": "cm1-1",
+          "prompt": "Clue 2: Ask Tamsin in Redrock Echoes who borrowed her brass tuning mallet.",
+          "solved": "Tamsin saw a hooded cloak drop an oil-cloth receipt from Amberleaf Gorge.",
+          "dialogue": "A polite tinkerer in a starry cloak returned my mallet polished like new! They dropped a cedar receipt signed ‘A.V.’ — Sora in Amberleaf Gorge sold them the brass wire!"
+        },
+        {
+          "id": "cm1-3",
+          "scene": "amberwoods",
+          "entity": "sora",
+          "after": "cm1-2",
+          "prompt": "Clue 3: Ask Sora in Amberleaf Gorge where the starry-cloaked tinkerer went with the brass wire.",
+          "solved": "Sora said the tinkerer headed up to Skycrag Observatory to check the solstice angle.",
+          "dialogue": "They didn’t seem sneaky at all — just excited about a surprise! They bought three coils of fine brass wire and hurried up to Skycrag Observatory to leave a note behind the star plaque."
+        },
+        {
+          "id": "cm1-4",
+          "scene": "skycrag",
+          "entity": "sign-skycrag",
+          "after": "cm1-3",
+          "friend": "breeze",
+          "wrongFriend": "A folded parchment sits wedged behind the high Skycrag star plaque, just out of {friend}’s reach. Switch to a Sky friend with Gust glide!",
+          "prompt": "Clue 4: Retrieve the folded note behind the Skycrag Observatory star plaque with a Sky friend.",
+          "solved": "Breeze retrieved the note leading to Bloom’s bakery in Cloverbrook Village.",
+          "dialogue": "Breeze’s Gust glide flutters the parchment right into your hand! It reads: ‘To the Rescue Club detectives — no mischief here, only a solstice riddle! Trade a Sunberry with Bloom in Cloverbrook Village to claim Gear One.’"
+        },
+        {
+          "id": "cm1-5",
+          "scene": "village",
+          "entity": "bloom",
+          "after": "cm1-4",
+          "needsItem": "sunberry",
+          "missingItem": "The mystery clockmaker’s parcel? Oh, they left a little brass gear wrapped in parchment for whoever solved Clue Four! Trade me a spare Sunberry for my tarts and I’ll hand it right over.",
+          "prompt": "Clue 5: Trade a spare Sunberry with Bloom in Cloverbrook Village for the clockmaker’s wrapped parcel.",
+          "solved": "Traded a Sunberry to Bloom and received Brass Gear One stamped ‘Next: Windmill Downs’.",
+          "dialogue": "Juicy Sunberries — wonderful! Here’s the wrapped parcel: a gleaming brass gear stamped ‘Part I of IV — Seek Nora’s missing pendulum at Windmill Downs.’ Show this to Cyrus on Sundial Mesa!"
+        }
+      ],
+      "steps": [
+        "Talk to Cyrus on Sundial Mesa about the mysterious thirteenth hour mark.",
+        "Track the starry-cloaked clockmaker across Sundial, Redrock, Amberleaf, Skycrag, and Cloverbrook.",
+        "Return to Cyrus on Sundial Mesa with Brass Gear One."
+      ],
+      "dialogue": {
+        "intro": "Come see this! Overnight, someone carved a gleaming thirteenth hour onto our ancient sundial without scratching a single stone! Start by inspecting the Sundial inscription with a Sun friend to see what clue they left behind.",
+        "progress": "Follow the Phantom Clockmaker’s trail in your Journal — every witness adds a piece to the puzzle.",
+        "completeTitle": "Gear One Uncovered!",
+        "complete": "A starry-cloaked clockmaker named ‘A.V.’ building a solstice surprise?! {friend} eyes the gleaming brass gear in awe. Nora at Windmill Downs just sent word her tower pendulum vanished — go check with her next! You earned the Thirteenth Hour Patch!",
+        "after": "The thirteenth hour glints in the mesa sun — Nora at Windmill Downs has the next chapter of the Phantom Clockmaker’s trail!"
+      },
+      "reward": {
+        "xp": 50,
+        "patch": "clockmaker-1",
+        "patchName": "Thirteenth Hour Patch",
+        "gift": "sunberry"
+      }
+    },
+    {
+      "id": "clockmaker-2",
+      "kind": "errand",
+      "order": 141,
+      "title": "Phantom Clockmaker II: The Missing Pendulum Weight",
+      "area": "windmills",
+      "resident": "nora",
+      "description": "The Windmill Downs brass pendulum disappeared overnight — replaced by a thank-you note and a set of gear-oil footprints leading across the highlands and woods.",
+      "requires": [
+        "clockmaker-1"
+      ],
+      "clues": [
+        {
+          "id": "cm2-1",
+          "scene": "windmills",
+          "entity": "sign-windmills",
+          "friend": "breeze",
+          "wrongFriend": "A tiny brass ribbon is tied to the upper Windmill weathervane, too high for {friend}. Switch to a Sky friend with Gust glide!",
+          "prompt": "Clue 1: Unwind the brass ribbon on the Windmill Downs weathervane with a Sky friend.",
+          "solved": "Breeze untied the brass ribbon pointing east to Gideon at Bellcrest Terraces.",
+          "dialogue": "Breeze glides up and slips the brass ribbon free! Stamped along the foil is a couplet: ‘Borrowed one weight to balance ten chimes — ask the bellkeeper where noon climbs.’"
+        },
+        {
+          "id": "cm2-2",
+          "scene": "bellcrest",
+          "entity": "gideon",
+          "after": "cm2-1",
+          "prompt": "Clue 2: Ask Gideon at Bellcrest Terraces if the starry-cloaked clockmaker weighed the pendulum here.",
+          "solved": "Gideon confirmed ‘A.V.’ tuned the pendulum to a golden Honeyplum weight and left a trail to Willow.",
+          "dialogue": "They balanced Nora’s pendulum right beside my middle bell, giggling like a kid! They said it needed exact orchard sweetness to keep time, and sent a riddle envelope to Willow in Honeybell Meadow."
+        },
+        {
+          "id": "cm2-3",
+          "scene": "meadow",
+          "entity": "willow",
+          "after": "cm2-2",
+          "needsItem": "honeyplum",
+          "missingItem": "That starry-cloaked visitor left a brass counter-weight token here! Trade me a spare Honeyplum from Sunbeam Orchard and I’ll share their note.",
+          "prompt": "Clue 3: Trade a spare Honeyplum with Willow in Honeybell Meadow for the clockmaker’s note.",
+          "solved": "Traded a Honeyplum to Willow and learned the pendulum hangs dry beneath Mossbridge Creek.",
+          "dialogue": "Mmm, golden Honeyplum! Look at the card they left: ‘Nora’s pendulum isn’t stolen — it’s getting a cedar bushing at Mossbridge Creek! Ask a Fern friend to check the Bridgewright’s plaque.’"
+        },
+        {
+          "id": "cm2-4",
+          "scene": "mossbridge",
+          "entity": "sign-mossbridge",
+          "after": "cm2-3",
+          "friend": "clover",
+          "wrongFriend": "A velvet pouch hangs from a cedar peg under the Bridgewright’s plaque, out of {friend}’s grasp. Switch to a Fern friend with Vine weave!",
+          "prompt": "Clue 4: Retrieve the velvet pouch from the Mossbridge Creek plaque with a Fern friend.",
+          "solved": "Clover retrieved Nora’s upgraded brass pendulum plus a message pointing to Oren at Cedarwatch.",
+          "dialogue": "Clover’s Vine weave lifts the velvet pouch gently! Inside is Nora’s brass pendulum — newly fitted with a silent cedar bearing — and a tag: ‘Show Oren at Cedarwatch Lookout so he can log Gear Two!’"
+        },
+        {
+          "id": "cm2-5",
+          "scene": "cedarwatch",
+          "entity": "oren",
+          "after": "cm2-4",
+          "prompt": "Clue 5: Show the upgraded pendulum to Oren at Cedarwatch Lookout.",
+          "solved": "Oren recognized the initials ‘A.V.’ as Arthur Vane, the valley’s retired master clockmaker!",
+          "dialogue": "Wait a second — ‘A.V.’ and silent cedar bearings?! That’s Arthur Vane, the retired master clockmaker who built our lookout tower clock thirty years ago! Return Nora’s pendulum and tell her Arthur’s next riddle is echoing in Redrock Echoes!"
+        }
+      ],
+      "steps": [
+        "Talk to Nora at Windmill Downs about the missing tower pendulum.",
+        "Track the pendulum across Windmill Downs, Bellcrest, Honeybell Meadow, Mossbridge, and Cedarwatch.",
+        "Return to Nora at Windmill Downs with the upgraded pendulum and Arthur Vane’s identity."
+      ],
+      "dialogue": {
+        "intro": "My brass mill pendulum vanished before dawn — yet whoever took it oiled my gears and left a brass ribbon fluttering on the weathervane! Check our weathervane with a Sky friend to see where the Phantom Clockmaker went.",
+        "progress": "Keep tracing Nora’s pendulum in your Journal — this phantom seems strangely helpful.",
+        "completeTitle": "Pendulum Restored & Phantom Named!",
+        "complete": "Arthur Vane himself — and he gave my pendulum a silent cedar bearing so the mill runs twice as smoothly! {friend} listens to the steady tick-tock. Tamsin in Redrock Echoes just heard his acoustic riddles next! You earned the Brass Pendulum Patch!",
+        "after": "The Windmill Downs clock ticks smoother than ever — Tamsin in Redrock Echoes is waiting with Arthur’s acoustic riddles!"
+      },
+      "reward": {
+        "xp": 55,
+        "patch": "clockmaker-2",
+        "patchName": "Brass Pendulum Patch",
+        "gift": "honeyplum"
+      }
+    },
+    {
+      "id": "clockmaker-3",
+      "kind": "errand",
+      "order": 142,
+      "title": "Phantom Clockmaker III: The Mirror-Canyon Riddles",
+      "area": "redrock",
+      "resident": "tamsin",
+      "description": "Retired clockmaker Arthur Vane left acoustic riddles bouncing between Redrock Echoes, Starfall Cove, and Skycrag to test the Rescue Club’s wits.",
+      "requires": [
+        "clockmaker-2"
+      ],
+      "clues": [
+        {
+          "id": "cm3-1",
+          "scene": "redrock",
+          "entity": "sign-redrock",
+          "friend": "pebble",
+          "wrongFriend": "The hidden acoustic plate behind the Redrock plaque only rings for a Stone friend’s Quake tap, not {friend}.",
+          "prompt": "Clue 1: Ring the acoustic plate beside the Redrock Echoes plaque with a Stone friend.",
+          "solved": "Pebble rang out Arthur’s first acoustic riddle pointing to Starfall Cove’s sea caves.",
+          "dialogue": "Pebble’s Quake tap makes the canyon ring with three crisp tones! A brass chime-strip drops out: ‘Riddle I: Where sea-shells count the tide, ask a Tide friend to answer Finn’s harbour bell.’"
+        },
+        {
+          "id": "cm3-2",
+          "scene": "cove",
+          "entity": "finn",
+          "after": "cm3-1",
+          "friend": "skipper",
+          "wrongFriend": "Arthur’s bronze harbour chime sits out on the tide-post where {friend} can’t signal it. Switch to a Tide friend with Tide signal!",
+          "prompt": "Clue 2: Signal Arthur’s harbour chime with a Tide friend while talking to Finn at Starfall Cove.",
+          "solved": "Skipper answered the harbour chime, revealing Bram’s ferry riddle at Mistisle.",
+          "dialogue": "Skipper’s Tide signal hits the exact harmonic! Finn pulls a brass cylinder from the buoy: ‘Riddle II: The ferryman at Mistisle guards my bronze spring — trade him a sweet canyon Amberfig!’"
+        },
+        {
+          "id": "cm3-3",
+          "scene": "mistisle",
+          "entity": "bram",
+          "after": "cm3-2",
+          "needsItem": "amberfig",
+          "missingItem": "Arthur Vane’s bronze mainspring? Aye, he told me only sharp scouts carrying a spare Amberfig from Sunstone Canyons should claim it!",
+          "prompt": "Clue 3: Trade a spare Amberfig with Bram at Mistisle Ferry for Arthur’s bronze mainspring.",
+          "solved": "Traded an Amberfig to Bram and collected the bronze mainspring plus Lyra’s star-angle clue.",
+          "dialogue": "Sweet canyon Amberfig! Here’s Arthur’s coiled mainspring — inside the lid he wrote: ‘Riddle III: Show Lyra at Skycrag Observatory how many teeth orbit the sun.’"
+        },
+        {
+          "id": "cm3-4",
+          "scene": "skycrag",
+          "entity": "lyra",
+          "after": "cm3-3",
+          "prompt": "Clue 4: Show the bronze mainspring to Lyra at Skycrag Observatory to decode Riddle III.",
+          "solved": "Lyra realized Arthur is building a giant Solstice Orrery showing all ten companion stars!",
+          "dialogue": "Count those teeth — ten planetary arms! Arthur Vane isn’t building an ordinary clock; he’s crafting a grand Solstice Orrery for the Rescue Club! Carry the mainspring back to Tamsin in Redrock Echoes!"
+        }
+      ],
+      "steps": [
+        "Talk to Tamsin in Redrock Echoes about Arthur Vane’s canyon riddles.",
+        "Solve the acoustic riddles across Redrock, Starfall Cove, Mistisle, and Skycrag.",
+        "Return to Tamsin in Redrock Echoes with the bronze mainspring."
+      ],
+      "dialogue": {
+        "intro": "So the Phantom Clockmaker is Arthur Vane! This morning our canyon plaque started humming with his acoustic riddles. Tap beside the Redrock Echoes plaque with a Stone friend to hear Riddle I!",
+        "progress": "Keep solving Arthur Vane’s acoustic riddles in your Journal.",
+        "completeTitle": "Solstice Mainspring Claimed!",
+        "complete": "A ten-armed Solstice Orrery for the whole Rescue Club — no wonder Arthur kept it a mystery! {friend} marvels at the humming bronze spring. Only the Frost-Glass Escapement remains — visit Freya at Frostpass Camp next! You earned the Echo Riddle Patch!",
+        "after": "The canyon echoes still hum Arthur’s tune — Freya at Frostpass Camp holds the blueprint for the Frost-Glass Escapement!"
+      },
+      "reward": {
+        "xp": 60,
+        "patch": "clockmaker-3",
+        "patchName": "Echo Riddle Patch",
+        "gift": "amberfig"
+      }
+    },
+    {
+      "id": "clockmaker-4",
+      "kind": "errand",
+      "order": 143,
+      "title": "Phantom Clockmaker IV: The Frost-Glass Escapement",
+      "area": "frostpass",
+      "resident": "freya",
+      "description": "Arthur Vane’s Solstice Orrery needs a delicate frost-glass jewel that only forms in sub-zero alpine wind. Gather its crystal blueprint across the peaks and groves.",
+      "requires": [
+        "clockmaker-3",
+        "frost-runes"
+      ],
+      "clues": [
+        {
+          "id": "cm4-1",
+          "scene": "frostpass",
+          "entity": "sign-frostpass",
+          "friend": "frost",
+          "wrongFriend": "The frost-glass mold on the Alpine cairn post melts slightly when {friend} touches it. Switch to a Frost friend with Crystal chill!",
+          "prompt": "Clue 1: Chill the crystal mold on the Frostpass Camp cairn post with a Frost friend.",
+          "solved": "Frost tempered the crystal mold, pointing up to Kael on Silverpeak Summit.",
+          "dialogue": "Frost’s Crystal chill sets the glass mold gleaming sharp as sapphire! Etched on the rim: ‘Carry the mold to Silverpeak Summit so Kael can check the true-north bevel.’"
+        },
+        {
+          "id": "cm4-2",
+          "scene": "silverpeak",
+          "entity": "kael",
+          "after": "cm4-1",
+          "prompt": "Clue 2: Ask Kael on Silverpeak Summit to check the frost-glass bevel.",
+          "solved": "Kael aligned the bevel and sent you to Glacierbay Springs to anneal the rim.",
+          "dialogue": "Spot-on bevel! Arthur’s craftsmanship is unmistakable. Take it down to Elowen at Glacierbay Springs — one brief breath of hot-spring mist will keep the frost-glass from cracking in summer."
+        },
+        {
+          "id": "cm4-3",
+          "scene": "glacierbay",
+          "entity": "elowen",
+          "after": "cm4-2",
+          "prompt": "Clue 3: Ask Elowen at Glacierbay Springs to anneal the frost-glass escapement.",
+          "solved": "Elowen annealed the jewel and noted an invisible star-mark that needs Luma in Whispering Glade.",
+          "dialogue": "Annealed to perfection! Wait — there’s a silver engraving inside the crystal that only glows in twilight. Inspect the Whispering Glade signpost with a Star friend to read Arthur’s final workshop note!"
+        },
+        {
+          "id": "cm4-4",
+          "scene": "glade",
+          "entity": "sign-glade",
+          "after": "cm4-3",
+          "friend": "luma",
+          "wrongFriend": "The silver star-mark inside the frost-glass stays invisible for {friend}. Switch to a Star friend with Starlight glow!",
+          "prompt": "Clue 4: Illuminate the frost-glass engraving beside the Whispering Glade signpost with a Star friend.",
+          "solved": "Luma revealed Arthur’s cedar oil note at Fernfall Hollow.",
+          "dialogue": "Luma’s Starlight glow projects Arthur’s neat handwriting: ‘One drop of Alder’s cedar oil in Fernfall Hollow keeps the escapement spinning for a century — trade him fresh Frostmint!’"
+        },
+        {
+          "id": "cm4-5",
+          "scene": "fernfall",
+          "entity": "alder",
+          "after": "cm4-4",
+          "needsItem": "frostmint",
+          "missingItem": "Cedar oil for Arthur Vane’s frost-glass jewel? Gladly! Trade me a spare Frostmint from the Alpine peaks and I’ll bottle my purest drop.",
+          "prompt": "Clue 5: Trade a spare Frostmint with Alder in Fernfall Hollow for pure cedar clock-oil.",
+          "solved": "Traded a Frostmint to Alder and oiled the finished Frost-Glass Escapement.",
+          "dialogue": "Crisp alpine Frostmint! One drop of pure cedar oil and the Frost-Glass Escapement spins without a sound! Bring the finished jewel back to Freya at Frostpass Camp!"
+        }
+      ],
+      "steps": [
+        "Talk to Freya at Frostpass Camp about the Frost-Glass Escapement.",
+        "Shape, anneal, and oil the escapement across Frostpass, Silverpeak, Glacierbay, Whispering Glade, and Fernfall.",
+        "Return to Freya at Frostpass Camp with the finished jewel."
+      ],
+      "dialogue": {
+        "intro": "Arthur Vane stopped by my camp last week asking how to cast a frost-glass escapement that never melts! Start by chilling the crystal mold on our Alpine cairn post right here with a Frost friend.",
+        "progress": "Follow the frost-glass crafting steps in your Journal.",
+        "completeTitle": "Frost-Glass Escapement Finished!",
+        "complete": "It sparkles like trapped starlight and ticks quieter than falling snow! {friend} watches the crystal wheel spin. Carry all four clockwork pieces back to Cyrus on Sundial Mesa for the grand unveiling! You earned the Frost-Glass Patch!",
+        "after": "The Frost-Glass Escapement is complete — Cyrus on Sundial Mesa is ready to unveil Arthur Vane’s Solstice Orrery!"
+      },
+      "reward": {
+        "xp": 65,
+        "patch": "clockmaker-4",
+        "patchName": "Frost-Glass Patch",
+        "gift": "frostmint"
+      }
+    },
+    {
+      "id": "clockmaker-finale",
+      "kind": "errand",
+      "order": 144,
+      "title": "Phantom Clockmaker V: The Solstice Orrery Unveiled",
+      "area": "sundial",
+      "resident": "cyrus",
+      "description": "All four pieces of Arthur Vane’s Solstice Orrery are ready. Set the six valley time-beacons with your companions to launch the thirteenth-hour chime across Wonderwilds.",
+      "requires": [
+        "clockmaker-4"
+      ],
+      "requiredFriend": "pebble",
+      "wrongFriend": "The stone pedestal on Sundial Mesa is primed for the Solstice Orrery, but {friend} can’t lock the heavy granite capstone. Switch to Pebble so Quake tap seats the orrery!",
+      "clues": [
+        {
+          "id": "cm5-1",
+          "scene": "windmills",
+          "entity": "sign-windmills",
+          "friend": "breeze",
+          "wrongFriend": "The brass wind-dial needs a Sky friend’s Gust glide rather than {friend}.",
+          "prompt": "Beacon 1 of 6: Set the Windmill Downs weathervane to Solstice Noon with a Sky friend.",
+          "solved": "Breeze locked Time-Beacon 1 at Windmill Downs.",
+          "dialogue": "Breeze spins the weathervane until the brass bell clicks! Time-Beacon 1 of 6 set — next, chime Bellcrest Terraces with a Dream friend."
+        },
+        {
+          "id": "cm5-2",
+          "scene": "bellcrest",
+          "entity": "sign-bellcrest",
+          "after": "cm5-1",
+          "friend": "mochi",
+          "wrongFriend": "The terrace resonance gong waits for a Dream friend’s Dream chime rather than {friend}.",
+          "prompt": "Beacon 2 of 6: Tune the Bellcrest Terraces board with a Dream friend.",
+          "solved": "Mochi locked Time-Beacon 2 at Bellcrest Terraces.",
+          "dialogue": "Mochi’s Dream chime sets the terrace gong humming in pure gold! Time-Beacon 2 of 6 set — next, tap Amberleaf Gorge with a Stone friend."
+        },
+        {
+          "id": "cm5-3",
+          "scene": "amberwoods",
+          "entity": "sign-amberwoods",
+          "after": "cm5-2",
+          "friend": "pebble",
+          "wrongFriend": "The sandstone chime-marker waits for a Stone friend’s Quake tap rather than {friend}.",
+          "prompt": "Beacon 3 of 6: Ring the Amberleaf Gorge trail marker with a Stone friend.",
+          "solved": "Pebble locked Time-Beacon 3 at Amberleaf Gorge.",
+          "dialogue": "Pebble’s Quake tap echoes cleanly down the canyon! Time-Beacon 3 of 6 set — next, align Coralbay Shallows with a Tide friend."
+        },
+        {
+          "id": "cm5-4",
+          "scene": "coralbay",
+          "entity": "sign-coralbay",
+          "after": "cm5-3",
+          "friend": "skipper",
+          "wrongFriend": "The coastal tide-clock needs a Tide friend’s Tide signal rather than {friend}.",
+          "prompt": "Beacon 4 of 6: Synchronize the Coralbay Shallows tide chart with a Tide friend.",
+          "solved": "Skipper locked Time-Beacon 4 at Coralbay Shallows.",
+          "dialogue": "Skipper’s Tide signal matches the harbour tide-clock to the second! Time-Beacon 4 of 6 set — next, set Silverpeak Summit with a Frost friend."
+        },
+        {
+          "id": "cm5-5",
+          "scene": "silverpeak",
+          "entity": "sign-silverpeak",
+          "after": "cm5-4",
+          "friend": "frost",
+          "wrongFriend": "The summit crystal dial needs a Frost friend’s Crystal chill rather than {friend}.",
+          "prompt": "Beacon 5 of 6: Freeze-lock the Silverpeak Summit marker with a Frost friend.",
+          "solved": "Frost locked Time-Beacon 5 on Silverpeak Summit.",
+          "dialogue": "Frost’s Crystal chill locks the summit dial in a ring of silver sparks! Time-Beacon 5 of 6 set — finally, light the Skycrag Observatory star plaque with a Star friend."
+        },
+        {
+          "id": "cm5-6",
+          "scene": "skycrag",
+          "entity": "sign-skycrag",
+          "after": "cm5-5",
+          "friend": "luma",
+          "wrongFriend": "The observatory solstice mirror needs a Star friend’s Starlight glow rather than {friend}.",
+          "prompt": "Beacon 6 of 6: Ignite the Skycrag Observatory star plaque with a Star friend.",
+          "solved": "Luma locked Time-Beacon 6 at Skycrag Observatory, waking the thirteenth-hour chime!",
+          "dialogue": "Luma’s Starlight glow ignites the observatory dome! Across the valley, all six time-beacons chime the joyous thirteenth hour — bring Pebble back to Cyrus on Sundial Mesa!"
+        }
+      ],
+      "steps": [
+        "Talk to Cyrus on Sundial Mesa to begin the Solstice Orrery launch.",
+        "Set all six valley time-beacons with your companions.",
+        "Return to Cyrus on Sundial Mesa with Pebble active to unveil the Solstice Orrery."
+      ],
+      "dialogue": {
+        "intro": "Arthur Vane left a final note: ‘When the six valley time-beacons chime together, the thirteenth hour will unveil my gift for the Rescue Club!’ Start at Windmill Downs with a Sky friend and bring Pebble back when all six beacons sing!",
+        "progress": "Follow the six time-beacons in your Journal to launch the Solstice Orrery.",
+        "completeTitle": "The Solstice Orrery Unveiled!",
+        "complete": "Pebble’s Quake tap seats the granite capstone, and Arthur Vane’s golden Solstice Orrery rises from the mesa, orbiting ten glowing companion stars while the thirteenth hour chimes across every valley! You earned the Master Clockmaker Patch!",
+        "after": "Arthur Vane’s Solstice Orrery turns gently above Sundial Mesa, marking every Rescue Club adventure!"
+      },
+      "reward": {
+        "xp": 80,
+        "patch": "clockmaker-finale",
+        "patchName": "Master Clockmaker Patch",
+        "gift": "amberfig"
+      }
+    },
+    {
+      "id": "guardian-trial-1",
+      "kind": "errand",
+      "order": 145,
+      "title": "Council of Guardians I: Trial of Leaf and Sun",
+      "area": "village",
+      "resident": "juniper",
+      "description": "The valley elders invite your Rescue Club to earn the Grand Chronicle by passing four Guardian Trials. Begin with the Trial of Leaf and Sun alongside Pip, Maple, and Clover.",
+      "requires": [
+        "crest",
+        "root-song-1"
+      ],
+      "clues": [
+        {
+          "id": "gt1-1",
+          "scene": "village",
+          "entity": "sign-village",
+          "friend": "pip",
+          "wrongFriend": "The first Guardian ribbon hangs high on the Cloverbrook Village signpost — bring Pip (Grove) with Leaf leap instead of {friend}!",
+          "prompt": "Trial Step 1: Claim the Grove Seal from the Cloverbrook Village signpost with a Grove friend.",
+          "solved": "Pip claimed the Grove Seal in Cloverbrook Village.",
+          "dialogue": "Pip bounds up with a Leaf leap and rings the Grove Seal! Next, prove your Sun bond at the Sunbeam Orchard signpost with a Sun friend."
+        },
+        {
+          "id": "gt1-2",
+          "scene": "orchard",
+          "entity": "sign-orchard",
+          "after": "gt1-1",
+          "friend": "maple",
+          "wrongFriend": "The Sun Seal rests atop the Sunbeam Orchard signpost — bring Maple (Sun) with Sunbeam pounce instead of {friend}!",
+          "prompt": "Trial Step 2: Claim the Sun Seal from the Sunbeam Orchard signpost with a Sun friend.",
+          "solved": "Maple claimed the Sun Seal in Sunbeam Orchard.",
+          "dialogue": "Maple’s Sunbeam pounce strikes the golden Sun Seal! Next, prove your Fern bond at the Fernfall Hollow milepost with a Fern friend."
+        },
+        {
+          "id": "gt1-3",
+          "scene": "fernfall",
+          "entity": "sign-fernfall",
+          "after": "gt1-2",
+          "friend": "clover",
+          "wrongFriend": "The Fern Seal is braided into the Fernfall Hollow milepost — bring Clover (Fern) with Vine weave instead of {friend}!",
+          "prompt": "Trial Step 3: Claim the Fern Seal from the Fernfall Hollow milepost with a Fern friend.",
+          "solved": "Clover claimed the Fern Seal in Fernfall Hollow.",
+          "dialogue": "Clover’s Vine weave unbraids the emerald Fern Seal! Now carry a spare Sunberry to Willow in Honeybell Meadow for the Hearth Blessing."
+        },
+        {
+          "id": "gt1-4",
+          "scene": "meadow",
+          "entity": "willow",
+          "after": "gt1-3",
+          "needsItem": "sunberry",
+          "missingItem": "Passing the Trial of Leaf and Sun? Bring a spare Sunberry from Cloverbrook Village so we can toast the valley’s oldest groves!",
+          "prompt": "Trial Step 4: Share a spare Sunberry with Willow in Honeybell Meadow for the Hearth Blessing.",
+          "solved": "Shared a Sunberry with Willow and received the Hearth Blessing for Rowan.",
+          "dialogue": "To Leaf, Sun, and Fern! Take this woven clover ribbon to Rowan in Whispering Glade for his elder witness stamp, then return to Juniper!"
+        },
+        {
+          "id": "gt1-5",
+          "scene": "glade",
+          "entity": "rowan",
+          "after": "gt1-4",
+          "prompt": "Trial Step 5: Have Rowan in Whispering Glade stamp your Leaf and Sun Trial ribbon.",
+          "solved": "Rowan stamped the Trial of Leaf and Sun complete.",
+          "dialogue": "Three woodland companions working as one — stamped and sealed! Return to Juniper in Cloverbrook Village to claim your first Guardian Emblem!"
+        }
+      ],
+      "steps": [
+        "Talk to Juniper in Cloverbrook Village to begin the Trial of Leaf and Sun.",
+        "Earn the Grove, Sun, and Fern Seals and gather Willow’s and Rowan’s blessings.",
+        "Return to Juniper in Cloverbrook Village to complete Trial I."
+      ],
+      "dialogue": {
+        "intro": "Every elder across our 20 regions agrees your Rescue Club is ready for the Council of the Ten Guardians! Trial I honors Leaf and Sun — start right here at the Cloverbrook Village signpost with Pip!",
+        "progress": "Follow the Trial of Leaf and Sun steps in your Journal.",
+        "completeTitle": "Trial of Leaf and Sun Passed!",
+        "complete": "Pip, Maple, and Clover shine together on the Council ledger! {friend} beams with pride. Seek Pippa in Reedfen Bog next for Trial II: Tide and Mist. You earned the Hearth Guardian Patch!",
+        "after": "Trial I is sealed in Cloverbrook — Pippa in Reedfen Bog awaits you for Trial II!"
+      },
+      "reward": {
+        "xp": 60,
+        "patch": "guardian-trial-1",
+        "patchName": "Hearth Guardian Patch",
+        "gift": "sunberry"
+      }
+    },
+    {
+      "id": "guardian-trial-2",
+      "kind": "errand",
+      "order": 146,
+      "title": "Council of Guardians II: Trial of Tide and Mist",
+      "area": "reedfen",
+      "resident": "pippa",
+      "description": "Prove your mastery of the coastal currents and marsh fog alongside Skipper and Moss to earn the second Guardian Emblem.",
+      "requires": [
+        "guardian-trial-1",
+        "compass-shard-1"
+      ],
+      "clues": [
+        {
+          "id": "gt2-1",
+          "scene": "reedfen",
+          "entity": "sign-reedfen",
+          "friend": "moss",
+          "wrongFriend": "The first fog-lantern code is hidden in mist on the Reedfen guide — bring Moss (Mist) with Mist sense instead of {friend}!",
+          "prompt": "Trial Step 1: Read the fog-lantern code on the Reedfen Bog guide with a Mist friend.",
+          "solved": "Moss unlocked the Marsh Seal at Reedfen Bog.",
+          "dialogue": "Moss’s Mist sense spots the hidden lantern sequence! Marsh Seal earned — next, signal the Coralbay Shallows tide chart with a Tide friend."
+        },
+        {
+          "id": "gt2-2",
+          "scene": "coralbay",
+          "entity": "sign-coralbay",
+          "after": "gt2-1",
+          "friend": "skipper",
+          "wrongFriend": "The harbour bell beside the Coralbay chart answers a Tide friend’s Tide signal, not {friend}!",
+          "prompt": "Trial Step 2: Claim the Tide Seal at the Coralbay Shallows tide chart with a Tide friend.",
+          "solved": "Skipper unlocked the Tide Seal at Coralbay Shallows.",
+          "dialogue": "Skipper’s Tide signal echoes across the coral shoals! Tide Seal earned — next, read the Mistisle Ferry timetable with a Mist friend."
+        },
+        {
+          "id": "gt2-3",
+          "scene": "mistisle",
+          "entity": "sign-mistisle",
+          "after": "gt2-2",
+          "friend": "moss",
+          "wrongFriend": "Thick harbour mist hides the ferrymen’s seal from {friend}. Switch to Moss (Mist) with Mist sense!",
+          "prompt": "Trial Step 3: Claim the Ferry Seal at the Mistisle Ferry timetable with a Mist friend.",
+          "solved": "Moss unlocked the Ferry Seal at Mistisle Ferry.",
+          "dialogue": "Moss clears the ferry fog to reveal the silver Ferry Seal! Now share a spare Reedpearl with Finn at Starfall Cove for the Sailor’s Witness."
+        },
+        {
+          "id": "gt2-4",
+          "scene": "cove",
+          "entity": "finn",
+          "after": "gt2-3",
+          "needsItem": "reedpearl",
+          "missingItem": "Passing the Trial of Tide and Mist? Bring a spare Reedpearl from the Tidewater Marshes so I can stamp your sea-ribbon!",
+          "prompt": "Trial Step 4: Trade a spare Reedpearl with Finn at Starfall Cove for the Sailor’s Witness.",
+          "solved": "Traded a Reedpearl to Finn and earned the Sailor’s Witness.",
+          "dialogue": "A luminous Reedpearl! Your coastal navigation is second to none — have Elowen at Glacierbay Springs bless the sea-ribbon, then return to Pippa!"
+        },
+        {
+          "id": "gt2-5",
+          "scene": "glacierbay",
+          "entity": "elowen",
+          "after": "gt2-4",
+          "prompt": "Trial Step 5: Have Elowen at Glacierbay Springs bless your Tide and Mist Trial ribbon.",
+          "solved": "Elowen blessed the Tide and Mist Trial ribbon.",
+          "dialogue": "Where marsh fog meets warm coastal springs — Trial II is stamped! Carry it back to Pippa in Reedfen Bog!"
+        }
+      ],
+      "steps": [
+        "Talk to Pippa in Reedfen Bog to begin the Trial of Tide and Mist.",
+        "Earn the Marsh, Tide, and Ferry Seals and gather Finn’s and Elowen’s blessings.",
+        "Return to Pippa in Reedfen Bog to complete Trial II."
+      ],
+      "dialogue": {
+        "intro": "Welcome to Trial II of the Council of Guardians — Tide and Mist! Show how Skipper and Moss guide you through fog and current, starting right here at the Reedfen Bog lantern guide with Moss!",
+        "progress": "Follow the Trial of Tide and Mist steps in your Journal.",
+        "completeTitle": "Trial of Tide and Mist Passed!",
+        "complete": "Neither fog nor high tide can slow your team! {friend} celebrates beside the glowing marsh lanterns. Visit Oren at Cedarwatch Lookout next for Trial III: Stone and Sky. You earned the Tide Guardian Patch!",
+        "after": "Trial II is sealed in Reedfen Bog — Oren at Cedarwatch Lookout awaits you for Trial III!"
+      },
+      "reward": {
+        "xp": 65,
+        "patch": "guardian-trial-2",
+        "patchName": "Tide Guardian Patch",
+        "gift": "reedpearl"
+      }
+    },
+    {
+      "id": "guardian-trial-3",
+      "kind": "errand",
+      "order": 147,
+      "title": "Council of Guardians III: Trial of Stone and Sky",
+      "area": "cedarwatch",
+      "resident": "oren",
+      "description": "Chart the canyon bedrock and highland winds alongside Pebble and Breeze to claim the third Guardian Emblem.",
+      "requires": [
+        "guardian-trial-2",
+        "clockmaker-1"
+      ],
+      "clues": [
+        {
+          "id": "gt3-1",
+          "scene": "cedarwatch",
+          "entity": "sign-cedarwatch",
+          "friend": "clover",
+          "wrongFriend": "The ridge compass rope on the Cedarwatch post is tangled high out of {friend}’s reach. Switch to Clover (Fern) with Vine weave!",
+          "prompt": "Trial Step 1: Untangle the ridge compass cord on the Cedarwatch Lookout post with a Fern friend.",
+          "solved": "Clover unlocked the Ridge Seal at Cedarwatch Lookout.",
+          "dialogue": "Clover’s Vine weave frees the brass compass cord! Ridge Seal earned — next, tap the Amberleaf Gorge trail marker with a Stone friend."
+        },
+        {
+          "id": "gt3-2",
+          "scene": "amberwoods",
+          "entity": "sign-amberwoods",
+          "after": "gt3-1",
+          "friend": "pebble",
+          "wrongFriend": "The canyon Stone Seal is set deep in granite where {friend} can’t ring it. Switch to Pebble (Stone) with Quake tap!",
+          "prompt": "Trial Step 2: Claim the Stone Seal at the Amberleaf Gorge trail marker with a Stone friend.",
+          "solved": "Pebble unlocked the Stone Seal at Amberleaf Gorge.",
+          "dialogue": "Pebble’s Quake tap rings the canyon granite like a drum! Stone Seal earned — next, sweep the Windmill Downs weathervane with a Sky friend."
+        },
+        {
+          "id": "gt3-3",
+          "scene": "windmills",
+          "entity": "sign-windmills",
+          "after": "gt3-2",
+          "friend": "breeze",
+          "wrongFriend": "The highland Sky Seal spins high on the Windmill weathervane, out of {friend}’s reach. Switch to Breeze (Sky) with Gust glide!",
+          "prompt": "Trial Step 3: Claim the Sky Seal at the Windmill Downs weathervane with a Sky friend.",
+          "solved": "Breeze unlocked the Sky Seal at Windmill Downs.",
+          "dialogue": "Breeze glides upward and catches the silver Sky Seal! Now trade a spare Cloudpetal with Gideon at Bellcrest Terraces for the Ridge Chime Witness."
+        },
+        {
+          "id": "gt3-4",
+          "scene": "bellcrest",
+          "entity": "gideon",
+          "after": "gt3-3",
+          "needsItem": "cloudpetal",
+          "missingItem": "Passing the Trial of Stone and Sky? Bring a spare Cloudpetal from the Breezebell Highlands to scent the trial bell!",
+          "prompt": "Trial Step 4: Trade a spare Cloudpetal with Gideon at Bellcrest Terraces for the Ridge Chime Witness.",
+          "solved": "Traded a Cloudpetal to Gideon and earned the Ridge Chime Witness.",
+          "dialogue": "Pure highland Cloudpetal! Have Lyra at Skycrag Observatory add her star-seal to your ribbon, then return to Oren at Cedarwatch Lookout!"
+        },
+        {
+          "id": "gt3-5",
+          "scene": "skycrag",
+          "entity": "lyra",
+          "after": "gt3-4",
+          "prompt": "Trial Step 5: Have Lyra at Skycrag Observatory stamp your Stone and Sky Trial ribbon.",
+          "solved": "Lyra stamped the Stone and Sky Trial ribbon.",
+          "dialogue": "Solid as canyon stone and swift as ridge wind — Trial III is stamped! Carry it back to Oren at Cedarwatch Lookout!"
+        }
+      ],
+      "steps": [
+        "Talk to Oren at Cedarwatch Lookout to begin the Trial of Stone and Sky.",
+        "Earn the Ridge, Stone, and Sky Seals and gather Gideon’s and Lyra’s blessings.",
+        "Return to Oren at Cedarwatch Lookout to complete Trial III."
+      ],
+      "dialogue": {
+        "intro": "Two Guardian Trials down — welcome to Trial III: Stone and Sky! Start right here at our Cedarwatch compass post with Clover to unlock the ridge route, then pair Pebble and Breeze across the canyons and highlands!",
+        "progress": "Follow the Trial of Stone and Sky steps in your Journal.",
+        "completeTitle": "Trial of Stone and Sky Passed!",
+        "complete": "From deep sandstone gorges to the highest observatory ridge, your team stood steady! {friend} salutes the lookout tower. Visit Elowen at Glacierbay Springs next for Trial IV: Star, Chime, and Frost. You earned the Sky Guardian Patch!",
+        "after": "Trial III is sealed at Cedarwatch — Elowen at Glacierbay Springs awaits you for Trial IV!"
+      },
+      "reward": {
+        "xp": 70,
+        "patch": "guardian-trial-3",
+        "patchName": "Sky Guardian Patch",
+        "gift": "cloudpetal"
+      }
+    },
+    {
+      "id": "guardian-trial-4",
+      "kind": "errand",
+      "order": 148,
+      "title": "Council of Guardians IV: Trial of Star, Chime, and Frost",
+      "area": "glacierbay",
+      "resident": "elowen",
+      "description": "Unite Frost, Luma, and Mochi across the alpine peaks, twilight glade, and breezy meadow to earn the fourth and final Guardian Emblem.",
+      "requires": [
+        "guardian-trial-3"
+      ],
+      "clues": [
+        {
+          "id": "gt4-1",
+          "scene": "glacierbay",
+          "entity": "sign-glacierbay",
+          "friend": "frost",
+          "wrongFriend": "Warm spring steam hides the ice-etched seal on the Glacierbay trailhead from {friend}. Switch to Frost (Frost) with Crystal chill!",
+          "prompt": "Trial Step 1: Crystallize the Glacierbay Springs trailhead seal with a Frost friend.",
+          "solved": "Frost unlocked the Spring Seal at Glacierbay Springs.",
+          "dialogue": "Frost’s Crystal chill forms a clear sapphire emblem right out of the steam! Next, climb to Silverpeak Summit with a Frost friend."
+        },
+        {
+          "id": "gt4-2",
+          "scene": "silverpeak",
+          "entity": "sign-silverpeak",
+          "after": "gt4-1",
+          "friend": "frost",
+          "wrongFriend": "The Alpine Seal on the Silverpeak marker only opens for Frost’s Crystal chill, not {friend}!",
+          "prompt": "Trial Step 2: Claim the Alpine Seal on the Silverpeak Summit elevation marker with a Frost friend.",
+          "solved": "Frost unlocked the Alpine Seal on Silverpeak Summit.",
+          "dialogue": "Silver sparks cascade across the snow as Frost claims the Alpine Seal! Next, illuminate the Whispering Glade signpost with a Star friend."
+        },
+        {
+          "id": "gt4-3",
+          "scene": "glade",
+          "entity": "sign-glade",
+          "after": "gt4-2",
+          "friend": "luma",
+          "wrongFriend": "The Twilight Seal on the Glade signpost stays dim for {friend}. Switch to Luma (Star) with Starlight glow!",
+          "prompt": "Trial Step 3: Claim the Twilight Seal at the Whispering Glade signpost with a Star friend.",
+          "solved": "Luma unlocked the Twilight Seal in Whispering Glade.",
+          "dialogue": "Luma’s Starlight glow paints the glade with silver fireflies! Next, ring the Dream Seal with Willow in Honeybell Meadow using a Dream friend."
+        },
+        {
+          "id": "gt4-4",
+          "scene": "meadow",
+          "entity": "willow",
+          "after": "gt4-3",
+          "friend": "mochi",
+          "wrongFriend": "The Dream Seal chimes in a soft lullaby that only Mochi’s Dream chime can answer, not {friend}!",
+          "prompt": "Trial Step 4: Answer Willow’s lullaby chime in Honeybell Meadow with a Dream friend.",
+          "solved": "Mochi unlocked the Dream Seal in Honeybell Meadow.",
+          "dialogue": "Mochi’s Dream chime completes the triad of Star, Chime, and Frost! Carry a spare Glowblossom to Cyrus on Sundial Mesa for the Final Elder Witness."
+        },
+        {
+          "id": "gt4-5",
+          "scene": "sundial",
+          "entity": "cyrus",
+          "after": "gt4-4",
+          "needsItem": "glowblossom",
+          "missingItem": "The final Guardian Trial witness! Bring a spare Glowblossom from Whispering Glade so its petals light the mesa seal.",
+          "prompt": "Trial Step 5: Trade a spare Glowblossom with Cyrus on Sundial Mesa for the Final Elder Witness.",
+          "solved": "Traded a Glowblossom to Cyrus and received the Final Elder Witness for Elowen.",
+          "dialogue": "Starlight, lullaby, and mountain frost — all four Guardian Trials stand ready! Return to Elowen at Glacierbay Springs!"
+        }
+      ],
+      "steps": [
+        "Talk to Elowen at Glacierbay Springs to begin the Trial of Star, Chime, and Frost.",
+        "Earn the Spring, Alpine, Twilight, and Dream Seals and gather Cyrus’s witness.",
+        "Return to Elowen at Glacierbay Springs to complete Trial IV."
+      ],
+      "dialogue": {
+        "intro": "You stand at the threshold of the final Guardian Trial — Star, Chime, and Frost! Begin right here at our Hot-spring trailhead with Frost to crystallize the Spring Seal.",
+        "progress": "Follow the Trial of Star, Chime, and Frost steps in your Journal.",
+        "completeTitle": "Trial of Star, Chime, and Frost Passed!",
+        "complete": "All four Guardian Emblems shine on your sash! {friend} leaps with joy beside the steaming springs. Juniper in Cloverbrook Village has convened the Council for the Wonderwilds Grand Chronicle! You earned the Starlight Guardian Patch!",
+        "after": "All four Guardian Trials are complete — return to Juniper in Cloverbrook Village for the Grand Chronicle!"
+      },
+      "reward": {
+        "xp": 75,
+        "patch": "guardian-trial-4",
+        "patchName": "Starlight Guardian Patch",
+        "gift": "glowblossom"
+      }
+    },
+    {
+      "id": "guardian-crown",
+      "kind": "errand",
+      "order": 149,
+      "title": "Council of Guardians V: The Wonderwilds Grand Chronicle",
+      "area": "village",
+      "resident": "juniper",
+      "description": "You awakened the Starlight Compass, healed the Whispering Root Network, unveiled the Solstice Orrery, and passed all four Guardian Trials. Gather six final signatures across the valley to seal the Wonderwilds Grand Chronicle!",
+      "requires": [
+        "compass-reunited",
+        "root-song-finale",
+        "clockmaker-finale",
+        "guardian-trial-4"
+      ],
+      "requiredFriend": "pip",
+      "wrongFriend": "All ten companions and twenty regions are cheering for the Grand Chronicle, and tradition says your very first partner Pip must sign beside you! Switch to Pip (Grove) to seal the Chronicle!",
+      "clues": [
+        {
+          "id": "gc-1",
+          "scene": "glade",
+          "entity": "rowan",
+          "friend": "luma",
+          "wrongFriend": "Rowan’s starlight ink only shines beside Luma (Star) — switch to Luma instead of {friend}!",
+          "prompt": "Chronicle Signature 1 of 6: Collect Rowan’s Heart-Valley signature in Whispering Glade with Luma.",
+          "solved": "Rowan signed Chapter I of the Grand Chronicle beside Luma.",
+          "dialogue": "‘To the club that woke the living roots and unlocked the founders’ capsule!’ Rowan signs in glowing silver ink — next, visit Alder in Fernfall Hollow with Clover."
+        },
+        {
+          "id": "gc-2",
+          "scene": "fernfall",
+          "entity": "alder",
+          "after": "gc-1",
+          "friend": "clover",
+          "wrongFriend": "Alder’s cedar stamp awaits Clover (Fern) — switch to Clover instead of {friend}!",
+          "prompt": "Chronicle Signature 2 of 6: Collect Alder’s Pinewoods signature in Fernfall Hollow with Clover.",
+          "solved": "Alder signed Chapter II of the Grand Chronicle beside Clover.",
+          "dialogue": "‘The heart-cedar sings your name every dawn!’ Alder presses the emerald cedar stamp — next, visit Cyrus on Sundial Mesa with Pebble."
+        },
+        {
+          "id": "gc-3",
+          "scene": "sundial",
+          "entity": "cyrus",
+          "after": "gc-2",
+          "friend": "pebble",
+          "wrongFriend": "Cyrus’s brass solstice stamp awaits Pebble (Stone) — switch to Pebble instead of {friend}!",
+          "prompt": "Chronicle Signature 3 of 6: Collect Cyrus’s Solstice Orrery signature on Sundial Mesa with Pebble.",
+          "solved": "Cyrus signed Chapter III of the Grand Chronicle beside Pebble.",
+          "dialogue": "‘Even Arthur Vane’s thirteenth hour chimes in your honor!’ Cyrus seals the canyon page — next, visit Lyra at Skycrag Observatory with Breeze."
+        },
+        {
+          "id": "gc-4",
+          "scene": "skycrag",
+          "entity": "lyra",
+          "after": "gc-3",
+          "friend": "breeze",
+          "wrongFriend": "Lyra’s constellation stamp awaits Breeze (Sky) — switch to Breeze instead of {friend}!",
+          "prompt": "Chronicle Signature 4 of 6: Collect Lyra’s Starlight Compass signature at Skycrag Observatory with Breeze.",
+          "solved": "Lyra signed Chapter IV of the Grand Chronicle beside Breeze.",
+          "dialogue": "‘Captain Lin’s Hidden Constellation Route shines forever above our hills!’ Lyra signs in sky-gold — next, visit Bram at Mistisle Ferry with Moss."
+        },
+        {
+          "id": "gc-5",
+          "scene": "mistisle",
+          "entity": "bram",
+          "after": "gc-4",
+          "friend": "moss",
+          "wrongFriend": "Bram’s harbour seal awaits Moss (Mist) — switch to Moss instead of {friend}!",
+          "prompt": "Chronicle Signature 5 of 6: Collect Bram’s Tidewater signature at Mistisle Ferry with Moss.",
+          "solved": "Bram signed Chapter V of the Grand Chronicle beside Moss.",
+          "dialogue": "‘Every ferryman from Starfall Cove to Glacierbay salutes your crew!’ Bram stamps the tide crest — finally, visit Kael on Silverpeak Summit with Frost."
+        },
+        {
+          "id": "gc-6",
+          "scene": "silverpeak",
+          "entity": "kael",
+          "after": "gc-5",
+          "friend": "frost",
+          "wrongFriend": "Kael’s alpine ice-seal awaits Frost (Frost) — switch to Frost instead of {friend}!",
+          "prompt": "Chronicle Signature 6 of 6: Collect Kael’s Silverpeak signature on Silverpeak Summit with Frost.",
+          "solved": "Kael signed Chapter VI of the Grand Chronicle beside Frost, completing all six biome signatures!",
+          "dialogue": "‘From the clover garden to the highest glacier peak, every trail in Wonderwilds remembers your kindness and curiosity!’ Bring your very first partner Pip back to Juniper in Cloverbrook Village!"
+        }
+      ],
+      "steps": [
+        "Talk to Juniper in Cloverbrook Village to open the Wonderwilds Grand Chronicle.",
+        "Collect all six biome signatures across the valley with your companions.",
+        "Return to Juniper in Cloverbrook Village with Pip active to seal the Grand Chronicle."
+      ],
+      "dialogue": {
+        "intro": "You’ve awakened the Starlight Compass, healed the Whispering Roots, unveiled Arthur Vane’s Solstice Orrery, and passed all four Guardian Trials! Carry this golden ledger across six biomes for its final signatures — then bring Pip home to Cloverbrook Village!",
+        "progress": "Follow the Grand Chronicle signature tour in your Journal — every biome wants to celebrate your team.",
+        "completeTitle": "The Wonderwilds Grand Chronicle Sealed!",
+        "complete": "Pip hops onto the garden table and presses a leaf-print beside your name! All 20 regions, 10 companions, and 4 grand sagas shine forever in the Wonderwilds Grand Chronicle. You earned the Grand Chronicle Patch — Legend of the Rescue Club!",
+        "after": "Your Wonderwilds Grand Chronicle rests in the Cloverbrook Hall of Scouts — every trail in the valley is yours to explore anytime!"
+      },
+      "reward": {
+        "xp": 100,
+        "patch": "guardian-crown",
+        "patchName": "Grand Chronicle Patch",
+        "gift": "glowblossom"
+      }
     }
   ]
 }

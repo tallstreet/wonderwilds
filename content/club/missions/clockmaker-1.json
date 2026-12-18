@@ -1,0 +1,83 @@
+{
+  "id": "clockmaker-1",
+  "kind": "errand",
+  "order": 140,
+  "title": "Phantom Clockmaker I: The Thirteenth Hour Mark",
+  "area": "sundial",
+  "resident": "cyrus",
+  "description": "Someone secretly carved a shining thirteenth hour onto the ancient stone sundial at Sundial Mesa. Follow the mysterious tinkerer’s clues before the solstice.",
+  "requires": [
+    "canyon-cache",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "cm1-1",
+      "scene": "sundial",
+      "entity": "sign-sundial",
+      "friend": "maple",
+      "wrongFriend": "The thirteenth hour glint is perched high on the sundial’s top gnomon where {friend} can’t see it. Switch to a Sun friend with Sunbeam pounce!",
+      "prompt": "Clue 1: Inspect the top of the Sundial Mesa inscription with a Sun friend to examine the thirteenth hour mark.",
+      "solved": "Maple spotted a tiny gear-initial (‘A.V.’) and brass filings pointing toward Redrock Echoes.",
+      "dialogue": "Maple pounces onto the sun-ledge! Etched beside the thirteenth hour are the initials ‘A.V.’ and a riddle: ‘Thirteen hours only strike when canyon echoes answer the wind. Ask Tamsin who borrowed her tuning mallet.’"
+    },
+    {
+      "id": "cm1-2",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "after": "cm1-1",
+      "prompt": "Clue 2: Ask Tamsin in Redrock Echoes who borrowed her brass tuning mallet.",
+      "solved": "Tamsin saw a hooded cloak drop an oil-cloth receipt from Amberleaf Gorge.",
+      "dialogue": "A polite tinkerer in a starry cloak returned my mallet polished like new! They dropped a cedar receipt signed ‘A.V.’ — Sora in Amberleaf Gorge sold them the brass wire!"
+    },
+    {
+      "id": "cm1-3",
+      "scene": "amberwoods",
+      "entity": "sora",
+      "after": "cm1-2",
+      "prompt": "Clue 3: Ask Sora in Amberleaf Gorge where the starry-cloaked tinkerer went with the brass wire.",
+      "solved": "Sora said the tinkerer headed up to Skycrag Observatory to check the solstice angle.",
+      "dialogue": "They didn’t seem sneaky at all — just excited about a surprise! They bought three coils of fine brass wire and hurried up to Skycrag Observatory to leave a note behind the star plaque."
+    },
+    {
+      "id": "cm1-4",
+      "scene": "skycrag",
+      "entity": "sign-skycrag",
+      "after": "cm1-3",
+      "friend": "breeze",
+      "wrongFriend": "A folded parchment sits wedged behind the high Skycrag star plaque, just out of {friend}’s reach. Switch to a Sky friend with Gust glide!",
+      "prompt": "Clue 4: Retrieve the folded note behind the Skycrag Observatory star plaque with a Sky friend.",
+      "solved": "Breeze retrieved the note leading to Bloom’s bakery in Cloverbrook Village.",
+      "dialogue": "Breeze’s Gust glide flutters the parchment right into your hand! It reads: ‘To the Rescue Club detectives — no mischief here, only a solstice riddle! Trade a Sunberry with Bloom in Cloverbrook Village to claim Gear One.’"
+    },
+    {
+      "id": "cm1-5",
+      "scene": "village",
+      "entity": "bloom",
+      "after": "cm1-4",
+      "needsItem": "sunberry",
+      "missingItem": "The mystery clockmaker’s parcel? Oh, they left a little brass gear wrapped in parchment for whoever solved Clue Four! Trade me a spare Sunberry for my tarts and I’ll hand it right over.",
+      "prompt": "Clue 5: Trade a spare Sunberry with Bloom in Cloverbrook Village for the clockmaker’s wrapped parcel.",
+      "solved": "Traded a Sunberry to Bloom and received Brass Gear One stamped ‘Next: Windmill Downs’.",
+      "dialogue": "Juicy Sunberries — wonderful! Here’s the wrapped parcel: a gleaming brass gear stamped ‘Part I of IV — Seek Nora’s missing pendulum at Windmill Downs.’ Show this to Cyrus on Sundial Mesa!"
+    }
+  ],
+  "steps": [
+    "Talk to Cyrus on Sundial Mesa about the mysterious thirteenth hour mark.",
+    "Track the starry-cloaked clockmaker across Sundial, Redrock, Amberleaf, Skycrag, and Cloverbrook.",
+    "Return to Cyrus on Sundial Mesa with Brass Gear One."
+  ],
+  "dialogue": {
+    "intro": "Come see this! Overnight, someone carved a gleaming thirteenth hour onto our ancient sundial without scratching a single stone! Start by inspecting the Sundial inscription with a Sun friend to see what clue they left behind.",
+    "progress": "Follow the Phantom Clockmaker’s trail in your Journal — every witness adds a piece to the puzzle.",
+    "completeTitle": "Gear One Uncovered!",
+    "complete": "A starry-cloaked clockmaker named ‘A.V.’ building a solstice surprise?! {friend} eyes the gleaming brass gear in awe. Nora at Windmill Downs just sent word her tower pendulum vanished — go check with her next! You earned the Thirteenth Hour Patch!",
+    "after": "The thirteenth hour glints in the mesa sun — Nora at Windmill Downs has the next chapter of the Phantom Clockmaker’s trail!"
+  },
+  "reward": {
+    "xp": 50,
+    "patch": "clockmaker-1",
+    "patchName": "Thirteenth Hour Patch",
+    "gift": "sunberry"
+  }
+}

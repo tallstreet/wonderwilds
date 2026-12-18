@@ -1,0 +1,85 @@
+{
+  "id": "guardian-trial-2",
+  "kind": "errand",
+  "order": 146,
+  "title": "Council of Guardians II: Trial of Tide and Mist",
+  "area": "reedfen",
+  "resident": "pippa",
+  "description": "Prove your mastery of the coastal currents and marsh fog alongside Skipper and Moss to earn the second Guardian Emblem.",
+  "requires": [
+    "guardian-trial-1",
+    "compass-shard-1"
+  ],
+  "clues": [
+    {
+      "id": "gt2-1",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "friend": "moss",
+      "wrongFriend": "The first fog-lantern code is hidden in mist on the Reedfen guide — bring Moss (Mist) with Mist sense instead of {friend}!",
+      "prompt": "Trial Step 1: Read the fog-lantern code on the Reedfen Bog guide with a Mist friend.",
+      "solved": "Moss unlocked the Marsh Seal at Reedfen Bog.",
+      "dialogue": "Moss’s Mist sense spots the hidden lantern sequence! Marsh Seal earned — next, signal the Coralbay Shallows tide chart with a Tide friend."
+    },
+    {
+      "id": "gt2-2",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "after": "gt2-1",
+      "friend": "skipper",
+      "wrongFriend": "The harbour bell beside the Coralbay chart answers a Tide friend’s Tide signal, not {friend}!",
+      "prompt": "Trial Step 2: Claim the Tide Seal at the Coralbay Shallows tide chart with a Tide friend.",
+      "solved": "Skipper unlocked the Tide Seal at Coralbay Shallows.",
+      "dialogue": "Skipper’s Tide signal echoes across the coral shoals! Tide Seal earned — next, read the Mistisle Ferry timetable with a Mist friend."
+    },
+    {
+      "id": "gt2-3",
+      "scene": "mistisle",
+      "entity": "sign-mistisle",
+      "after": "gt2-2",
+      "friend": "moss",
+      "wrongFriend": "Thick harbour mist hides the ferrymen’s seal from {friend}. Switch to Moss (Mist) with Mist sense!",
+      "prompt": "Trial Step 3: Claim the Ferry Seal at the Mistisle Ferry timetable with a Mist friend.",
+      "solved": "Moss unlocked the Ferry Seal at Mistisle Ferry.",
+      "dialogue": "Moss clears the ferry fog to reveal the silver Ferry Seal! Now share a spare Reedpearl with Finn at Starfall Cove for the Sailor’s Witness."
+    },
+    {
+      "id": "gt2-4",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "gt2-3",
+      "needsItem": "reedpearl",
+      "missingItem": "Passing the Trial of Tide and Mist? Bring a spare Reedpearl from the Tidewater Marshes so I can stamp your sea-ribbon!",
+      "prompt": "Trial Step 4: Trade a spare Reedpearl with Finn at Starfall Cove for the Sailor’s Witness.",
+      "solved": "Traded a Reedpearl to Finn and earned the Sailor’s Witness.",
+      "dialogue": "A luminous Reedpearl! Your coastal navigation is second to none — have Elowen at Glacierbay Springs bless the sea-ribbon, then return to Pippa!"
+    },
+    {
+      "id": "gt2-5",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "after": "gt2-4",
+      "prompt": "Trial Step 5: Have Elowen at Glacierbay Springs bless your Tide and Mist Trial ribbon.",
+      "solved": "Elowen blessed the Tide and Mist Trial ribbon.",
+      "dialogue": "Where marsh fog meets warm coastal springs — Trial II is stamped! Carry it back to Pippa in Reedfen Bog!"
+    }
+  ],
+  "steps": [
+    "Talk to Pippa in Reedfen Bog to begin the Trial of Tide and Mist.",
+    "Earn the Marsh, Tide, and Ferry Seals and gather Finn’s and Elowen’s blessings.",
+    "Return to Pippa in Reedfen Bog to complete Trial II."
+  ],
+  "dialogue": {
+    "intro": "Welcome to Trial II of the Council of Guardians — Tide and Mist! Show how Skipper and Moss guide you through fog and current, starting right here at the Reedfen Bog lantern guide with Moss!",
+    "progress": "Follow the Trial of Tide and Mist steps in your Journal.",
+    "completeTitle": "Trial of Tide and Mist Passed!",
+    "complete": "Neither fog nor high tide can slow your team! {friend} celebrates beside the glowing marsh lanterns. Visit Oren at Cedarwatch Lookout next for Trial III: Stone and Sky. You earned the Tide Guardian Patch!",
+    "after": "Trial II is sealed in Reedfen Bog — Oren at Cedarwatch Lookout awaits you for Trial III!"
+  },
+  "reward": {
+    "xp": 65,
+    "patch": "guardian-trial-2",
+    "patchName": "Tide Guardian Patch",
+    "gift": "reedpearl"
+  }
+}

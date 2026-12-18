@@ -1,0 +1,73 @@
+{
+  "id": "clockmaker-3",
+  "kind": "errand",
+  "order": 142,
+  "title": "Phantom Clockmaker III: The Mirror-Canyon Riddles",
+  "area": "redrock",
+  "resident": "tamsin",
+  "description": "Retired clockmaker Arthur Vane left acoustic riddles bouncing between Redrock Echoes, Starfall Cove, and Skycrag to test the Rescue Club’s wits.",
+  "requires": [
+    "clockmaker-2"
+  ],
+  "clues": [
+    {
+      "id": "cm3-1",
+      "scene": "redrock",
+      "entity": "sign-redrock",
+      "friend": "pebble",
+      "wrongFriend": "The hidden acoustic plate behind the Redrock plaque only rings for a Stone friend’s Quake tap, not {friend}.",
+      "prompt": "Clue 1: Ring the acoustic plate beside the Redrock Echoes plaque with a Stone friend.",
+      "solved": "Pebble rang out Arthur’s first acoustic riddle pointing to Starfall Cove’s sea caves.",
+      "dialogue": "Pebble’s Quake tap makes the canyon ring with three crisp tones! A brass chime-strip drops out: ‘Riddle I: Where sea-shells count the tide, ask a Tide friend to answer Finn’s harbour bell.’"
+    },
+    {
+      "id": "cm3-2",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "cm3-1",
+      "friend": "skipper",
+      "wrongFriend": "Arthur’s bronze harbour chime sits out on the tide-post where {friend} can’t signal it. Switch to a Tide friend with Tide signal!",
+      "prompt": "Clue 2: Signal Arthur’s harbour chime with a Tide friend while talking to Finn at Starfall Cove.",
+      "solved": "Skipper answered the harbour chime, revealing Bram’s ferry riddle at Mistisle.",
+      "dialogue": "Skipper’s Tide signal hits the exact harmonic! Finn pulls a brass cylinder from the buoy: ‘Riddle II: The ferryman at Mistisle guards my bronze spring — trade him a sweet canyon Amberfig!’"
+    },
+    {
+      "id": "cm3-3",
+      "scene": "mistisle",
+      "entity": "bram",
+      "after": "cm3-2",
+      "needsItem": "amberfig",
+      "missingItem": "Arthur Vane’s bronze mainspring? Aye, he told me only sharp scouts carrying a spare Amberfig from Sunstone Canyons should claim it!",
+      "prompt": "Clue 3: Trade a spare Amberfig with Bram at Mistisle Ferry for Arthur’s bronze mainspring.",
+      "solved": "Traded an Amberfig to Bram and collected the bronze mainspring plus Lyra’s star-angle clue.",
+      "dialogue": "Sweet canyon Amberfig! Here’s Arthur’s coiled mainspring — inside the lid he wrote: ‘Riddle III: Show Lyra at Skycrag Observatory how many teeth orbit the sun.’"
+    },
+    {
+      "id": "cm3-4",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "after": "cm3-3",
+      "prompt": "Clue 4: Show the bronze mainspring to Lyra at Skycrag Observatory to decode Riddle III.",
+      "solved": "Lyra realized Arthur is building a giant Solstice Orrery showing all ten companion stars!",
+      "dialogue": "Count those teeth — ten planetary arms! Arthur Vane isn’t building an ordinary clock; he’s crafting a grand Solstice Orrery for the Rescue Club! Carry the mainspring back to Tamsin in Redrock Echoes!"
+    }
+  ],
+  "steps": [
+    "Talk to Tamsin in Redrock Echoes about Arthur Vane’s canyon riddles.",
+    "Solve the acoustic riddles across Redrock, Starfall Cove, Mistisle, and Skycrag.",
+    "Return to Tamsin in Redrock Echoes with the bronze mainspring."
+  ],
+  "dialogue": {
+    "intro": "So the Phantom Clockmaker is Arthur Vane! This morning our canyon plaque started humming with his acoustic riddles. Tap beside the Redrock Echoes plaque with a Stone friend to hear Riddle I!",
+    "progress": "Keep solving Arthur Vane’s acoustic riddles in your Journal.",
+    "completeTitle": "Solstice Mainspring Claimed!",
+    "complete": "A ten-armed Solstice Orrery for the whole Rescue Club — no wonder Arthur kept it a mystery! {friend} marvels at the humming bronze spring. Only the Frost-Glass Escapement remains — visit Freya at Frostpass Camp next! You earned the Echo Riddle Patch!",
+    "after": "The canyon echoes still hum Arthur’s tune — Freya at Frostpass Camp holds the blueprint for the Frost-Glass Escapement!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "clockmaker-3",
+    "patchName": "Echo Riddle Patch",
+    "gift": "amberfig"
+  }
+}

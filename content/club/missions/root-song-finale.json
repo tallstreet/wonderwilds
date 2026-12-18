@@ -1,0 +1,99 @@
+{
+  "id": "root-song-finale",
+  "kind": "errand",
+  "order": 139,
+  "title": "Whispering Roots V: Heart of the Living Valley",
+  "area": "glade",
+  "resident": "rowan",
+  "description": "Both the canyon water and the Pollen Bell Choir are restored. Conduct the six-biome resonance walk with your companions so the entire Whispering Root Network blooms anew.",
+  "requires": [
+    "root-song-4"
+  ],
+  "requiredFriend": "clover",
+  "wrongFriend": "The glade’s ancient heart-root is ready to bloom, but {friend} can’t weave the final vine crown. Switch to Clover so Vine weave completes the root-song!",
+  "clues": [
+    {
+      "id": "rs5-1",
+      "scene": "fernfall",
+      "entity": "sign-fernfall",
+      "friend": "clover",
+      "wrongFriend": "The heart-cedar root awaits a Fern friend’s Vine weave rather than {friend}.",
+      "prompt": "Resonance 1 of 6: Wake the Fernfall Hollow heart-cedar milepost with a Fern friend.",
+      "solved": "Clover awakened the Emerald Pinewoods root-song at Fernfall Hollow.",
+      "dialogue": "The heart-cedar hums deep and warm under Clover’s vines! Resonance 1 of 6 awake — carry the chord east to Sunbeam Orchard with a Sun friend."
+    },
+    {
+      "id": "rs5-2",
+      "scene": "orchard",
+      "entity": "sign-orchard",
+      "after": "rs5-1",
+      "friend": "maple",
+      "wrongFriend": "The orchard blossom-roots need a Sun friend’s Sunbeam pounce rather than {friend}.",
+      "prompt": "Resonance 2 of 6: Wake the Sunbeam Orchard signpost with a Sun friend.",
+      "solved": "Maple awakened the Sunbeam Orchard blossom-roots.",
+      "dialogue": "Golden blossoms open along the orchard boughs as Maple pounces! Resonance 2 of 6 awake — carry the pulse into Amberleaf Gorge with a Stone friend."
+    },
+    {
+      "id": "rs5-3",
+      "scene": "amberwoods",
+      "entity": "sign-amberwoods",
+      "after": "rs5-2",
+      "friend": "pebble",
+      "wrongFriend": "The deep canyon root-bed needs a Stone friend’s Quake tap rather than {friend}.",
+      "prompt": "Resonance 3 of 6: Tap the Amberleaf Gorge trail marker with a Stone friend to ring the canyon aquifer.",
+      "solved": "Pebble echoed the root-song through the Sunstone Canyons aquifer.",
+      "dialogue": "Pebble’s Quake tap sends the root-song singing through the canyon water! Resonance 3 of 6 awake — next, carry it to Reedfen Bog with a Mist friend."
+    },
+    {
+      "id": "rs5-4",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "after": "rs5-3",
+      "friend": "moss",
+      "wrongFriend": "The marsh reeds wait for a Mist friend’s Mist sense rather than {friend}.",
+      "prompt": "Resonance 4 of 6: Guide the root-song along the Reedfen Bog lantern guide with a Mist friend.",
+      "solved": "Moss lit the emerald marsh roots across Reedfen Bog.",
+      "dialogue": "Moss’s Mist sense lights a trail of glowing emerald reeds across the fen! Resonance 4 of 6 awake — next, carry the song to Glacierbay Springs with a Frost friend."
+    },
+    {
+      "id": "rs5-5",
+      "scene": "glacierbay",
+      "entity": "sign-glacierbay",
+      "after": "rs5-4",
+      "friend": "frost",
+      "wrongFriend": "The alpine hot-spring moss needs a Frost friend’s Crystal chill rather than {friend}.",
+      "prompt": "Resonance 5 of 6: Balance the Glacierbay Springs trailhead with a Frost friend.",
+      "solved": "Frost harmonized the alpine springs with the valley’s root-song.",
+      "dialogue": "Frost’s Crystal chill turns the spring mist into shimmering musical droplets! Resonance 5 of 6 awake — finally, anchor the heart-song at Cloverbrook Village with a Grove friend."
+    },
+    {
+      "id": "rs5-6",
+      "scene": "village",
+      "entity": "sign-village",
+      "after": "rs5-5",
+      "friend": "pip",
+      "wrongFriend": "The original Cloverbrook sapling-post calls for a Grove friend’s Leaf leap rather than {friend}.",
+      "prompt": "Resonance 6 of 6: Anchor the living root-song at the Cloverbrook Village signpost with a Grove friend.",
+      "solved": "Pip anchored the living root-song in Cloverbrook Village, uniting every grove in Wonderwilds.",
+      "dialogue": "Pip leaps high with a Leaf leap as golden clover leaves shimmer all down the lane! Every tree from Fernfall to Glacierbay is singing again — bring Clover back to Rowan in Whispering Glade!"
+    }
+  ],
+  "steps": [
+    "Talk to Rowan in Whispering Glade to begin the valley resonance walk.",
+    "Wake all six biome root-nodes across Wonderwilds with your companions.",
+    "Return to Rowan in Whispering Glade with Clover active to crown the Living Valley."
+  ],
+  "dialogue": {
+    "intro": "You freed the canyon aquifer and gathered the Pollen Bell Choir! Now walk the six root-nodes in sequence — starting at Fernfall Hollow with a Fern friend — so every biome’s trees join the song together!",
+    "progress": "Follow the resonance walk in your Journal — each awakened grove passes the chord to the next.",
+    "completeTitle": "Heart of the Living Valley!",
+    "complete": "Clover weaves a glowing vine crown around the glade oak, and a warm emerald chord ripples across all 20 regions! The Whispering Root Network will sing for another hundred seasons. You earned the Living Grove Patch!",
+    "after": "The Whispering Root Network hums softly under every trail in Wonderwilds — thank you, Master Botanist!"
+  },
+  "reward": {
+    "xp": 80,
+    "patch": "root-song-finale",
+    "patchName": "Living Grove Patch",
+    "gift": "pineberry"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "root-song-2",
+  "kind": "errand",
+  "order": 136,
+  "title": "Whispering Roots II: The Underbridge Mycelium",
+  "area": "mossbridge",
+  "resident": "hazel",
+  "description": "The glowing fungal threads beneath Mossbridge Creek carry messages between every forest in the valley. Trace their fading pulse to find what interrupted them.",
+  "requires": [
+    "root-song-1"
+  ],
+  "clues": [
+    {
+      "id": "rs2-1",
+      "scene": "mossbridge",
+      "entity": "sign-mossbridge",
+      "friend": "clover",
+      "wrongFriend": "Delicate silver root-threads curl behind the Bridgewright’s plaque, too fragile for {friend} to lift. Bring a Fern friend with Vine weave!",
+      "prompt": "Clue 1: Lift the silver threads behind the Mossbridge Creek plaque with a Fern friend.",
+      "solved": "Clover uncovered a spore-trail heading uphill toward Cedarwatch Lookout.",
+      "dialogue": "Clover’s Vine weave lifts the threads without snapping a single strand! Faint golden spores pulse uphill toward Cedarwatch Lookout — Oren must have seen where the dry streak starts."
+    },
+    {
+      "id": "rs2-2",
+      "scene": "cedarwatch",
+      "entity": "oren",
+      "after": "rs2-1",
+      "needsItem": "glowblossom",
+      "missingItem": "Golden spores on the ridge? I spotted a whole ribbon of them drifting from the meadow! Bring me a spare Glowblossom from Whispering Glade so I can light my spore-glass.",
+      "prompt": "Clue 2: Trade a spare Glowblossom with Oren at Cedarwatch Lookout to inspect the spore-ribbon.",
+      "solved": "Traded a Glowblossom to Oren and tracked the drifting spores to Honeybell Meadow.",
+      "dialogue": "The Glowblossom lights my lens right up! Look — the mycelium isn’t sick, it’s listening for a missing chime note from Honeybell Meadow. Ask Willow and bring a Dream friend!"
+    },
+    {
+      "id": "rs2-3",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "rs2-2",
+      "friend": "mochi",
+      "wrongFriend": "Willow’s meadow chimes are humming a soft lullaby that {friend} can’t echo back. Switch to a Dream friend with Dream chime!",
+      "prompt": "Clue 3: Harmonize with Willow’s wind chimes in Honeybell Meadow using a Dream friend.",
+      "solved": "Mochi echoed the meadow chime, waking a green pulse that raced toward Reedfen Bog.",
+      "dialogue": "Mochi’s Dream chime rings clear as spring water! Suddenly the clover roots beneath our boots glow emerald green and ripple east toward the Reedfen Bog lantern guide!"
+    },
+    {
+      "id": "rs2-4",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "after": "rs2-3",
+      "friend": "moss",
+      "wrongFriend": "Marsh fog hides the glowing root-pulse along the Reedfen lantern guide from {friend}. Bring a Mist friend with Mist sense!",
+      "prompt": "Clue 4: Follow the emerald root-pulse on the Reedfen Bog lantern guide with a Mist friend.",
+      "solved": "Moss tracked the root-pulse deep underground toward the hidden aquifer beneath Sunstone Canyons.",
+      "dialogue": "Moss’s Mist sense spots the emerald vein diving straight under the marsh bedrock — heading west toward Amberleaf Gorge! The roots aren’t just missing a song; their underground canyon river has dropped. Report back to Hazel at Mossbridge Creek!"
+    }
+  ],
+  "steps": [
+    "Talk to Hazel at Mossbridge Creek about the fading underbridge mycelium.",
+    "Follow the spore pulse across Mossbridge, Cedarwatch, Honeybell Meadow, and Reedfen Bog.",
+    "Return to Hazel at Mossbridge Creek with the underground aquifer clue."
+  ],
+  "dialogue": {
+    "intro": "The mycelium under Mossbridge Creek connects Fernfall to the whole valley, and right now its pulse is barely a whisper. Start by checking behind the Bridgewright’s plaque right here with a Fern friend!",
+    "progress": "Keep tracing the glowing mycelium in your Journal — every stop reveals why the roots went quiet.",
+    "completeTitle": "Mycelium Pulse Restored!",
+    "complete": "Half the puzzle is solved! The meadow chime woke the threads, and Moss proved their deep water comes from a hidden aquifer under Sunstone Canyons. {friend} grins as the bridge pilings glow gold again. Seek Sora in Amberleaf Gorge next! You earned the Mycelium Weaver Patch!",
+    "after": "The underbridge mycelium glows steadily again — Sora in Amberleaf Gorge can help you find the canyon aquifer!"
+  },
+  "reward": {
+    "xp": 55,
+    "patch": "root-song-2",
+    "patchName": "Mycelium Weaver Patch",
+    "gift": "glowblossom"
+  }
+}

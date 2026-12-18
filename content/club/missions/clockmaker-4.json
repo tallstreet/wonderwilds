@@ -1,0 +1,83 @@
+{
+  "id": "clockmaker-4",
+  "kind": "errand",
+  "order": 143,
+  "title": "Phantom Clockmaker IV: The Frost-Glass Escapement",
+  "area": "frostpass",
+  "resident": "freya",
+  "description": "Arthur Vane’s Solstice Orrery needs a delicate frost-glass jewel that only forms in sub-zero alpine wind. Gather its crystal blueprint across the peaks and groves.",
+  "requires": [
+    "clockmaker-3",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "cm4-1",
+      "scene": "frostpass",
+      "entity": "sign-frostpass",
+      "friend": "frost",
+      "wrongFriend": "The frost-glass mold on the Alpine cairn post melts slightly when {friend} touches it. Switch to a Frost friend with Crystal chill!",
+      "prompt": "Clue 1: Chill the crystal mold on the Frostpass Camp cairn post with a Frost friend.",
+      "solved": "Frost tempered the crystal mold, pointing up to Kael on Silverpeak Summit.",
+      "dialogue": "Frost’s Crystal chill sets the glass mold gleaming sharp as sapphire! Etched on the rim: ‘Carry the mold to Silverpeak Summit so Kael can check the true-north bevel.’"
+    },
+    {
+      "id": "cm4-2",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "after": "cm4-1",
+      "prompt": "Clue 2: Ask Kael on Silverpeak Summit to check the frost-glass bevel.",
+      "solved": "Kael aligned the bevel and sent you to Glacierbay Springs to anneal the rim.",
+      "dialogue": "Spot-on bevel! Arthur’s craftsmanship is unmistakable. Take it down to Elowen at Glacierbay Springs — one brief breath of hot-spring mist will keep the frost-glass from cracking in summer."
+    },
+    {
+      "id": "cm4-3",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "after": "cm4-2",
+      "prompt": "Clue 3: Ask Elowen at Glacierbay Springs to anneal the frost-glass escapement.",
+      "solved": "Elowen annealed the jewel and noted an invisible star-mark that needs Luma in Whispering Glade.",
+      "dialogue": "Annealed to perfection! Wait — there’s a silver engraving inside the crystal that only glows in twilight. Inspect the Whispering Glade signpost with a Star friend to read Arthur’s final workshop note!"
+    },
+    {
+      "id": "cm4-4",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "after": "cm4-3",
+      "friend": "luma",
+      "wrongFriend": "The silver star-mark inside the frost-glass stays invisible for {friend}. Switch to a Star friend with Starlight glow!",
+      "prompt": "Clue 4: Illuminate the frost-glass engraving beside the Whispering Glade signpost with a Star friend.",
+      "solved": "Luma revealed Arthur’s cedar oil note at Fernfall Hollow.",
+      "dialogue": "Luma’s Starlight glow projects Arthur’s neat handwriting: ‘One drop of Alder’s cedar oil in Fernfall Hollow keeps the escapement spinning for a century — trade him fresh Frostmint!’"
+    },
+    {
+      "id": "cm4-5",
+      "scene": "fernfall",
+      "entity": "alder",
+      "after": "cm4-4",
+      "needsItem": "frostmint",
+      "missingItem": "Cedar oil for Arthur Vane’s frost-glass jewel? Gladly! Trade me a spare Frostmint from the Alpine peaks and I’ll bottle my purest drop.",
+      "prompt": "Clue 5: Trade a spare Frostmint with Alder in Fernfall Hollow for pure cedar clock-oil.",
+      "solved": "Traded a Frostmint to Alder and oiled the finished Frost-Glass Escapement.",
+      "dialogue": "Crisp alpine Frostmint! One drop of pure cedar oil and the Frost-Glass Escapement spins without a sound! Bring the finished jewel back to Freya at Frostpass Camp!"
+    }
+  ],
+  "steps": [
+    "Talk to Freya at Frostpass Camp about the Frost-Glass Escapement.",
+    "Shape, anneal, and oil the escapement across Frostpass, Silverpeak, Glacierbay, Whispering Glade, and Fernfall.",
+    "Return to Freya at Frostpass Camp with the finished jewel."
+  ],
+  "dialogue": {
+    "intro": "Arthur Vane stopped by my camp last week asking how to cast a frost-glass escapement that never melts! Start by chilling the crystal mold on our Alpine cairn post right here with a Frost friend.",
+    "progress": "Follow the frost-glass crafting steps in your Journal.",
+    "completeTitle": "Frost-Glass Escapement Finished!",
+    "complete": "It sparkles like trapped starlight and ticks quieter than falling snow! {friend} watches the crystal wheel spin. Carry all four clockwork pieces back to Cyrus on Sundial Mesa for the grand unveiling! You earned the Frost-Glass Patch!",
+    "after": "The Frost-Glass Escapement is complete — Cyrus on Sundial Mesa is ready to unveil Arthur Vane’s Solstice Orrery!"
+  },
+  "reward": {
+    "xp": 65,
+    "patch": "clockmaker-4",
+    "patchName": "Frost-Glass Patch",
+    "gift": "frostmint"
+  }
+}

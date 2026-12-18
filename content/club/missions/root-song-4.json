@@ -1,0 +1,74 @@
+{
+  "id": "root-song-4",
+  "kind": "errand",
+  "order": 138,
+  "title": "Whispering Roots IV: The Choir of Pollen Bells",
+  "area": "bellcrest",
+  "resident": "gideon",
+  "description": "Now that water flows through the Whispering Root Network again, four seasonal wind-notes must be gathered to wake the valley’s ancient root-song.",
+  "requires": [
+    "root-song-3",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "rs4-1",
+      "scene": "bellcrest",
+      "entity": "sign-bellcrest",
+      "friend": "breeze",
+      "wrongFriend": "The high tuning bells above the Bellcrest board stay silent for {friend}. Switch to a Sky friend with Gust glide!",
+      "prompt": "Clue 1: Sound the high tuning bells above the Bellcrest Terraces board with a Sky friend.",
+      "solved": "Breeze captured Note One (the Highland Air Note) from the Bellcrest tuning bells.",
+      "dialogue": "Breeze’s Gust glide sets all seven terrace bells ringing in a bright chord! Note One captured — ask Nora at Windmill Downs how the valley carries low notes down to the meadow."
+    },
+    {
+      "id": "rs4-2",
+      "scene": "windmills",
+      "entity": "nora",
+      "after": "rs4-1",
+      "prompt": "Clue 2: Ask Nora at Windmill Downs for the valley’s second seasonal wind-note.",
+      "solved": "Nora shared the Mill-Sail Bass Note and pointed to Starfall Cove’s tide bells.",
+      "dialogue": "Our great sails hum the Bass Note whenever the breeze shifts south! Pair it with the Tide Note at Starfall Cove — bring a Tide friend to Finn so the sea-bells answer."
+    },
+    {
+      "id": "rs4-3",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "rs4-2",
+      "friend": "skipper",
+      "wrongFriend": "The harbour’s bronze tide-buoys won’t chime back for {friend}. Bring a Tide friend with Tide signal!",
+      "prompt": "Clue 3: Call the Starfall Cove tide-buoys with a Tide friend while talking to Finn.",
+      "solved": "Skipper’s Tide signal captured Note Three (the Coastal Tide Note) at Starfall Cove.",
+      "dialogue": "Skipper’s Tide signal echoes across the cove and every bronze buoy chimes in reply! Note Three captured — only the Alpine Silver Note remains with Freya at Frostpass Camp."
+    },
+    {
+      "id": "rs4-4",
+      "scene": "frostpass",
+      "entity": "freya",
+      "after": "rs4-3",
+      "needsItem": "bellflower",
+      "missingItem": "Gathering the Pollen Bell Choir? My ice-chimes sing sharpest beside a fresh Moonflower from Honeybell Meadow — bring a spare one in your satchel!",
+      "prompt": "Clue 4: Trade a spare Moonflower with Freya at Frostpass Camp for the Alpine Silver Note.",
+      "solved": "Traded a Moonflower to Freya and recorded Note Four (the Alpine Silver Note).",
+      "dialogue": "A fragrant Moonflower! Hear how the frost-chimes ring clear as glass? You now have all four seasonal notes of the Choir — bring them back to Gideon at Bellcrest Terraces!"
+    }
+  ],
+  "steps": [
+    "Talk to Gideon at Bellcrest Terraces about the Choir of Pollen Bells.",
+    "Gather all four seasonal notes across Bellcrest, Windmill Downs, Starfall Cove, and Frostpass.",
+    "Return to Gideon at Bellcrest Terraces to transcribe the full valley chord."
+  ],
+  "dialogue": {
+    "intro": "With the canyon aquifer flowing again, the roots are ready to sing — they just need their four seasonal notes! Start by sounding our Terrace tuning board right here with a Sky friend!",
+    "progress": "Check your Journal for the next note in the Pollen Bell Choir.",
+    "completeTitle": "Pollen Bell Choir Transcribed!",
+    "complete": "Air, Mill-Sail, Tide, and Alpine Silver — all four chords shimmer on one brass scroll! {friend} dances to the ringing bells. Carry this score to Rowan in Whispering Glade for the Heart of the Living Valley! You earned the Choir Conductor Patch!",
+    "after": "The Choir of Pollen Bells rings across Bellcrest — Rowan in Whispering Glade is waiting to wake the valley’s heart-song!"
+  },
+  "reward": {
+    "xp": 65,
+    "patch": "root-song-4",
+    "patchName": "Choir Conductor Patch",
+    "gift": "bellflower"
+  }
+}

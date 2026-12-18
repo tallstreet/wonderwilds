@@ -1,0 +1,74 @@
+{
+  "id": "compass-shard-1",
+  "kind": "errand",
+  "order": 130,
+  "title": "Starlight Compass I: The Drifting Brass Dial",
+  "area": "cove",
+  "resident": "finn",
+  "description": "A salt-worn brass half-compass washed into Starfall Cove with a mysterious survey stamp. Trace its drift across the coast and marshes.",
+  "requires": [
+    "star-chart",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "cs1-1",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "friend": "moss",
+      "wrongFriend": "Sea-fog coats the Coralbay tide chart too thickly for {friend} to read the old shipwreck column. Bring a Mist friend who reads foggy trails with Mist sense!",
+      "prompt": "Clue 1: Inspect the Coralbay Shallows tide chart with a Mist friend to match the compass’s brass survey stamp.",
+      "solved": "Moss read the fog-stained Coralbay tide chart and linked the stamp to the old survey sloop Dawnstar.",
+      "dialogue": "Moss’s Mist sense clears the salt haze on the board! A faded margin note reads: ‘Survey sloop Dawnstar — drifted east toward Reedfen Bog during the gale. Ask the marsh keeper for the cargo tag over a Star Shell.’"
+    },
+    {
+      "id": "cs1-2",
+      "scene": "reedfen",
+      "entity": "pippa",
+      "after": "cs1-1",
+      "needsItem": "shell",
+      "missingItem": "The Dawnstar’s brass dial? I fished a matching cargo tag from the reeds! Bring a spare Star Shell from Starfall Cove so I can trade you the marsh record.",
+      "prompt": "Clue 2: Trade a spare Star Shell with Pippa in Reedfen Bog for the Dawnstar’s cargo tag.",
+      "solved": "Traded a Star Shell to Pippa and learned the ferryman at Mistisle took the second crate.",
+      "dialogue": "A gleaming Star Shell — thank you! Here’s the Dawnstar’s waterproof tag: it says the captain split his Starlight Compass into four bearings so no storm could sink the whole map. Bram at Mistisle Ferry hauled Crate Two ashore!"
+    },
+    {
+      "id": "cs1-3",
+      "scene": "mistisle",
+      "entity": "bram",
+      "after": "cs1-2",
+      "prompt": "Clue 3: Ask Bram at Mistisle Ferry what was packed inside the Dawnstar’s second crate.",
+      "solved": "Bram revealed the crate held a brass dial rim and a note pointing to Cloverbrook Village’s signpost.",
+      "dialogue": "Aye, I remember that heavy brass crate! Inside was a curved dial rim stamped ‘Bearing I’ and a riddle: ‘When a sailor comes home, the first nail hangs at the heart of Cloverbrook Village — only a Grove scout can leap high enough to spot it.’"
+    },
+    {
+      "id": "cs1-4",
+      "scene": "village",
+      "entity": "sign-village",
+      "after": "cs1-3",
+      "friend": "pip",
+      "wrongFriend": "There’s a tiny brass notch tucked high under the Cloverbrook Village signpost eaves, out of {friend}’s reach. Switch to a Grove friend with Leaf leap!",
+      "prompt": "Clue 4: Inspect the Cloverbrook Village signpost with a Grove friend to uncover Bearing I.",
+      "solved": "Pip leaped up to uncover Bearing I (‘North by Starfall’) tucked beneath the Cloverbrook signpost.",
+      "dialogue": "Pip springs up with a Leaf leap and hooks a stamped brass tab from the eaves! It reads: ‘Bearing I — North by Starfall, anchored to Maren’s tide ledger in Coralbay.’ Bring this back to Finn at Starfall Cove!"
+    }
+  ],
+  "steps": [
+    "Talk to Finn at Starfall Cove about the brass half-compass.",
+    "Trace the Dawnstar’s trail across Coralbay, Reedfen, Mistisle, and Cloverbrook.",
+    "Return to Finn at Starfall Cove with Bearing I of the Starlight Compass."
+  ],
+  "dialogue": {
+    "intro": "Look what rolled in at low tide — half of an ancient Starlight Compass! The rim has a survey stamp I’ve never seen, and the other three bearings are missing. Start at the Coralbay Shallows tide chart with a Mist friend to see which ship carried it!",
+    "progress": "Check your Journal for the latest Dawnstar clue — each witness narrows down Bearing I.",
+    "completeTitle": "Bearing I Recovered!",
+    "complete": "‘North by Starfall’ — the brass rim snaps straight onto my dial! {friend} watches the needle twitch toward Coralbay. Maren’s tide ledger must hold the next piece of the Starlight Compass. You earned the Brass Dial Patch!",
+    "after": "Bearing I sits locked into the Starlight Compass — Maren in Coralbay Shallows may know where the captain’s ledger went!"
+  },
+  "reward": {
+    "xp": 50,
+    "patch": "compass-shard-1",
+    "patchName": "Brass Dial Patch",
+    "gift": "shell"
+  }
+}

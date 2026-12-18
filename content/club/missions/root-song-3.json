@@ -1,0 +1,74 @@
+{
+  "id": "root-song-3",
+  "kind": "errand",
+  "order": 137,
+  "title": "Whispering Roots III: The Canyon Aquifer Secret",
+  "area": "amberwoods",
+  "resident": "sora",
+  "description": "The Whispering Root Network drinks from a hidden underground river beneath Sunstone Canyons. Sound the bedrock to find what shifted the water.",
+  "requires": [
+    "root-song-2",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "rs3-1",
+      "scene": "amberwoods",
+      "entity": "sign-amberwoods",
+      "friend": "pebble",
+      "wrongFriend": "The bedrock under the Gorge trail marker is too dense for {friend} to sound. Bring a Stone friend with Quake tap!",
+      "prompt": "Clue 1: Sound the bedrock beside the Amberleaf Gorge trail marker with a Stone friend.",
+      "solved": "Pebble heard the dry underground channel running west toward Redrock Echoes.",
+      "dialogue": "Pebble’s Quake tap echoes back hollow and dry! The underground stream shifted course toward Redrock Echoes — ask Tamsin if she’s heard rumbling in the canyon walls."
+    },
+    {
+      "id": "rs3-2",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "after": "rs3-1",
+      "prompt": "Clue 2: Ask Tamsin in Redrock Echoes where the canyon’s underground river echoed last.",
+      "solved": "Tamsin pointed to a sun-warmed fissure beside the Sundial Mesa inscription.",
+      "dialogue": "Yesterday at noon I heard a booming splash straight under Sundial Mesa! A fallen sandstone slab must have wedged the sluice gate shut. Check the Sundial Mesa inscription with a Sun friend to spot the shadow-valve!"
+    },
+    {
+      "id": "rs3-3",
+      "scene": "sundial",
+      "entity": "sign-sundial",
+      "after": "rs3-2",
+      "friend": "maple",
+      "wrongFriend": "The bronze sluice lever sits tucked on a high sun-ledge above the Sundial inscription, out of {friend}’s reach. Switch to a Sun friend with Sunbeam pounce!",
+      "prompt": "Clue 3: Release the bronze shadow-valve above the Sundial Mesa inscription with a Sun friend.",
+      "solved": "Maple pounced onto the shadow-valve and sent the canyon aquifer rushing back toward the valley roots.",
+      "dialogue": "Maple leaps with a Sunbeam pounce and trips the bronze lever! A deep rumble rolls beneath the mesa as cool spring water rushes back into the root channels — check with Elowen at Glacierbay Springs to verify the spring pressure!"
+    },
+    {
+      "id": "rs3-4",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "after": "rs3-3",
+      "needsItem": "amberfig",
+      "missingItem": "The spring pressure just surged back to full height! Bring a spare Amberfig from Sunstone Canyons so I can test the mineral balance before signing off.",
+      "prompt": "Clue 4: Trade a spare Amberfig with Elowen at Glacierbay Springs to verify the aquifer’s mineral balance.",
+      "solved": "Traded an Amberfig to Elowen and confirmed the underground river is flowing fresh and clean to every grove.",
+      "dialogue": "Sweet Amberfig — thank you! The water gauge shows crystal-clear flow reaching all the way back to Fernfall Hollow! Tell Sora in Amberleaf Gorge the canyon aquifer is free!"
+    }
+  ],
+  "steps": [
+    "Talk to Sora in Amberleaf Gorge about the hidden canyon aquifer.",
+    "Locate and clear the blocked underground river across Amberleaf, Redrock, Sundial Mesa, and Glacierbay.",
+    "Return to Sora in Amberleaf Gorge with Elowen’s water confirmation."
+  ],
+  "dialogue": {
+    "intro": "Hazel sent word the valley roots are thirsty! Beneath Sunstone Canyons flows a secret aquifer that feeds the Whispering Root Network. Sound the bedrock at our Gorge trail marker with a Stone friend to find where the water stopped!",
+    "progress": "Keep following the underground river in your Journal — the roots need that canyon water.",
+    "completeTitle": "Canyon Aquifer Freed!",
+    "complete": "You can actually feel the cool water humming under the canyon floor again! {friend} listens happily to the rushing stone. Now the roots only need their seasonal harmony — visit Gideon at Bellcrest Terraces next. You earned the Aquifer Keeper Patch!",
+    "after": "The hidden canyon aquifer flows strong once more — Gideon at Bellcrest Terraces holds the clue to the Pollen Bells!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "root-song-3",
+    "patchName": "Aquifer Keeper Patch",
+    "gift": "amberfig"
+  }
+}

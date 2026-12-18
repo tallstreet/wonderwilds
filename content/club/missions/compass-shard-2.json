@@ -1,0 +1,73 @@
+{
+  "id": "compass-shard-2",
+  "kind": "errand",
+  "order": 131,
+  "title": "Starlight Compass II: The Smuggler’s Tide Ledger",
+  "area": "coralbay",
+  "resident": "maren",
+  "description": "Maren recognizes the Dawnstar’s stamp from an old tide ledger hidden along the coast. Uncover why the compass was deliberately split into four pieces.",
+  "requires": [
+    "compass-shard-1"
+  ],
+  "clues": [
+    {
+      "id": "cs2-1",
+      "scene": "mistisle",
+      "entity": "sign-mistisle",
+      "friend": "moss",
+      "wrongFriend": "Mist clings to the Mistisle Ferry timetable, hiding the penciled tide numbers from {friend}. Bring a Mist friend with Mist sense!",
+      "prompt": "Clue 1: Inspect the Mistisle Ferry timetable with a Mist friend to decode the circled high-tide dates.",
+      "solved": "Moss decoded the circled Mistisle ferry dates, pointing to a fruit-crate courier in Sunbeam Orchard.",
+      "dialogue": "Moss clears the fog from the timetable! Three penciled dates line up with a single shipment: ‘Orchard cider barrels — delivered to Bramble in Sunbeam Orchard, paid in Reedpearls.’"
+    },
+    {
+      "id": "cs2-2",
+      "scene": "orchard",
+      "entity": "bramble",
+      "after": "cs2-1",
+      "needsItem": "reedpearl",
+      "missingItem": "The old Dawnstar barrel? Sure, I kept the waterproof scroll hidden under its lid! Trade me a spare Reedpearl from the Tidewater Marshes and it’s yours.",
+      "prompt": "Clue 2: Trade a spare Reedpearl with Bramble in Sunbeam Orchard for the scroll inside the cider barrel.",
+      "solved": "Traded a Reedpearl to Bramble and uncovered the captain’s journal page naming Rowan in Whispering Glade.",
+      "dialogue": "A real Reedpearl! Here’s the scroll from the false barrel lid — it wasn’t smugglers at all! Captain Lin hid the compass so storm-hunters couldn’t misuse it, and entrusted the cipher key to a Star-lit signpost in Whispering Glade."
+    },
+    {
+      "id": "cs2-3",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "after": "cs2-2",
+      "friend": "luma",
+      "wrongFriend": "Faint sea-salt phosphorus lines the Whispering Glade signpost, too dim for {friend} to see. Bring a Star friend with Starlight glow!",
+      "prompt": "Clue 3: Inspect the Whispering Glade signpost with a Star friend to illuminate Captain Lin’s cipher key.",
+      "solved": "Luma illuminated Captain Lin’s cipher key, revealing Bearing II (‘East by Lantern Reef’).",
+      "dialogue": "Luma’s Starlight glow makes the sea-salt ink shimmer bright blue! It reads: ‘Bearing II — East by Lantern Reef. Confirm the harbour angle with Finn at Starfall Cove before returning to Coralbay.’"
+    },
+    {
+      "id": "cs2-4",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "cs2-3",
+      "prompt": "Clue 4: Verify Captain Lin’s Lantern Reef angle with Finn at Starfall Cove.",
+      "solved": "Finn cross-checked Bearing II against the cove charts and pointed toward Skycrag’s lighthouse lens.",
+      "dialogue": "Lantern Reef! That lines up straight with our cove shoals — and look at the back of the rubbing: ‘Bearing III only bends through the Echoing Lighthouse Lens.’ Take this verified bearing back to Maren in Coralbay Shallows!"
+    }
+  ],
+  "steps": [
+    "Talk to Maren in Coralbay Shallows about Captain Lin’s tide ledger.",
+    "Follow the Dawnstar’s hidden shipment across Mistisle, Sunbeam Orchard, Whispering Glade, and Starfall Cove.",
+    "Return to Maren in Coralbay Shallows with Bearing II verified."
+  ],
+  "dialogue": {
+    "intro": "Finn sent word you found Bearing I! Folks always whispered the Dawnstar carried smugglers, yet my grandfather’s ledger says Captain Lin was protecting something precious. Check the Mistisle Ferry timetable with a Mist friend to trace where the ledger’s barrel went!",
+    "progress": "Keep tracing Captain Lin’s tide ledger in your Journal — every clue clears the captain’s name.",
+    "completeTitle": "Bearing II Verified!",
+    "complete": "Captain Lin wasn’t a smuggler at all — she hid the Starlight Compass to protect the valley’s hidden sanctuary! {friend} salutes the restored ledger. Bram at Mistisle Ferry will know about the Lighthouse Lens next. You earned the Tide Ledger Patch!",
+    "after": "The Tide Ledger now rests proudly in Coralbay Shallows — Bram at Mistisle Ferry holds the lead on Bearing III!"
+  },
+  "reward": {
+    "xp": 55,
+    "patch": "compass-shard-2",
+    "patchName": "Tide Ledger Patch",
+    "gift": "reedpearl"
+  }
+}

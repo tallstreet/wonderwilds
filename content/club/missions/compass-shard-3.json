@@ -1,0 +1,73 @@
+{
+  "id": "compass-shard-3",
+  "kind": "errand",
+  "order": 132,
+  "title": "Starlight Compass III: The Echoing Lighthouse Lens",
+  "area": "mistisle",
+  "resident": "bram",
+  "description": "The Starlight Compass needle refuses to spin without Captain Lin’s prism lens. Follow its trail from the misty docks up to the highland observatory and canyon echoes.",
+  "requires": [
+    "compass-shard-2"
+  ],
+  "clues": [
+    {
+      "id": "cs3-1",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Clue 1: Ask Lyra at Skycrag Observatory if Captain Lin’s lighthouse prism was brought uphill.",
+      "solved": "Lyra confirmed the prism’s crystal mounting was tuned on Bellcrest Terraces.",
+      "dialogue": "Captain Lin’s lighthouse lens! Years ago she brought its prism here to calibrate it against the solstice stars, then left the mounting sketch pinned behind the Bellcrest Terraces tuning board where only a Sky friend can sweep the ridge dust away."
+    },
+    {
+      "id": "cs3-2",
+      "scene": "bellcrest",
+      "entity": "sign-bellcrest",
+      "after": "cs3-1",
+      "friend": "breeze",
+      "wrongFriend": "Highland chalk dust cakes the recessed sketch behind the Bellcrest tuning board, too thick for {friend}. Bring a Sky friend with Gust glide!",
+      "prompt": "Clue 2: Clear the Bellcrest Terraces tuning board with a Sky friend to read the prism sketch.",
+      "solved": "Breeze uncovered the prism sketch pointing to a hollow sandstone niche in Redrock Echoes.",
+      "dialogue": "Breeze sweeps the board spotless with Gust glide! The blueprint shows a three-sided glass lens hidden inside a hollow niche beside the Redrock Echoes plaque — ‘Tap the hollow stone with a Stone friend.’"
+    },
+    {
+      "id": "cs3-3",
+      "scene": "redrock",
+      "entity": "sign-redrock",
+      "after": "cs3-2",
+      "friend": "pebble",
+      "wrongFriend": "The sandstone around the Redrock Echoes plaque rings hollow, but {friend} can’t pop the stone latch. Bring a Stone friend with Quake tap!",
+      "prompt": "Clue 3: Tap the hollow sandstone beside the Redrock Echoes plaque with a Stone friend.",
+      "solved": "Pebble opened the sandstone niche and retrieved the brass prism ring plus a meadow wrapping note.",
+      "dialogue": "Pebble’s Quake tap pops the hidden stone drawer right open! Inside lies the compass’s brass prism ring, wrapped in silk that smells of Honeybell Meadow — Willow must have kept the crystal lens safe in wool!"
+    },
+    {
+      "id": "cs3-4",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "cs3-3",
+      "needsItem": "cloudpetal",
+      "missingItem": "That silk cloth is mine! I’ve kept Captain Lin’s wrapped prism lens in my tea cupboard for years. Trade me a spare Cloudpetal from the Breezebell Highlands so I can brew a celebration pot!",
+      "prompt": "Clue 4: Trade a spare Cloudpetal with Willow in Honeybell Meadow for the wrapped prism lens.",
+      "solved": "Traded a Cloudpetal to Willow and recovered Bearing III (‘South by Prism Ridge’).",
+      "dialogue": "Oh, fragrant Cloudpetal! Here is Captain Lin’s crystal prism — hold it to the light and you can read ‘Bearing III: South by Prism Ridge’ etched inside the glass! Carry it back to Bram at Mistisle Ferry!"
+    }
+  ],
+  "steps": [
+    "Talk to Bram at Mistisle Ferry about Captain Lin’s lighthouse lens.",
+    "Recover the prism ring and crystal lens across Skycrag, Bellcrest, Redrock, and Honeybell Meadow.",
+    "Return to Bram at Mistisle Ferry with Bearing III."
+  ],
+  "dialogue": {
+    "intro": "So Captain Lin hid the Starlight Compass to keep the valley safe! Without her Echoing Lighthouse Lens, the compass needle stays asleep. Start by asking Lyra up at Skycrag Observatory if she ever calibrated that prism!",
+    "progress": "Follow the lens trail in your Journal — every piece brings the Starlight Compass closer to waking.",
+    "completeTitle": "Bearing III Recovered!",
+    "complete": "Sunlight splits into silver starbeams right through the crystal lens! {friend} watches the brass dial hum to life. Only Bearing IV remains, sealed somewhere high on Silverpeak Summit — Kael will know where to start. You earned the Prism Lens Patch!",
+    "after": "The Echoing Lighthouse Lens gleams in Bram’s lantern box — seek Kael on Silverpeak Summit for the final bearing!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "compass-shard-3",
+    "patchName": "Prism Lens Patch",
+    "gift": "cloudpetal"
+  }
+}
