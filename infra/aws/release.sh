@@ -14,7 +14,14 @@ fi
 
 tf() { terraform -chdir="$infra_dir" "$@"; }
 outputs=$(tf output -json release)
-read_output() { jq -er "$1" <<< "$outputs"; }
+read_output() {
+  local value
+  if ! value=$(jq -er "$1" <<< "$outputs"); then
+    printf "Missing Terraform output release%s. Run 'terraform -chdir=infra/aws apply' first.\n" "$1" >&2
+    exit 1
+  fi
+  printf '%s\n' "$value"
+}
 
 export AWS_REGION
 AWS_REGION=$(read_output '.region')
