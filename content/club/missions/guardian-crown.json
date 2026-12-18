@@ -1,0 +1,91 @@
+{
+  "id": "guardian-crown",
+  "kind": "errand",
+  "order": 149,
+  "title": "Ten Guardians V: The Wonderwilds Grand Storybook",
+  "area": "village",
+  "resident": "juniper",
+  "description": "The Grand Finale of Wonderwilds! You proved Curiosity (Starlight Compass), Kindness (Whispering Roots), and Courage (Starlight Sun-Clock), and passed all four Guardian Trials. Collect five final signatures across the valley and bring Pip home to Cloverbrook Village!",
+  "requires": [
+    "compass-reunited",
+    "root-song-finale",
+    "clockmaker-finale",
+    "guardian-trial-4"
+  ],
+  "requiredFriend": "pip",
+  "wrongFriend": "Every friend in Wonderwilds is cheering for your Grand Storybook, and your very first partner Pip should sign beside you! Switch to Pip (Grove) to finish the story!",
+  "clues": [
+    {
+      "id": "gc-1",
+      "scene": "fernfall",
+      "entity": "alder",
+      "friend": "clover",
+      "wrongFriend": "Alder’s green leaf stamp waits for Clover (Fern) — switch to Clover instead of {friend}!",
+      "prompt": "Storybook Page 1 of 5: Get Alder’s Pinewoods signature in Fernfall Hollow with Clover.",
+      "solved": "Alder signed the Pinewoods page beside Clover!",
+      "dialogue": "‘For waking our giant heart-tree with KINDNESS!’ Alder presses a bright green leaf stamp — next, visit Cyrus on Sundial Mesa with Pebble."
+    },
+    {
+      "id": "gc-2",
+      "scene": "sundial",
+      "entity": "cyrus",
+      "after": "gc-1",
+      "friend": "pebble",
+      "wrongFriend": "Cyrus’s golden sun-clock stamp waits for Pebble (Stone) — switch to Pebble instead of {friend}!",
+      "prompt": "Storybook Page 2 of 5: Get Cyrus’s Canyon signature on Sundial Mesa with Pebble.",
+      "solved": "Cyrus signed the Sunstone Canyons page beside Pebble!",
+      "dialogue": "‘For solving Grandpa Arthur’s Hour 13 riddles with COURAGE!’ Cyrus seals the sunny page — next, visit Lyra at Skycrag Observatory with Breeze."
+    },
+    {
+      "id": "gc-3",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "after": "gc-2",
+      "friend": "breeze",
+      "wrongFriend": "Lyra’s star-map stamp waits for Breeze (Sky) — switch to Breeze instead of {friend}!",
+      "prompt": "Storybook Page 3 of 5: Get Lyra’s Highlands signature at Skycrag Observatory with Breeze.",
+      "solved": "Lyra signed the Breezebell Highlands page beside Breeze!",
+      "dialogue": "‘For unlocking Captain Lin’s Secret Star-Map with CURIOSITY!’ Lyra signs in twinkling star-ink — next, visit Bram at Mistisle Ferry with Moss."
+    },
+    {
+      "id": "gc-4",
+      "scene": "mistisle",
+      "entity": "bram",
+      "after": "gc-3",
+      "friend": "moss",
+      "wrongFriend": "Bram’s harbour wave stamp waits for Moss (Mist) — switch to Moss instead of {friend}!",
+      "prompt": "Storybook Page 4 of 5: Get Bram’s Tidewater signature at Mistisle Ferry with Moss.",
+      "solved": "Bram signed the Tidewater Marshes page beside Moss!",
+      "dialogue": "‘Every ferry and cove remembers your trusty crew!’ Bram stamps a blue wave crest — last, visit Kael on Silverpeak Summit with Frost!"
+    },
+    {
+      "id": "gc-5",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "after": "gc-4",
+      "friend": "frost",
+      "wrongFriend": "Kael’s snow-star stamp waits for Frost (Frost) — switch to Frost instead of {friend}!",
+      "prompt": "Storybook Page 5 of 5: Get Kael’s Alpine signature on Silverpeak Summit with Frost.",
+      "solved": "Kael signed the Silverpeak page beside Frost — all five outer-biome pages are complete!",
+      "dialogue": "‘From Cloverbrook’s garden to the highest snowy peak, Wonderwilds is brighter because of you!’ Now bring your very first partner Pip home to Juniper in Cloverbrook Village!"
+    }
+  ],
+  "steps": [
+    "Talk to Juniper in Cloverbrook Village to open the Wonderwilds Grand Storybook.",
+    "Collect all 5 outer-biome signatures across Wonderwilds with your companions.",
+    "Return to Juniper in Cloverbrook Village with Pip active to finish the Grand Storybook."
+  ],
+  "dialogue": {
+    "intro": "You did it all — you proved Curiosity with the Starlight Compass, Kindness with the Whispering Roots, and Courage with the Starlight Sun-Clock! Take this golden storybook across all five outer biomes for their final stamps, then bring Pip home to Cloverbrook!",
+    "progress": "Check your Journal for the next Grand Storybook signature.",
+    "completeTitle": "The Wonderwilds Grand Storybook!",
+    "complete": "Pip hops onto the garden table and presses a proud paw-print beside your name! All 20 regions, 10 companions, and every grand mystery shine forever in the Wonderwilds Grand Storybook. You earned the Grand Storybook Patch — Legend of the Rescue Club!",
+    "after": "Your Wonderwilds Grand Storybook shines in Cloverbrook Village — you and your ten companions are true legends of Wonderwilds!"
+  },
+  "reward": {
+    "xp": 100,
+    "patch": "guardian-crown",
+    "patchName": "Grand Storybook Patch",
+    "gift": "glowblossom"
+  }
+}

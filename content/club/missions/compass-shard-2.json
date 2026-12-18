@@ -1,0 +1,73 @@
+{
+  "id": "compass-shard-2",
+  "kind": "errand",
+  "order": 131,
+  "title": "Starlight Compass II: The Captain’s Notebook",
+  "area": "coralbay",
+  "resident": "maren",
+  "description": "Part 2 of the Starlight Compass story: Maren found Captain Lin’s old sea notebook. Follow its map marks across four regions to find Piece 2!",
+  "requires": [
+    "compass-shard-1"
+  ],
+  "clues": [
+    {
+      "id": "cs2-1",
+      "scene": "mistisle",
+      "entity": "sign-mistisle",
+      "friend": "moss",
+      "wrongFriend": "Mist hides the circled dates on the Mistisle Ferry board from {friend}. Bring Moss (Mist) with Mist sense!",
+      "prompt": "Riddle 1: Check the Mistisle Ferry board with a Mist friend to read Captain Lin’s circled delivery.",
+      "solved": "Moss read the board: Captain Lin sent a secret apple barrel to Bramble in Sunbeam Orchard.",
+      "dialogue": "Moss clears the mist! The circled note says: ‘One apple barrel sent to Bramble in Sunbeam Orchard — bring him a shiny Reedpearl for the hidden map inside!’"
+    },
+    {
+      "id": "cs2-2",
+      "scene": "orchard",
+      "entity": "bramble",
+      "after": "cs2-1",
+      "needsItem": "reedpearl",
+      "missingItem": "Captain Lin’s barrel? I kept the secret note hidden under the lid! Trade me a spare Reedpearl from the Tidewater Marshes and it’s yours.",
+      "prompt": "Riddle 2: Trade a spare Reedpearl with Bramble in Sunbeam Orchard for the secret barrel note.",
+      "solved": "Bramble handed over Captain Lin’s note pointing to glowing ink in Whispering Glade.",
+      "dialogue": "A real Reedpearl — thank you! Look at Captain Lin’s note: she hid the compass so storm-chasers wouldn’t break it, and wrote Piece 2 in glow-in-the-dark ink on the Whispering Glade signpost!"
+    },
+    {
+      "id": "cs2-3",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "after": "cs2-2",
+      "friend": "luma",
+      "wrongFriend": "Secret glow-ink shimmers faintly on the Whispering Glade signpost, too dim for {friend}. Switch to Luma (Star) with Starlight glow!",
+      "prompt": "Riddle 3: Light up the Whispering Glade signpost with a Star friend to read Piece 2.",
+      "solved": "Luma lit up Piece 2 (‘East by Lantern Reef’) and pointed back to Finn at Starfall Cove.",
+      "dialogue": "Luma’s Starlight glow makes bright blue letters pop out! ‘Piece 2 — East by Lantern Reef. Ask Finn at Starfall Cove to check the reef line on his map.’"
+    },
+    {
+      "id": "cs2-4",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "cs2-3",
+      "prompt": "Riddle 4: Ask Finn at Starfall Cove to check the Lantern Reef line.",
+      "solved": "Finn confirmed Piece 2 and spotted a hint about the Lighthouse Glass at Mistisle Ferry.",
+      "dialogue": "Lantern Reef lines up straight with our cove! And on the back it says Piece 3 shines through the Lighthouse Glass. Bring this back to Maren in Coralbay Shallows!"
+    }
+  ],
+  "steps": [
+    "Talk to Maren in Coralbay Shallows about Captain Lin’s sea notebook.",
+    "Follow all 4 notebook clues across Mistisle, Sunbeam Orchard, Whispering Glade, and Starfall Cove.",
+    "Return to Maren in Coralbay Shallows with Compass Piece 2."
+  ],
+  "dialogue": {
+    "intro": "You found Piece 1! My grandpa’s sea notebook says Captain Lin hid the Starlight Compass as a treasure hunt for brave Rescue Club kids. Check the Mistisle Ferry board with a Mist friend to find where she sent her secret barrel!",
+    "progress": "Check your Journal for the next clue in Captain Lin’s notebook.",
+    "completeTitle": "Compass Piece 2 Found!",
+    "complete": "Two pieces down, two to go! {friend} cheers as the brass compass glows softly. Visit Bram at Mistisle Ferry next to hunt for the Lighthouse Glass in Chapter 3. You earned the Tide Ledger Patch!",
+    "after": "Piece 2 is safe! Visit Bram at Mistisle Ferry for Starlight Compass Chapter 3."
+  },
+  "reward": {
+    "xp": 55,
+    "patch": "compass-shard-2",
+    "patchName": "Tide Ledger Patch",
+    "gift": "reedpearl"
+  }
+}

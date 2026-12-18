@@ -1,0 +1,75 @@
+{
+  "id": "root-song-2",
+  "kind": "errand",
+  "order": 136,
+  "title": "Whispering Roots II: The Glowing Root Threads",
+  "area": "mossbridge",
+  "resident": "hazel",
+  "description": "Part 2 of the Whispering Roots story: Follow the sleepy root threads from Mossbridge Creek across four areas to find what they need.",
+  "requires": [
+    "root-song-1"
+  ],
+  "clues": [
+    {
+      "id": "rs2-1",
+      "scene": "mossbridge",
+      "entity": "sign-mossbridge",
+      "friend": "clover",
+      "wrongFriend": "Tiny silver root threads curl behind the Mossbridge plaque, too delicate for {friend}. Switch to Clover (Fern) with Vine weave!",
+      "prompt": "Riddle 1: Lift the glowing threads behind the Mossbridge Creek plaque with a Fern friend.",
+      "solved": "Clover saw tiny golden sparkles drifting uphill toward Cedarwatch Lookout.",
+      "dialogue": "Clover lifts the threads softly! Tiny golden sparkles drift uphill toward Cedarwatch Lookout — ask Oren where they’re floating, and bring a Glowblossom!"
+    },
+    {
+      "id": "rs2-2",
+      "scene": "cedarwatch",
+      "entity": "oren",
+      "after": "rs2-1",
+      "needsItem": "glowblossom",
+      "missingItem": "Golden forest sparkles? I spotted a whole trail of them from my tower! Bring a spare Glowblossom from Whispering Glade so I can light my spyglass.",
+      "prompt": "Riddle 2: Trade a spare Glowblossom with Oren at Cedarwatch Lookout to track the sparkles.",
+      "solved": "Oren saw the sparkles listening for a chime song from Honeybell Meadow.",
+      "dialogue": "The Glowblossom lights my lens right up! The sleepy roots aren’t sick — they miss the lullaby chimes in Honeybell Meadow! Visit Willow there with a Dream friend."
+    },
+    {
+      "id": "rs2-3",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "rs2-2",
+      "friend": "mochi",
+      "wrongFriend": "Willow’s wind chimes hum a soft tune that {friend} can’t echo back. Switch to Mochi (Dream) with Dream chime!",
+      "prompt": "Riddle 3: Sing back to Willow’s wind chimes in Honeybell Meadow with a Dream friend.",
+      "solved": "Mochi’s Dream chime woke a bright green ripple racing east to Reedfen Bog!",
+      "dialogue": "Mochi’s Dream chime rings sweet and clear! Suddenly the clover roots glow bright green and ripple east toward the Reedfen Bog lantern guide!"
+    },
+    {
+      "id": "rs2-4",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "after": "rs2-3",
+      "friend": "moss",
+      "wrongFriend": "Marsh fog hides the green root ripple on the Reedfen guide from {friend}. Switch to Moss (Mist) with Mist sense!",
+      "prompt": "Riddle 4: Follow the green root ripple on the Reedfen Bog guide with a Mist friend.",
+      "solved": "Moss saw the root trail diving underground toward a hidden river under Sunstone Canyons.",
+      "dialogue": "Moss spots the glowing green line diving underground toward Amberleaf Gorge! The roots woke up, yet their hidden canyon river has stopped flowing. Report back to Hazel at Mossbridge Creek!"
+    }
+  ],
+  "steps": [
+    "Talk to Hazel at Mossbridge Creek about the glowing root threads.",
+    "Follow all 4 clues across Mossbridge, Cedarwatch, Honeybell Meadow, and Reedfen Bog.",
+    "Return to Hazel at Mossbridge Creek with the hidden canyon river clue."
+  ],
+  "dialogue": {
+    "intro": "The glowing root threads under Mossbridge Creek carry friendly messages between every forest in Wonderwilds, and today they’re dim. Start behind the Bridgewright’s plaque right here with a Fern friend!",
+    "progress": "Check your Journal for the next glowing root clue.",
+    "completeTitle": "Root Threads Awake!",
+    "complete": "Mochi’s chime woke the threads, and Moss discovered their hidden canyon river dried up! {friend} smiles as the bridge glows warm gold again. Go see Sora in Amberleaf Gorge for Chapter 3! You earned the Glowing Roots Patch!",
+    "after": "Visit Sora in Amberleaf Gorge for Whispering Roots Chapter 3!"
+  },
+  "reward": {
+    "xp": 55,
+    "patch": "root-song-2",
+    "patchName": "Glowing Roots Patch",
+    "gift": "glowblossom"
+  }
+}

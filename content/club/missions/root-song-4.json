@@ -1,0 +1,83 @@
+{
+  "id": "root-song-4",
+  "kind": "errand",
+  "order": 138,
+  "title": "Whispering Roots IV: The Four-Note Tree Song",
+  "area": "bellcrest",
+  "resident": "gideon",
+  "description": "Part 4 of the Whispering Roots story: Now that the roots have fresh water, gather four musical notes across the valley to wake the giant tree’s song!",
+  "requires": [
+    "root-song-3",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "rs4-1",
+      "scene": "bellcrest",
+      "entity": "sign-bellcrest",
+      "friend": "breeze",
+      "wrongFriend": "The tall bells above the Bellcrest board stay quiet for {friend}. Switch to Breeze (Sky) with Gust glide!",
+      "prompt": "Riddle 1: Ring the tall bells above the Bellcrest Terraces board with a Sky friend for Note 1.",
+      "solved": "Breeze captured Note 1 (the Highland Wind Note)!",
+      "dialogue": "Breeze’s Gust glide sets all seven bells chiming! Note 1 captured — ask Nora at Windmill Downs for the valley’s warm low note."
+    },
+    {
+      "id": "rs4-2",
+      "scene": "windmills",
+      "entity": "nora",
+      "after": "rs4-1",
+      "prompt": "Riddle 2: Ask Nora at Windmill Downs for Note 2 of the Tree Song.",
+      "solved": "Nora shared Note 2 (the Windmill Hum) and pointed to Finn’s sea-bells at Starfall Cove.",
+      "dialogue": "Our spinning windmill sails hum Note 2 whenever the breeze blows! Next, visit Finn at Starfall Cove with a Tide friend to hear Note 3 from the sea-bells."
+    },
+    {
+      "id": "rs4-3",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "rs4-2",
+      "friend": "skipper",
+      "wrongFriend": "The floating harbour bells won’t chime back for {friend}. Switch to Skipper (Tide) with Tide signal!",
+      "prompt": "Riddle 3: Call the Starfall Cove harbour bells with a Tide friend while talking to Finn.",
+      "solved": "Skipper’s Tide signal captured Note 3 (the Sea-Wave Note)!",
+      "dialogue": "Ding-dong! Every harbour bell answers Skipper’s Tide signal! Note 3 captured — now bring a Moonflower to Freya at Frostpass Camp for Note 4."
+    },
+    {
+      "id": "rs4-4",
+      "scene": "frostpass",
+      "entity": "freya",
+      "after": "rs4-3",
+      "needsItem": "bellflower",
+      "missingItem": "Collecting the Four-Note Tree Song? My icicle chimes sing brightest beside a fresh Moonflower from Honeybell Meadow — bring a spare one!",
+      "prompt": "Riddle 4: Trade a spare Moonflower with Freya at Frostpass Camp for Note 4.",
+      "solved": "Freya rang Note 4 (the Snow-Bell Note) and pointed to Willow for the meadow harmony!",
+      "dialogue": "A lovely Moonflower! Hear those icicle chimes sparkle? Have Willow in Honeybell Meadow add a soft clover hum, then carry all four notes back to Gideon!"
+    },
+    {
+      "id": "rs4-5",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "rs4-4",
+      "prompt": "Riddle 5: Ask Willow in Honeybell Meadow to tie all four notes together.",
+      "solved": "Willow tied all four Tree Song notes onto one ribbon for Gideon!",
+      "dialogue": "Wind, Mill, Wave, and Snow-Bell — what a happy song! Carry this musical ribbon back to Gideon at Bellcrest Terraces!"
+    }
+  ],
+  "steps": [
+    "Talk to Gideon at Bellcrest Terraces about the Four-Note Tree Song.",
+    "Gather all 4 notes and Willow’s ribbon across Bellcrest, Windmill Downs, Starfall Cove, Frostpass, and Honeybell Meadow.",
+    "Return to Gideon at Bellcrest Terraces with the complete song."
+  ],
+  "dialogue": {
+    "intro": "The canyon river is flowing again, and now the giant trees need their Four-Note Song! Start right here at our Bellcrest board with a Sky friend to catch Note 1!",
+    "progress": "Check your Journal for the next note in the Tree Song.",
+    "completeTitle": "Tree Song Complete!",
+    "complete": "All four notes chime together like sunshine! {friend} bounces happily to the beat. Bring this song to Rowan in Whispering Glade for the Chapter 5 finale! You earned the Choir Conductor Patch!",
+    "after": "Visit Rowan in Whispering Glade for the Whispering Roots Finale!"
+  },
+  "reward": {
+    "xp": 65,
+    "patch": "root-song-4",
+    "patchName": "Choir Conductor Patch",
+    "gift": "bellflower"
+  }
+}

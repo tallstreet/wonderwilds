@@ -1,0 +1,73 @@
+{
+  "id": "clockmaker-3",
+  "kind": "errand",
+  "order": 142,
+  "title": "Mystery Clockmaker III: The Canyon Echo Riddles",
+  "area": "redrock",
+  "resident": "tamsin",
+  "description": "Part 3 of the Mystery Clockmaker story: Grandpa Arthur left playful echo riddles across the canyons, sea, and hills to hide his giant brass spring!",
+  "requires": [
+    "clockmaker-2"
+  ],
+  "clues": [
+    {
+      "id": "cm3-1",
+      "scene": "redrock",
+      "entity": "sign-redrock",
+      "friend": "pebble",
+      "wrongFriend": "The hidden brass plate beside the Redrock plaque only rings for Pebble’s Quake tap, not {friend}!",
+      "prompt": "Riddle 1: Tap beside the Redrock Echoes plaque with a Stone friend to hear Arthur’s first echo.",
+      "solved": "Pebble rang out Clue 1 pointing to Finn’s harbour bell at Starfall Cove.",
+      "dialogue": "Bong-bong-bong! A brass note pops out: ‘Echo Riddle 1: Where seashells count the waves, bring a Tide friend to answer Finn’s harbour bell!’"
+    },
+    {
+      "id": "cm3-2",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "cm3-1",
+      "friend": "skipper",
+      "wrongFriend": "Arthur’s brass bell floats out in the cove where {friend} can’t signal it. Switch to Skipper (Tide) with Tide signal!",
+      "prompt": "Riddle 2: Answer Arthur’s floating bell with a Tide friend while talking to Finn at Starfall Cove.",
+      "solved": "Skipper rang the matching note and won Arthur’s clue to Bram at Mistisle Ferry!",
+      "dialogue": "Skipper’s Tide signal hits the exact note! Finn pulls out a brass tube: ‘Echo Riddle 2: Bram at Mistisle Ferry guards my shiny spring — trade him a canyon Amberfig!’"
+    },
+    {
+      "id": "cm3-3",
+      "scene": "mistisle",
+      "entity": "bram",
+      "after": "cm3-2",
+      "needsItem": "amberfig",
+      "missingItem": "Grandpa Arthur’s giant brass spring? He told me to trade it for a sweet Amberfig from Sunstone Canyons!",
+      "prompt": "Riddle 3: Trade a spare Amberfig with Bram at Mistisle Ferry for Arthur’s brass spring.",
+      "solved": "Bram handed over the brass spring with a note to show Lyra at Skycrag Observatory.",
+      "dialogue": "Mmm, canyon Amberfig! Here’s Arthur’s shiny spring — inside he wrote: ‘Echo Riddle 3: Show Lyra at Skycrag Observatory how many star-arms spin around the sun!’"
+    },
+    {
+      "id": "cm3-4",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "after": "cm3-3",
+      "prompt": "Riddle 4: Show Arthur’s brass spring to Lyra at Skycrag Observatory.",
+      "solved": "Lyra figured out Arthur’s surprise: a giant Starlight Sun-Clock with ten companion stars!",
+      "dialogue": "Count those arms — ten little stars! Grandpa Arthur is building a giant spinning Starlight Sun-Clock for the Rescue Club! Carry the spring back to Tamsin in Redrock Echoes!"
+    }
+  ],
+  "steps": [
+    "Talk to Tamsin in Redrock Echoes about Grandpa Arthur’s echo riddles.",
+    "Solve all 4 echo clues across Redrock, Starfall Cove, Mistisle, and Skycrag.",
+    "Return to Tamsin in Redrock Echoes with the brass spring."
+  ],
+  "dialogue": {
+    "intro": "So the Mystery Clockmaker is Grandpa Arthur Vane! This morning our canyon plaque started humming with his echo riddles. Tap beside the Redrock Echoes plaque with a Stone friend to hear Riddle 1!",
+    "progress": "Check your Journal for Grandpa Arthur’s next echo riddle.",
+    "completeTitle": "Star-Clock Spring Won!",
+    "complete": "A giant Starlight Sun-Clock with ten spinning companion stars — what an awesome surprise! {friend} grins at the shiny spring. Only the Ice-Crystal Wheel is left — visit Freya at Frostpass Camp for Chapter 4! You earned the Echo Riddle Patch!",
+    "after": "Visit Freya at Frostpass Camp for Mystery Clockmaker Chapter 4!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "clockmaker-3",
+    "patchName": "Echo Riddle Patch",
+    "gift": "amberfig"
+  }
+}

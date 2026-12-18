@@ -187,6 +187,42 @@ const patchColors: Record<string, PatchPalette> = {
     mark: '#ac6a43',
     accent: '#f5ac4f',
   },
+  'saga-compass': {
+    edge: '#234066',
+    ribbon: '#3b73b0',
+    stitch: '#d9ecff',
+    ring: '#69a7e0',
+    face: '#edf6ff',
+    mark: '#2e629c',
+    accent: '#f6c84f',
+  },
+  'saga-roots': {
+    edge: '#27593d',
+    ribbon: '#4aa16c',
+    stitch: '#dffce8',
+    ring: '#74c98e',
+    face: '#eefcf2',
+    mark: '#358555',
+    accent: '#f2c14e',
+  },
+  'saga-clockmaker': {
+    edge: '#6b4423',
+    ribbon: '#c97e38',
+    stitch: '#ffefd6',
+    ring: '#eba754',
+    face: '#fff6e8',
+    mark: '#a86125',
+    accent: '#63b4d1',
+  },
+  'saga-guardian': {
+    edge: '#5a3269',
+    ribbon: '#9953b8',
+    stitch: '#f7e3ff',
+    ring: '#c97de8',
+    face: '#fbf2ff',
+    mark: '#7a3b96',
+    accent: '#ffd15c',
+  },
 };
 
 const quietPatch: PatchPalette = {
@@ -262,6 +298,33 @@ function patchEmblem(id: string, colors: PatchPalette) {
     <circle cx="26.2" cy="23.5" r="4.2" fill="${accent}"/>
     <path d="m31.2 28.5 5.4 5.4" stroke="${mark}" stroke-width="3.2"/>
   </g>`;
+  if (id === 'saga-compass')
+    return `<g stroke="${edge}" stroke-width="1.4">
+    <circle cx="28" cy="25" r="9.6" fill="${face}"/>
+    <path d="m28 15.6 2.5 6.9 6.9 2.5-6.9 2.5-2.5 6.9-2.5-6.9-6.9-2.5 6.9-2.5Z" fill="${mark}"/>
+    <circle cx="28" cy="25" r="2.8" fill="${accent}"/>
+  </g>`;
+  if (id === 'saga-roots')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <path d="M28 34.5v-11m0 11c-3.2 0-5.4 1.2-6.8 2.4m6.8-2.4c3.2 0 5.4 1.2 6.8 2.4" fill="none" stroke="${edge}" stroke-width="2"/>
+    <path d="M28 24.5c-5.8 0-8.8-3.8-8.2-8.2 4.6-.4 8.2 2.4 8.2 8.2Zm0 0c5.8 0 8.8-3.8 8.2-8.2-4.6-.4-8.2 2.4-8.2 8.2Z" fill="${mark}"/>
+    <circle cx="28" cy="18.2" r="2.6" fill="${accent}"/>
+  </g>`;
+  if (id === 'saga-clockmaker')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <circle cx="28" cy="25" r="9.4" fill="${accent}"/>
+    <circle cx="28" cy="25" r="6.8" fill="${face}"/>
+    <path d="M28 25v-5m0 5 4.2 2.1" fill="none" stroke="${mark}" stroke-width="2.1"/>
+    <circle cx="28" cy="25" r="1.8" fill="${mark}"/>
+  </g>`;
+  if (id === 'saga-guardian')
+    return `<g stroke="${edge}" stroke-width="1.5">
+    <path d="M18.4 31.8 17 20.5l5.4 4.2L28 16.8l5.6 7.9 5.4-4.2-1.4 11.3Z" fill="${mark}"/>
+    <circle cx="28" cy="16.4" r="2.1" fill="${accent}"/>
+    <circle cx="22.4" cy="27.8" r="1.4" fill="${accent}"/>
+    <circle cx="28" cy="27.8" r="1.6" fill="${accent}"/>
+    <circle cx="33.6" cy="27.8" r="1.4" fill="${accent}"/>
+  </g>`;
   return `<g color="${mark}" transform="translate(14.7 13.8) scale(1.1)">${paw}</g>`;
 }
 
@@ -290,11 +353,21 @@ const extraPatchKeys = [
   'berries',
 ];
 
+function sagaPatchKey(id: string): string | null {
+  if (id.startsWith('compass-')) return 'saga-compass';
+  if (id.startsWith('root-song-')) return 'saga-roots';
+  if (id.startsWith('clockmaker-')) return 'saga-clockmaker';
+  if (id.startsWith('guardian-')) return 'saga-guardian';
+  return null;
+}
+
 export function patchIcon(id: string, earned: boolean, classes = '') {
+  const sagaKey = sagaPatchKey(id);
   const fallbackKey = extraPatchKeys[hashId(id) % extraPatchKeys.length]!;
-  const palette = patchColors[id] ?? patchColors[fallbackKey]!;
+  const resolvedKey = patchColors[id] ? id : (sagaKey ?? fallbackKey);
+  const palette = patchColors[resolvedKey]!;
   const colors = earned ? palette : quietPatch;
-  const emblemId = patchColors[id] ? id : fallbackKey;
+  const emblemId = resolvedKey;
   const { edge, ribbon, stitch, ring, face } = colors;
   return `<svg class="patch-art ${classes}" viewBox="0 0 56 62" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     <path d="${ribbonTails}" fill="${ribbon}" stroke="${edge}" stroke-width="2"/>

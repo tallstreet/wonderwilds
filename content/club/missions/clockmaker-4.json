@@ -1,0 +1,83 @@
+{
+  "id": "clockmaker-4",
+  "kind": "errand",
+  "order": 143,
+  "title": "Mystery Clockmaker IV: The Ice-Crystal Wheel",
+  "area": "frostpass",
+  "resident": "freya",
+  "description": "Part 4 of the Mystery Clockmaker story: Grandpa Arthur’s Starlight Sun-Clock needs a magical Ice-Crystal Wheel that never melts. Craft it across five chilly stops!",
+  "requires": [
+    "clockmaker-3",
+    "frost-runes"
+  ],
+  "clues": [
+    {
+      "id": "cm4-1",
+      "scene": "frostpass",
+      "entity": "sign-frostpass",
+      "friend": "frost",
+      "wrongFriend": "The crystal mold on the Frostpass post warms up when {friend} touches it. Switch to Frost (Frost) with Crystal chill!",
+      "prompt": "Riddle 1: Freeze the crystal mold on the Frostpass Camp post with a Frost friend.",
+      "solved": "Frost shaped the Ice-Crystal Wheel and spotted Kael’s clue on Silverpeak Summit.",
+      "dialogue": "Frost’s Crystal chill makes the wheel sparkle like a blue diamond! Etched on the rim: ‘Show Kael on Silverpeak Summit to check that the star-wheel spins straight.’"
+    },
+    {
+      "id": "cm4-2",
+      "scene": "silverpeak",
+      "entity": "kael",
+      "after": "cm4-1",
+      "prompt": "Riddle 2: Ask Kael on Silverpeak Summit to check the Ice-Crystal Wheel.",
+      "solved": "Kael gave it a thumbs-up and sent you to Elowen at Glacierbay Springs to seal it.",
+      "dialogue": "It spins straight as an arrow! Take it down to Elowen at Glacierbay Springs — one puff of warm spring mist will seal the crystal so it never melts in summer."
+    },
+    {
+      "id": "cm4-3",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "after": "cm4-2",
+      "prompt": "Riddle 3: Ask Elowen at Glacierbay Springs to warm and seal the Ice-Crystal Wheel.",
+      "solved": "Elowen sealed the wheel and spotted glow-ink inside that needs Luma in Whispering Glade!",
+      "dialogue": "Sealed nice and strong! Wait — there’s a glowing note trapped inside the ice! Check the Whispering Glade signpost with a Star friend to read Arthur’s last workshop tip."
+    },
+    {
+      "id": "cm4-4",
+      "scene": "glade",
+      "entity": "sign-glade",
+      "after": "cm4-3",
+      "friend": "luma",
+      "wrongFriend": "The silver note inside the crystal stays dim for {friend}. Switch to Luma (Star) with Starlight glow!",
+      "prompt": "Riddle 4: Light up the crystal note beside the Whispering Glade signpost with a Star friend.",
+      "solved": "Luma revealed Arthur’s tip: trade a Frostmint with Alder in Fernfall Hollow for cedar oil.",
+      "dialogue": "Luma’s Starlight glow makes Arthur’s note shine: ‘One drop of Alder’s cedar oil in Fernfall Hollow keeps the wheel spinning forever — bring him a spare Frostmint!’"
+    },
+    {
+      "id": "cm4-5",
+      "scene": "fernfall",
+      "entity": "alder",
+      "after": "cm4-4",
+      "needsItem": "frostmint",
+      "missingItem": "Cedar oil for Grandpa Arthur’s Ice-Crystal Wheel? Happy to help! Trade me a spare Frostmint from the snowy peaks and I’ll bottle a fresh drop.",
+      "prompt": "Riddle 5: Trade a spare Frostmint with Alder in Fernfall Hollow for a drop of cedar oil.",
+      "solved": "Alder oiled the Ice-Crystal Wheel so it spins silently like falling snow!",
+      "dialogue": "Fresh alpine Frostmint! One drop of sweet cedar oil and the Ice-Crystal Wheel spins smooth as magic! Carry it back to Freya at Frostpass Camp!"
+    }
+  ],
+  "steps": [
+    "Talk to Freya at Frostpass Camp about the Ice-Crystal Wheel.",
+    "Shape, seal, and oil the wheel across Frostpass, Silverpeak, Glacierbay, Whispering Glade, and Fernfall.",
+    "Return to Freya at Frostpass Camp with the finished Ice-Crystal Wheel."
+  ],
+  "dialogue": {
+    "intro": "Grandpa Arthur asked me to help you craft an Ice-Crystal Wheel that never melts for his Starlight Sun-Clock! Start right here at our Frostpass post with a Frost friend.",
+    "progress": "Check your Journal for the next Ice-Crystal Wheel step.",
+    "completeTitle": "Ice-Crystal Wheel Ready!",
+    "complete": "It twinkles like blue starlight and spins without a sound! {friend} claps at the shiny wheel. Bring all four clock pieces back to Cyrus on Sundial Mesa for the Chapter 5 finale! You earned the Frost-Glass Patch!",
+    "after": "Visit Cyrus on Sundial Mesa for the Mystery Clockmaker Finale!"
+  },
+  "reward": {
+    "xp": 65,
+    "patch": "clockmaker-4",
+    "patchName": "Frost-Glass Patch",
+    "gift": "frostmint"
+  }
+}

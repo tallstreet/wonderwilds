@@ -1,0 +1,65 @@
+{
+  "id": "guardian-trial-1",
+  "kind": "errand",
+  "order": 145,
+  "title": "Ten Guardians I: Trial of Leaf and Sun",
+  "area": "village",
+  "resident": "juniper",
+  "description": "Grand Finale Part 1: The valley elders invite your team to earn the Wonderwilds Grand Storybook! Pass Trial 1 alongside Pip, Maple, and Clover.",
+  "requires": [
+    "steam-glyph",
+    "root-song-1"
+  ],
+  "clues": [
+    {
+      "id": "gt1-1",
+      "scene": "village",
+      "entity": "sign-village",
+      "friend": "pip",
+      "wrongFriend": "The Leaf Seal hangs high on the Cloverbrook Village signpost — switch to Pip (Grove) with Leaf leap instead of {friend}!",
+      "prompt": "Trial 1, Step 1: Tag the Leaf Seal on the Cloverbrook Village signpost with a Grove friend.",
+      "solved": "Pip tagged the Leaf Seal in Cloverbrook Village!",
+      "dialogue": "Pip bounds up and rings the Leaf Seal! Next, tag the Sun Seal at Sunbeam Orchard with a Sun friend."
+    },
+    {
+      "id": "gt1-2",
+      "scene": "orchard",
+      "entity": "sign-orchard",
+      "after": "gt1-1",
+      "friend": "maple",
+      "wrongFriend": "The Sun Seal sits atop the Sunbeam Orchard signpost — switch to Maple (Sun) with Sunbeam pounce instead of {friend}!",
+      "prompt": "Trial 1, Step 2: Tag the Sun Seal on the Sunbeam Orchard signpost with a Sun friend.",
+      "solved": "Maple tagged the Sun Seal in Sunbeam Orchard!",
+      "dialogue": "Maple’s Sunbeam pounce rings the golden Sun Seal! Last, tag the Fern Seal at Fernfall Hollow with a Fern friend."
+    },
+    {
+      "id": "gt1-3",
+      "scene": "fernfall",
+      "entity": "sign-fernfall",
+      "after": "gt1-2",
+      "friend": "clover",
+      "wrongFriend": "The Fern Seal is braided onto the Fernfall milepost — switch to Clover (Fern) with Vine weave instead of {friend}!",
+      "prompt": "Trial 1, Step 3: Tag the Fern Seal on the Fernfall Hollow milepost with a Fern friend.",
+      "solved": "Clover tagged the Fern Seal, completing the Trial of Leaf and Sun!",
+      "dialogue": "Clover’s Vine weave rings the emerald Fern Seal! Pip, Maple, and Clover make an unbeatable woodland team — return to Juniper in Cloverbrook Village!"
+    }
+  ],
+  "steps": [
+    "Talk to Juniper in Cloverbrook Village to start Trial 1 of the Ten Guardians.",
+    "Tag the Leaf, Sun, and Fern Seals with Pip, Maple, and Clover.",
+    "Return to Juniper in Cloverbrook Village to finish Trial 1."
+  ],
+  "dialogue": {
+    "intro": "You’ve mapped all 20 regions in the Grand Valley Atlas! Now the valley elders invite you to earn the Wonderwilds Grand Storybook by passing four fun Guardian Trials. Start Trial 1 right here at the village signpost with Pip!",
+    "progress": "Check your Journal for the next Trial of Leaf and Sun seal.",
+    "completeTitle": "Trial of Leaf and Sun Passed!",
+    "complete": "Pip, Maple, and Clover shine on Page 1 of the Grand Storybook! {friend} beams with pride. Visit Pippa in Reedfen Bog next for Trial 2: Tide and Mist! You earned the Hearth Guardian Patch!",
+    "after": "Visit Pippa in Reedfen Bog for Ten Guardians Trial 2!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "guardian-trial-1",
+    "patchName": "Hearth Guardian Patch",
+    "gift": "sunberry"
+  }
+}

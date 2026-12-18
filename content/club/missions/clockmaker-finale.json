@@ -1,0 +1,88 @@
+{
+  "id": "clockmaker-finale",
+  "kind": "errand",
+  "order": 144,
+  "title": "Mystery Clockmaker V: The Starlight Sun-Clock",
+  "area": "sundial",
+  "resident": "cyrus",
+  "description": "Finale of the Mystery Clockmaker story: Set five valley clock-bells with your companions, then return with Pebble to unveil Grandpa Arthur’s Starlight Sun-Clock!",
+  "requires": [
+    "clockmaker-4"
+  ],
+  "requiredFriend": "pebble",
+  "wrongFriend": "The big stone base on Sundial Mesa is ready for the Starlight Sun-Clock, and only Pebble’s Quake tap can lock the stone in place — switch to Pebble instead of {friend}!",
+  "clues": [
+    {
+      "id": "cm5-1",
+      "scene": "windmills",
+      "entity": "sign-windmills",
+      "friend": "breeze",
+      "wrongFriend": "The wind-bell needs Breeze’s Gust glide instead of {friend}!",
+      "prompt": "Clock-Bell 1 of 5: Spin the Windmill Downs weathervane with a Sky friend.",
+      "solved": "Breeze set Clock-Bell 1 at Windmill Downs!",
+      "dialogue": "Ding! Breeze locks the wind-bell right on noon! Clock-Bell 1 set — next, visit Bellcrest Terraces with a Dream friend."
+    },
+    {
+      "id": "cm5-2",
+      "scene": "bellcrest",
+      "entity": "sign-bellcrest",
+      "after": "cm5-1",
+      "friend": "mochi",
+      "wrongFriend": "The terrace gong waits for Mochi’s Dream chime instead of {friend}!",
+      "prompt": "Clock-Bell 2 of 5: Ring the Bellcrest Terraces board with a Dream friend.",
+      "solved": "Mochi set Clock-Bell 2 at Bellcrest Terraces!",
+      "dialogue": "Mochi’s Dream chime rings bright and golden! Clock-Bell 2 set — next, visit Coralbay Shallows with a Tide friend."
+    },
+    {
+      "id": "cm5-3",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "after": "cm5-2",
+      "friend": "skipper",
+      "wrongFriend": "The coastal tide-clock waits for Skipper’s Tide signal instead of {friend}!",
+      "prompt": "Clock-Bell 3 of 5: Signal the Coralbay Shallows tide board with a Tide friend.",
+      "solved": "Skipper set Clock-Bell 3 at Coralbay Shallows!",
+      "dialogue": "Skipper’s Tide signal matches the waves right on time! Clock-Bell 3 set — next, visit Silverpeak Summit with a Frost friend."
+    },
+    {
+      "id": "cm5-4",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
+      "after": "cm5-3",
+      "friend": "frost",
+      "wrongFriend": "The icy mountain bell needs Frost’s Crystal chill instead of {friend}!",
+      "prompt": "Clock-Bell 4 of 5: Chill the Silverpeak Summit marker with a Frost friend.",
+      "solved": "Frost set Clock-Bell 4 on Silverpeak Summit!",
+      "dialogue": "Sparkling snow-bells chime across the peak! Clock-Bell 4 set — last, light the Skycrag Observatory star plaque with a Star friend!"
+    },
+    {
+      "id": "cm5-5",
+      "scene": "skycrag",
+      "entity": "sign-skycrag",
+      "after": "cm5-4",
+      "friend": "luma",
+      "wrongFriend": "The observatory sun-mirror waits for Luma’s Starlight glow instead of {friend}!",
+      "prompt": "Clock-Bell 5 of 5: Light the Skycrag Observatory star plaque with a Star friend.",
+      "solved": "Luma set Clock-Bell 5, ringing Hour 13 across all of Wonderwilds!",
+      "dialogue": "Luma’s Starlight glow lights up the dome, and all five bells chime Hour 13 together! Bring Pebble back to Cyrus on Sundial Mesa!"
+    }
+  ],
+  "steps": [
+    "Talk to Cyrus on Sundial Mesa to start the Starlight Sun-Clock finale.",
+    "Set all 5 valley clock-bells with your companions.",
+    "Return to Cyrus on Sundial Mesa with Pebble active to unveil the Starlight Sun-Clock."
+  ],
+  "dialogue": {
+    "intro": "Grandpa Arthur left one last note: ‘When five valley bells ring together, Hour 13 will reveal my gift for brave scouts!’ To honor the Founders’ word COURAGE, set all five clock-bells starting at Windmill Downs with Breeze, then bring Pebble back here!",
+    "progress": "Check your Journal for the next valley clock-bell.",
+    "completeTitle": "The Starlight Sun-Clock Unveiled!",
+    "complete": "Pebble’s Quake tap clicks the stone base into place, and Grandpa Arthur’s golden Starlight Sun-Clock rises up with ten glowing companion stars spinning around the sun! You proved the Founders’ word COURAGE and earned the Master Clockmaker Patch!",
+    "after": "Grandpa Arthur’s Starlight Sun-Clock spins brightly on Sundial Mesa for every Rescue Club scout!"
+  },
+  "reward": {
+    "xp": 80,
+    "patch": "clockmaker-finale",
+    "patchName": "Master Clockmaker Patch",
+    "gift": "amberfig"
+  }
+}

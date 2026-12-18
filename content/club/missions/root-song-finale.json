@@ -1,0 +1,88 @@
+{
+  "id": "root-song-finale",
+  "kind": "errand",
+  "order": 139,
+  "title": "Whispering Roots V: The Singing Valley",
+  "area": "glade",
+  "resident": "rowan",
+  "description": "Finale of the Whispering Roots story: Wake five forest posts across Wonderwilds with your companions, then return with Clover so the whole valley blooms!",
+  "requires": [
+    "root-song-4"
+  ],
+  "requiredFriend": "clover",
+  "wrongFriend": "The glade oak is ready to bloom, and only Clover’s Vine weave can tie the final green crown — switch to Clover instead of {friend}!",
+  "clues": [
+    {
+      "id": "rs5-1",
+      "scene": "fernfall",
+      "entity": "sign-fernfall",
+      "friend": "clover",
+      "wrongFriend": "The giant heart-tree awaits Clover’s Vine weave instead of {friend}!",
+      "prompt": "Tree-Song 1 of 5: Wake the Fernfall Hollow milepost with a Fern friend.",
+      "solved": "Clover woke the giant heart-tree in Fernfall Hollow!",
+      "dialogue": "The giant tree hums warm and bright under Clover’s vines! Tree-Song 1 awake — next, visit Sunbeam Orchard with a Sun friend."
+    },
+    {
+      "id": "rs5-2",
+      "scene": "orchard",
+      "entity": "sign-orchard",
+      "after": "rs5-1",
+      "friend": "maple",
+      "wrongFriend": "The orchard trees await Maple’s Sunbeam pounce instead of {friend}!",
+      "prompt": "Tree-Song 2 of 5: Wake the Sunbeam Orchard signpost with a Sun friend.",
+      "solved": "Maple woke the Sunbeam Orchard blossoms!",
+      "dialogue": "Golden blossoms pop open as Maple pounces! Tree-Song 2 awake — next, tap Amberleaf Gorge with a Stone friend."
+    },
+    {
+      "id": "rs5-3",
+      "scene": "amberwoods",
+      "entity": "sign-amberwoods",
+      "after": "rs5-2",
+      "friend": "pebble",
+      "wrongFriend": "The canyon river roots await Pebble’s Quake tap instead of {friend}!",
+      "prompt": "Tree-Song 3 of 5: Tap the Amberleaf Gorge trail marker with a Stone friend.",
+      "solved": "Pebble sent the Tree Song echoing along the hidden canyon river!",
+      "dialogue": "Pebble’s Quake tap makes the canyon water sing! Tree-Song 3 awake — next, visit Reedfen Bog with a Mist friend."
+    },
+    {
+      "id": "rs5-4",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "after": "rs5-3",
+      "friend": "moss",
+      "wrongFriend": "The marsh reeds await Moss’s Mist sense instead of {friend}!",
+      "prompt": "Tree-Song 4 of 5: Light the Reedfen Bog lantern guide with a Mist friend.",
+      "solved": "Moss lit glowing green reeds across Reedfen Bog!",
+      "dialogue": "Emerald reeds shimmer across the marsh! Tree-Song 4 awake — last, visit Cloverbrook Village’s signpost with Pip!"
+    },
+    {
+      "id": "rs5-5",
+      "scene": "village",
+      "entity": "sign-village",
+      "after": "rs5-4",
+      "friend": "pip",
+      "wrongFriend": "The Cloverbrook garden post awaits Pip’s Leaf leap instead of {friend}!",
+      "prompt": "Tree-Song 5 of 5: Wake the Cloverbrook Village signpost with a Grove friend.",
+      "solved": "Pip woke the Cloverbrook Village trees, uniting the whole valley’s song!",
+      "dialogue": "Pip leaps up as golden clover leaves shimmer down the lane! Every tree in Wonderwilds is singing together — bring Clover back to Rowan in Whispering Glade!"
+    }
+  ],
+  "steps": [
+    "Talk to Rowan in Whispering Glade to start the Whispering Roots finale.",
+    "Wake all 5 forest posts across Wonderwilds with your companions.",
+    "Return to Rowan in Whispering Glade with Clover active to crown the Singing Valley."
+  ],
+  "dialogue": {
+    "intro": "You freed the hidden river and gathered the Four-Note Song! To honor the Founders’ word KINDNESS, wake five forest posts across Wonderwilds — starting at Fernfall Hollow with Clover — then bring Clover back here!",
+    "progress": "Check your Journal for the next forest post to wake.",
+    "completeTitle": "The Whole Valley Sings!",
+    "complete": "Clover weaves a bright green vine crown around the glade oak, and a happy tree-song ripples across all 20 regions! You proved the Founders’ word KINDNESS and earned the Living Grove Patch!",
+    "after": "Every forest in Wonderwilds hums happily thanks to your kindness!"
+  },
+  "reward": {
+    "xp": 80,
+    "patch": "root-song-finale",
+    "patchName": "Living Grove Patch",
+    "gift": "pineberry"
+  }
+}

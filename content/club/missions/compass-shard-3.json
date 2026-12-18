@@ -1,0 +1,73 @@
+{
+  "id": "compass-shard-3",
+  "kind": "errand",
+  "order": 132,
+  "title": "Starlight Compass III: The Lighthouse Glass",
+  "area": "mistisle",
+  "resident": "bram",
+  "description": "Part 3 of the Starlight Compass story: The compass needs Captain Lin’s rainbow glass to point at the stars. Follow its trail up into the hills and canyons!",
+  "requires": [
+    "compass-shard-2"
+  ],
+  "clues": [
+    {
+      "id": "cs3-1",
+      "scene": "skycrag",
+      "entity": "lyra",
+      "prompt": "Riddle 1: Ask Lyra at Skycrag Observatory if she has seen Captain Lin’s rainbow glass.",
+      "solved": "Lyra said the glass sketch was tucked behind the dusty Bellcrest Terraces board.",
+      "dialogue": "Captain Lin’s rainbow glass! She tested it under my telescope years ago, then tucked the hiding-spot map behind the Bellcrest Terraces board where a Sky friend can blow the dust away!"
+    },
+    {
+      "id": "cs3-2",
+      "scene": "bellcrest",
+      "entity": "sign-bellcrest",
+      "after": "cs3-1",
+      "friend": "breeze",
+      "wrongFriend": "Thick hill dust covers the map behind the Bellcrest board, so {friend} can’t read it. Switch to Breeze (Sky) with Gust glide!",
+      "prompt": "Riddle 2: Blow the dust off the Bellcrest Terraces board with a Sky friend.",
+      "solved": "Breeze uncovered the map pointing to a secret stone drawer in Redrock Echoes.",
+      "dialogue": "Whoosh! Breeze clears the dust with Gust glide! The map shows a secret stone drawer beside the Redrock Echoes plaque — ‘Tap the hollow rock with a Stone friend!’"
+    },
+    {
+      "id": "cs3-3",
+      "scene": "redrock",
+      "entity": "sign-redrock",
+      "after": "cs3-2",
+      "friend": "pebble",
+      "wrongFriend": "The rock beside the Redrock Echoes plaque sounds hollow, but {friend} can’t pop it open. Switch to Pebble (Stone) with Quake tap!",
+      "prompt": "Riddle 3: Tap the hollow rock beside the Redrock Echoes plaque with a Stone friend.",
+      "solved": "Pebble opened the stone drawer and found the brass ring plus a note pointing to Willow in Honeybell Meadow.",
+      "dialogue": "Tap-tap — click! Pebble pops the secret drawer right open! Inside is the brass ring wrapped in a cozy scarf from Honeybell Meadow. Willow must be keeping the glass safe — bring her a Cloudpetal!"
+    },
+    {
+      "id": "cs3-4",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "cs3-3",
+      "needsItem": "cloudpetal",
+      "missingItem": "That’s my meadow scarf! I’ve kept Captain Lin’s rainbow glass safe in my cupboard. Bring a spare Cloudpetal from the Breezebell Highlands and I’ll wrap it up for you!",
+      "prompt": "Riddle 4: Trade a spare Cloudpetal with Willow in Honeybell Meadow for the rainbow glass.",
+      "solved": "Willow handed over the rainbow glass marked Piece 3 (‘South by Rainbow Ridge’).",
+      "dialogue": "Oh, soft Cloudpetal! Here is Captain Lin’s rainbow glass — hold it up and you can see ‘Piece 3: South by Rainbow Ridge’ shining inside! Take it back to Bram at Mistisle Ferry!"
+    }
+  ],
+  "steps": [
+    "Talk to Bram at Mistisle Ferry about Captain Lin’s rainbow lighthouse glass.",
+    "Follow all 4 clues across Skycrag, Bellcrest, Redrock, and Honeybell Meadow.",
+    "Return to Bram at Mistisle Ferry with Compass Piece 3."
+  ],
+  "dialogue": {
+    "intro": "Your Starlight Compass is halfway done! To make the needle spin, we need Captain Lin’s rainbow Lighthouse Glass. Start by asking Lyra up at Skycrag Observatory if she remembers where it went!",
+    "progress": "Check your Journal for the next Lighthouse Glass riddle.",
+    "completeTitle": "Compass Piece 3 Found!",
+    "complete": "Rainbows dance right out of the glass! {friend} giggles as the compass needle wakes up. Only Piece 4 is left, hidden in the snow up on Silverpeak Summit — go see Kael for Chapter 4! You earned the Prism Lens Patch!",
+    "after": "Three pieces are shining! Visit Kael on Silverpeak Summit for Starlight Compass Chapter 4."
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "compass-shard-3",
+    "patchName": "Prism Lens Patch",
+    "gift": "cloudpetal"
+  }
+}

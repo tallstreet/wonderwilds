@@ -1,0 +1,66 @@
+{
+  "id": "compass-shard-1",
+  "kind": "errand",
+  "order": 130,
+  "title": "Starlight Compass I: The Lost Brass Dial",
+  "area": "cove",
+  "resident": "finn",
+  "description": "Part 1 of the Starlight Compass story: Half of a shiny brass compass washed onto Starfall Cove. Follow its coastal clues to find Piece 1!",
+  "requires": [
+    "crest",
+    "star-chart",
+    "tide-riddle"
+  ],
+  "clues": [
+    {
+      "id": "cs1-1",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "friend": "moss",
+      "wrongFriend": "Sea-fog covers the Coralbay tide board so {friend} can’t read the old ship name. Switch to Moss (Mist) to clear the fog!",
+      "prompt": "Riddle 1: Check the Coralbay Shallows tide board with a Mist friend to find the compass’s ship name.",
+      "solved": "Moss cleared the fog and found the ship name: the explorer boat Dawnstar.",
+      "dialogue": "Moss clears the fog with Mist sense! A note on the board reads: ‘Explorer boat Dawnstar — drifted east to Reedfen Bog. Ask Pippa about the wooden box, and bring a spare Star Shell!’"
+    },
+    {
+      "id": "cs1-2",
+      "scene": "reedfen",
+      "entity": "pippa",
+      "after": "cs1-1",
+      "needsItem": "shell",
+      "missingItem": "The Dawnstar’s brass compass? I found its waterproof tag in the reeds! Bring me a spare Star Shell from Starfall Cove and I’ll trade you the clue.",
+      "prompt": "Riddle 2: Trade a spare Star Shell with Pippa in Reedfen Bog for the Dawnstar’s clue.",
+      "solved": "Pippa shared that Captain Lin hid Piece 1 under the Cloverbrook Village signpost.",
+      "dialogue": "What a shiny Star Shell! The tag says Captain Lin split her Starlight Compass into four pieces to test future scouts’ curiosity. Piece 1 is tucked high on the Cloverbrook Village signpost — only Pip can leap up to reach it!"
+    },
+    {
+      "id": "cs1-3",
+      "scene": "village",
+      "entity": "sign-village",
+      "after": "cs1-2",
+      "friend": "pip",
+      "wrongFriend": "A shiny brass tab is tucked high under the Cloverbrook Village signpost, too high for {friend}. Switch to Pip (Grove) with Leaf leap!",
+      "prompt": "Riddle 3: Inspect the Cloverbrook Village signpost with a Grove friend to grab Compass Piece 1.",
+      "solved": "Pip leaped up and grabbed Piece 1 (‘North by Starfall’) from the village signpost.",
+      "dialogue": "Pip hops up with a Leaf leap and snags the brass tab! It reads: ‘Piece 1 — North by Starfall. Ask Maren in Coralbay about the captain’s notebook next.’ Bring this back to Finn at Starfall Cove!"
+    }
+  ],
+  "steps": [
+    "Talk to Finn at Starfall Cove about the lost brass compass.",
+    "Solve all 3 coastal clues across Coralbay, Reedfen, and Cloverbrook.",
+    "Return to Finn at Starfall Cove with Compass Piece 1."
+  ],
+  "dialogue": {
+    "intro": "Now that you’ve earned the Clover Crest, a bigger mystery just washed ashore! It’s half of Captain Lin’s legendary Starlight Compass — built to reward curious scouts. Start at the Coralbay Shallows tide board with a Mist friend!",
+    "progress": "Check your Journal for the next Starlight Compass riddle.",
+    "completeTitle": "Compass Piece 1 Found!",
+    "complete": "Click — Piece 1 snaps right onto the brass dial! {friend} watches the little pointer wiggle toward Coralbay. Maren has Captain Lin’s notebook for Chapter 2. You earned the Brass Dial Patch!",
+    "after": "Piece 1 is locked in! Visit Maren in Coralbay Shallows for Starlight Compass Chapter 2."
+  },
+  "reward": {
+    "xp": 50,
+    "patch": "compass-shard-1",
+    "patchName": "Brass Dial Patch",
+    "gift": "shell"
+  }
+}

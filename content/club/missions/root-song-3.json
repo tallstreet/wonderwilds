@@ -1,0 +1,74 @@
+{
+  "id": "root-song-3",
+  "kind": "errand",
+  "order": 137,
+  "title": "Whispering Roots III: The Hidden Canyon River",
+  "area": "amberwoods",
+  "resident": "sora",
+  "description": "Part 3 of the Whispering Roots story: A secret underground river beneath Sunstone Canyons feeds the valley’s roots. Find what blocked the water and set it free!",
+  "requires": [
+    "root-song-2",
+    "canyon-cache"
+  ],
+  "clues": [
+    {
+      "id": "rs3-1",
+      "scene": "amberwoods",
+      "entity": "sign-amberwoods",
+      "friend": "pebble",
+      "wrongFriend": "The canyon rock under the trail marker is too thick for {friend} to tap. Switch to Pebble (Stone) with Quake tap!",
+      "prompt": "Riddle 1: Tap the rock beside the Amberleaf Gorge trail marker with a Stone friend.",
+      "solved": "Pebble heard the empty underground river bed running west to Redrock Echoes.",
+      "dialogue": "Pebble’s Quake tap echoes back hollow and dry! The hidden river runs west under Redrock Echoes — ask Tamsin if she heard a splash!"
+    },
+    {
+      "id": "rs3-2",
+      "scene": "redrock",
+      "entity": "tamsin",
+      "after": "rs3-1",
+      "prompt": "Riddle 2: Ask Tamsin in Redrock Echoes where she heard the underground river splash.",
+      "solved": "Tamsin heard a fallen boulder jam the water gate beneath Sundial Mesa.",
+      "dialogue": "Yesterday at lunchtime I heard a big splash right under Sundial Mesa! A rock must have bumped the bronze water gate shut. Check the Sundial Mesa sign with a Sun friend!"
+    },
+    {
+      "id": "rs3-3",
+      "scene": "sundial",
+      "entity": "sign-sundial",
+      "after": "rs3-2",
+      "friend": "maple",
+      "wrongFriend": "The bronze water-gate lever sits high on a sunny ledge above the Sundial sign, out of {friend}’s reach. Switch to Maple (Sun) with Sunbeam pounce!",
+      "prompt": "Riddle 3: Flip the bronze water-gate lever above the Sundial Mesa sign with a Sun friend.",
+      "solved": "Maple pounced on the lever and sent cool river water rushing back to the valley roots!",
+      "dialogue": "Maple leaps up with a Sunbeam pounce and flips the lever! Whoosh — cool river water rushes back beneath the mesa! Check with Elowen at Glacierbay Springs and bring an Amberfig!"
+    },
+    {
+      "id": "rs3-4",
+      "scene": "glacierbay",
+      "entity": "elowen",
+      "after": "rs3-3",
+      "needsItem": "amberfig",
+      "missingItem": "The warm springs just bubbled back to full height! Bring me a spare Amberfig from Sunstone Canyons so I can test the fresh water for you.",
+      "prompt": "Riddle 4: Trade a spare Amberfig with Elowen at Glacierbay Springs to check the water flow.",
+      "solved": "Elowen confirmed fresh, clean water is flowing all the way back to Fernfall’s giant tree!",
+      "dialogue": "Sweet Amberfig — thank you! My spring gauge says cool, clean water is reaching every forest in Wonderwilds again! Tell Sora in Amberleaf Gorge the hidden river is free!"
+    }
+  ],
+  "steps": [
+    "Talk to Sora in Amberleaf Gorge about the hidden canyon river.",
+    "Find and unjam the water gate across Amberleaf, Redrock, Sundial Mesa, and Glacierbay.",
+    "Return to Sora in Amberleaf Gorge with Elowen’s good news."
+  ],
+  "dialogue": {
+    "intro": "Hazel told me the valley roots are thirsty! Under Sunstone Canyons flows a secret river that waters every forest. Start by tapping the rock beside our Gorge trail marker with a Stone friend!",
+    "progress": "Check your Journal for the next hidden river clue.",
+    "completeTitle": "Hidden River Freed!",
+    "complete": "You can hear the happy water rushing under the canyon floor again! {friend} does a little victory dance. Now the trees only need their four musical notes — visit Gideon at Bellcrest Terraces for Chapter 4! You earned the Canyon River Patch!",
+    "after": "Visit Gideon at Bellcrest Terraces for Whispering Roots Chapter 4!"
+  },
+  "reward": {
+    "xp": 60,
+    "patch": "root-song-3",
+    "patchName": "Canyon River Patch",
+    "gift": "amberfig"
+  }
+}

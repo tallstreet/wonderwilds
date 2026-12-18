@@ -13,3 +13,10 @@ test('garden-potion patch renders its dedicated tree and sparkle emblem', () => 
   assert.match(patch, /#62bf82/);
   assert.match(patch, /#ffd45c/);
 });
+
+test('multi-chapter saga patches render their dedicated saga palettes and emblems', () => {
+  assert.match(patchIcon('compass-reunited', true), /#3b73b0/);
+  assert.match(patchIcon('root-song-finale', true), /#4aa16c/);
+  assert.match(patchIcon('clockmaker-finale', true), /#c97e38/);
+  assert.match(patchIcon('guardian-crown', true), /#9953b8/);
+});

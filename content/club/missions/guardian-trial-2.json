@@ -1,0 +1,76 @@
+{
+  "id": "guardian-trial-2",
+  "kind": "errand",
+  "order": 146,
+  "title": "Ten Guardians II: Trial of Tide and Mist",
+  "area": "reedfen",
+  "resident": "pippa",
+  "description": "Grand Finale Part 2: Team up with Skipper and Moss across the marshes and coast to earn your second Guardian Emblem!",
+  "requires": [
+    "guardian-trial-1",
+    "compass-shard-1"
+  ],
+  "clues": [
+    {
+      "id": "gt2-1",
+      "scene": "reedfen",
+      "entity": "sign-reedfen",
+      "friend": "moss",
+      "wrongFriend": "Marsh mist hides the first seal on the Reedfen guide — switch to Moss (Mist) with Mist sense instead of {friend}!",
+      "prompt": "Trial 2, Step 1: Spot the Marsh Seal on the Reedfen Bog guide with a Mist friend.",
+      "solved": "Moss unlocked the Marsh Seal at Reedfen Bog!",
+      "dialogue": "Moss spots the glowing Marsh Seal right through the fog! Next, signal the Tide Seal at Coralbay Shallows with a Tide friend."
+    },
+    {
+      "id": "gt2-2",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "after": "gt2-1",
+      "friend": "skipper",
+      "wrongFriend": "The Coralbay tide-bell answers Skipper’s Tide signal instead of {friend}!",
+      "prompt": "Trial 2, Step 2: Ring the Tide Seal at the Coralbay Shallows tide board with a Tide friend.",
+      "solved": "Skipper unlocked the Tide Seal at Coralbay Shallows!",
+      "dialogue": "Skipper’s Tide signal rings across the coral bay! Next, check the Mistisle Ferry board with a Mist friend."
+    },
+    {
+      "id": "gt2-3",
+      "scene": "mistisle",
+      "entity": "sign-mistisle",
+      "after": "gt2-2",
+      "friend": "moss",
+      "wrongFriend": "Harbour fog hides the Ferry Seal from {friend}. Switch to Moss (Mist) with Mist sense!",
+      "prompt": "Trial 2, Step 3: Claim the Ferry Seal on the Mistisle Ferry board with a Mist friend.",
+      "solved": "Moss unlocked the Ferry Seal at Mistisle Ferry!",
+      "dialogue": "Moss clears the fog to claim the silver Ferry Seal! Last, share a spare Reedpearl with Finn at Starfall Cove for his Sailor Stamp."
+    },
+    {
+      "id": "gt2-4",
+      "scene": "cove",
+      "entity": "finn",
+      "after": "gt2-3",
+      "needsItem": "reedpearl",
+      "missingItem": "Passing the Trial of Tide and Mist? Bring a spare Reedpearl from the Tidewater Marshes and I’ll stamp your sea-ribbon!",
+      "prompt": "Trial 2, Step 4: Trade a spare Reedpearl with Finn at Starfall Cove for his Sailor Stamp.",
+      "solved": "Finn stamped your Trial of Tide and Mist ribbon!",
+      "dialogue": "What a bright Reedpearl! Neither fog nor waves can stop Skipper and Moss — bring your stamped ribbon back to Pippa in Reedfen Bog!"
+    }
+  ],
+  "steps": [
+    "Talk to Pippa in Reedfen Bog to start Trial 2 of the Ten Guardians.",
+    "Earn the Marsh, Tide, and Ferry Seals and Finn’s Sailor Stamp.",
+    "Return to Pippa in Reedfen Bog to finish Trial 2."
+  ],
+  "dialogue": {
+    "intro": "Welcome to Trial 2: Tide and Mist! Show how Skipper and Moss guide you through fog and waves, starting right here at the Reedfen Bog lantern guide with Moss!",
+    "progress": "Check your Journal for the next Trial of Tide and Mist step.",
+    "completeTitle": "Trial of Tide and Mist Passed!",
+    "complete": "Skipper and Moss shine on Page 2 of the Grand Storybook! {friend} cheers beside the marsh lanterns. Visit Oren at Cedarwatch Lookout next for Trial 3: Stone and Sky! You earned the Tide Guardian Patch!",
+    "after": "Visit Oren at Cedarwatch Lookout for Ten Guardians Trial 3!"
+  },
+  "reward": {
+    "xp": 65,
+    "patch": "guardian-trial-2",
+    "patchName": "Tide Guardian Patch",
+    "gift": "reedpearl"
+  }
+}

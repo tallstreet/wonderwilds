@@ -7253,7 +7253,7 @@
       },
       "journal": {
        "type": "array",
-       "maxItems": 64,
+       "maxItems": 100,
        "items": {
         "type": "object",
         "additionalProperties": false,
@@ -7322,7 +7322,7 @@
          },
          "steps": {
           "type": "array",
-          "maxItems": 8,
+          "maxItems": 12,
           "items": {
            "type": "object",
            "additionalProperties": false,
@@ -7439,7 +7439,7 @@
         },
         "steps": {
          "type": "array",
-         "maxItems": 8,
+         "maxItems": 12,
          "items": {
           "type": "object",
           "additionalProperties": false,

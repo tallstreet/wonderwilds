@@ -1,0 +1,73 @@
+{
+  "id": "clockmaker-2",
+  "kind": "errand",
+  "order": 141,
+  "title": "Mystery Clockmaker II: The Missing Clock Weight",
+  "area": "windmills",
+  "resident": "nora",
+  "description": "Part 2 of the Mystery Clockmaker story: Nora’s shiny windmill clock weight vanished overnight, replaced by a thank-you ribbon! Follow four clues to unmask ‘A.V.’.",
+  "requires": [
+    "clockmaker-1"
+  ],
+  "clues": [
+    {
+      "id": "cm2-1",
+      "scene": "windmills",
+      "entity": "sign-windmills",
+      "friend": "breeze",
+      "wrongFriend": "A shiny ribbon is tied high on the Windmill weathervane, out of {friend}’s reach. Switch to Breeze (Sky) with Gust glide!",
+      "prompt": "Riddle 1: Untie the shiny ribbon on the Windmill Downs weathervane with a Sky friend.",
+      "solved": "Breeze caught the ribbon pointing to Willow in Honeybell Meadow.",
+      "dialogue": "Breeze glides up and slips the ribbon free! It says: ‘Borrowed your clock weight to polish it! Bring a golden Honeyplum to Willow in Honeybell Meadow for the next clue.’"
+    },
+    {
+      "id": "cm2-2",
+      "scene": "meadow",
+      "entity": "willow",
+      "after": "cm2-1",
+      "needsItem": "honeyplum",
+      "missingItem": "The starry-cloaked visitor left a little riddle card here! Trade me a spare Honeyplum from Sunbeam Orchard and I’ll share it.",
+      "prompt": "Riddle 2: Trade a spare Honeyplum with Willow in Honeybell Meadow for the riddle card.",
+      "solved": "Willow shared the card pointing to a velvet bag behind the Mossbridge Creek plaque.",
+      "dialogue": "Sweet Honeyplum — thank you! The card says: ‘Nora’s clock weight now has a smooth wooden ring so it won’t squeak! Ask a Fern friend to grab the velvet bag behind the Mossbridge plaque.’"
+    },
+    {
+      "id": "cm2-3",
+      "scene": "mossbridge",
+      "entity": "sign-mossbridge",
+      "after": "cm2-2",
+      "friend": "clover",
+      "wrongFriend": "A velvet bag hangs behind the Mossbridge plaque where {friend} can’t reach. Switch to Clover (Fern) with Vine weave!",
+      "prompt": "Riddle 3: Pull the velvet bag from the Mossbridge Creek plaque with a Fern friend.",
+      "solved": "Clover retrieved Nora’s upgraded clock weight plus a note to show Oren at Cedarwatch.",
+      "dialogue": "Clover lifts the velvet bag cleanly! Inside is Nora’s polished clock weight — plus a tag saying ‘Show Oren at Cedarwatch Lookout so he can guess my name!’"
+    },
+    {
+      "id": "cm2-4",
+      "scene": "cedarwatch",
+      "entity": "oren",
+      "after": "cm2-3",
+      "prompt": "Riddle 4: Show the upgraded clock weight to Oren at Cedarwatch Lookout.",
+      "solved": "Oren guessed it: ‘A.V.’ is Grandpa Arthur Vane, the valley’s friendly master clockmaker!",
+      "dialogue": "Haha — smooth wooden rings and ‘A.V.’?! That’s Grandpa Arthur Vane, the friendly clockmaker who built our tower clock thirty years ago! Return Nora’s weight and tell her Arthur’s next clues are echoing in Redrock Echoes!"
+    }
+  ],
+  "steps": [
+    "Talk to Nora at Windmill Downs about her missing clock weight.",
+    "Follow all 4 clues across Windmill Downs, Honeybell Meadow, Mossbridge, and Cedarwatch.",
+    "Return to Nora at Windmill Downs with the upgraded weight and Arthur’s name."
+  ],
+  "dialogue": {
+    "intro": "My brass windmill weight disappeared before breakfast — yet whoever took it oiled my clock and tied a shiny ribbon to the weathervane! Check our weathervane with a Sky friend to see where they went.",
+    "progress": "Check your Journal for the next missing clock weight clue.",
+    "completeTitle": "Clockmaker Unmasked!",
+    "complete": "It’s Grandpa Arthur Vane — and he fixed my squeaky clock weight! {friend} listens to the smooth tick-tock. Visit Tamsin in Redrock Echoes next for Arthur’s echo riddles in Chapter 3! You earned the Brass Pendulum Patch!",
+    "after": "Visit Tamsin in Redrock Echoes for Mystery Clockmaker Chapter 3!"
+  },
+  "reward": {
+    "xp": 55,
+    "patch": "clockmaker-2",
+    "patchName": "Brass Pendulum Patch",
+    "gift": "honeyplum"
+  }
+}

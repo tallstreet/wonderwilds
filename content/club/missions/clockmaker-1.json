@@ -1,0 +1,66 @@
+{
+  "id": "clockmaker-1",
+  "kind": "errand",
+  "order": 140,
+  "title": "Mystery Clockmaker I: The Extra Hour Mark",
+  "area": "sundial",
+  "resident": "cyrus",
+  "description": "Part 1 of the Mystery Clockmaker story: Someone secretly drew a shiny Hour 13 on the Sundial Mesa clock! Follow their playful clues to see who it is.",
+  "requires": [
+    "crest",
+    "canyon-cache",
+    "windmill-vane"
+  ],
+  "clues": [
+    {
+      "id": "cm1-1",
+      "scene": "sundial",
+      "entity": "sign-sundial",
+      "friend": "maple",
+      "wrongFriend": "The shiny Hour 13 sits high on the sundial post where {friend} can’t see it. Switch to Maple (Sun) with Sunbeam pounce!",
+      "prompt": "Riddle 1: Inspect the top of the Sundial Mesa sign with a Sun friend to check Hour 13.",
+      "solved": "Maple spotted the initials ‘A.V.’ and a clue pointing to Skycrag Observatory.",
+      "dialogue": "Maple hops up! Drawn beside Hour 13 are the letters ‘A.V.’ and a friendly note: ‘No trick — just a surprise! Look behind the Skycrag Observatory star plaque with a Sky friend!’"
+    },
+    {
+      "id": "cm1-2",
+      "scene": "skycrag",
+      "entity": "sign-skycrag",
+      "after": "cm1-1",
+      "friend": "breeze",
+      "wrongFriend": "A folded note is tucked behind the tall Skycrag plaque, out of {friend}’s reach. Switch to Breeze (Sky) with Gust glide!",
+      "prompt": "Riddle 2: Grab the folded note behind the Skycrag Observatory star plaque with a Sky friend.",
+      "solved": "Breeze grabbed the note sending you to Bloom in Cloverbrook Village with a Sunberry.",
+      "dialogue": "Breeze swoops up and catches the note! It reads: ‘Dear Rescue Club — trade a spare Sunberry with Bloom in Cloverbrook Village to claim Gear 1 of my surprise!’"
+    },
+    {
+      "id": "cm1-3",
+      "scene": "village",
+      "entity": "bloom",
+      "after": "cm1-2",
+      "needsItem": "sunberry",
+      "missingItem": "The mystery visitor’s gift? They left a shiny brass gear for whoever solved Riddle 2! Trade me a spare Sunberry for my tarts and I’ll hand it right over.",
+      "prompt": "Riddle 3: Trade a spare Sunberry with Bloom in Cloverbrook Village for Gear 1.",
+      "solved": "Bloom handed over Brass Gear 1 stamped ‘Next: Windmill Downs’!",
+      "dialogue": "Juicy Sunberry — yum! Here is Brass Gear 1, with a tag that says ‘Next clue: ask Nora at Windmill Downs about her clock weight!’ Show this to Cyrus on Sundial Mesa!"
+    }
+  ],
+  "steps": [
+    "Talk to Cyrus on Sundial Mesa about the shiny Hour 13 mark.",
+    "Follow all 3 mystery clues across Sundial Mesa, Skycrag, and Cloverbrook.",
+    "Return to Cyrus on Sundial Mesa with Brass Gear 1."
+  ],
+  "dialogue": {
+    "intro": "Come look! Overnight, someone drew a shiny Hour 13 right onto our ancient sundial without hurting a single stone! Start by checking the Sundial sign with a Sun friend to see who left it.",
+    "progress": "Check your Journal for the next Mystery Clockmaker clue.",
+    "completeTitle": "Brass Gear 1 Found!",
+    "complete": "A secret inventor named ‘A.V.’ building a surprise for the Rescue Club?! {friend} eyes the shiny gear excitedly. Go see Nora at Windmill Downs for Chapter 2! You earned the Thirteenth Hour Patch!",
+    "after": "Visit Nora at Windmill Downs for Mystery Clockmaker Chapter 2!"
+  },
+  "reward": {
+    "xp": 50,
+    "patch": "clockmaker-1",
+    "patchName": "Thirteenth Hour Patch",
+    "gift": "sunberry"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "compass-reunited",
+  "kind": "errand",
+  "order": 134,
+  "title": "Starlight Compass V: The Secret Star-Map",
+  "area": "skycrag",
+  "resident": "lyra",
+  "description": "Finale of the Starlight Compass story: Light up five Star-Posts across Wonderwilds with your companions, then return with Luma to unveil Captain Lin’s Secret Star-Map!",
+  "requires": [
+    "compass-shard-4",
+    "steam-glyph"
+  ],
+  "requiredFriend": "luma",
+  "wrongFriend": "The observatory dome is ready to shine Captain Lin’s Star-Map, but only Luma’s Starlight glow can light the star-ink — switch to Luma instead of {friend}!",
+  "clues": [
+    {
+      "id": "cs5-1",
+      "scene": "sundial",
+      "entity": "sign-sundial",
+      "friend": "pebble",
+      "wrongFriend": "The stone sun-post needs Pebble’s Quake tap instead of {friend}!",
+      "prompt": "Star-Post 1 of 5: Tap the Sundial Mesa sign with a Stone friend to light the Noon Star.",
+      "solved": "Pebble lit the Noon Star at Sundial Mesa.",
+      "dialogue": "Pebble’s Quake tap sends a golden spark shooting up into the sky! Star-Post 1 lit — next, visit Windmill Downs with a Sky friend."
+    },
+    {
+      "id": "cs5-2",
+      "scene": "windmills",
+      "entity": "sign-windmills",
+      "after": "cs5-1",
+      "friend": "breeze",
+      "wrongFriend": "The weathervane needs Breeze’s Gust glide instead of {friend}!",
+      "prompt": "Star-Post 2 of 5: Spin the Windmill Downs weathervane with a Sky friend to light the Wind Star.",
+      "solved": "Breeze lit the Wind Star at Windmill Downs.",
+      "dialogue": "Breeze spins the vane until a silver star sparkles! Star-Post 2 lit — next, visit Coralbay Shallows with a Mist friend."
+    },
+    {
+      "id": "cs5-3",
+      "scene": "coralbay",
+      "entity": "sign-coralbay",
+      "after": "cs5-2",
+      "friend": "moss",
+      "wrongFriend": "Sea-mist hides the star-mark from {friend}. Switch to Moss (Mist) with Mist sense!",
+      "prompt": "Star-Post 3 of 5: Clear the Coralbay Shallows tide board with a Mist friend to light the Sea Star.",
+      "solved": "Moss lit the Sea Star at Coralbay Shallows.",
+      "dialogue": "Moss traces a glowing blue star across the bay! Star-Post 3 lit — next, climb to Silverpeak Summit with a Frost friend."
+    },
+    {
+      "id": "cs5-4",
+      "scene": "silverpeak",
+      "entity": "sign-silverpeak",
+      "after": "cs5-3",
+      "friend": "frost",
+      "wrongFriend": "The icy summit star-mark needs Frost’s Crystal chill instead of {friend}!",
+      "prompt": "Star-Post 4 of 5: Polish the Silverpeak Summit marker with a Frost friend to light the Snow Star.",
+      "solved": "Frost lit the Snow Star on Silverpeak Summit.",
+      "dialogue": "Frost’s Crystal chill sends a bright diamond beam over the peaks! Star-Post 4 lit — last, visit Cloverbrook Village’s signpost with Pip!"
+    },
+    {
+      "id": "cs5-5",
+      "scene": "village",
+      "entity": "sign-village",
+      "after": "cs5-4",
+      "friend": "pip",
+      "wrongFriend": "The Home Star sits at the top of the Cloverbrook signpost — switch to Pip (Grove) with Leaf leap instead of {friend}!",
+      "prompt": "Star-Post 5 of 5: Tap the Home Star on the Cloverbrook Village signpost with a Grove friend.",
+      "solved": "Pip lit the Home Star in Cloverbrook Village, connecting all five Star-Posts!",
+      "dialogue": "Pip leaps up and clicks the Home Star bright! All five stars connect across the valley sky — bring Luma back to Lyra at Skycrag Observatory!"
+    }
+  ],
+  "steps": [
+    "Talk to Lyra at Skycrag Observatory to start the Starlight Compass finale.",
+    "Light all 5 Star-Posts across Wonderwilds with your companions.",
+    "Return to Lyra at Skycrag Observatory with Luma active to reveal the Secret Star-Map."
+  ],
+  "dialogue": {
+    "intro": "Captain Lin’s Starlight Compass is complete! To unlock her Secret Star-Map — the Founders’ gift for CURIOSITY — light five Star-Posts across the valley, starting at Sundial Mesa with Pebble, then bring Luma back here!",
+    "progress": "Check your Journal for the next Star-Post to light.",
+    "completeTitle": "Secret Star-Map Unlocked!",
+    "complete": "Luma’s Starlight glow fills the dome with a twinkling Star-Map showing every trail across all 20 regions! You proved the Founders’ word CURIOSITY and earned the Starlight Captain Patch!",
+    "after": "Captain Lin’s Secret Star-Map twinkles above Skycrag Observatory for every young explorer!"
+  },
+  "reward": {
+    "xp": 80,
+    "patch": "compass-reunited",
+    "patchName": "Starlight Captain Patch",
+    "gift": "glowblossom"
+  }
+}
