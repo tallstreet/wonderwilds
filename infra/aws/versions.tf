@@ -45,5 +45,6 @@ locals {
   runtime_user         = "ww_demo_runtime"
   deletion_worker_user = "ww_deletion_worker"
   api_port             = 3001
-  workos_enabled       = var.workos_api_key_secret_arn != null && var.workos_client_id != null
+  workos_enabled       = var.workos_client_id != null && (var.workos_api_key_ssm_parameter_name != null || var.workos_api_key_secret_arn != null)
+  log_retention_days   = 14
 }

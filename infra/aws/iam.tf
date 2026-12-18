@@ -1,33 +1,38 @@
 locals {
-  execution_secrets = {
-    api = concat([aws_secretsmanager_secret.runtime.arn],
-      local.workos_enabled ? [var.workos_api_key_secret_arn] : []
-    )
-    migration = [
-      aws_secretsmanager_secret.runtime.arn,
-      aws_secretsmanager_secret.deletion_worker.arn,
-      aws_rds_cluster.main.master_user_secret[0].secret_arn,
-    ]
-  }
+  ec2_ssm_parameters = concat(
+    [
+      aws_ssm_parameter.runtime.arn,
+      aws_ssm_parameter.deletion_worker.arn,
+    ],
+    var.workos_api_key_ssm_parameter_name != null ? [
+      "arn:aws:ssm:${local.region}:${var.account_id}:parameter/${trimprefix(var.workos_api_key_ssm_parameter_name, "/")}"
+    ] : []
+  )
+  ec2_secretsmanager_arns = concat(
+    [aws_rds_cluster.main.master_user_secret[0].secret_arn],
+    var.workos_api_key_secret_arn != null ? [var.workos_api_key_secret_arn] : []
+  )
 }
 
-resource "aws_iam_role" "execution" {
-  for_each = toset(["api", "migration"])
-  name     = "${var.name}-${each.key}-execution"
+resource "aws_iam_role" "ec2" {
+  name = "${var.name}-ec2"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
-      Principal = { Service = "ecs-tasks.amazonaws.com" }
+      Principal = { Service = "ec2.amazonaws.com" }
       Action    = "sts:AssumeRole"
-      Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
     }]
   })
 }
 
-resource "aws_iam_role_policy" "execution" {
-  for_each = aws_iam_role.execution
-  role     = each.value.name
+resource "aws_iam_role_policy_attachment" "ec2_ssm" {
+  role       = aws_iam_role.ec2.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+
+resource "aws_iam_role_policy" "ec2" {
+  role = aws_iam_role.ec2.name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -37,47 +42,64 @@ resource "aws_iam_role_policy" "execution" {
         Resource = "*"
       },
       {
-        Effect   = "Allow"
-        Action   = ["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"]
-        Resource = each.key == "api" ? aws_ecr_repository.api.arn : aws_ecr_repository.migration.arn
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer",
+        ]
+        Resource = [
+          aws_ecr_repository.api.arn,
+          aws_ecr_repository.migration.arn,
+          aws_ecr_repository.deletion_worker.arn,
+        ]
+      },
+      {
+        Effect = "Allow"
+        Action = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = [
+          "${aws_cloudwatch_log_group.tasks["api"].arn}:*",
+          "${aws_cloudwatch_log_group.tasks["migration"].arn}:*",
+          "${aws_cloudwatch_log_group.deletion_worker.arn}:*",
+        ]
       },
       {
         Effect   = "Allow"
-        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
-        Resource = "${aws_cloudwatch_log_group.tasks[each.key].arn}:*"
+        Action   = "ssm:GetParameter"
+        Resource = local.ec2_ssm_parameters
+      },
+      {
+        Effect   = "Allow"
+        Action   = "kms:Decrypt"
+        Resource = "*"
+        Condition = {
+          StringEquals = {
+            "kms:ViaService" = "ssm.${local.region}.amazonaws.com"
+          }
+        }
       },
       {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = local.execution_secrets[each.key]
-      }
+        Resource = local.ec2_secretsmanager_arns
+      },
+      {
+        Effect   = "Allow"
+        Action   = "sns:Publish"
+        Resource = aws_sns_topic.presence.arn
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:DeleteObject"
+        Resource = "${aws_s3_bucket.exports.arn}/*"
+      },
     ]
   })
 }
 
-resource "aws_iam_role" "task_api" {
-  name = "${var.name}-api-task"
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Service = "ecs-tasks.amazonaws.com" }
-      Action    = "sts:AssumeRole"
-      Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
-    }]
-  })
-}
-
-resource "aws_iam_role_policy" "task_api" {
-  role = aws_iam_role.task_api.name
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect   = "Allow"
-      Action   = "sns:Publish"
-      Resource = aws_sns_topic.presence.arn
-    }]
-  })
+resource "aws_iam_instance_profile" "ec2" {
+  name = "${var.name}-ec2"
+  role = aws_iam_role.ec2.name
 }
 
 resource "aws_iam_openid_connect_provider" "github" {

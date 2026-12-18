@@ -59,7 +59,7 @@ else
     --enable-vpc-networking --no-enable-internet-access-gateway \
     --db-subnet-group-name "$network_group" --vpc-security-group-ids "$security_group" \
     --network-type IPV4 --master-username "$master_user" \
-    --serverless-v2-scaling-configuration MinCapacity=0.5,MaxCapacity=4 \
+    --serverless-v2-scaling-configuration MinCapacity=0,MaxCapacity=4,SecondsUntilAutoPause=300 \
     --tags Key=WonderwildsBootstrap,Value=express > /dev/null
 fi
 

@@ -1,10 +1,11 @@
 account_id         = "123456789012"
 domain_name        = "wonderwilds.tallstreet.com"
-staging_ipv4_cidrs = [] # Optional IPv4 allowlist. Leave empty for public access.
+staging_ipv4_cidrs = [] # Optional IPv4 allowlist. Empty skips WAFv2 ($5/mo saved) for public access.
 
 # On the AWS Free plan, enable the Express bootstrap and use one-day retention.
 # aurora_express_bootstrap      = true
 # aurora_backup_retention_days = 1
+# aurora_auto_pause_seconds    = 300 # Scales to 0 ACU after 5 minutes idle.
 # aurora_cluster_identifier   = "wonderwilds-rebuild" # If the original identifier is in use.
 
 # During a parallel rebuild, use a separately delegated hostname and API repository.
@@ -14,8 +15,9 @@ staging_ipv4_cidrs = [] # Optional IPv4 allowlist. Leave empty for public access
 # Enable after authenticating the GitHub provider, or copy the Terraform outputs.
 # configure_github_variables = true
 
-# For hosted sign-in, provide the Client ID and secret ARN.
-# If the secret is JSON, set its field name as well.
-# workos_client_id          = "client_..."
-# workos_api_key_secret_arn      = "arn:aws:secretsmanager:ap-southeast-2:123456789012:secret:..."
-# workos_api_key_secret_json_key = "WORKOS_API_KEY"
+# For hosted sign-in, provide the Client ID and either an SSM SecureString parameter
+# (no monthly fee) or a Sydney Secrets Manager ARN.
+# workos_client_id                    = "client_..."
+# workos_api_key_ssm_parameter_name   = "/wonderwilds/workos-api-key"
+# workos_api_key_secret_arn           = "arn:aws:secretsmanager:ap-southeast-2:123456789012:secret:..."
+# workos_api_key_secret_json_key      = "WORKOS_API_KEY"

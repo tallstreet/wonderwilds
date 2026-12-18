@@ -68,6 +68,15 @@ def load_db_secret(secrets_client, secret_arn):
     return validate_db_secret(json.loads(secret_string))
 
 
+def load_db_secret_from_ssm(ssm_client, parameter_name):
+    response = ssm_client.get_parameter(Name=parameter_name, WithDecryption=True)
+    parameter = response.get("Parameter") or {}
+    secret_string = parameter.get("Value")
+    if not secret_string:
+        raise ValueError("Database SSM parameter has no Value payload")
+    return validate_db_secret(json.loads(secret_string))
+
+
 def _s3_error_code(exc):
     response = getattr(exc, "response", None)
     if isinstance(response, dict):
@@ -171,14 +180,22 @@ def handler(event, context):
     import boto3
     import psycopg
 
-    secret_arn = os.environ["DELETION_DB_SECRET_ARN"]
+    ssm_parameter = os.environ.get("DELETION_DB_SSM_PARAMETER")
+    secret_arn = os.environ.get("DELETION_DB_SECRET_ARN")
+    if bool(ssm_parameter) == bool(secret_arn):
+        raise ValueError("Set exactly one of DELETION_DB_SSM_PARAMETER or DELETION_DB_SECRET_ARN")
+
     bucket = os.environ["EXPORTS_BUCKET"]
     batch_size = parse_batch_size(os.environ.get("BATCH_SIZE"))
     ssl_root_cert = os.environ.get("PGSSLROOTCERT", DEFAULT_SSL_ROOT_CERT)
 
-    secrets_client = boto3.client("secretsmanager")
     s3_client = boto3.client("s3")
-    secret = load_db_secret(secrets_client, secret_arn)
+    if ssm_parameter:
+        ssm_client = boto3.client("ssm")
+        secret = load_db_secret_from_ssm(ssm_client, ssm_parameter)
+    else:
+        secrets_client = boto3.client("secretsmanager")
+        secret = load_db_secret(secrets_client, secret_arn)
 
     remaining_ms = getattr(context, "get_remaining_time_in_millis", None)
     with psycopg.connect(

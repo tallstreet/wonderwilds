@@ -40,8 +40,9 @@ resource "aws_rds_cluster" "main" {
   tags                                = var.aurora_express_bootstrap ? { WonderwildsBootstrap = "express" } : null
 
   serverlessv2_scaling_configuration {
-    min_capacity = 0.5
-    max_capacity = 4
+    min_capacity             = 0
+    max_capacity             = 4
+    seconds_until_auto_pause = var.aurora_auto_pause_seconds
   }
 
   lifecycle {
@@ -63,18 +64,16 @@ resource "aws_rds_cluster_instance" "writer" {
   publicly_accessible  = false
 }
 
-resource "aws_secretsmanager_secret" "runtime" {
-  name = "${var.name}/database-runtime"
-}
-
 ephemeral "random_password" "runtime" {
   length  = 40
   special = false
 }
 
-resource "aws_secretsmanager_secret_version" "runtime" {
-  secret_id = aws_secretsmanager_secret.runtime.id
-  secret_string_wo = jsonencode({
+resource "aws_ssm_parameter" "runtime" {
+  name = "/${var.name}/database-runtime"
+  type = "SecureString"
+  tier = "Standard"
+  value_wo = jsonencode({
     engine   = "postgres"
     host     = aws_rds_cluster.main.endpoint
     port     = 5432
@@ -82,11 +81,7 @@ resource "aws_secretsmanager_secret_version" "runtime" {
     username = local.runtime_user
     password = ephemeral.random_password.runtime.result
   })
-  secret_string_wo_version = 1
-}
-
-resource "aws_secretsmanager_secret" "deletion_worker" {
-  name = "${var.name}/database-deletion-worker"
+  value_wo_version = 1
 }
 
 ephemeral "random_password" "deletion_worker" {
@@ -94,9 +89,11 @@ ephemeral "random_password" "deletion_worker" {
   special = false
 }
 
-resource "aws_secretsmanager_secret_version" "deletion_worker" {
-  secret_id = aws_secretsmanager_secret.deletion_worker.id
-  secret_string_wo = jsonencode({
+resource "aws_ssm_parameter" "deletion_worker" {
+  name = "/${var.name}/database-deletion-worker"
+  type = "SecureString"
+  tier = "Standard"
+  value_wo = jsonencode({
     engine   = "postgres"
     host     = aws_rds_cluster.main.endpoint
     port     = 5432
@@ -104,5 +101,5 @@ resource "aws_secretsmanager_secret_version" "deletion_worker" {
     username = local.deletion_worker_user
     password = ephemeral.random_password.deletion_worker.result
   })
-  secret_string_wo_version = 1
+  value_wo_version = 1
 }

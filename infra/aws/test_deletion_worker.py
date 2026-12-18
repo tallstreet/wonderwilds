@@ -236,6 +236,30 @@ class DeletionWorkerTests(unittest.TestCase):
         client.get_secret_value.return_value = {"SecretString": json.dumps(payload)}
         self.assertEqual(deletion_worker.load_db_secret(client, "arn:aws:secretsmanager:ap-southeast-2:123:secret:x"), payload)
 
+    def test_load_db_secret_from_ssm_parses_parameter_value(self):
+        payload = {
+            "engine": "postgres",
+            "host": "cluster.example.rds.amazonaws.com",
+            "port": 5432,
+            "dbname": "wonderwilds",
+            "username": "ww_deletion_worker",
+            "password": "secret-value",
+        }
+        client = mock.Mock()
+        client.get_parameter.return_value = {"Parameter": {"Value": json.dumps(payload)}}
+        self.assertEqual(
+            deletion_worker.load_db_secret_from_ssm(client, "/wonderwilds/database-deletion-worker"),
+            payload,
+        )
+        client.get_parameter.assert_called_once_with(
+            Name="/wonderwilds/database-deletion-worker",
+            WithDecryption=True,
+        )
+
+        client.get_parameter.return_value = {"Parameter": {"Value": ""}}
+        with self.assertRaises(ValueError):
+            deletion_worker.load_db_secret_from_ssm(client, "/wonderwilds/database-deletion-worker")
+
     def test_parse_batch_size_bounds(self):
         self.assertEqual(deletion_worker.parse_batch_size(None), deletion_worker.DEFAULT_BATCH_SIZE)
         self.assertEqual(deletion_worker.parse_batch_size("25"), 25)

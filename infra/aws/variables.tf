@@ -53,14 +53,20 @@ variable "staging_ipv4_cidrs" {
   }
 }
 
+variable "ec2_instance_type" {
+  description = "ARM64 EC2 instance type for the API, migration runner, and daily deletion worker."
+  type        = string
+  default     = "t4g.micro"
+}
+
 variable "api_image_tag" {
-  description = "Existing ECR tag to run. Leave null for initial provisioning, then use the release script."
+  description = "Optional ECR tag for the API image. Leave null for initial provisioning, then use the release script."
   type        = string
   default     = null
 }
 
 variable "deletion_worker_image_tag" {
-  description = "Existing ECR tag for the deletion-outbox ECS Fargate worker. Leave null for initial provisioning, then use the release script."
+  description = "Optional ECR tag for the daily deletion-outbox worker image. Leave null for initial provisioning, then use the release script."
   type        = string
   default     = null
 }
@@ -94,7 +100,13 @@ variable "configure_github_variables" {
 }
 
 variable "workos_client_id" {
-  description = "Optional WorkOS client ID. Provide together with the WorkOS API key secret ARN."
+  description = "Optional WorkOS client ID. Provide together with either workos_api_key_ssm_parameter_name or workos_api_key_secret_arn."
+  type        = string
+  default     = null
+}
+
+variable "workos_api_key_ssm_parameter_name" {
+  description = "Optional Sydney SSM Parameter Store SecureString name containing the WorkOS API key (no monthly fee)."
   type        = string
   default     = null
 }
@@ -105,8 +117,12 @@ variable "workos_api_key_secret_arn" {
   default     = null
 
   validation {
-    condition     = (var.workos_client_id == null) == (var.workos_api_key_secret_arn == null)
-    error_message = "Set both WorkOS inputs or leave both unset."
+    condition = var.workos_client_id == null ? (
+      var.workos_api_key_ssm_parameter_name == null && var.workos_api_key_secret_arn == null
+      ) : (
+      (var.workos_api_key_ssm_parameter_name != null) != (var.workos_api_key_secret_arn != null)
+    )
+    error_message = "Set workos_client_id with exactly one of workos_api_key_ssm_parameter_name or workos_api_key_secret_arn, or leave all unset."
   }
 }
 
@@ -156,6 +172,17 @@ variable "aurora_engine_version" {
   validation {
     condition     = startswith(var.aurora_engine_version, "17.")
     error_message = "Select an Aurora PostgreSQL 17 minor version."
+  }
+}
+
+variable "aurora_auto_pause_seconds" {
+  description = "Idle seconds before Aurora Serverless v2 auto-pauses to 0 ACU (300 to 86400)."
+  type        = number
+  default     = 300
+
+  validation {
+    condition     = var.aurora_auto_pause_seconds >= 300 && var.aurora_auto_pause_seconds <= 86400 && floor(var.aurora_auto_pause_seconds) == var.aurora_auto_pause_seconds
+    error_message = "Set an integer auto-pause timeout between 300 and 86400 seconds."
   }
 }
 

@@ -1,0 +1,223 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+dnf install -y docker jq
+systemctl enable --now docker
+
+install -d -m 0755 /etc/wonderwilds
+cat > /etc/wonderwilds/config.env <<'EOF'
+AWS_REGION=${region}
+API_PORT=${api_port}
+SITE_URL=${site_url}
+DB_HOST=${db_host}
+DB_NAME=${db_name}
+DB_CREATE_IF_MISSING=${db_create_if_missing}
+API_REPO=${api_repo}
+MIGRATION_REPO=${migration_repo}
+DELETION_WORKER_REPO=${deletion_worker_repo}
+API_LOG_GROUP=${api_log_group}
+MIGRATION_LOG_GROUP=${migration_log_group}
+DELETION_WORKER_LOG_GROUP=${deletion_worker_log_group}
+RUNTIME_SSM_PARAM=${runtime_ssm_param}
+DELETION_WORKER_SSM_PARAM=${deletion_worker_ssm_param}
+MASTER_SECRET_ARN=${master_secret_arn}
+PRESENCE_SNS_TOPIC_ARN=${presence_sns_topic_arn}
+EXPORTS_BUCKET=${exports_bucket}
+WORKOS_CLIENT_ID=${workos_client_id}
+WORKOS_SSM_PARAM=${workos_ssm_param}
+WORKOS_SECRET_ARN=${workos_secret_arn}
+WORKOS_SECRET_JSON_KEY=${workos_secret_json_key}
+EOF
+chmod 0644 /etc/wonderwilds/config.env
+
+cat > /usr/local/bin/wonderwilds-run-migrations <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+# shellcheck source=/dev/null
+source /etc/wonderwilds/config.env
+
+registry="$${MIGRATION_REPO%%/*}"
+aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+docker pull "$MIGRATION_REPO:bootstrap"
+
+env_file=$(mktemp /run/wonderwilds-migration.XXXXXX)
+trap 'rm -f "$env_file"' EXIT
+
+db_master=$(aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "$MASTER_SECRET_ARN" --query SecretString --output text)
+db_runtime=$(aws ssm get-parameter --region "$AWS_REGION" --name "$RUNTIME_SSM_PARAM" --with-decryption --query Parameter.Value --output text)
+db_deletion=$(aws ssm get-parameter --region "$AWS_REGION" --name "$DELETION_WORKER_SSM_PARAM" --with-decryption --query Parameter.Value --output text)
+
+{
+  printf 'DB_NAME=%s\n' "$DB_NAME"
+  printf 'DB_HOST=%s\n' "$DB_HOST"
+  printf 'DB_CREATE_IF_MISSING=%s\n' "$DB_CREATE_IF_MISSING"
+  printf 'DB_MASTER=%s\n' "$db_master"
+  printf 'DB_RUNTIME=%s\n' "$db_runtime"
+  printf 'DB_DELETION_WORKER=%s\n' "$db_deletion"
+} > "$env_file"
+
+stream="migration-$(date -u +%Y%m%dT%H%M%SZ)"
+docker run --rm --name wonderwilds-migration \
+  --env-file "$env_file" \
+  --log-driver=awslogs \
+  --log-opt "awslogs-region=$AWS_REGION" \
+  --log-opt "awslogs-group=$MIGRATION_LOG_GROUP" \
+  --log-opt "awslogs-stream=$stream" \
+  "$MIGRATION_REPO:bootstrap"
+EOF
+chmod 0755 /usr/local/bin/wonderwilds-run-migrations
+
+cat > /usr/local/bin/wonderwilds-run-api <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+# shellcheck source=/dev/null
+source /etc/wonderwilds/config.env
+
+tag="$${1:-}"
+if [[ -n "$tag" ]]; then
+  printf '%s\n' "$tag" > /etc/wonderwilds/api-image-tag
+elif [[ -f /etc/wonderwilds/api-image-tag ]]; then
+  tag=$(cat /etc/wonderwilds/api-image-tag)
+else
+  echo "No API image tag specified or configured." >&2
+  exit 1
+fi
+
+registry="$${API_REPO%%/*}"
+aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+docker pull "$API_REPO:$tag"
+
+env_file=$(mktemp /run/wonderwilds-api.XXXXXX)
+trap 'rm -f "$env_file"' EXIT
+
+db_runtime=$(aws ssm get-parameter --region "$AWS_REGION" --name "$RUNTIME_SSM_PARAM" --with-decryption --query Parameter.Value --output text)
+
+{
+  printf 'WONDERWILDS_BIND_ADDR=0.0.0.0\n'
+  printf 'WONDERWILDS_PORT=%s\n' "$API_PORT"
+  printf 'WONDERWILDS_ORIGIN=%s\n' "$SITE_URL"
+  printf 'WONDERWILDS_PG_CA_CERT=/etc/ssl/certs/rds-global-bundle.pem\n'
+  printf 'AWS_REGION=%s\n' "$AWS_REGION"
+  printf 'WONDERWILDS_PRESENCE_SNS_TOPIC_ARN=%s\n' "$PRESENCE_SNS_TOPIC_ARN"
+  printf 'WONDERWILDS_DATABASE_SECRET=%s\n' "$db_runtime"
+} > "$env_file"
+
+if [[ -n "$WORKOS_CLIENT_ID" ]]; then
+  workos_key=""
+  if [[ -n "$WORKOS_SSM_PARAM" ]]; then
+    workos_key=$(aws ssm get-parameter --region "$AWS_REGION" --name "$WORKOS_SSM_PARAM" --with-decryption --query Parameter.Value --output text)
+  elif [[ -n "$WORKOS_SECRET_ARN" ]]; then
+    raw_secret=$(aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "$WORKOS_SECRET_ARN" --query SecretString --output text)
+    if [[ -n "$WORKOS_SECRET_JSON_KEY" ]]; then
+      workos_key=$(jq -er --arg key "$WORKOS_SECRET_JSON_KEY" '.[$key]' <<< "$raw_secret")
+    else
+      workos_key="$raw_secret"
+    fi
+  fi
+  printf 'WORKOS_CLIENT_ID=%s\n' "$WORKOS_CLIENT_ID" >> "$env_file"
+  printf 'WORKOS_API_KEY=%s\n' "$workos_key" >> "$env_file"
+fi
+
+docker rm -f wonderwilds-api >/dev/null 2>&1 || true
+stream="api-$tag-$(date -u +%Y%m%dT%H%M%SZ)"
+docker run -d --name wonderwilds-api \
+  --restart unless-stopped \
+  -p "0.0.0.0:$API_PORT:$API_PORT" \
+  --env-file "$env_file" \
+  --log-driver=awslogs \
+  --log-opt "awslogs-region=$AWS_REGION" \
+  --log-opt "awslogs-group=$API_LOG_GROUP" \
+  --log-opt "awslogs-stream=$stream" \
+  "$API_REPO:$tag"
+
+for attempt in $(seq 1 60); do
+  if curl --fail --silent --max-time 2 "http://127.0.0.1:$API_PORT/healthz" >/dev/null; then
+    docker image prune -af --filter "until=24h" >/dev/null 2>&1 || true
+    exit 0
+  fi
+  if ! docker ps --filter "name=^/wonderwilds-api$" --filter "status=running" --format '{{.ID}}' | grep -q .; then
+    echo "wonderwilds-api container exited during startup." >&2
+    exit 1
+  fi
+  sleep 1
+done
+
+echo "Timed out waiting for wonderwilds-api /healthz on port $API_PORT." >&2
+exit 1
+EOF
+chmod 0755 /usr/local/bin/wonderwilds-run-api
+
+cat > /usr/local/bin/wonderwilds-run-deletion-worker <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+# shellcheck source=/dev/null
+source /etc/wonderwilds/config.env
+
+configure_only=false
+if [[ "$${1:-}" == "--configure-only" ]]; then
+  configure_only=true
+  shift
+fi
+
+tag="$${1:-}"
+if [[ -n "$tag" ]]; then
+  printf '%s\n' "$tag" > /etc/wonderwilds/deletion-worker-image-tag
+elif [[ -f /etc/wonderwilds/deletion-worker-image-tag ]]; then
+  tag=$(cat /etc/wonderwilds/deletion-worker-image-tag)
+else
+  exit 0
+fi
+
+registry="$${DELETION_WORKER_REPO%%/*}"
+aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+docker pull "$DELETION_WORKER_REPO:$tag"
+
+if [[ "$configure_only" == true ]]; then
+  exit 0
+fi
+
+stream="deletion-worker-$(date -u +%Y%m%dT%H%M%SZ)"
+docker run --rm --name wonderwilds-deletion-worker \
+  -e "AWS_REGION=$AWS_REGION" \
+  -e "DELETION_DB_SSM_PARAMETER=$DELETION_WORKER_SSM_PARAM" \
+  -e "EXPORTS_BUCKET=$EXPORTS_BUCKET" \
+  -e "PGSSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem" \
+  -e "BATCH_SIZE=100" \
+  -e "TIME_BUDGET_SECONDS=120" \
+  --log-driver=awslogs \
+  --log-opt "awslogs-region=$AWS_REGION" \
+  --log-opt "awslogs-group=$DELETION_WORKER_LOG_GROUP" \
+  --log-opt "awslogs-stream=$stream" \
+  "$DELETION_WORKER_REPO:$tag"
+EOF
+chmod 0755 /usr/local/bin/wonderwilds-run-deletion-worker
+
+cat > /etc/systemd/system/wonderwilds-deletion-worker.service <<'EOF'
+[Unit]
+Description=Wonderwilds deletion outbox worker
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wonderwilds-run-deletion-worker
+EOF
+
+cat > /etc/systemd/system/wonderwilds-deletion-worker.timer <<'EOF'
+[Unit]
+Description=Run Wonderwilds deletion outbox worker daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now wonderwilds-deletion-worker.timer
