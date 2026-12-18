@@ -102,10 +102,10 @@ resource "aws_instance" "api" {
     master_secret_arn         = aws_rds_cluster.main.master_user_secret[0].secret_arn
     presence_sns_topic_arn    = aws_sns_topic.presence.arn
     exports_bucket            = aws_s3_bucket.exports.id
-    workos_client_id          = coalesce(var.workos_client_id, "")
-    workos_ssm_param          = coalesce(var.workos_api_key_ssm_parameter_name, "")
-    workos_secret_arn         = coalesce(var.workos_api_key_secret_arn, "")
-    workos_secret_json_key    = coalesce(var.workos_api_key_secret_json_key, "")
+    workos_client_id          = var.workos_client_id != null ? var.workos_client_id : ""
+    workos_ssm_param          = var.workos_api_key_ssm_parameter_name != null ? var.workos_api_key_ssm_parameter_name : ""
+    workos_secret_arn         = var.workos_api_key_secret_arn != null ? var.workos_api_key_secret_arn : ""
+    workos_secret_json_key    = var.workos_api_key_secret_json_key != null ? var.workos_api_key_secret_json_key : ""
   })
 
   tags = {
