@@ -416,8 +416,13 @@ mod tests {
             out.state.gifts.get("sunberry").copied().unwrap_or(0),
             gifts_before + 2
         );
+        let expected_pickup_xp =
+            crate::club::affinity::boosted_xp_for_scene(&def, &state, &state.scene, def.pickup_xp)
+                .0
+                + 1
+                + crate::club::affinity::FIELD_ABILITY_BONUS_XP;
         match out.effect {
-            ClubEffect::Reward { growth, .. } => assert_eq!(growth.xp, def.pickup_xp + 1),
+            ClubEffect::Reward { growth, .. } => assert_eq!(growth.xp, expected_pickup_xp),
             other => panic!("expected reward, got {other:?}"),
         }
 
@@ -432,9 +437,16 @@ mod tests {
         )
         .expect("equip training + feed tricks")
         .state;
+        let expected_practice_xp = crate::club::affinity::boosted_xp_for_scene(
+            &def,
+            &state,
+            &state.scene,
+            def.training.xp,
+        )
+        .0 + 2;
         let practice = finish_practice(&def, &mut state).expect("practice");
         match practice {
-            ClubEffect::Reward { growth, .. } => assert_eq!(growth.xp, def.training.xp + 2),
+            ClubEffect::Reward { growth, .. } => assert_eq!(growth.xp, expected_practice_xp),
             other => panic!("expected reward, got {other:?}"),
         }
         let feed_out = apply(

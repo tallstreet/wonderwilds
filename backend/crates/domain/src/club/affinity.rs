@@ -392,7 +392,10 @@ mod tests {
     #[test]
     fn all_ten_companion_types_map_to_five_affinity_groups() {
         let def = test_def();
-        let mut counts = std::collections::BTreeMap::new();
+        let mut types_by_group: std::collections::BTreeMap<
+            &'static str,
+            std::collections::BTreeSet<&str>,
+        > = std::collections::BTreeMap::new();
         for companion in def.companions.values() {
             let group = group_for_type(&companion.companion_type).unwrap_or_else(|| {
                 panic!(
@@ -400,12 +403,16 @@ mod tests {
                     companion.id, companion.companion_type
                 )
             });
-            *counts.entry(group.id()).or_insert(0usize) += 1;
+            types_by_group
+                .entry(group.id())
+                .or_default()
+                .insert(companion.companion_type.as_str());
         }
-        assert_eq!(counts.len(), 5);
-        for (group_id, count) in counts {
+        assert_eq!(types_by_group.len(), 5);
+        for (group_id, types) in types_by_group {
             assert_eq!(
-                count, 2,
+                types.len(),
+                2,
                 "group {group_id} should contain exactly 2 companion types"
             );
         }
