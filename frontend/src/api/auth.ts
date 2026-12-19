@@ -3,11 +3,12 @@ import { isRecord } from '../types.ts';
 export type SessionBootstrap =
   | {
       status: 'authenticated';
-      provider: 'workos';
+      provider: 'workos' | 'anonymous';
       profileId: string;
       csrf: string;
       voiceInput: boolean;
       characterGeneration: boolean;
+      loginUrl?: string;
     }
   | {
       status: 'login-required';
@@ -46,6 +47,31 @@ function safeLoginPath(value: unknown): string {
   return '/api/v1/auth/login';
 }
 
+function parseAuthenticatedSession(
+  body: Record<string, unknown>,
+): Extract<SessionBootstrap, { status: 'authenticated' }> | null {
+  if (
+    body.authenticated === true &&
+    typeof body.profileId === 'string' &&
+    typeof body.csrf === 'string'
+  ) {
+    const provider = body.provider === 'anonymous' ? 'anonymous' : 'workos';
+    const base: Extract<SessionBootstrap, { status: 'authenticated' }> = {
+      status: 'authenticated',
+      provider,
+      profileId: body.profileId,
+      csrf: body.csrf,
+      voiceInput: false,
+      characterGeneration: false,
+    };
+    if (provider === 'anonymous' && body.workosEnabled === true) {
+      base.loginUrl = safeLoginPath(body.loginUrl);
+    }
+    return base;
+  }
+  return null;
+}
+
 export async function fetchSessionBootstrap(
   fetcher: typeof fetch = (...args) => fetch(...args),
 ): Promise<SessionBootstrap> {
@@ -58,20 +84,8 @@ export async function fetchSessionBootstrap(
   if (!authResponse.ok) throw new Error('Session unavailable');
   const body: unknown = await authResponse.json();
   if (!isRecord(body)) throw new Error('Invalid session');
-  if (
-    body.authenticated === true &&
-    typeof body.profileId === 'string' &&
-    typeof body.csrf === 'string'
-  ) {
-    return {
-      status: 'authenticated',
-      provider: 'workos',
-      profileId: body.profileId,
-      csrf: body.csrf,
-      voiceInput: false,
-      characterGeneration: false,
-    };
-  }
+  const authenticated = parseAuthenticatedSession(body);
+  if (authenticated) return authenticated;
   if (body.authenticated === false && body.workosEnabled === true) {
     return {
       status: 'login-required',
@@ -79,6 +93,34 @@ export async function fetchSessionBootstrap(
     };
   }
   throw new Error('Sign-in unavailable');
+}
+
+export async function startAnonymousSession(
+  age?: number,
+  fetcher: typeof fetch = (...args) => fetch(...args),
+): Promise<Extract<SessionBootstrap, { status: 'authenticated' }>> {
+  if (age !== undefined && !validLearnerAge(age)) {
+    throw new Error('Choose a player age between 4 and 12');
+  }
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  const init: RequestInit = {
+    method: 'POST',
+    credentials: 'same-origin',
+    redirect: 'error',
+    headers,
+    signal: AbortSignal.timeout(10000),
+  };
+  if (age !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify({ age });
+  }
+  const response = await fetcher('/api/v1/auth/anonymous', init);
+  if (!response.ok) throw new Error('Anonymous session unavailable');
+  const body: unknown = await response.json();
+  if (!isRecord(body)) throw new Error('Invalid session');
+  const authenticated = parseAuthenticatedSession(body);
+  if (!authenticated) throw new Error('Invalid session');
+  return authenticated;
 }
 
 export interface ChildProfile {

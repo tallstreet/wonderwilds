@@ -39,6 +39,7 @@ pub struct SessionSummary {
     pub profile_id: String,
     pub csrf_digest: [u8; 32],
     pub expires_at: u64,
+    pub identity_issuer: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
@@ -426,13 +427,50 @@ impl PostgresIdentity {
         Ok((row.get(0), row.get(1)))
     }
 
+    #[allow(clippy::too_many_arguments)]
+    pub fn upgrade_anonymous_to_verified_login(
+        &mut self,
+        previous_token_digest: Option<&[u8; 32]>,
+        issuer: &str,
+        subject: &str,
+        token_digest: &[u8; 32],
+        csrf_digest: &[u8; 32],
+        expires_at: u64,
+        reauthenticated_at: u64,
+    ) -> Result<(String, String), RepositoryError> {
+        if issuer.trim().is_empty()
+            || issuer.trim() == "anonymous"
+            || subject.trim().is_empty()
+            || expires_at <= reauthenticated_at
+            || token_digest == csrf_digest
+        {
+            return Err(RepositoryError::Access(Error::InvalidInput));
+        }
+        let prev_param: Option<&[u8]> = previous_token_digest.map(|digest| &digest[..]);
+        let expires = expires_at as f64;
+        let reauth = reauthenticated_at as f64;
+        let row = self.client.query_one(
+            "SELECT parent_id::text, profile_id::text FROM wonderwilds.upgrade_anonymous_to_verified_login($1, $2, $3, $4, $5, to_timestamp($6::double precision), to_timestamp($7::double precision))",
+            &[
+                &prev_param,
+                &issuer,
+                &subject,
+                &&token_digest[..],
+                &&csrf_digest[..],
+                &expires,
+                &reauth,
+            ],
+        )?;
+        Ok((row.get(0), row.get(1)))
+    }
+
     pub fn lookup_session_context(
         &mut self,
         token_digest: &[u8; 32],
         now: u64,
     ) -> Result<Option<SessionSummary>, RepositoryError> {
         let row = self.client.query_opt(
-            "SELECT parent_id::text, profile_id::text, csrf_digest, expires_at, revoked FROM wonderwilds.lookup_session_context($1)",
+            "SELECT parent_id::text, profile_id::text, csrf_digest, expires_at, revoked, identity_issuer FROM wonderwilds.lookup_session_context_with_issuer($1)",
             &[&&token_digest[..]],
         )?;
         let Some(row) = row else {
@@ -443,6 +481,7 @@ impl PostgresIdentity {
         let stored_csrf: Vec<u8> = row.get(2);
         let expires_at: i64 = row.get(3);
         let revoked: bool = row.get(4);
+        let identity_issuer: String = row.get(5);
         if revoked || expires_at < 0 || now >= expires_at as u64 {
             return Ok(None);
         }
@@ -454,6 +493,7 @@ impl PostgresIdentity {
             profile_id,
             csrf_digest,
             expires_at: expires_at as u64,
+            identity_issuer,
         }))
     }
 
@@ -701,12 +741,114 @@ mod tests {
                 .is_none()
         );
 
+        // Anonymous session creation, provider lookup, in-place WorkOS upgrade, and existing-account switch
+        let (anon_parent, anon_profile) = repository
+            .complete_verified_login(
+                "anonymous",
+                "anon-synthetic-1",
+                &[31u8; 32],
+                &[32u8; 32],
+                now_ts + 3600,
+                now_ts,
+            )
+            .unwrap();
+        let anon_summary = repository
+            .lookup_session_context(&[31u8; 32], now_ts + 1)
+            .unwrap()
+            .expect("active anonymous session");
+        assert_eq!(anon_summary.parent_id, anon_parent);
+        assert_eq!(anon_summary.profile_id, anon_profile);
+        assert_eq!(anon_summary.identity_issuer, "anonymous");
+
+        let (upgraded_parent, upgraded_profile) = repository
+            .upgrade_anonymous_to_verified_login(
+                Some(&[31u8; 32]),
+                "workos",
+                "user_synthetic_upgraded",
+                &[33u8; 32],
+                &[34u8; 32],
+                now_ts + 3600,
+                now_ts + 2,
+            )
+            .unwrap();
+        assert_eq!(upgraded_parent, anon_parent);
+        assert_eq!(upgraded_profile, anon_profile);
+        assert!(
+            repository
+                .lookup_session_context(&[31u8; 32], now_ts + 3)
+                .unwrap()
+                .is_none(),
+            "previous anonymous session must be revoked after upgrade"
+        );
+        let upgraded_summary = repository
+            .lookup_session_context(&[33u8; 32], now_ts + 3)
+            .unwrap()
+            .expect("upgraded workos session");
+        assert_eq!(upgraded_summary.identity_issuer, "workos");
+        assert_eq!(upgraded_summary.profile_id, anon_profile);
+
+        // A second anonymous visitor signing into the already-existing WorkOS account switches cleanly
+        let (anon2_parent, anon2_profile) = repository
+            .complete_verified_login(
+                "anonymous",
+                "anon-synthetic-2",
+                &[41u8; 32],
+                &[42u8; 32],
+                now_ts + 3600,
+                now_ts,
+            )
+            .unwrap();
+        assert_ne!(anon2_parent, upgraded_parent);
+        let anon2_ctx = repository
+            .authenticate_context(
+                &[41u8; 32],
+                Some(&[42u8; 32]),
+                Some("http://127.0.0.1:5173"),
+                "http://127.0.0.1:5173",
+                &anon2_profile,
+                now_ts + 1,
+            )
+            .unwrap();
+        let (switched_parent, switched_profile) = repository
+            .upgrade_anonymous_to_verified_login(
+                Some(&[41u8; 32]),
+                "workos",
+                "user_synthetic_upgraded",
+                &[43u8; 32],
+                &[44u8; 32],
+                now_ts + 3600,
+                now_ts + 2,
+            )
+            .unwrap();
+        assert_eq!(switched_parent, upgraded_parent);
+        assert_eq!(switched_profile, upgraded_profile);
+        assert!(
+            repository
+                .lookup_session_context(&[41u8; 32], now_ts + 3)
+                .unwrap()
+                .is_none()
+        );
+        let switched_ctx = repository
+            .authenticate_context(
+                &[43u8; 32],
+                Some(&[44u8; 32]),
+                Some("http://127.0.0.1:5173"),
+                "http://127.0.0.1:5173",
+                &switched_profile,
+                now_ts + 3,
+            )
+            .unwrap();
+
         repository.delete_profile(&alice_ctx, now_ts + 2).unwrap();
         repository
             .delete_profile(&alice_second_ctx, now_ts + 2)
             .unwrap();
         repository.delete_profile(&bob_ctx, now_ts + 2).unwrap();
+        repository
+            .delete_profile(&switched_ctx, now_ts + 3)
+            .unwrap();
+        repository.delete_profile(&anon2_ctx, now_ts + 3).unwrap();
 
-        operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer IN ('synthetic-adapter','workos'); DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();
+        operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer IN ('synthetic-adapter','workos','anonymous'); DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();
     }
 }

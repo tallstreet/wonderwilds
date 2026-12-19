@@ -35,6 +35,7 @@ export interface ClubAppOptions {
   maxProfiles?: number;
   onProfilesChanged?: (profiles: ChildProfile[]) => void;
   onSwitchProfile?: (profileId: string) => void;
+  onSaveProgress?: () => void;
   onSignOut?: () => Promise<void> | void;
 }
 
@@ -69,6 +70,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
     <section id="companion" aria-label="Trail companion"></section>
     <div class="header-tools">
+      ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
       ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
       <button class="sound-button" data-action="sound"></button>
       <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
@@ -1036,6 +1038,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         break;
       case 'retry-world':
         window.location.reload();
+        break;
+      case 'save-progress':
+        options.onSaveProgress?.();
         break;
       case 'signout':
         if (options.onSignOut) {

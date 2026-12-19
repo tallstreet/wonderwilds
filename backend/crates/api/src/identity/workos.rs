@@ -29,6 +29,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub const WORKOS_ISSUER: &str = "workos";
+pub const ANONYMOUS_ISSUER: &str = "anonymous";
 pub const SESSION_COOKIE: &str = "wonderwilds_session";
 pub const CSRF_COOKIE: &str = "wonderwilds_csrf";
 pub const AUTH_STATE_COOKIE: &str = "wonderwilds_auth_state";
@@ -203,6 +204,30 @@ pub trait AuthStore: Send + Sync {
         expires_at: u64,
         reauthenticated_at: u64,
     ) -> Result<(String, String), Error>;
+    #[allow(clippy::too_many_arguments)]
+    fn upgrade_anonymous_to_verified_login(
+        &self,
+        previous_token_digest: Option<&[u8; 32]>,
+        issuer: &str,
+        subject: &str,
+        token_digest: &[u8; 32],
+        csrf_digest: &[u8; 32],
+        expires_at: u64,
+        reauthenticated_at: u64,
+    ) -> Result<(String, String), Error> {
+        let result = self.complete_verified_login(
+            issuer,
+            subject,
+            token_digest,
+            csrf_digest,
+            expires_at,
+            reauthenticated_at,
+        )?;
+        if let Some(prev) = previous_token_digest {
+            let _ = self.revoke_session(prev);
+        }
+        Ok(result)
+    }
     fn lookup_session_context(
         &self,
         token_digest: &[u8; 32],
@@ -272,6 +297,29 @@ impl AuthStore for PostgresAuthStore {
     ) -> Result<(String, String), Error> {
         self.connect()?
             .complete_verified_login(
+                issuer,
+                subject,
+                token_digest,
+                csrf_digest,
+                expires_at,
+                reauthenticated_at,
+            )
+            .map_err(map_repo_error)
+    }
+
+    fn upgrade_anonymous_to_verified_login(
+        &self,
+        previous_token_digest: Option<&[u8; 32]>,
+        issuer: &str,
+        subject: &str,
+        token_digest: &[u8; 32],
+        csrf_digest: &[u8; 32],
+        expires_at: u64,
+        reauthenticated_at: u64,
+    ) -> Result<(String, String), Error> {
+        self.connect()?
+            .upgrade_anonymous_to_verified_login(
+                previous_token_digest,
                 issuer,
                 subject,
                 token_digest,
@@ -531,7 +579,9 @@ pub(crate) async fn callback(
         let raw_csrf = random_hex_token()?;
         let token_digest = sha256_bytes(&raw_session);
         let csrf_digest = sha256_bytes(&raw_csrf);
-        let (parent_id, profile_id) = auth_service.store.complete_verified_login(
+        let previous_digest = previous_session.as_deref().map(sha256_bytes);
+        let (parent_id, profile_id) = auth_service.store.upgrade_anonymous_to_verified_login(
+            previous_digest.as_ref(),
             WORKOS_ISSUER,
             &user.id,
             &token_digest,
@@ -548,9 +598,6 @@ pub(crate) async fn callback(
             if let Err(error) = mission_learning.initialize_signup_age(&identity, age) {
                 eprintln!("WorkOS signup age initialization skipped: {error:?}");
             }
-        }
-        if let Some(prev) = previous_session {
-            let _ = auth_service.store.revoke_session(&sha256_bytes(&prev));
         }
         let secure = auth_service.secure_cookies();
         let cookies = [
@@ -605,13 +652,19 @@ pub(crate) async fn session(
                 .lookup_session_context(&token_digest, now)?
                 && constant_time_eq(&summary.csrf_digest, &csrf_digest)
             {
-                return json_no_store(json!({
+                let is_anonymous = summary.identity_issuer == ANONYMOUS_ISSUER;
+                let mut body = json!({
                     "authenticated": true,
-                    "provider": WORKOS_ISSUER,
+                    "provider": summary.identity_issuer,
+                    "anonymous": is_anonymous,
                     "workosEnabled": workos_enabled,
                     "profileId": summary.profile_id,
                     "csrf": csrf_token,
-                }));
+                });
+                if workos_enabled && is_anonymous {
+                    body["loginUrl"] = Value::String("/api/v1/auth/login".into());
+                }
+                return json_no_store(body);
             }
         }
         let mut body = json!({
@@ -623,6 +676,121 @@ pub(crate) async fn session(
             body["loginUrl"] = Value::String("/api/v1/auth/login".into());
         }
         json_no_store(body)
+    })
+    .await
+    .map_err(|_| Error::Unavailable)?
+}
+
+#[derive(Deserialize)]
+struct AnonymousSessionRequest {
+    age: Option<u8>,
+}
+
+pub(crate) async fn anonymous(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> Result<Response, Error> {
+    if body.len() > 256 {
+        return Err(Error::InvalidInput);
+    }
+    let requested_age = if body.is_empty() {
+        None
+    } else {
+        let parsed: AnonymousSessionRequest =
+            serde_json::from_slice(&body).map_err(|_| Error::InvalidInput)?;
+        if let Some(age) = parsed.age
+            && !(4..=12).contains(&age)
+        {
+            return Err(Error::InvalidInput);
+        }
+        parsed.age
+    };
+    let origin = headers
+        .get("origin")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_string);
+    let previous_session = extract_cookie(&headers, SESSION_COOKIE)
+        .filter(|v| (32..=256).contains(&v.len()))
+        .map(str::to_string);
+    let permit = state
+        .permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
+    let auth_service = state.auth_service.clone();
+    let mission_learning = state.mission_learning_repository.clone();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        if !allowed_configured_origin(&auth_service.origin)
+            || origin.as_deref() != Some(auth_service.origin.as_str())
+        {
+            return Err(Error::Forbidden);
+        }
+        let workos_enabled = auth_service.workos.is_some();
+        let now = now_seconds()?;
+        let subject = format!("anon-{}", random_hex_token()?);
+        let raw_session = random_hex_token()?;
+        let raw_csrf = random_hex_token()?;
+        let token_digest = sha256_bytes(&raw_session);
+        let csrf_digest = sha256_bytes(&raw_csrf);
+        let (parent_id, profile_id) = auth_service.store.complete_verified_login(
+            ANONYMOUS_ISSUER,
+            &subject,
+            &token_digest,
+            &csrf_digest,
+            now + SESSION_TTL_SECONDS,
+            now,
+        )?;
+        if let Some(age) = requested_age {
+            let identity = crate::game::Identity {
+                parent_id,
+                profile_id: profile_id.clone(),
+                session_id: "anonymous-signup".into(),
+            };
+            if let Err(error) = mission_learning.initialize_signup_age(&identity, age) {
+                eprintln!("Anonymous signup age initialization skipped: {error:?}");
+            }
+        }
+        if let Some(prev) = previous_session {
+            let _ = auth_service.store.revoke_session(&sha256_bytes(&prev));
+        }
+        let secure = auth_service.secure_cookies();
+        let cookies = [
+            build_cookie(
+                SESSION_COOKIE,
+                &raw_session,
+                "/",
+                "Lax",
+                SESSION_TTL_SECONDS,
+                secure,
+            ),
+            build_cookie(
+                CSRF_COOKIE,
+                &raw_csrf,
+                "/",
+                "Strict",
+                SESSION_TTL_SECONDS,
+                secure,
+            ),
+        ];
+        let mut payload = json!({
+            "authenticated": true,
+            "provider": ANONYMOUS_ISSUER,
+            "anonymous": true,
+            "workosEnabled": workos_enabled,
+            "profileId": profile_id,
+            "csrf": raw_csrf,
+        });
+        if workos_enabled {
+            payload["loginUrl"] = Value::String("/api/v1/auth/login".into());
+        }
+        let mut response = json_no_store(payload)?;
+        for cookie in cookies {
+            let value = HeaderValue::from_str(&cookie).map_err(|_| Error::Unavailable)?;
+            response.headers_mut().append(header::SET_COOKIE, value);
+        }
+        Ok(response)
     })
     .await
     .map_err(|_| Error::Unavailable)?
@@ -1062,11 +1230,84 @@ mod tests {
                         profile_id: profile_id.clone(),
                         csrf_digest: *csrf_digest,
                         expires_at,
+                        identity_issuer: issuer.to_string(),
                     },
                     false,
                 ),
             );
             Ok((parent_id, profile_id))
+        }
+
+        fn upgrade_anonymous_to_verified_login(
+            &self,
+            previous_token_digest: Option<&[u8; 32]>,
+            issuer: &str,
+            subject: &str,
+            token_digest: &[u8; 32],
+            csrf_digest: &[u8; 32],
+            expires_at: u64,
+            reauthenticated_at: u64,
+        ) -> Result<(String, String), Error> {
+            let now = now_seconds()?;
+            let key = (issuer.to_string(), subject.to_string());
+            let mut parents = self.parents.lock().unwrap();
+            let existing = parents.get(&key).cloned();
+            let anon_upgrade = if existing.is_none() {
+                previous_token_digest.and_then(|prev| {
+                    let sessions = self.sessions.lock().unwrap();
+                    sessions.get(prev).and_then(|(summary, revoked)| {
+                        if !*revoked
+                            && now < summary.expires_at
+                            && summary.identity_issuer == ANONYMOUS_ISSUER
+                        {
+                            Some((summary.parent_id.clone(), summary.profile_id.clone()))
+                        } else {
+                            None
+                        }
+                    })
+                })
+            } else {
+                None
+            };
+
+            if let Some((parent_id, profile_id)) = anon_upgrade {
+                parents
+                    .retain(|(iss, _), (pid, _)| !(iss == ANONYMOUS_ISSUER && pid == &parent_id));
+                parents.insert(key, (parent_id.clone(), profile_id.clone()));
+                drop(parents);
+                let mut sessions = self.sessions.lock().unwrap();
+                if let Some(prev) = previous_token_digest
+                    && let Some((_, revoked)) = sessions.get_mut(prev)
+                {
+                    *revoked = true;
+                }
+                sessions.insert(
+                    *token_digest,
+                    (
+                        SessionSummary {
+                            parent_id: parent_id.clone(),
+                            profile_id: profile_id.clone(),
+                            csrf_digest: *csrf_digest,
+                            expires_at,
+                            identity_issuer: issuer.to_string(),
+                        },
+                        false,
+                    ),
+                );
+                return Ok((parent_id, profile_id));
+            }
+            drop(parents);
+            if let Some(prev) = previous_token_digest {
+                let _ = self.revoke_session(prev);
+            }
+            self.complete_verified_login(
+                issuer,
+                subject,
+                token_digest,
+                csrf_digest,
+                expires_at,
+                reauthenticated_at,
+            )
         }
 
         fn lookup_session_context(
@@ -1722,6 +1963,393 @@ mod tests {
         )
         .unwrap();
         assert_eq!(body["authenticated"], false);
+
+        server.abort();
+    }
+
+    #[tokio::test]
+    async fn anonymous_session_creation_enforces_origin_and_age_and_upgrades_in_place() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let mock_addr = listener.local_addr().unwrap();
+        let mock_workos = Router::new().route(
+            "/user_management/authenticate",
+            post(|Json(payload): Json<Value>| async move {
+                let code = payload["code"].as_str().unwrap_or("");
+                if code == "valid-code-upgrade" || code == "valid-code-existing" {
+                    (
+                        StatusCode::OK,
+                        Json(json!({ "user": { "id": "user_01UPGRADED" } })),
+                    )
+                } else {
+                    (
+                        StatusCode::UNAUTHORIZED,
+                        Json(json!({ "error": "invalid" })),
+                    )
+                }
+            }),
+        );
+        let server = tokio::spawn(async move {
+            axum::serve(listener, mock_workos).await.unwrap();
+        });
+
+        let origin = "http://127.0.0.1:5173".to_string();
+        let workos = WorkOsConfig::new(
+            "sk_test_secret".into(),
+            "client_test_123".into(),
+            format!("{origin}/api/v1/auth/callback"),
+            format!("http://{mock_addr}"),
+            "authkit".into(),
+        )
+        .unwrap();
+        let mut state = AppState::development(None, origin.clone()).unwrap();
+        state.auth_service = AuthService {
+            workos: Some(workos),
+            store: Arc::new(MemoryAuthStore::default()),
+            origin: origin.clone(),
+        };
+        let app = crate::game::http::router(state);
+
+        // 1. Missing or cross-site Origin is rejected
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/anonymous")
+                    .header("origin", "https://evil.example")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FORBIDDEN);
+
+        // 2. Out-of-range age is rejected
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/anonymous")
+                    .header("origin", &origin)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(r#"{"age":15}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+
+        // 3. Valid anonymous session creation returns cookies and anonymous provider
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/anonymous")
+                    .header("origin", &origin)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        let anon_cookies: Vec<String> = res
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|v| v.to_str().unwrap().to_string())
+            .collect();
+        let anon_session = anon_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_session="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        let anon_csrf = anon_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_csrf="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        let anon_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(anon_body["authenticated"], true);
+        assert_eq!(anon_body["provider"], ANONYMOUS_ISSUER);
+        assert_eq!(anon_body["anonymous"], true);
+        assert_eq!(anon_body["loginUrl"], "/api/v1/auth/login");
+        let anon_profile_id = anon_body["profileId"].as_str().unwrap().to_string();
+
+        // 4. GET /api/v1/auth/session reports anonymous provider + loginUrl
+        let anon_cookie_header =
+            format!("{SESSION_COOKIE}={anon_session}; {CSRF_COOKIE}={anon_csrf}");
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(header::COOKIE, &anon_cookie_header)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        let session_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(session_body["authenticated"], true);
+        assert_eq!(session_body["provider"], ANONYMOUS_ISSUER);
+        assert_eq!(session_body["anonymous"], true);
+        assert_eq!(session_body["profileId"], anon_profile_id);
+        assert_eq!(session_body["loginUrl"], "/api/v1/auth/login");
+
+        // 5. Completing WorkOS callback while holding the anonymous session upgrades in place
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/login?screen_hint=sign-up&age=8")
+                    .header("sec-fetch-site", "same-origin")
+                    .header(header::REFERER, format!("{origin}/"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let location = res
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_string();
+        let state_param = location
+            .split("state=")
+            .nth(1)
+            .unwrap()
+            .split('&')
+            .next()
+            .unwrap()
+            .to_string();
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid-code-upgrade&state={state_param}"
+                    ))
+                    .header(
+                        header::COOKIE,
+                        format!("{AUTH_STATE_COOKIE}={state_param}; {anon_cookie_header}"),
+                    )
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let upgraded_cookies: Vec<String> = res
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|v| v.to_str().unwrap().to_string())
+            .collect();
+        let workos_session = upgraded_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_session="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        let workos_csrf = upgraded_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_csrf="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+
+        // Upgraded session has provider="workos" and the EXACT SAME profileId
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(
+                        header::COOKIE,
+                        format!("{SESSION_COOKIE}={workos_session}; {CSRF_COOKIE}={workos_csrf}"),
+                    )
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let upgraded_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(upgraded_body["authenticated"], true);
+        assert_eq!(upgraded_body["provider"], WORKOS_ISSUER);
+        assert_eq!(upgraded_body["anonymous"], false);
+        assert_eq!(upgraded_body["profileId"], anon_profile_id);
+
+        // Old anonymous cookie was revoked during upgrade
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(header::COOKIE, &anon_cookie_header)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let old_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(old_body["authenticated"], false);
+
+        // 6. A second anonymous visitor signing into the ALREADY-EXISTING WorkOS account
+        //    switches cleanly to the existing WorkOS profileId
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/api/v1/auth/anonymous")
+                    .header("origin", &origin)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let anon2_cookies: Vec<String> = res
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|v| v.to_str().unwrap().to_string())
+            .collect();
+        let anon2_session = anon2_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_session="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        let anon2_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_ne!(anon2_body["profileId"], anon_profile_id);
+
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/login?screen_hint=sign-in")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let state2 = res
+            .headers()
+            .get(header::LOCATION)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .split("state=")
+            .nth(1)
+            .unwrap()
+            .split('&')
+            .next()
+            .unwrap()
+            .to_string();
+        let res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri(format!(
+                        "/api/v1/auth/callback?code=valid-code-existing&state={state2}"
+                    ))
+                    .header(
+                        header::COOKIE,
+                        format!("{AUTH_STATE_COOKIE}={state2}; {SESSION_COOKIE}={anon2_session}"),
+                    )
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::FOUND);
+        let switched_cookies: Vec<String> = res
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|v| v.to_str().unwrap().to_string())
+            .collect();
+        let sw_session = switched_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_session="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        let sw_csrf = switched_cookies
+            .iter()
+            .find_map(|c| c.strip_prefix("wonderwilds_csrf="))
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .to_string();
+        let res = app
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/session")
+                    .header(
+                        header::COOKIE,
+                        format!("{SESSION_COOKIE}={sw_session}; {CSRF_COOKIE}={sw_csrf}"),
+                    )
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let sw_body: Value = serde_json::from_slice(
+            &axum::body::to_bytes(res.into_body(), 1024 * 64)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(sw_body["authenticated"], true);
+        assert_eq!(sw_body["provider"], WORKOS_ISSUER);
+        assert_eq!(sw_body["profileId"], anon_profile_id);
 
         server.abort();
     }

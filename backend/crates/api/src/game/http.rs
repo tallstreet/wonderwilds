@@ -309,6 +309,10 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/auth/session",
             get(crate::identity::workos::session),
         )
+        .route(
+            "/api/v1/auth/anonymous",
+            post(crate::identity::workos::anonymous),
+        )
         .route("/api/v1/auth/logout", post(crate::identity::workos::logout))
         .route(
             "/api/v1/auth/profiles",
