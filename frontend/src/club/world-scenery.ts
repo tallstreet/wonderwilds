@@ -21,6 +21,7 @@ export const SHORTCUT_SPRITES = new Set([
   'shortcut-frost',
   'shortcut-sandstone',
   'shortcut-wind',
+  'shortcut-runes',
 ]);
 export const PROP_SPRITES = new Set(['practice']);
 
