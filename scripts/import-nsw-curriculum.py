@@ -1249,9 +1249,13 @@ def convert(skill, item, approved_audio=None):
         raise Unsupported('Media/control needed: ' + ', '.join(sorted(forbidden)))
     if audio_id:
         stimuli.append({'kind': 'audio', 'assetId': audio_id})
+    hidden_scripts = _hidden_audio_scripts(source) if audio_id else []
     for key in ['text', 'context_note', 'materials_note']:
         if source.get(key):
             if not isinstance(source[key],str): raise Unsupported('Structured text needs renderer')
+            low = source[key].strip().lower()
+            if hidden_scripts and any(sc == low or (len(sc) >= 8 and sc in low) for sc in hidden_scripts):
+                continue
             stimuli.append({'kind':'passage' if key=='text' else 'text','text':source[key]})
     if 'visual_spec' in source:
         diagram = visual(source['visual_spec'])

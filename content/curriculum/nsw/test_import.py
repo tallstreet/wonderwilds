@@ -198,6 +198,13 @@ class ReplacementTests(unittest.TestCase):
         self.assertIsNotNone(answer)
         self.assertIn({'kind': 'audio', 'assetId': asset_id}, stimuli)
         self.assertNotIn(olc_item['stimulus']['audio']['script'], json.dumps(stimuli))
+        # Graded E-K-OLC-006 with approved audio suppresses context_note duplicating hidden transcript.
+        gest_skill = next(s for s in self.source['skills'] if s['id'] == 'E-K-OLC-006')
+        gest_item = gest_skill['practice_items'][0]
+        gest_aid = compiler.audio_asset_id(gest_item['stimulus']['audio'])
+        _, gest_stimuli, _ = compiler.convert(gest_skill, gest_item, approved_audio={gest_aid})
+        self.assertIn({'kind': 'audio', 'assetId': gest_aid}, gest_stimuli)
+        self.assertNotIn('sleeping baby', json.dumps(gest_stimuli).lower())
 
         # Audio recording plan tracks all blocked audio items honestly with pending review status.
         plan = json.loads((compiler.PACK / 'audio-recording-plan-v1.json').read_text())
