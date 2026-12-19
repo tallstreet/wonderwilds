@@ -480,10 +480,14 @@ impl PresenceHub {
         kind: Option<wonderwilds_domain::club::link_cable::SwapKind>,
         id: Option<String>,
     ) {
-        if let Some(ref value) = id
-            && !valid_structured_id(value)
-        {
+        // Completion announcements are server-authoritative only (broadcast via notify_room on DB commit).
+        if action == PresenceSwapAction::Completed {
             return;
+        }
+        if let Some(ref value) = id {
+            if !valid_structured_id(value) || !is_catalog_swap_id(kind, value) {
+                return;
+            }
         }
         let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
         let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
@@ -520,6 +524,10 @@ impl PresenceHub {
         connection_id: u64,
         action: PresenceRelayAction,
     ) {
+        // Completion announcements are server-authoritative only (broadcast via notify_room on DB commit).
+        if action == PresenceRelayAction::Completed {
+            return;
+        }
         let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
         let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
             return;
@@ -972,6 +980,29 @@ fn valid_structured_id(value: &str) -> bool {
         && value
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+}
+
+fn is_catalog_swap_id(
+    kind: Option<wonderwilds_domain::club::link_cable::SwapKind>,
+    value: &str,
+) -> bool {
+    static CATALOG: std::sync::OnceLock<Option<wonderwilds_domain::club::ClubDefinition>> =
+        std::sync::OnceLock::new();
+    let Some(def) = CATALOG
+        .get_or_init(|| super::repository::definition().ok())
+        .as_ref()
+    else {
+        return false;
+    };
+    match kind {
+        Some(wonderwilds_domain::club::link_cable::SwapKind::Treat) => {
+            def.items.contains_key(value)
+        }
+        Some(wonderwilds_domain::club::link_cable::SwapKind::Postcard) => {
+            def.scenes.contains_key(value)
+        }
+        None => false,
+    }
 }
 
 #[cfg(test)]
@@ -1528,7 +1559,7 @@ mod tests {
             })
         );
 
-        // Free-text payload with spaces is dropped silently (no free-text chat).
+        // Free-text payload, unknown catalog IDs, and forged client completions are dropped silently.
         hub.broadcast_swap_signal(
             "house-link",
             MEADOW_ROOM,
@@ -1538,6 +1569,32 @@ mod tests {
             Some(wonderwilds_domain::club::link_cable::SwapKind::Treat),
             Some("hello free text!".into()),
         );
+        hub.broadcast_swap_signal(
+            "house-link",
+            MEADOW_ROOM,
+            "p-rowan",
+            rowan.connection_id,
+            PresenceSwapAction::Offer,
+            Some(wonderwilds_domain::club::link_cable::SwapKind::Treat),
+            Some("meet_me_outside_custom_text".into()),
+        );
+        hub.broadcast_swap_signal(
+            "house-link",
+            MEADOW_ROOM,
+            "p-rowan",
+            rowan.connection_id,
+            PresenceSwapAction::Completed,
+            None,
+            None,
+        );
+        hub.broadcast_relay_signal(
+            "house-link",
+            MEADOW_ROOM,
+            "p-rowan",
+            rowan.connection_id,
+            PresenceRelayAction::Completed,
+        );
+        assert!(fern.receiver.try_recv().is_err());
         // Valid structured item identifier is delivered.
         hub.broadcast_swap_signal(
             "house-link",
