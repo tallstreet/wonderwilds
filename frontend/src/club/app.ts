@@ -1370,16 +1370,21 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (data.linkRelaySupported !== undefined) {
+      const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
       void runLinkAction(
         () => linkClient.relay({ type: 'continue_supported' }),
         (next) => {
-          if (!next.relay?.completed) presenceClient?.sendRelaySignal('step_done');
+          const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+          if (!next.relay?.completed && nextSteps > prevSteps) {
+            presenceClient?.sendRelaySignal('step_done');
+          }
         },
       );
       return;
     }
     if (data.linkRelayChoice) {
       const choiceId = data.linkRelayChoice;
+      const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
       void runLinkAction(
         () =>
           linkClient.relay({
@@ -1387,7 +1392,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             answer: { kind: 'choice', choiceId },
           }),
         (next) => {
-          if (!next.relay?.completed) presenceClient?.sendRelaySignal('step_done');
+          const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+          if (!next.relay?.completed && nextSteps > prevSteps) {
+            presenceClient?.sendRelaySignal('step_done');
+          }
         },
       );
       return;
@@ -1428,10 +1436,14 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       }
       if (answer) {
         const submitted = answer;
+        const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
         void runLinkAction(
           () => linkClient.relay({ type: 'submit_answer', answer: submitted }),
           (next) => {
-            if (!next.relay?.completed) presenceClient?.sendRelaySignal('step_done');
+            const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+            if (!next.relay?.completed && nextSteps > prevSteps) {
+              presenceClient?.sendRelaySignal('step_done');
+            }
           },
         );
       }
