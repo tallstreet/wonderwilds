@@ -5,6 +5,7 @@ import test from 'node:test';
 import { CLUB } from './content.ts';
 import {
   CROWNED_FORMS,
+  PROP_SPRITES,
   SHORTCUT_SPRITES,
   resolveCompanionForm,
   shortcutTextureKey,
@@ -22,16 +23,25 @@ test('resolveCompanionForm prefers explicit equipped form and falls back to stag
   assert.equal(resolveCompanionForm('Scout', 'guardian', STAGES), 'guardian');
 });
 
-test('shortcutTextureKey maps bundled vine and frost shortcut artwork', () => {
+test('shortcutTextureKey maps bundled vine, frost, and sandstone shortcut artwork', () => {
   assert.equal(shortcutTextureKey('shortcut-vines', false), 'shortcut-vines');
   assert.equal(shortcutTextureKey('shortcut-vines', true), 'shortcut-vines-open');
   assert.equal(shortcutTextureKey('shortcut-frost', false), 'shortcut-frost');
   assert.equal(shortcutTextureKey('shortcut-frost', true), 'shortcut-frost-open');
+  assert.equal(shortcutTextureKey('shortcut-sandstone', false), 'shortcut-sandstone');
+  assert.equal(shortcutTextureKey('shortcut-sandstone', true), 'shortcut-sandstone-open');
   assert.equal(shortcutTextureKey('shortcut-mist', false), null);
 });
 
-test('bundled crowned companion sprites, Bloom unicorn, and shortcut PNGs exist', () => {
-  assert.ok(fs.existsSync(path.join(ASSETS_DIR, 'sprite-bloom.png')), 'missing sprite-bloom.png');
+test('bundled crowned companion sprites, Bloom unicorn, Dewleaf, prop, and shortcut PNGs exist', () => {
+  for (const filename of [
+    'sprite-bloom.png',
+    'harvest-dewleaf.png',
+    'harvest-dewleaf-picked.png',
+    'item-dewleaf.png',
+  ]) {
+    assert.ok(fs.existsSync(path.join(ASSETS_DIR, filename)), `missing ${filename}`);
+  }
 
   const stems = new Set(Object.values(CLUB.companions).map((c) => c.art || c.id));
   for (const stem of stems) {
@@ -46,5 +56,9 @@ test('bundled crowned companion sprites, Bloom unicorn, and shortcut PNGs exist'
   for (const kind of SHORTCUT_SPRITES) {
     assert.ok(fs.existsSync(path.join(ASSETS_DIR, `${kind}.png`)), `missing ${kind}.png`);
     assert.ok(fs.existsSync(path.join(ASSETS_DIR, `${kind}-open.png`)), `missing ${kind}-open.png`);
+  }
+
+  for (const kind of PROP_SPRITES) {
+    assert.ok(fs.existsSync(path.join(ASSETS_DIR, `${kind}.png`)), `missing ${kind}.png`);
   }
 });

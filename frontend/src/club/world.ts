@@ -18,6 +18,7 @@ import {
   FLOOR_PROPS,
   CROWNED_FORMS,
   SHORTCUT_SPRITES,
+  PROP_SPRITES,
   resolveCompanionForm,
   shortcutTextureKey,
   sceneryFor,
@@ -762,7 +763,13 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
                 .setDisplaySize(24, 23)
                 .setOrigin(0.5, 1)
                 .setDepth(e.y)
-            : decorate(scene, { kind: e.kind, x: e.x, y: e.y, variant: picked ? 1 : 0 });
+            : PROP_SPRITES.has(e.kind) && scene.textures.exists(e.kind)
+              ? scene.add
+                  .image(e.x, e.y, e.kind)
+                  .setDisplaySize(32, 30)
+                  .setOrigin(0.5, 0.94)
+                  .setDepth(e.y)
+              : decorate(scene, { kind: e.kind, x: e.x, y: e.y, variant: picked ? 1 : 0 });
         if (resource && !picked) {
           const image = scene.add
             .image(e.x + 5, e.y - 15, 'pickup-glint')
@@ -1351,6 +1358,9 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       for (const kind of SHORTCUT_SPRITES) {
         this.load.image(kind, base + kind + '.png');
         this.load.image(kind + '-open', base + kind + '-open.png');
+      }
+      for (const kind of PROP_SPRITES) {
+        this.load.image(kind, base + kind + '.png');
       }
       const harvests = new Set(
         entities
