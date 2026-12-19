@@ -77,14 +77,26 @@ def parse_num(value):
 def _object_set_body(v):
     if v.get('object') in ('shell', 'shells'):
         # A neutral shell silhouette; count and positions come only from the source.
-        return ''.join(f'<g transform="translate({o["x"]} {o["y"]})"><path d="M-5 0 Q-7-6-3-6 Q0-9 3-6 Q7-6 5 0 L1 5 L-1 5 Z" fill="#b98c62" stroke="#614a34" stroke-width="0.5"/><path d="M0 4V-6 M0 4L-4-4 M0 4L4-4" fill="none" stroke="#614a34" stroke-width="0.5"/></g>' for o in v['objects'])
-    if v.get('object') == 'duck':
-        return ''.join(f'<g transform="translate({o["x"]} {o["y"]})"><path d="M-6 1 Q-6 7 1 6 Q7 5 5 0 L5-2 Q8-7 3-7 Q-1-7 0-2 L-2 1Z" fill="#e4b946" stroke="#735822" stroke-width="0.5"/><path d="M5-5L9-3L5-2Z" fill="#b56b31"/><circle cx="4" cy="-5" r="0.5"/></g>' for o in v['objects'])
-    if v.get('object') == 'blocks':
-        return ''.join(f'<rect x="{o["x"]-5}" y="{o["y"]-5}" width="10" height="10" fill="#548dab" stroke="#254b3a"/>' for o in v['objects'])
-    if v.get('object') == 'buttons':
-        return ''.join(f'<g transform="translate({o["x"]} {o["y"]})"><circle r="5" fill="#548dab" stroke="#254b3a"/><circle cx="-1.5" r="0.8" fill="white"/><circle cx="1.5" r="0.8" fill="white"/></g>' for o in v['objects'])
-    return ''.join(f'<circle cx="{o["x"]}" cy="{o["y"]}" r="5" fill="#35684b"/>' for o in v['objects'])
+        base = ''.join(f'<g transform="translate({o["x"]} {o["y"]})"><path d="M-5 0 Q-7-6-3-6 Q0-9 3-6 Q7-6 5 0 L1 5 L-1 5 Z" fill="#b98c62" stroke="#614a34" stroke-width="0.5"/><path d="M0 4V-6 M0 4L-4-4 M0 4L4-4" fill="none" stroke="#614a34" stroke-width="0.5"/></g>' for o in v['objects'])
+    elif v.get('object') == 'duck':
+        base = ''.join(f'<g transform="translate({o["x"]} {o["y"]})"><path d="M-6 1 Q-6 7 1 6 Q7 5 5 0 L5-2 Q8-7 3-7 Q-1-7 0-2 L-2 1Z" fill="#e4b946" stroke="#735822" stroke-width="0.5"/><path d="M5-5L9-3L5-2Z" fill="#b56b31"/><circle cx="4" cy="-5" r="0.5"/></g>' for o in v['objects'])
+    elif v.get('object') == 'blocks':
+        base = ''.join(f'<rect x="{o["x"]-5}" y="{o["y"]-5}" width="10" height="10" fill="#548dab" stroke="#254b3a"/>' for o in v['objects'])
+    elif v.get('object') == 'buttons':
+        base = ''.join(f'<g transform="translate({o["x"]} {o["y"]})"><circle r="5" fill="#548dab" stroke="#254b3a"/><circle cx="-1.5" r="0.8" fill="white"/><circle cx="1.5" r="0.8" fill="white"/></g>' for o in v['objects'])
+    else:
+        base = ''.join(f'<circle cx="{o["x"]}" cy="{o["y"]}" r="5" fill="#35684b"/>' for o in v['objects'])
+    crossed = set(v.get('crossed_out_ids') or []) | set(v.get('removed_object_ids') or [])
+    if crossed:
+        f = clock_coordinate
+        marks = ''.join(
+            f'<line x1="{f(o["x"]-6)}" y1="{f(o["y"]-6)}" x2="{f(o["x"]+6)}" y2="{f(o["y"]+6)}" stroke="#c76b50" stroke-width="1.8"/>'
+            f'<line x1="{f(o["x"]-6)}" y1="{f(o["y"]+6)}" x2="{f(o["x"]+6)}" y2="{f(o["y"]-6)}" stroke="#c76b50" stroke-width="1.8"/>'
+            for o in v['objects']
+            if o.get('id') in crossed
+        )
+        return base + marks
+    return base
 
 
 def _iso_cube(cx, cy, s):
