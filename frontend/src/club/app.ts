@@ -841,10 +841,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     world?.setPaused(true);
     if (!panel.open) returnFocus = document.activeElement;
     panel.dataset.screen = 'activity';
-    panel.innerHTML = `<div class="panel-heading"><div class="panel-heading-icon">${icon('spark')}</div><h2 id="panel-title">${htmlText(activity.presentation.title)}</h2>
+    panel.innerHTML = `<div class="panel-heading"><div class="panel-heading-icon">${icon('spark')}</div><h2 id="panel-title"></h2>
       <button class="panel-close" data-action="close" aria-label="Close panel">${icon('cross')}</button></div>
       <div class="panel-body"><div id="mission-practice"></div></div>`;
-    if (!panel.open) panel.showModal();
     learningActivity = mountMissionActivity(
       panel.querySelector<HTMLElement>('#mission-practice')!,
       activity,
@@ -888,7 +887,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             });
         },
       },
+      panel.querySelector<HTMLHeadingElement>('#panel-title')!,
     );
+    if (!panel.open) panel.showModal();
     learningActivity.focus();
   }
 

@@ -41,7 +41,10 @@ export function mountQuestionControl(
   };
   const stimulusRoot = node('div', '', 'ww-question-stimuli');
   stimuli.forEach((stimulus) => stimulusRoot.append(renderStimulus(doc, stimulus)));
-  root.append(stimulusRoot);
+  const entryColumn =
+    interaction.kind === 'number_entry' ? node('div', '', 'ww-number-entry') : root;
+  entryColumn.append(stimulusRoot);
+  if (entryColumn !== root) root.append(entryColumn);
   let refresh = () => {};
   let canUndo = false;
   const textInputs: HTMLInputElement[] = [];
@@ -164,7 +167,7 @@ export function mountQuestionControl(
       });
       label.append(input);
       if ('unit' in field && field.unit) label.append(node('span', field.unit));
-      root.append(label);
+      entryColumn.append(label);
       textInputs.push(input);
       entries.set(field.id, input);
       activeInput ??= input;
