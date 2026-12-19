@@ -593,7 +593,8 @@ pub fn complete_learning_with_support(
         SPARK_SUPPORTED_TRUST
     };
     let raw_gain = base + if was_calm { CALM_BONUS_TRUST } else { 0 };
-    let (gain, _) = super::affinity::boosted_trust_for_encounter(def, state, companion_id, raw_gain);
+    let (gain, _) =
+        super::affinity::boosted_trust_for_encounter(def, state, companion_id, raw_gain);
     let Some(encounter) = state.active_encounter.as_mut() else {
         return Ok(None);
     };

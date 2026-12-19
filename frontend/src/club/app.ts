@@ -1211,9 +1211,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       const nextSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
       if (nextSelect) nextSelect.value = savedAgeValue;
     }
-    panel
-      .querySelector<HTMLButtonElement>(`button[data-pick-starter="${nextStarter}"]`)
-      ?.focus();
+    panel.querySelector<HTMLButtonElement>(`button[data-pick-starter="${nextStarter}"]`)?.focus();
   });
   on(document, 'click', (event) => {
     if (!(event.target instanceof Element)) return;
