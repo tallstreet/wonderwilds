@@ -98,7 +98,7 @@ export interface LinkCableSnapshot {
 export type SwapRequestPayload =
   | { type: 'start'; partnerProfileId: string }
   | { type: 'offer'; kind: PresenceSwapKind; id: string }
-  | { type: 'confirm' }
+  | { type: 'confirm'; expectedOffers: Record<string, SwapOffer> }
   | { type: 'cancel' };
 
 export type RelayRequestPayload =

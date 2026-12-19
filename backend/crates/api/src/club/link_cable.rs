@@ -867,24 +867,25 @@ mod tests {
             None,
         )
         .unwrap();
-        run_swap_command(
+        let offers_snap = run_swap_command(
             &url,
             &id_a2,
             &json!({"commandId":"swap-o2","payload":{"type":"offer","kind":"postcard","id":"meadow"}}),
             None,
         )
         .unwrap();
+        let expected_offers = offers_snap["swap"]["offers"].clone();
         run_swap_command(
             &url,
             &id_a1,
-            &json!({"commandId":"swap-c1","payload":{"type":"confirm"}}),
+            &json!({"commandId":"swap-c1","payload":{"type":"confirm","expectedOffers":expected_offers}}),
             None,
         )
         .unwrap();
         let done_snap = run_swap_command(
             &url,
             &id_a2,
-            &json!({"commandId":"swap-c2","payload":{"type":"confirm"}}),
+            &json!({"commandId":"swap-c2","payload":{"type":"confirm","expectedOffers":expected_offers}}),
             None,
         )
         .unwrap();

@@ -1297,9 +1297,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (data.linkSwapConfirm !== undefined) {
+      const expectedOffers = linkSnapshot?.swap?.offers ?? {};
       void runLinkAction(
-        () => linkClient.swap({ type: 'confirm' }),
-        (next) => presenceClient?.sendSwapSignal(next.swap?.completed ? 'completed' : 'confirm'),
+        () => linkClient.swap({ type: 'confirm', expectedOffers }),
+        (next) => {
+          if (!next.swap?.completed) presenceClient?.sendSwapSignal('confirm');
+        },
       );
       return;
     }

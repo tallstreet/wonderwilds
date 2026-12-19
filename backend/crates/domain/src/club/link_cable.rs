@@ -63,7 +63,10 @@ pub enum SwapCommand {
         kind: SwapKind,
         id: String,
     },
-    Confirm,
+    Confirm {
+        #[serde(rename = "expectedOffers")]
+        expected_offers: BTreeMap<String, SwapOffer>,
+    },
     Cancel,
 }
 
@@ -284,8 +287,8 @@ pub fn apply_swap(
                 transfers: Vec::new(),
             })
         }
-        SwapCommand::Confirm => {
-            if s.completed || s.offers.len() != 2 {
+        SwapCommand::Confirm { expected_offers } => {
+            if s.completed || s.offers.len() != 2 || expected_offers != &s.offers {
                 return Err(LinkCableError::Conflict);
             }
             let own_offer = s.offers.get(actor).ok_or(LinkCableError::Conflict)?;
@@ -687,19 +690,22 @@ mod tests {
         .unwrap()
         .state;
 
+        let s2_offers = s2.as_ref().unwrap().offers.clone();
         // Alice confirms first -> no transfers yet.
         let c1 = apply_swap(
             &def,
             s2.as_ref(),
             "alice",
             "c1",
-            &SwapCommand::Confirm,
+            &SwapCommand::Confirm {
+                expected_offers: s2_offers.clone(),
+            },
             &alice,
         )
         .unwrap();
         assert!(c1.transfers.is_empty());
 
-        // Bob changing his offer clears Alice's confirmation!
+        // Bob changing his offer clears Alice's confirmation and rejects stale confirmations!
         let s3 = apply_swap(
             &def,
             c1.state.as_ref(),
@@ -715,14 +721,30 @@ mod tests {
         .state
         .unwrap();
         assert!(s3.confirmed_profile_ids.is_empty());
+        assert_eq!(
+            apply_swap(
+                &def,
+                Some(&s3),
+                "alice",
+                "c-stale",
+                &SwapCommand::Confirm {
+                    expected_offers: s2_offers,
+                },
+                &alice,
+            ),
+            Err(LinkCableError::Conflict)
+        );
 
         // Both confirm final offers (Alice gives sunberry treat, Bob gives meadow postcard).
+        let final_offers = s3.offers.clone();
         let c2 = apply_swap(
             &def,
             Some(&s3),
             "alice",
             "c2",
-            &SwapCommand::Confirm,
+            &SwapCommand::Confirm {
+                expected_offers: final_offers.clone(),
+            },
             &alice,
         )
         .unwrap();
@@ -732,7 +754,9 @@ mod tests {
             c2.state.as_ref(),
             "bob",
             "c3",
-            &SwapCommand::Confirm,
+            &SwapCommand::Confirm {
+                expected_offers: final_offers,
+            },
             &bob,
         )
         .unwrap();
