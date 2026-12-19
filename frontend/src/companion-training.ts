@@ -1,4 +1,5 @@
 import { friendName } from './backend-world-model.ts';
+import { escapeHtml as escape } from './html.ts';
 
 import type { CharacterProgression } from '../../contracts/generated/contracts.ts';
 
@@ -6,11 +7,6 @@ type TrainingSnapshot = {
   ownedCreatures: string[];
   characterProgression?: CharacterProgression[];
 };
-const escape = (text: string) =>
-  text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 
 /** Only server-confirmed owned characters expose progression or training actions. */
 export function trainingProgress(id: string, snapshot: TrainingSnapshot) {

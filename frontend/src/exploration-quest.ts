@@ -2,6 +2,7 @@ import type { GameSnapshot } from '../../contracts/generated/contracts.ts';
 import { friendName, meadowBeats, meadowFriends, questCompleted } from './backend-world-model.ts';
 import { maps, type MapId } from './maps.ts';
 import { meadowPlacements } from './world-placements.ts';
+import { escapeHtml as escape } from './html.ts';
 import { isRecord } from './types.ts';
 
 /** Local conversation preferences only. Activity progress always comes from the server. */
@@ -69,12 +70,6 @@ export function nextTrailEncounter(
   if (!next) return undefined;
   return next.id === 'trail-start' || next.id === 'trail-return' ? 'meadow-welcome' : next.id;
 }
-
-const escape = (text: string) =>
-  text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 
 export function trailChecklistView(snapshot: GameSnapshot, state: QuestTrailState): string {
   const steps = trailSteps(snapshot, state);

@@ -1,6 +1,7 @@
 import roster from '../../content/creatures/friends.v1.json';
 import development from '../../content/creatures/development.v1.json';
 import { characterPortrait } from './character-art.ts';
+import { escapeHtml } from './html.ts';
 
 export const libraryRegions = [
   { id: 'all', name: 'All friends' },
@@ -13,10 +14,7 @@ export function charactersForRegion(region: LibraryRegion) {
   return roster.creatures.filter((friend) => region === 'all' || friend.regionId === region);
 }
 export function escapeCharacterText(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!,
-  );
+  return escapeHtml(value);
 }
 export function characterCard(id: string): string {
   const friend = roster.creatures.find((entry) => entry.id === id);
