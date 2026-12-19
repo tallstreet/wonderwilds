@@ -266,5 +266,33 @@
       "y": 194,
       "label": "Train together"
     }
+  ],
+  "shortcuts": [
+    {
+      "id": "vine-chasm",
+      "label": "Overgrown Vine Chasm",
+      "requiredFriend": "clover",
+      "obstacleKind": "vines",
+      "hint": "Thick vines block a sunny alcove — a companion who knows Vine weave could braid a path!",
+      "unlockedText": "Clover braided the hanging vines into a sturdy bridge, revealing a hidden Sunberry cache!",
+      "rewardItem": "sunberry",
+      "rewardXp": 12,
+      "curio": "sunberry-vine-cache",
+      "x": 76,
+      "y": 148
+    },
+    {
+      "id": "frost-bridge",
+      "label": "Shimmering Frost-Bridge",
+      "requiredFriend": "frost",
+      "obstacleKind": "frost",
+      "hint": "Swift stream ripples guard a glittering bank alcove — a companion who knows Crystal chill could freeze a shimmering frost-bridge!",
+      "unlockedText": "Frost breathed a crystalline arch across the stream alcove, uncovering a cool Frostmint keepsake!",
+      "rewardItem": "frostmint",
+      "rewardXp": 12,
+      "curio": "stream-frost-alcove",
+      "x": 314,
+      "y": 178
+    }
   ]
 }

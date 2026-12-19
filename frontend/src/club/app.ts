@@ -20,7 +20,7 @@ import {
   type ClubPayload,
   type StarterFriend,
 } from './client.ts';
-import { CLUB, MISSIONS, SCENES, firstTrail } from './content.ts';
+import { CLUB, MISSIONS, SCENES } from './content.ts';
 import {
   hasTrailSprint,
   isStarterFriend,
@@ -28,6 +28,12 @@ import {
   renderStarterAdoption,
   renderTransformationModal,
 } from './field-guide.ts';
+import {
+  firstTrailWithShortcuts,
+  inspectShortcut,
+  parseShortcutEntityId,
+  sceneShortcuts,
+} from './hm-world.ts';
 import { clubStepPayload } from './learning.ts';
 import { renderTrustEncounter } from './trust-encounter.ts';
 import {
@@ -204,6 +210,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     $('#quest').innerHTML = questCard(v);
     if (world) {
       world.setCollected(snapshot.club?.harvested?.[v.area.id] ?? []);
+      world.setUnlockedShortcuts(v.unlockedShortcuts);
       world.setCompanion(
         v.activeFriend.id,
         v.activeFriend.stage,
@@ -439,7 +446,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (!navigation || panel.open || !world || !snapshot) return;
     const v = view();
     if (v.area.id !== navigation.area) {
-      const sign = firstTrail(v.area.id, navigation.area);
+      const sign = firstTrailWithShortcuts(v.area.id, navigation.area, v.unlockedShortcuts);
       if (!sign || !world.walkToEntity(sign)) navigation = null;
       return;
     }
@@ -638,9 +645,28 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     renderHud();
   }
   function entityInteract(id: string) {
+    const v = view();
     const point = world?.getPosition();
-    const position =
-      point && point.area === view().area.id ? { x: point.x, y: point.y } : undefined;
+    const position = point && point.area === v.area.id ? { x: point.x, y: point.y } : undefined;
+    const shortcutId = parseShortcutEntityId(id);
+    if (shortcutId) {
+      const shortcut = sceneShortcuts(v.area).find((sc) => sc.id === shortcutId);
+      if (!shortcut) return;
+      const outcome = inspectShortcut(v, shortcut);
+      if (outcome.kind === 'unlock') {
+        void command(clubCommands.unlockShortcut(outcome.scene, outcome.shortcutId));
+      } else if (outcome.kind === 'travel') {
+        void command(
+          position
+            ? { type: 'travel', to: outcome.to, position }
+            : { type: 'travel', to: outcome.to },
+        );
+      } else {
+        renderMessage({ type: 'dialogue', ...outcome });
+        playSound('talk');
+      }
+      return;
+    }
     void command(
       position
         ? { type: 'interact', entity_id: id, position }
@@ -1337,6 +1363,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       partner: v.partnerFriend?.id ?? null,
       partnerStage: v.partnerFriend?.stage ?? null,
       collected: snapshot!.club?.harvested?.[v.area.id] ?? [],
+      unlockedShortcuts: v.unlockedShortcuts,
       objective: targetForQuest(v),
       onMove: (point) => {
         if (point.area === view().area.id) {

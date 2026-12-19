@@ -13,6 +13,7 @@ pub mod collection_evolution;
 pub mod encounter;
 pub mod exploration;
 pub mod forms;
+pub mod hm_world;
 pub mod social;
 pub mod starter;
 pub mod tricks;
@@ -134,6 +135,30 @@ pub struct ShortcutDef {
     pub required_type: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    #[serde(
+        rename = "unlockedText",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub unlocked_text: Option<String>,
+    #[serde(
+        rename = "rewardItem",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub reward_item: Option<String>,
+    #[serde(rename = "rewardXp", default)]
+    pub reward_xp: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curio: Option<String>,
+    #[serde(
+        rename = "obstacleKind",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub obstacle_kind: Option<String>,
     #[serde(default)]
     pub x: u32,
     #[serde(default)]
@@ -332,6 +357,8 @@ pub struct MissionDef {
     pub wrong_friend: Option<String>,
     #[serde(default)]
     pub requires: Vec<String>,
+    #[serde(rename = "requiresAny", default)]
+    pub requires_any: Vec<String>,
     #[serde(rename = "trainingSessions", default)]
     pub training_sessions: u32,
     pub steps: Vec<String>,
@@ -744,10 +771,7 @@ fn done(state: &ClubState, id: &str) -> bool {
 }
 
 fn available(state: &ClubState, mission: &MissionDef) -> bool {
-    mission
-        .requires
-        .iter()
-        .all(|required| done(state, required))
+    hm_world::mission_available(state, mission)
 }
 
 fn collectible_items(def: &ClubDefinition) -> BTreeSet<String> {
@@ -771,7 +795,7 @@ fn substitute(text: &str, current: usize, total: usize, friend: &str) -> String 
         .replace("{friend}", friend)
 }
 
-fn grow(
+pub(super) fn grow(
     def: &ClubDefinition,
     state: &mut ClubState,
     amount: u32,
@@ -798,7 +822,7 @@ fn grow(
     })
 }
 
-fn discover(state: &mut ClubState, item: &Option<String>) {
+pub(super) fn discover(state: &mut ClubState, item: &Option<String>) {
     if let Some(item) = item {
         state.discovered.insert(item.clone());
     }
@@ -1595,6 +1619,7 @@ pub fn apply(
                     .entities
                     .iter()
                     .any(|e| e.to.as_deref() == Some(to.as_str()))
+                    && !hm_world::can_travel_via_shortcut(scene, &s, to)
                 {
                     return Err(ClubError::IllegalAction);
                 }
@@ -2488,6 +2513,7 @@ pub fn validate(def: &ClubDefinition) -> Result<(), ClubError> {
             )));
         }
     }
+    hm_world::validate_hm_world(def)?;
     let practice = scene
         .entities
         .iter()
