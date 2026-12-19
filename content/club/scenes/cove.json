@@ -187,5 +187,20 @@
       "y": 192,
       "label": "Train together"
     }
+  ],
+  "shortcuts": [
+    {
+      "id": "misty-stones",
+      "label": "Misty Islet Stepping-Stones",
+      "requiredFriend": "moss",
+      "obstacleKind": "mist",
+      "hint": "Swirling sea fog hides stepping-stones toward a quiet islet — a companion who knows Mist sense could trace the safe path!",
+      "unlockedText": "Moss guided your paws across the misty stepping-stones, revealing a Star-Shell & Reedpearl cache!",
+      "rewardItem": "reedpearl",
+      "rewardXp": 12,
+      "curio": "cove-pearl-cache",
+      "x": 242,
+      "y": 162
+    }
   ]
 }
