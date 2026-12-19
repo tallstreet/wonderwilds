@@ -102,7 +102,7 @@ def synthesize_one(record, api_key, voice_id, model_id, output_format, timeout=6
                 return data
         except urllib.error.HTTPError as err:
             body = err.read().decode('utf-8', errors='replace')[:300]
-            if 'quota_exceeded' in body or err.code == 402:
+            if 'quota_exceeded' in body or 'detected_unusual_activity' in body or err.code == 402:
                 raise QuotaExceeded(f'ElevenLabs HTTP {err.code} for {record["assetId"]}: {body}') from err
             if err.code in (409, 429, 500, 502, 503, 504) and attempt + 1 < max_retries:
                 retry_after = err.headers.get('Retry-After') if err.headers else None
@@ -192,6 +192,7 @@ def parse_args(argv=None):
     parser.add_argument('--kind', choices=['all', 'stimulus', 'option'], default='all', help='Recording kind filter (default: all)')
     parser.add_argument('--limit', type=int, default=None, help='Maximum recordings to process')
     parser.add_argument('--workers', type=int, default=4, help='Concurrent API requests (default: 4)')
+    parser.add_argument('--delay', type=float, default=0.0, help='Seconds to wait between requests (default: 0)')
     parser.add_argument('--review-status', choices=['pending', 'reviewed'], default='pending', help='reviewStatus written to audio-v1.json (default: pending)')
     parser.add_argument('--force', action='store_true', help='Regenerate files even if already present on disk')
     parser.add_argument('--sync-manifest-only', action='store_true', help='Only update audio-v1.json for MP3s already on disk (no API calls)')
@@ -256,26 +257,48 @@ def main(argv=None):
             os.replace(tmp, dest)
             return rec['assetId'], len(audio_bytes)
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
-            futures = {pool.submit(work, item): item[0]['assetId'] for item in todo}
-            for future in concurrent.futures.as_completed(futures):
-                aid = futures[future]
+        if args.workers <= 1 and args.delay > 0:
+            for idx, item in enumerate(todo):
+                if idx > 0:
+                    time.sleep(args.delay)
+                aid = item[0]['assetId']
                 try:
-                    _, nbytes = future.result()
+                    _, nbytes = work(item)
                     generated += 1
-                    if generated % 50 == 0 or generated == len(todo):
+                    if generated % 25 == 0 or generated == len(todo):
                         print(f'  generated {generated}/{len(todo)} (latest {aid}: {nbytes:,} bytes)', flush=True)
                 except QuotaExceeded as exc:
-                    if not quota_hit:
-                        quota_hit = True
-                        print(f'  QUOTA REACHED at {aid}: {exc}', file=sys.stderr, flush=True)
-                        for pending in futures:
-                            pending.cancel()
-                except concurrent.futures.CancelledError:
-                    pass
+                    quota_hit = True
+                    print(f'  QUOTA REACHED at {aid}: {exc}', file=sys.stderr, flush=True)
+                    break
                 except Exception as exc:
                     failed.append((aid, str(exc)))
                     print(f'  ERROR {aid}: {exc}', file=sys.stderr, flush=True)
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+                futures = {}
+                for idx, item in enumerate(todo):
+                    if idx > 0 and args.delay > 0:
+                        time.sleep(args.delay)
+                    futures[pool.submit(work, item)] = item[0]['assetId']
+                for future in concurrent.futures.as_completed(futures):
+                    aid = futures[future]
+                    try:
+                        _, nbytes = future.result()
+                        generated += 1
+                        if generated % 50 == 0 or generated == len(todo):
+                            print(f'  generated {generated}/{len(todo)} (latest {aid}: {nbytes:,} bytes)', flush=True)
+                    except QuotaExceeded as exc:
+                        if not quota_hit:
+                            quota_hit = True
+                            print(f'  QUOTA REACHED at {aid}: {exc}', file=sys.stderr, flush=True)
+                            for pending in futures:
+                                pending.cancel()
+                    except concurrent.futures.CancelledError:
+                        pass
+                    except Exception as exc:
+                        failed.append((aid, str(exc)))
+                        print(f'  ERROR {aid}: {exc}', file=sys.stderr, flush=True)
 
         update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status, selected_ids=selected_ids)
         if quota_hit:
