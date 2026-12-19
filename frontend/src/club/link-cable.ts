@@ -551,7 +551,7 @@ export function renderLinkCablePanel(
 
   const formRewardHtml = hasCoopForm
     ? `<div class="relay-form-banner">
-        ${icon('crest')} <span><strong>Relay Guardian</strong> form unlocked for ${htmlText(view.activeFriend.name)}!</span>
+        <div class="relay-form-banner-copy">${icon('crest')} <span><strong>Relay Guardian</strong> form unlocked for ${htmlText(view.activeFriend.name)}!</span></div>
         ${
           isCoopFormEquipped
             ? `<span class="active-label">${icon('check')} Equipped</span>`

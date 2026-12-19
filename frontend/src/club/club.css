@@ -3076,34 +3076,71 @@ body.club-page {
 .club .traded-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 6px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: #fff3d6;
   border: 1.5px solid #e4a938;
   color: #7c4a03;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 800;
+  line-height: 1.25;
   vertical-align: middle;
+}
+.club .traded-chip img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.club .traded-chip .icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 .club .link-cable-panel {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
-.club .link-card {
+.club .link-cable-panel .panel-summary {
+  margin-bottom: 0;
+}
+.club .link-card,
+.club .link-section {
   padding: 14px;
   border-radius: 14px;
-  background: #ffffff;
-  border: 1.5px solid #dfd3e6;
+  background: #fffdf9;
+  border: 1px solid #dfd8dd;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.club .link-card h3 {
+.club .link-card h3,
+.club .link-section h3 {
   margin: 0;
-  font-size: 15px;
-  color: #463357;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 1.25;
+  letter-spacing: -0.25px;
+  color: #3f2f4d;
+}
+.club .link-card h3 .icon,
+.club .link-section h3 .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: #7d5b92;
+}
+.club .link-card p,
+.club .link-section p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--quiet);
 }
 .club .link-muted {
   margin: 0;
@@ -3112,43 +3149,99 @@ body.club-page {
 }
 .club .link-status {
   margin: 0;
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
   background: #f5eefb;
-  color: #4a3360;
+  border: 1px solid #e3d6ee;
+  color: #46315b;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.45;
+}
+.club .link-status .icon {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+  margin-right: 4px;
+  color: #7d5b92;
+}
+.club .relay-form-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f4fbf6;
+  border: 1px solid #b6dac1;
+  color: #264d36;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.club .relay-form-banner-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.club .relay-form-banner-copy .icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: #2f6f4e;
 }
 .club .link-emote-row,
+.club .link-wave-row,
 .club .link-partner-row,
 .club .link-actions,
 .club .relay-choices,
-.club .traded-summary-list {
+.club .traded-summary-list,
+.club .traded-summary-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 .club .swap-status-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 .club .swap-slot {
-  padding: 10px;
-  border-radius: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
   background: #f9f6fc;
   border: 1px solid #e4d9ec;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 5px;
 }
-.club .swap-offer-picker {
+.club .swap-slot strong {
+  font-size: 13px;
+  color: #3f2f4d;
+}
+.club .swap-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.club .swap-picker label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5b4a69;
+}
+.club .swap-offer-picker,
+.club .swap-picker-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 .club .swap-offer-picker select,
+.club .swap-picker-row select,
 .club .relay-input-row input {
   flex: 1 1 180px;
   min-width: 0;
@@ -3161,20 +3254,71 @@ body.club-page {
     700 13.5px/1.2 Nunito,
     sans-serif;
 }
+.club .relay-progress {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.club .relay-progress li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f5eefb;
+  border: 1px solid #e3d6ee;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #46315b;
+}
+.club .relay-progress li .icon {
+  width: 13px;
+  height: 13px;
+  color: #2f6f4e;
+}
 .club .relay-question-card {
   padding: 12px;
   border-radius: 12px;
   background: #f8f4fc;
-  border: 1.5px solid #d8c7e4;
+  border: 1px solid #dfd0ea;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-.club .relay-prompt {
+.club .relay-question-card h4 {
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
+  color: #3b2a4b;
+}
+.club .relay-prompt,
+.club .relay-question-prompt {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
   color: #352646;
+}
+.club .relay-feedback,
+.club .relay-waiting {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #f4fbf6;
+  border: 1px solid #b6dac1;
+  color: #264d36;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.club .relay-waiting .icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 4px;
 }
 .club .relay-hint {
   margin: 0;
@@ -3193,6 +3337,15 @@ body.club-page {
 .club .relay-question-mount {
   display: grid;
   gap: 10px;
+}
+@media (max-width: 640px) {
+  .club .link-card,
+  .club .link-section {
+    padding: 12px;
+  }
+  .club .relay-form-banner {
+    padding: 11px 12px;
+  }
 }
 .club .train-goal-tag {
   display: inline-block;
