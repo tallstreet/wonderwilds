@@ -652,7 +652,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     for (const spot of secretHotspots) {
       if (spot.scene !== area.id) continue;
       const image = scene.add
-        .image(spot.x, spot.y - 6, 'quest-glint')
+        .image(spot.x, spot.y - 6, 'pickup-glint')
         .setDisplaySize(spot.kind === 'starlight' ? 11 : 7, spot.kind === 'starlight' ? 11 : 7)
         .setAlpha(spot.kind === 'starlight' ? 0.85 : 0.45)
         .setDepth(spot.y + 0.4);

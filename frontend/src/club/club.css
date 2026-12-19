@@ -257,7 +257,6 @@ body.club-page {
 .club #companion {
   order: 3;
   margin-left: auto;
-  margin-right: calc(clamp(14px, 3.8vw, 64px) * -0.55);
   display: flex;
   gap: 8px;
   align-items: center;
@@ -1548,9 +1547,6 @@ body.club-page {
   .club .nav-item {
     padding-inline: 8px;
     gap: 5px;
-  }
-  .club #companion {
-    margin-right: -5px;
   }
 }
 @media (max-width: 1120px) {
