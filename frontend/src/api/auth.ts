@@ -130,7 +130,7 @@ export interface ChildProfile {
   adopted: boolean;
 }
 
-export interface ProfileDirectory {
+interface ProfileDirectory {
   defaultProfileId: string;
   profiles: ChildProfile[];
   maxProfiles: number;

@@ -2,9 +2,9 @@ import { CLUB, SCENES } from './content.ts';
 import { htmlText, icon, portrait } from './ui-art.ts';
 import type { ClubFriend, ClubView } from './view.ts';
 
-export type AffinityGroupId = 'sun_star' | 'tide_mist' | 'grove_fern' | 'sky_dream' | 'ice_stone';
+type AffinityGroupId = 'sun_star' | 'tide_mist' | 'grove_fern' | 'sky_dream' | 'ice_stone';
 
-export interface AffinityGroupInfo {
+interface AffinityGroupInfo {
   id: AffinityGroupId;
   label: string;
   types: readonly [string, string];
@@ -137,9 +137,9 @@ export function sceneAffinityType(sceneId: string): string | null {
   return null;
 }
 
-export type BoostKind = 'home' | 'counter' | 'match';
+type BoostKind = 'home' | 'counter' | 'match';
 
-export interface CompanionBoost {
+interface CompanionBoost {
   friendId: string;
   friendName: string;
   companionType: string;
@@ -151,7 +151,7 @@ export interface CompanionBoost {
   summaryText: string;
 }
 
-export interface SquadBoost extends CompanionBoost {
+interface SquadBoost extends CompanionBoost {
   fromPartner: boolean;
 }
 

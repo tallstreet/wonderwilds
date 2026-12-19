@@ -36,7 +36,7 @@ export interface WorldEncounter extends Point {
 export type Blocked = (x: number, y: number) => boolean;
 export type Rect = [number, number, number, number];
 export type Facing = 'down' | 'up' | 'left' | 'right';
-export interface EncounterBase extends Point {
+interface EncounterBase extends Point {
   id: string;
   region: string;
   skillId: string;

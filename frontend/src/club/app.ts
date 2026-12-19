@@ -73,7 +73,7 @@ import './club.css';
 type Effect = NonNullable<ClubSnapshot['effect']>;
 const POSITION_SAVE_MS = 8000;
 
-export interface ClubAppOptions {
+interface ClubAppOptions {
   root: HTMLElement;
   profileId: string;
   csrf: string;
@@ -86,7 +86,7 @@ export interface ClubAppOptions {
   onSignOut?: () => Promise<void> | void;
 }
 
-export interface ClubApp {
+interface ClubApp {
   ready: Promise<void>;
   destroy(): void;
 }

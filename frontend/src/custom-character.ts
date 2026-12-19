@@ -38,7 +38,7 @@ export async function loadCharacterImage(url: string) {
     throw new Error('Invalid image size');
   return image;
 }
-export interface CharacterCellDiagnostic {
+interface CharacterCellDiagnostic {
   row: number;
   column: number;
   facing: Facing;
@@ -48,7 +48,7 @@ export interface CharacterCellDiagnostic {
   occupiedPercent: number;
   issues: string[];
 }
-export interface CharacterSheetDiagnostic {
+interface CharacterSheetDiagnostic {
   width: number;
   height: number;
   removedBackgroundPixels: number;

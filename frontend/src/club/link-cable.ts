@@ -15,22 +15,22 @@ import type {
 import { htmlText, icon, itemImage } from './ui-art.ts';
 import type { ClubView } from './view.ts';
 
-export const RELAY_BADGE_ID = 'friendship_relay_patch';
-export const SOLO_RELAY_BADGE_ID = 'solo_relay_patch';
+const RELAY_BADGE_ID = 'friendship_relay_patch';
+const SOLO_RELAY_BADGE_ID = 'solo_relay_patch';
 export const COOP_FORM_ID = 'relay_guardian';
 
-export interface HouseholdProfileSummary {
+interface HouseholdProfileSummary {
   id: string;
   displayName: string;
   adopted: boolean;
 }
 
-export interface SwapOfferView {
+interface SwapOfferView {
   kind: PresenceSwapKind;
   id: string;
 }
 
-export interface SwapStateView {
+interface SwapStateView {
   swapId: string;
   initiatorProfileId: string;
   partnerProfileId: string;
@@ -39,7 +39,7 @@ export interface SwapStateView {
   completed: boolean;
 }
 
-export interface RelayStateView {
+interface RelayStateView {
   relayId: string;
   mode?: 'coop' | 'solo';
   participants: string[];
@@ -47,12 +47,12 @@ export interface RelayStateView {
   completed: boolean;
 }
 
-export interface RelayQuestionChoice {
+interface RelayQuestionChoice {
   id: string;
   label: string;
 }
 
-export interface RelayActivityView {
+interface RelayActivityView {
   id: string;
   skillId?: string;
   presentation?: {
@@ -102,13 +102,13 @@ export interface LinkCableSnapshot {
   }>;
 }
 
-export type SwapRequestPayload =
+type SwapRequestPayload =
   | { type: 'start'; partnerProfileId: string }
   | { type: 'offer'; kind: PresenceSwapKind; id: string }
   | { type: 'confirm'; expectedOffers: Record<string, SwapOfferView> }
   | { type: 'cancel' };
 
-export type RelayRequestPayload =
+type RelayRequestPayload =
   | { type: 'start_coop'; partnerProfileId: string }
   | { type: 'start_solo' }
   | { type: 'cancel' }
@@ -306,7 +306,7 @@ export function renderTradedBadge(count: number): string {
   return `<span class="traded-chip" title="Received via Link Cable swap — grants +50% bonus friendship XP">${icon('spark')} Link Cable +50% XP${count > 1 ? ` (×${count})` : ''}</span>`;
 }
 
-export function describeOffer(offer: SwapOfferView): string {
+function describeOffer(offer: SwapOfferView): string {
   if (offer.kind === 'treat') {
     return `${CLUB.items[offer.id]?.name ?? offer.id} (Treat)`;
   }

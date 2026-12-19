@@ -72,7 +72,7 @@ type RemoteActor = {
   label: Phaser.GameObjects.Text | null;
 };
 
-export interface WorldOptions {
+interface WorldOptions {
   initial?: { area?: string; position?: Point | null; arrivalFrom?: string | null };
   companion?: string;
   stage?: string;

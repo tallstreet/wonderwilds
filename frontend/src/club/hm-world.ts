@@ -4,7 +4,7 @@ import type { ClubView } from './view.ts';
 
 const SHORTCUT_PREFIX = 'shortcut:';
 
-export const OPEN_HUB_REGIONS = new Set([
+const OPEN_HUB_REGIONS = new Set([
   'Emerald Pinewoods',
   'Sunstone Canyons',
   'Breezebell Highlands',
@@ -47,7 +47,7 @@ export function shortcutToEntity(shortcut: ClubShortcut, unlocked: boolean): Clu
   };
 }
 
-export function isShortcutUnlocked(
+function isShortcutUnlocked(
   view: Pick<ClubView, 'unlockedShortcuts'>,
   sceneId: string,
   shortcutId: string,
@@ -55,7 +55,7 @@ export function isShortcutUnlocked(
   return view.unlockedShortcuts.includes(shortcutKey(sceneId, shortcutId));
 }
 
-export function hasShortcutCompanion(
+function hasShortcutCompanion(
   view: Pick<ClubView, 'activeFriend' | 'partnerFriend'>,
   shortcut: ClubShortcut,
 ): boolean {
@@ -69,7 +69,7 @@ export function hasShortcutCompanion(
   return candidates.length > 0;
 }
 
-export type ShortcutInspection =
+type ShortcutInspection =
   | { kind: 'unlock'; scene: string; shortcutId: string }
   | { kind: 'travel'; to: string }
   | { kind: 'dialogue'; speaker: string; title: string; text: string; portrait?: string };
@@ -164,7 +164,7 @@ export function isMidGameHubOpen(view: Partial<Pick<ClubView, 'journal'>>): bool
   return completed.has('berries') && (completed.has('chimes') || completed.has('lantern'));
 }
 
-export function regionShortcutSummary(
+function regionShortcutSummary(
   scene: ClubScene,
   unlockedShortcuts: readonly string[] | undefined,
 ): { total: number; unlocked: number } {
