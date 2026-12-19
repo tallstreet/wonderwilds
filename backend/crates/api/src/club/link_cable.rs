@@ -63,6 +63,39 @@ fn map_link_error(err: LinkCableError) -> Error {
     }
 }
 
+fn is_valid_uuid(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() != 36 {
+        return false;
+    }
+    bytes.iter().enumerate().all(|(i, &b)| match i {
+        8 | 13 | 18 | 23 => b == b'-',
+        _ => b.is_ascii_hexdigit(),
+    })
+}
+
+fn validate_command_envelope(request: &Value) -> Result<(&str, Value), Error> {
+    let map = request.as_object().ok_or(Error::InvalidInput)?;
+    if map.len() != 2 || !map.contains_key("commandId") || !map.contains_key("payload") {
+        return Err(Error::InvalidInput);
+    }
+    let command_id = map
+        .get("commandId")
+        .and_then(|v| v.as_str())
+        .filter(|s| {
+            !s.is_empty()
+                && s.len() <= 120
+                && s.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b':'))
+        })
+        .ok_or(Error::InvalidInput)?;
+    let payload = map.get("payload").cloned().ok_or(Error::InvalidInput)?;
+    if serde_json::to_vec(&payload).is_ok_and(|b| b.len() > 4096) {
+        return Err(Error::InvalidInput);
+    }
+    Ok((command_id, payload))
+}
+
 fn setup_household_tx(tx: &mut Transaction<'_>, identity: &Identity) -> Result<(), Error> {
     tx.batch_execute("SET LOCAL statement_timeout='2000ms';SET LOCAL lock_timeout='1000ms';")
         .map_err(|_| Error::Unavailable)?;
@@ -340,14 +373,13 @@ pub fn run_swap_command(
     request: &Value,
     presence: Option<&PresenceHub>,
 ) -> Result<Value, Error> {
-    let command_id = request
-        .get("commandId")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.is_empty() && s.len() <= 120)
-        .ok_or(Error::InvalidInput)?;
-    let command: SwapCommand =
-        serde_json::from_value(request.get("payload").cloned().ok_or(Error::InvalidInput)?)
-            .map_err(|_| Error::InvalidInput)?;
+    let (command_id, payload) = validate_command_envelope(request)?;
+    let command: SwapCommand = serde_json::from_value(payload).map_err(|_| Error::InvalidInput)?;
+    if let SwapCommand::Start { partner_profile_id } = &command
+        && !is_valid_uuid(partner_profile_id)
+    {
+        return Err(Error::InvalidInput);
+    }
 
     let def = definition()?;
     let mut client = crate::db::connect(connection).map_err(|_| Error::Unavailable)?;
@@ -486,14 +518,13 @@ pub fn run_relay_command(
     request: &Value,
     presence: Option<&PresenceHub>,
 ) -> Result<Value, Error> {
-    let command_id = request
-        .get("commandId")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.is_empty() && s.len() <= 120)
-        .ok_or(Error::InvalidInput)?;
-    let req: RelayRequest =
-        serde_json::from_value(request.get("payload").cloned().ok_or(Error::InvalidInput)?)
-            .map_err(|_| Error::InvalidInput)?;
+    let (command_id, payload) = validate_command_envelope(request)?;
+    let req: RelayRequest = serde_json::from_value(payload).map_err(|_| Error::InvalidInput)?;
+    if let RelayRequest::StartCoop { partner_profile_id } = &req
+        && !is_valid_uuid(partner_profile_id)
+    {
+        return Err(Error::InvalidInput);
+    }
 
     let def = definition()?;
     let mut client = crate::db::connect(connection).map_err(|_| Error::Unavailable)?;

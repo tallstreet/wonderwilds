@@ -172,8 +172,62 @@ export class LinkCableClient {
                 : 'UNAVAILABLE';
       throw new ApiFailure(code, response.status);
     }
-    return (await response.json()) as LinkCableSnapshot;
+    return parseLinkCableSnapshot(await response.json());
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Validates an untrusted Link Cable wire snapshot before the panel consumes its fields. */
+export function parseLinkCableSnapshot(raw: unknown): LinkCableSnapshot {
+  if (!isRecord(raw)) throw new ApiFailure('UNAVAILABLE', 502);
+  if (raw.schemaVersion !== '1.0') throw new ApiFailure('UNAVAILABLE', 502);
+  if (typeof raw.revision !== 'number' || !Number.isSafeInteger(raw.revision) || raw.revision < 0) {
+    throw new ApiFailure('UNAVAILABLE', 502);
+  }
+  if (typeof raw.selfProfileId !== 'string' || raw.selfProfileId.length === 0) {
+    throw new ApiFailure('UNAVAILABLE', 502);
+  }
+  if (!Array.isArray(raw.householdProfiles) || !Array.isArray(raw.recentSwaps)) {
+    throw new ApiFailure('UNAVAILABLE', 502);
+  }
+  for (const profile of raw.householdProfiles) {
+    if (
+      !isRecord(profile) ||
+      typeof profile.id !== 'string' ||
+      typeof profile.displayName !== 'string' ||
+      typeof profile.adopted !== 'boolean'
+    ) {
+      throw new ApiFailure('UNAVAILABLE', 502);
+    }
+  }
+  if (raw.swap !== null && raw.swap !== undefined) {
+    if (
+      !isRecord(raw.swap) ||
+      typeof raw.swap.swapId !== 'string' ||
+      typeof raw.swap.initiatorProfileId !== 'string' ||
+      typeof raw.swap.partnerProfileId !== 'string' ||
+      !isRecord(raw.swap.offers) ||
+      !Array.isArray(raw.swap.confirmedProfileIds) ||
+      typeof raw.swap.completed !== 'boolean'
+    ) {
+      throw new ApiFailure('UNAVAILABLE', 502);
+    }
+  }
+  if (raw.relay !== null && raw.relay !== undefined) {
+    if (
+      !isRecord(raw.relay) ||
+      typeof raw.relay.relayId !== 'string' ||
+      !Array.isArray(raw.relay.participants) ||
+      !isRecord(raw.relay.completedSteps) ||
+      typeof raw.relay.completed !== 'boolean'
+    ) {
+      throw new ApiFailure('UNAVAILABLE', 502);
+    }
+  }
+  return raw as unknown as LinkCableSnapshot;
 }
 
 /** Number of swapped copies of `itemId` held by the active profile. */
