@@ -214,6 +214,9 @@ def main(argv=None):
     recordings = select_recordings(plan, tiers=args.tier, kind=args.kind, limit=args.limit)
     selected_ids = {r['assetId'] for r in recordings}
     if args.sync_manifest_only:
+        if args.dry_run:
+            print(f'Dry run: would sync {_display_path(args.manifest)} for {len(selected_ids)} selected recording(s) (reviewStatus={args.review_status}).')
+            return 0
         update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status, selected_ids=selected_ids)
         print(f'Synced {_display_path(args.manifest)} (reviewStatus={args.review_status}).')
         return 0

@@ -74,6 +74,9 @@ class AudioGeneratorTests(unittest.TestCase):
             # Non-MP3 --output-format is rejected; out-of-checkout --manifest path works.
             with self.assertRaises(SystemExit):
                 gen.main(['--output-format', 'pcm_44100', '--dry-run'])
+            before_dry = manifest_path.read_text()
+            self.assertEqual(gen.main(['--manifest', str(manifest_path), '--sync-manifest-only', '--review-status', 'reviewed', '--dry-run']), 0)
+            self.assertEqual(manifest_path.read_text(), before_dry)
             self.assertEqual(gen.main(['--manifest', str(manifest_path), '--sync-manifest-only']), 0)
 
 
