@@ -19,6 +19,9 @@ impl Repository {
             fail_before_commit: false,
         }
     }
+    pub(crate) fn connection(&self) -> Option<&str> {
+        self.connection.as_deref()
+    }
     pub fn readiness(&self) -> Result<(), Error> {
         let mut client = crate::db::connect(self.connection.as_deref().ok_or(Error::Unavailable)?)
             .map_err(|_| Error::Unavailable)?;
@@ -236,6 +239,59 @@ pub(crate) fn complete_club_learning(
     let request = json!({"schemaVersion":"1.0","commandId":format!("learning-{}",crate::game::digest_id(command_id)),"expectedRevision":rev,"payload":{"type":"interact","entity_id":"learning-completion"}});
     tx.execute("INSERT INTO wonderwilds.club_command_receipts(profile_id,command_id,revision,request,response,digest) VALUES($1::text::uuid,$2,$3,$4,$5,$6)",&[&identity.profile_id,&request["commandId"].as_str().ok_or(Error::Unavailable)?,&(revision as i64),&request,&response,&crate::persistence::receipt(&request,&response,&json!({}))]).map_err(|_|Error::Unavailable)?;
     Ok(())
+}
+/// Load an arbitrary household profile's ClubState inside an already-locked RLS transaction.
+pub(crate) fn load_profile_state(
+    tx: &mut Transaction<'_>,
+    parent_id: &str,
+    profile_id: &str,
+) -> Result<(u64, Option<ClubState>), Error> {
+    let identity = Identity {
+        parent_id: parent_id.to_owned(),
+        profile_id: profile_id.to_owned(),
+        session_id: String::new(),
+    };
+    load(tx, &identity)
+}
+/// Save an updated ClubState and deterministic receipt for a household profile inside an
+/// already-locked RLS transaction (used by Link Cable swaps and Rescue Relay rewards).
+pub(crate) fn save_profile_state_with_receipt(
+    tx: &mut Transaction<'_>,
+    parent_id: &str,
+    profile_id: &str,
+    previous_revision: u64,
+    state: &ClubState,
+    effect: club::ClubEffect,
+    command_key: &str,
+) -> Result<u64, Error> {
+    let identity = Identity {
+        parent_id: parent_id.to_owned(),
+        profile_id: profile_id.to_owned(),
+        session_id: String::new(),
+    };
+    let def = definition()?;
+    let revision = previous_revision + 1;
+    save(tx, &identity, revision, state)?;
+    let response = projection(&def, revision, Some(state), Some(effect))?;
+    let request = json!({
+        "schemaVersion": "1.0",
+        "commandId": format!("link-{}", crate::game::digest_id(command_key)),
+        "expectedRevision": previous_revision,
+        "payload": {"type": "interact", "entity_id": "link-cable"}
+    });
+    tx.execute(
+        "INSERT INTO wonderwilds.club_command_receipts(profile_id,command_id,revision,request,response,digest) VALUES($1::text::uuid,$2,$3,$4,$5,$6)",
+        &[
+            &identity.profile_id,
+            &request["commandId"].as_str().ok_or(Error::Unavailable)?,
+            &(revision as i64),
+            &request,
+            &response,
+            &crate::persistence::receipt(&request, &response, &json!({})),
+        ],
+    )
+    .map_err(|_| Error::Unavailable)?;
+    Ok(revision)
 }
 #[cfg(test)]
 mod tests {

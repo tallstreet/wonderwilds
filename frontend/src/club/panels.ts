@@ -2,6 +2,7 @@ import { evaluateSquadBoost, renderChargePips } from './affinity.ts';
 import { CLUB, SCENES as AREAS } from './content.ts';
 import { renderFieldGuidePanel } from './field-guide.ts';
 import { mapAreaBadges, mapHubSummary } from './hm-world.ts';
+import { giftXpFor, renderTradedBadge, tradedCountFor } from './link-cable.ts';
 import { htmlText, icon, itemImage, patchIcon, stagedPortrait } from './ui-art.ts';
 import type { ClubView } from './view.ts';
 
@@ -60,18 +61,18 @@ function friendsPanel(view: ClubView) {
 function satchelPanel(view: ClubView) {
   const supplies = view.items.filter((i) => i.area);
   const supplyCount = supplies.reduce((sum, item) => sum + item.count, 0);
-  const activeHome = CLUB.companions[view.activeFriend.id]?.home;
-  const favXp = CLUB.giftXp + Math.floor(CLUB.giftXp / 2);
   return `<div class="panel-summary">${icon('bag')} <span>${supplyCount} ${supplyCount === 1 ? 'item' : 'items'} in your satchel</span></div>
     <div class="supply-list">${supplies
       .map((i) => {
-        const favorite = Boolean(i.area && i.area === activeHome);
+        const { xp, favorite } = giftXpFor(view, i.id);
+        const tradedCount = tradedCountFor(view, i.id);
         return `<article class="supply-entry"><div class="item-tile">${itemImage(i.id)}<b>×${i.count}</b></div>
-      <div class="supply-body"><h3>${htmlText(i.name)}${favorite ? ` <span class="favorite-chip">${icon('heart')} ${htmlText(view.activeFriend.name)}’s favorite</span>` : ''}</h3><p>${htmlText(i.description)}</p>
-      ${i.canGive ? `<button class="text-button" data-gift="${htmlText(i.id)}">Give to ${htmlText(view.activeFriend.name)} (+${favorite ? favXp : CLUB.giftXp} XP) ${icon('arrow')}</button>` : `<span class="unmet">${icon(i.count ? 'flag' : 'pin')}${htmlText(i.count ? 'Set aside for your errand' : (AREAS[i.area!]?.name ?? i.area))}</span>`}</div>
+      <div class="supply-body"><h3>${htmlText(i.name)}${favorite ? ` <span class="favorite-chip">${icon('heart')} ${htmlText(view.activeFriend.name)}’s favorite</span>` : ''}${tradedCount > 0 ? ` ${renderTradedBadge(tradedCount)}` : ''}</h3><p>${htmlText(i.description)}</p>
+      ${i.canGive ? `<button class="text-button" data-gift="${htmlText(i.id)}">Give to ${htmlText(view.activeFriend.name)} (+${xp} XP) ${icon('arrow')}</button>` : `<span class="unmet">${icon(i.count ? 'flag' : 'pin')}${htmlText(i.count ? 'Set aside for your errand' : (AREAS[i.area!]?.name ?? i.area))}</span>`}</div>
       </article>`;
       })
       .join('')}</div>
+    <button class="collection-link" data-panel="link">${icon('spark')} Safe Link Cable <span>Swaps &amp; Relay ${icon('next')}</span></button>
     <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>`;
 }
 
