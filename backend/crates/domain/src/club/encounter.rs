@@ -400,7 +400,7 @@ pub fn encounter_action(
             };
             let raw_gain = base + if was_calm { CALM_BONUS_TRUST } else { 0 };
             let (gain, _) =
-                super::affinity::boosted_trust_for_encounter(def, state, &companion_id, raw_gain);
+                super::affinity::boosted_trust_for_encounter(def, state, companion_id, raw_gain);
             let enc = state.active_encounter.as_mut().unwrap();
             enc.trust = enc.trust.saturating_add(gain).min(MAX_TRUST);
             let flavor = if upgraded && favorite {
