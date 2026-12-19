@@ -1017,19 +1017,6 @@ _PLURAL_UNITS = {
 _PLURAL_RE = re.compile(
     r'(?<![0-9.])\b1\s+(' + '|'.join(_PLURAL_UNITS) + r')\b', re.IGNORECASE
 )
-_SLIP_PREFIXES = (
-    'chooses', 'uses', 'selects', 'confuses', 'guesses', 'attends',
-    'prioritises', 'overlooks', 'ignores', 'skips', 'misreads', 'forgets',
-    'counts', 'counting', 'adding', 'subtracting', 'multiplying', 'dividing',
-    'comparing', 'reversing', 'reading', 'confusing', 'treating', 'choosing',
-    'assuming', 'skipping', 'mixing', 'stopping', 'starting', 'miscounting',
-    'relying', 'focusing', 'matching', 'writing', 'placing', 'measuring',
-    'recognises', 'only',
-)
-_VISUAL_REF_WORDS = (
-    'picture', 'diagram', 'shown', 'below', 'above', 'graph', 'clock',
-    'grid', 'chart', 'listen', 'audio', 'hear', 'spoken', 'tap ',
-)
 _MONTH_NAMES = [
     '', 'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
@@ -1104,68 +1091,21 @@ def build_hints(skill, item, interaction_kind, stimuli):
     return [_truncate(hint1, 500), _truncate(hint2, 500)]
 
 
-def _is_self_contained_text(item):
-    st = item.get('stimulus', {})
-    if any(k in st for k in ('visual_spec', 'audio', 'audio_variants', 'calendar', 'map_key', 'grid', 'timer_trace')):
-        return False
-    if any('visual_spec' in o for o in item.get('options', [])):
-        return False
-    q_low = item.get('question', '').lower()
-    if any(w in q_low for w in _VISUAL_REF_WORDS):
-        return False
-    return True
-
-
 def build_worked_example(skill, item, all_items, interaction_kind, stimuli):
-    cur_fp = item.get('item_fingerprint')
-    cur_q = item.get('question', '').strip()
-    cur_exp = clean_text(item.get('explanation') or '')
-    cur_ans = item.get('answer')
-    cur_facet = item.get('assessment_facet')
-    cur_type = item.get('type')
-
-    candidates = []
-    for other in all_items:
-        if other.get('item_fingerprint') == cur_fp:
-            continue
-        other_q = other.get('question', '').strip()
-        other_exp = clean_text(other.get('explanation') or '')
-        if not other_q or not other_exp or other_q == cur_q or other_exp == cur_exp:
-            continue
-        if not _is_self_contained_text(other):
-            continue
-        other_text = other.get('stimulus', {}).get('text')
-        if isinstance(other_text, str) and other_text.strip():
-            # Only quote short text stimuli so the parallel example stays readable.
-            if len(other_text.strip()) > 120:
-                continue
-            composed = f'Similar example: "{other_text.strip()}" — {other_q} {other_exp}'
-        else:
-            composed = f'Similar example: {other_q} {other_exp}'
-        if len(composed) > 500:
-            continue
-        priority = (
-            0 if other.get('answer') != cur_ans else 1,
-            0 if other.get('type') == cur_type else 1,
-            0 if other.get('assessment_facet') == cur_facet else 1,
-            len(composed),
-        )
-        candidates.append((priority, composed))
-
-    if candidates:
-        candidates.sort(key=lambda x: x[0])
-        return candidates[0][1]
-
-    # Fallback for diagram/audio/long-passage skills: structured strategy guide without leaking the answer.
+    # Always use a skill-specific structured strategy guide so "Show me" never
+    # reveals the answer to the current item or any other graded item in the skill.
     name = skill.get('name', '').strip()
     focus = skill.get('focus_area', '').strip()
+    desc = (skill.get('description') or '').strip()
     stim_kinds = {s.get('kind') for s in stimuli}
     step1 = (
         'Look closely at the diagram and count or compare each feature'
         if 'diagram' in stim_kinds
         else 'Read the table headings and values carefully'
         if 'table' in stim_kinds
-        else 'Listen or read carefully and spot the key clue'
+        else 'Read the short passage carefully and spot the key clue'
+        if 'passage' in stim_kinds
+        else 'Read the question carefully and spot the key clue'
     )
     step2 = {
         'single_choice': 'test each choice against the question',
@@ -1180,6 +1120,8 @@ def build_worked_example(skill, item, all_items, interaction_kind, stimuli):
     guide = f'Strategy for {name} ({focus}): 1) {step1}. 2) Next, {step2}.'
     if misc_tip:
         guide += f' 3) {misc_tip}'
+    elif desc:
+        guide += f' 3) Goal: {desc}'
     return _truncate(guide, 500)
 
 
