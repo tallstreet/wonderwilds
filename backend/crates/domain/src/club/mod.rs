@@ -8,10 +8,28 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod encounter;
+pub mod exploration;
+pub mod forms;
+pub mod social;
+pub mod starter;
+pub mod tricks;
+
+pub use starter::adopt_with_starter;
+
 pub const RULES_VERSION: &str = "club-rules-1";
 pub const WORLD_WIDTH: u32 = 416;
 pub const WORLD_HEIGHT: u32 = 240;
+pub const MAX_ABILITY_CHARGES: u32 = 4;
 const XP_CAP_MULTIPLIER: u32 = 1;
+
+fn default_ability_charges() -> u32 {
+    MAX_ABILITY_CHARGES
+}
+
+fn default_one() -> u32 {
+    1
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -35,6 +53,110 @@ pub struct ClubDefinition {
     pub training: TrainingDef,
     pub scenes: BTreeMap<String, SceneDef>,
     pub missions: Vec<MissionDef>,
+    #[serde(rename = "starterChoices", default)]
+    pub starter_choices: Vec<String>,
+    #[serde(rename = "maxAbilityCharges", default = "default_ability_charges")]
+    pub max_ability_charges: u32,
+    #[serde(default)]
+    pub tricks: BTreeMap<String, TrickDef>,
+    #[serde(default)]
+    pub forms: BTreeMap<String, FormDef>,
+    #[serde(default)]
+    pub curios: BTreeMap<String, CurioDef>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrickDef {
+    pub id: String,
+    pub name: String,
+    #[serde(rename = "type")]
+    pub companion_type: String,
+    pub description: String,
+    #[serde(rename = "unlockLevel", default = "default_one")]
+    pub unlock_level: u32,
+    #[serde(rename = "chargeCost", default = "default_one")]
+    pub charge_cost: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effect: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FormDef {
+    pub id: String,
+    pub name: String,
+    #[serde(rename = "companionId")]
+    pub companion_id: String,
+    pub description: String,
+    #[serde(rename = "minLevel", default = "default_one")]
+    pub min_level: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<String>,
+    #[serde(
+        rename = "badgeRequired",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub badge_required: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CurioDef {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub art: Option<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShortcutDef {
+    pub id: String,
+    pub label: String,
+    #[serde(
+        rename = "requiredFriend",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub required_friend: Option<String>,
+    #[serde(
+        rename = "requiredType",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub required_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<String>,
+    #[serde(default)]
+    pub x: u32,
+    #[serde(default)]
+    pub y: u32,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecretDef {
+    pub id: String,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub curio: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hint: Option<String>,
+    #[serde(
+        rename = "requiredFriend",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub required_friend: Option<String>,
+    #[serde(default)]
+    pub x: u32,
+    #[serde(default)]
+    pub y: u32,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -59,6 +181,20 @@ pub struct CompanionDef {
     pub art: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+    #[serde(default)]
+    pub starter: bool,
+    #[serde(default)]
+    pub tricks: Vec<String>,
+    #[serde(default)]
+    pub forms: Vec<String>,
+    #[serde(
+        rename = "favoriteType",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub favorite_type: Option<String>,
+    #[serde(rename = "strongAgainst", default)]
+    pub strong_against: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -95,6 +231,12 @@ pub struct SceneDef {
     pub arrivals: BTreeMap<String, [u32; 2]>,
     #[serde(default)]
     pub entities: Vec<EntityDef>,
+    #[serde(default)]
+    pub shortcuts: Vec<ShortcutDef>,
+    #[serde(default)]
+    pub secrets: Vec<SecretDef>,
+    #[serde(rename = "wildCompanions", default)]
+    pub wild_companions: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -237,6 +379,25 @@ pub struct Position {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TrustEncounterState {
+    pub companion_id: String,
+    pub scene: String,
+    pub trust: u32,
+    pub trust_goal: u32,
+    #[serde(default)]
+    pub step: u32,
+    #[serde(default)]
+    pub mood: String,
+    #[serde(default)]
+    pub hints_used: u32,
+    #[serde(default)]
+    pub learning_completed: bool,
+    #[serde(default)]
+    pub log: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct ClubState {
     pub content_version: String,
@@ -258,12 +419,37 @@ pub struct ClubState {
     pub training_sessions: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tracked: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub partner_friend: Option<String>,
+    #[serde(default = "default_ability_charges")]
+    pub ability_charges: u32,
+    #[serde(default)]
+    pub equipped_tricks: BTreeMap<String, Vec<String>>,
+    #[serde(default)]
+    pub unlocked_forms: BTreeMap<String, BTreeSet<String>>,
+    #[serde(default)]
+    pub equipped_forms: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_encounter: Option<TrustEncounterState>,
+    #[serde(default)]
+    pub unlocked_shortcuts: BTreeSet<String>,
+    #[serde(default)]
+    pub secrets_found: BTreeSet<String>,
+    #[serde(default)]
+    pub curios: BTreeSet<String>,
+    #[serde(default)]
+    pub traded_items: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub relay_badges: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum ClubCommand {
-    Adopt,
+    Adopt {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        starter_friend: Option<String>,
+    },
     Travel {
         to: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -276,6 +462,35 @@ pub enum ClubCommand {
     },
     SelectFriend {
         friend_id: String,
+    },
+    SelectPartner {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        friend_id: Option<String>,
+    },
+    RestAtCamp,
+    EquipTricks {
+        friend_id: String,
+        tricks: Vec<String>,
+    },
+    EquipForm {
+        friend_id: String,
+        form: String,
+    },
+    EncounterAction {
+        companion_id: String,
+        action: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        item_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        ability_friend_id: Option<String>,
+    },
+    UnlockShortcut {
+        scene: String,
+        shortcut_id: String,
+    },
+    RecordSecret {
+        scene: String,
+        secret_id: String,
     },
     Feed {
         item_id: String,
@@ -347,6 +562,15 @@ pub enum ClubEffect {
         label: String,
         introduction: String,
     },
+    Encounter {
+        companion_id: String,
+        title: String,
+        text: String,
+        trust: u32,
+        trust_goal: u32,
+        #[serde(default)]
+        resolved: bool,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -354,6 +578,7 @@ pub enum ClubEffect {
 pub enum LearningTarget {
     Mission { mission_id: String },
     Practice { scene: String, entity_id: String },
+    Encounter { companion_id: String },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -388,7 +613,7 @@ pub struct ClubLearningStep {
 }
 
 pub fn adopt(def: &ClubDefinition) -> ClubState {
-    ClubState {
+    starter::adopt_with_starter(def, None).unwrap_or_else(|_| ClubState {
         content_version: def.version.clone(),
         rules_version: RULES_VERSION.into(),
         scene: def.start_scene.clone(),
@@ -404,7 +629,18 @@ pub fn adopt(def: &ClubDefinition) -> ClubState {
         clues: BTreeSet::new(),
         training_sessions: 0,
         tracked: None,
-    }
+        partner_friend: None,
+        ability_charges: starter::max_ability_charges(def),
+        equipped_tricks: BTreeMap::new(),
+        unlocked_forms: BTreeMap::new(),
+        equipped_forms: BTreeMap::new(),
+        active_encounter: None,
+        unlocked_shortcuts: BTreeSet::new(),
+        secrets_found: BTreeSet::new(),
+        curios: BTreeSet::new(),
+        traded_items: BTreeMap::new(),
+        relay_badges: BTreeSet::new(),
+    })
 }
 
 fn xp_cap(def: &ClubDefinition) -> u32 {
@@ -743,6 +979,9 @@ pub fn learning_step(
                 introduction: "Train together at the practice post.".into(),
             })
         }
+        LearningTarget::Encounter { companion_id } => {
+            encounter::learning_step(def, state, companion_id, revision)
+        }
     }
 }
 
@@ -781,6 +1020,9 @@ pub fn complete_learning(
                 return Ok(None);
             }
             Ok(Some(finish_practice(def, state)?))
+        }
+        LearningTarget::Encounter { companion_id } => {
+            encounter::complete_learning(def, state, companion_id)
         }
     }
 }
@@ -1233,7 +1475,7 @@ pub fn apply(
     let mut s = state.clone();
     let effect =
         match command {
-            ClubCommand::Adopt => return Err(ClubError::IllegalAction),
+            ClubCommand::Adopt { .. } => return Err(ClubError::IllegalAction),
             ClubCommand::SetPosition { position } => {
                 if !legal_position(*position) {
                     return Err(ClubError::IllegalAction);
@@ -1362,6 +1604,9 @@ pub fn apply(
                 if !s.friends.contains_key(friend_id) {
                     return Err(ClubError::IllegalAction);
                 }
+                if s.partner_friend.as_deref() == Some(friend_id.as_str()) {
+                    s.partner_friend = Some(s.active_friend.clone());
+                }
                 s.active_friend = friend_id.clone();
                 let friend = def.companions.get(friend_id).ok_or_else(|| {
                     ClubError::InvalidContent(format!("missing friend {friend_id}"))
@@ -1373,6 +1618,35 @@ pub fn apply(
                         friend.name
                     ),
                 }
+            }
+            ClubCommand::SelectPartner { friend_id } => {
+                starter::select_partner(def, &mut s, friend_id.as_deref())?
+            }
+            ClubCommand::RestAtCamp => starter::rest_at_camp(def, &mut s)?,
+            ClubCommand::EquipTricks { friend_id, tricks } => {
+                tricks::equip_tricks(def, &mut s, friend_id, tricks)?
+            }
+            ClubCommand::EquipForm { friend_id, form } => {
+                forms::equip_form(def, &mut s, friend_id, form)?
+            }
+            ClubCommand::EncounterAction {
+                companion_id,
+                action,
+                item_id,
+                ability_friend_id,
+            } => encounter::encounter_action(
+                def,
+                &mut s,
+                companion_id,
+                action,
+                item_id.as_deref(),
+                ability_friend_id.as_deref(),
+            )?,
+            ClubCommand::UnlockShortcut { scene, shortcut_id } => {
+                exploration::unlock_shortcut(def, &mut s, scene, shortcut_id)?
+            }
+            ClubCommand::RecordSecret { scene, secret_id } => {
+                exploration::record_secret(def, &mut s, scene, secret_id)?
             }
             ClubCommand::Feed { item_id, friend_id } => feed(def, &mut s, item_id, friend_id)?,
             ClubCommand::Track { mission_id } => track(def, &mut s, mission_id)?,
@@ -1635,12 +1909,20 @@ pub struct FriendProjection {
     pub art: Option<String>,
     pub joined: bool,
     pub active: bool,
+    #[serde(default)]
+    pub partner: bool,
     pub level: u32,
     pub stage: String,
     pub total_xp: u32,
     pub xp: u32,
     pub xp_needed: u32,
     pub max_level: bool,
+    #[serde(default)]
+    pub equipped_tricks: Vec<String>,
+    #[serde(default)]
+    pub unlocked_forms: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub equipped_form: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -1671,6 +1953,18 @@ pub struct ClubProjection {
     pub training_sessions: u32,
     pub finished: bool,
     pub tracked: Option<String>,
+    pub partner_friend: Option<String>,
+    pub ability_charges: u32,
+    pub max_ability_charges: u32,
+    pub equipped_tricks: BTreeMap<String, Vec<String>>,
+    pub unlocked_forms: BTreeMap<String, BTreeSet<String>>,
+    pub equipped_forms: BTreeMap<String, String>,
+    pub active_encounter: Option<TrustEncounterState>,
+    pub unlocked_shortcuts: BTreeSet<String>,
+    pub secrets_found: BTreeSet<String>,
+    pub curios: BTreeSet<String>,
+    pub traded_items: BTreeMap<String, u32>,
+    pub relay_badges: BTreeSet<String>,
 }
 
 pub fn inventory(def: &ClubDefinition, state: &ClubState) -> BTreeMap<String, u32> {
@@ -1711,6 +2005,25 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
         .friends
         .keys()
         .any(|id| !def.companions.contains_key(id))
+        || state
+            .partner_friend
+            .as_ref()
+            .is_some_and(|id| !def.companions.contains_key(id))
+        || state
+            .equipped_tricks
+            .keys()
+            .any(|id| !def.companions.contains_key(id))
+        || state
+            .unlocked_forms
+            .keys()
+            .any(|id| !def.companions.contains_key(id))
+        || state
+            .equipped_forms
+            .keys()
+            .any(|id| !def.companions.contains_key(id))
+        || state.active_encounter.as_ref().is_some_and(|enc| {
+            !def.companions.contains_key(&enc.companion_id) || !def.scenes.contains_key(&enc.scene)
+        })
         || state.completed.iter().any(|id| !has_mission(id))
         || state.started.iter().any(|id| !has_mission(id))
         || state.clues.iter().any(|id| !has_clue(id))
@@ -1719,6 +2032,12 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
     }
     let mut upgraded = state.clone();
     upgraded.content_version = def.version.clone();
+    upgraded.ability_charges = upgraded
+        .ability_charges
+        .min(starter::max_ability_charges(def));
+    if upgraded.partner_friend.as_deref() == Some(upgraded.active_friend.as_str()) {
+        upgraded.partner_friend = None;
+    }
     // Reopen any completed finale whose expanded prerequisites are not yet satisfied.
     for mission in &def.missions {
         if mission.kind == "finale"
@@ -1772,12 +2091,20 @@ pub fn snapshot(def: &ClubDefinition, state: &ClubState) -> Result<ClubProjectio
                 art: companion.art.clone(),
                 joined: state.friends.contains_key(id),
                 active: state.active_friend == *id,
+                partner: state.partner_friend.as_deref() == Some(id.as_str()),
                 level,
                 stage,
                 total_xp,
                 xp,
                 xp_needed: needed,
                 max_level: maxed,
+                equipped_tricks: state.equipped_tricks.get(id).cloned().unwrap_or_default(),
+                unlocked_forms: state
+                    .unlocked_forms
+                    .get(id)
+                    .map(|forms| forms.iter().cloned().collect())
+                    .unwrap_or_default(),
+                equipped_form: state.equipped_forms.get(id).cloned(),
             }
         })
         .collect();
@@ -1831,6 +2158,18 @@ pub fn snapshot(def: &ClubDefinition, state: &ClubState) -> Result<ClubProjectio
         training_sessions: state.training_sessions,
         finished,
         tracked: state.tracked.clone(),
+        partner_friend: state.partner_friend.clone(),
+        ability_charges: state.ability_charges,
+        max_ability_charges: starter::max_ability_charges(def),
+        equipped_tricks: state.equipped_tricks.clone(),
+        unlocked_forms: state.unlocked_forms.clone(),
+        equipped_forms: state.equipped_forms.clone(),
+        active_encounter: state.active_encounter.clone(),
+        unlocked_shortcuts: state.unlocked_shortcuts.clone(),
+        secrets_found: state.secrets_found.clone(),
+        curios: state.curios.clone(),
+        traded_items: state.traded_items.clone(),
+        relay_badges: state.relay_badges.clone(),
     })
 }
 
@@ -2066,7 +2405,7 @@ mod tests {
     // Mirror of the authored content used in tests below; the real definition
     // is embedded by the content crate and validated the same way.
     fn wonderwilds_test_content() -> ClubDefinition {
-        let json = include_str!("../../../../content/club/bundled.v1.json");
+        let json = include_str!("../../../../../content/club/bundled.v1.json");
         let definition: ClubDefinition = serde_json::from_str(json).expect("valid club JSON");
         validate(&definition).expect("valid club content");
         definition
@@ -2494,5 +2833,151 @@ mod tests {
 
         let after = interact(&def, &committed, "bloom");
         assert!(matches!(after.effect, ClubEffect::Dialogue { .. }));
+    }
+
+    #[test]
+    fn legacy_club_state_json_deserializes_with_defaults_and_upgrades() {
+        let def = definition();
+        let legacy_json = serde_json::json!({
+            "content_version": def.version,
+            "rules_version": RULES_VERSION,
+            "scene": "village",
+            "active_friend": "pip",
+            "friends": { "pip": 10 },
+            "gifts": { "sunberry": 1 },
+            "harvested": {},
+            "discovered": ["sunberry"],
+            "started": ["berries"],
+            "completed": [],
+            "training_sessions": 0
+        });
+        let loaded: ClubState = serde_json::from_value(legacy_json).expect("legacy save loads");
+        assert_eq!(loaded.ability_charges, MAX_ABILITY_CHARGES);
+        assert_eq!(loaded.partner_friend, None);
+        assert!(loaded.equipped_tricks.is_empty());
+        assert!(loaded.unlocked_forms.is_empty());
+        assert!(loaded.equipped_forms.is_empty());
+        assert_eq!(loaded.active_encounter, None);
+        assert!(loaded.unlocked_shortcuts.is_empty());
+        assert!(loaded.secrets_found.is_empty());
+        assert!(loaded.curios.is_empty());
+        assert!(loaded.traded_items.is_empty());
+        assert!(loaded.relay_badges.is_empty());
+
+        let upgraded = upgrade_compatible(&def, &loaded).expect("legacy save upgrades");
+        let proj = snapshot(&def, &upgraded).expect("legacy snapshot projects");
+        assert_eq!(proj.ability_charges, MAX_ABILITY_CHARGES);
+        assert_eq!(proj.max_ability_charges, MAX_ABILITY_CHARGES);
+    }
+
+    #[test]
+    fn foundation_commands_validate_and_update_state() {
+        let def = definition();
+        let mut state = adopt_with_starter(&def, Some("mochi")).expect("adopt mochi");
+        assert_eq!(state.active_friend, "mochi");
+        assert!(state.friends.contains_key("mochi"));
+        assert!(adopt_with_starter(&def, Some("maple")).is_err());
+
+        state.friends.insert("pip".into(), 0);
+        state = apply(
+            &def,
+            &state,
+            &ClubCommand::SelectPartner {
+                friend_id: Some("pip".into()),
+            },
+        )
+        .expect("select partner")
+        .state;
+        assert_eq!(state.partner_friend.as_deref(), Some("pip"));
+        state.ability_charges = 1;
+        state = apply(&def, &state, &ClubCommand::RestAtCamp)
+            .expect("rest")
+            .state;
+        assert_eq!(state.ability_charges, MAX_ABILITY_CHARGES);
+
+        state = apply(
+            &def,
+            &state,
+            &ClubCommand::EquipTricks {
+                friend_id: "mochi".into(),
+                tricks: vec!["dream_chime".into()],
+            },
+        )
+        .expect("equip tricks")
+        .state;
+        assert_eq!(
+            state.equipped_tricks.get("mochi"),
+            Some(&vec!["dream_chime".to_owned()])
+        );
+
+        state
+            .unlocked_forms
+            .entry("mochi".into())
+            .or_default()
+            .insert("starlight_cape".into());
+        state = apply(
+            &def,
+            &state,
+            &ClubCommand::EquipForm {
+                friend_id: "mochi".into(),
+                form: "starlight_cape".into(),
+            },
+        )
+        .expect("equip form")
+        .state;
+        assert_eq!(
+            state.equipped_forms.get("mochi").map(String::as_str),
+            Some("starlight_cape")
+        );
+
+        let enc_out = apply(
+            &def,
+            &state,
+            &ClubCommand::EncounterAction {
+                companion_id: "skipper".into(),
+                action: "wave".into(),
+                item_id: None,
+                ability_friend_id: None,
+            },
+        )
+        .expect("encounter action");
+        assert!(matches!(enc_out.effect, ClubEffect::Encounter { .. }));
+        state = enc_out.state;
+        let step = learning_step(
+            &def,
+            &state,
+            &LearningTarget::Encounter {
+                companion_id: "skipper".into(),
+            },
+            2,
+        )
+        .expect("encounter learning step");
+        complete_learning(&def, &mut state, &step)
+            .expect("complete encounter learning")
+            .expect("still active");
+        assert!(state.active_encounter.as_ref().unwrap().learning_completed);
+
+        state = apply(
+            &def,
+            &state,
+            &ClubCommand::UnlockShortcut {
+                scene: "village".into(),
+                shortcut_id: "meadow_bridge".into(),
+            },
+        )
+        .expect("unlock shortcut")
+        .state;
+        assert!(state.unlocked_shortcuts.contains("village:meadow_bridge"));
+        state = apply(
+            &def,
+            &state,
+            &ClubCommand::RecordSecret {
+                scene: "village".into(),
+                secret_id: "hollow_oak".into(),
+            },
+        )
+        .expect("record secret")
+        .state;
+        assert!(state.secrets_found.contains("village:hollow_oak"));
     }
 }

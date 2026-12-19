@@ -59,7 +59,10 @@ impl Repository {
                 if state.is_some() || blocked(&mut tx, identity)? {
                     return Err(Error::RevisionConflict);
                 }
-                state = Some(club::adopt(&def));
+                let starter = payload
+                    .get("starter_friend")
+                    .and_then(|value| value.as_str());
+                state = Some(club::adopt_with_starter(&def, starter).map_err(domain_error)?);
                 effect = Some(club::ClubEffect::Notice {
                     title: "Welcome to the Rescue Club".into(),
                     text: "Clover Valley is waiting. Follow the paths and meet your neighbours."

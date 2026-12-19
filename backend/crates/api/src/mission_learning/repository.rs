@@ -718,6 +718,12 @@ impl Repository for PostgresRepository {
                                 .ok_or(Error::InvalidInput)?
                                 .to_owned(),
                         },
+                        "encounter" => wonderwilds_domain::club::LearningTarget::Encounter {
+                            companion_id: payload["companionId"]
+                                .as_str()
+                                .ok_or(Error::InvalidInput)?
+                                .to_owned(),
+                        },
                         _ => return Err(Error::InvalidInput),
                     };
                     Some(crate::club::repository::club_learning_step(
@@ -748,6 +754,9 @@ impl Repository for PostgresRepository {
                         }
                         wonderwilds_domain::club::LearningTarget::Practice { .. } => {
                             "club:practice".to_owned()
+                        }
+                        wonderwilds_domain::club::LearningTarget::Encounter { companion_id } => {
+                            format!("club:encounter:{companion_id}")
                         }
                     },
                     location_id: s.scene.clone(),
