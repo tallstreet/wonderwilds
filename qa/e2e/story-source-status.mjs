@@ -6,9 +6,10 @@ const fixtures = JSON.parse(await readFile(new URL('../../contracts/fixtures/cas
 const snapshot = fixtures.find(item => item.contract === 'StorySnapshot' && item.valid && item.value.scene).value;
 const campaign = fixtures.find(item => item.contract === 'CampaignSnapshot' && item.valid && !item.value.adopted).value;
 const origin = process.env.WONDERWILDS_TEST_URL ?? 'http://127.0.0.1:5173';
+const paths = ['/?campaign=1', '/?campaign=1&guest=1', '/?campaign=1&story=1'];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  for (const path of ['/?campaign=1', '/?campaign=1&guest=1', '/?campaign=1&story=1']) {
+  for (const path of paths) {
     for (const width of [1280, 390]) {
       console.log(`Legacy source status ${path} ${width}`);
       const page = await browser.newPage({ viewport: { width, height: 844 } });
@@ -16,13 +17,17 @@ try {
       page.on('pageerror', error => { errors.push(error.message); console.error(error.message); });
       let source = 'authored';
       let campaignWrites = 0;
+      let householdProfilesMocked = false;
       await page.route('**/api/v1/auth/session', route => route.fulfill({ json: {
         authenticated: true,
         workosEnabled: true,
         profileId: '00000000-0000-4000-8000-000000000001',
         csrf: 'synthetic-token-for-browser-testing-only',
       } }));
-      await page.route('**/api/v1/paired/profiles', route => route.fulfill({ json: { profiles: [] } }));
+      await page.route('**/api/v1/household/profiles', route => {
+        householdProfilesMocked = true;
+        return route.fulfill({ json: { schemaVersion: '1.0', profiles: [] } });
+      });
       await page.route('**/__demo/bootstrap', route => route.fulfill({ json: {
         profileId: '00000000-0000-4000-8000-000000000001', csrf: 'synthetic-token-for-browser-testing-only',
       } }));
@@ -40,6 +45,7 @@ try {
         await page.keyboard.press('Escape');
       } else await page.locator('#campaign-legacy').click();
       await page.locator('#game canvas').waitFor();
+      assert.ok(householdProfilesMocked, 'Household profiles were requested and mocked');
       assert.equal(await page.locator('#story-adventure-link').count(), 0);
       await page.waitForFunction(() => document.querySelector('#missions')?.disabled === false);
       assert.equal(await page.locator('#missions').isEnabled(), true, 'Dismissing onboarding continues the saved legacy adventure');
@@ -66,7 +72,7 @@ try {
       await page.close();
     }
   }
-  console.log('PASS: one story world serves the root and all retired mode URLs; source statuses update at desktop and phone sizes');
+  console.log(`PASS: legacy story source statuses update at desktop and phone sizes for ${paths.join(', ')}`);
 } finally {
   await browser.close();
 }

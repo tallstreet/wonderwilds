@@ -36,12 +36,9 @@ import {
   changedCompanionAppearance,
 } from './presentation.ts';
 
+import { escapeHtml as escape } from '../html.ts';
+
 type Hooks = { open(html: string): void; close(): void; toast(message: string): void };
-const escape = (s: string) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 const name = (s: string) =>
   s
     .replaceAll('_', ' ')

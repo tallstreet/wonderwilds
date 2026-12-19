@@ -148,6 +148,7 @@ jobs:
           node qa/e2e/activity-review.mjs
           node qa/e2e/campaign-portrait.mjs
           node qa/e2e/campaign-map-dialog.mjs
+          node qa/e2e/player-switcher.mjs
           node frontend/src/mission-learning/questions.browser.mjs
       - name: Check default authored world with real API and disposable PostgreSQL
         if: matrix.suite == 'browser'

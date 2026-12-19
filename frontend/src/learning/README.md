@@ -75,10 +75,6 @@ empty transcription and provider errors preserve the previous answer. Browser
 recordings are decoded/downmixed/resampled to at most 20 seconds of 16-kHz PCM WAV
 before upload. Narration behavior is unchanged; this feature is input only.
 
-The development-only `POST /__demo/transcribe` protocol takes `audio/wav` binary
-RIFF PCM16 mono, 16 kHz, up to 640044 bytes, and returns at most 300 characters of
-`text/plain` (not HTML or a gameplay JSON contract). The existing bridge requires
-Host/Origin/CSRF/profile checks, then verifies the backend session, with one
-active request, a two-second start interval and a 30-second deadline. Errors are
-empty HTTP 400/401/403/405/413/415/429/502/503/504 responses; no provider errors,
-keys or recordings are logged. No new gameplay schema or persistence is involved.
+The former development-only `POST /__demo/transcribe` endpoint is no longer
+registered. The application bootstrap does not enable recording; the standalone
+activity browser test covers the recording flow with a mocked response.

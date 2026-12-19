@@ -7,8 +7,11 @@
   "resident": "nora",
   "description": "A strong gust carried off Nora’s brass weathervane. Trace the highland wind clues to recruit Breeze.",
   "requires": [
-    "berries",
-    "chimes"
+    "berries"
+  ],
+  "requiresAny": [
+    "chimes",
+    "lantern"
   ],
   "clues": [
     {
@@ -17,18 +20,16 @@
       "entity": "gideon",
       "prompt": "Clue: Ask the chime tuner on Bellcrest Terrace which way the gust carried Nora’s weathervane.",
       "solved": "Gideon heard the brass vane clang past the terrace toward the stargazer’s observatory.",
-      "dialogue": "I heard a bright brass 'ting!' fly straight past my bells toward Skycrag Observatory! Bring a Dream friend to listen closely at the observatory plaque."
+      "dialogue": "I heard a bright brass 'ting!' fly straight past my bells toward Skycrag Observatory! Listen closely by the observatory plaque."
     },
     {
       "id": "wv-2",
       "scene": "skycrag",
       "entity": "sign-skycrag",
-      "prompt": "Clue: Check the Skycrag Observatory star plaque with a Dream friend who hears subtle chimes.",
-      "solved": "Mochi’s Dream chime picked up a faint metallic hum behind the observatory signpost.",
-      "dialogue": "Mochi tilts an ear and hears the brass vane humming! A ribbon tied to it carries a note from Lyra: 'Found your vane! Bring me a chiming meadow blossom so I can trade you for it.'",
-      "after": "wv-1",
-      "friend": "mochi",
-      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Dream friend who hears notes with Dream chime."
+      "prompt": "Clue: Check the Skycrag Observatory star plaque to trace the humming weathervane.",
+      "solved": "Picked up a faint metallic hum and a ribbon note behind the observatory signpost.",
+      "dialogue": "{friend} tilts an ear and hears the brass vane humming! A ribbon tied to it carries a note from Lyra: 'Found your vane! Bring me a chiming meadow blossom so I can trade you for it.'",
+      "after": "wv-1"
     },
     {
       "id": "wv-3",

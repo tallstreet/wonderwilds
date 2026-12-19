@@ -1,6 +1,6 @@
 import type { Encounter } from './types.ts';
 import { isRecord } from './types.ts';
-export const regions = [
+const regions = [
   {
     id: 'meadow',
     name: 'Clover Meadow',
