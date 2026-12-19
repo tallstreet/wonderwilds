@@ -1,5 +1,3 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { items } from '../src/items.ts';
 import { readFileSync } from 'node:fs';
 
 const styleReference = `data:image/png;base64,${readFileSync(new URL('../public/assets/hero-atlas-v2.png', import.meta.url)).toString('base64')}`;
@@ -74,72 +72,4 @@ export async function generateCharacter(
   if (width < 192 || height < 256 || width > 4096 || height > 4096 || width * height > 12_000_000)
     throw new Error('Invalid dimensions');
   return png;
-}
-
-/** The local bridge checks Host, Origin, CSRF and profile before calling this. */
-export function characterHandler(
-  key: string | undefined,
-  authorize: () => Promise<boolean>,
-  fetcher = fetch,
-  kind: 'character' | 'item' = 'character',
-) {
-  let active = false;
-  let lastStarted = 0;
-  return async (req: IncomingMessage, res: ServerResponse) => {
-    const fail = (status: number) => {
-      if (!res.writableEnded) {
-        res.statusCode = status;
-        res.end();
-      }
-    };
-    if (!key) return fail(503);
-    if (req.headers['content-type'] !== 'application/json') return fail(415);
-    if (active || Date.now() - lastStarted < (kind === 'item' ? 1500 : 10000)) return fail(429);
-    active = true;
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      controller.abort();
-      fail(504);
-      if (!req.complete) req.destroy();
-    }, 120000);
-    const cancel = () => controller.abort();
-    res.on('close', cancel);
-    try {
-      if (!(await authorize())) return fail(401);
-      const chunks: Buffer[] = [];
-      let bytes = 0;
-      for await (const chunk of req) {
-        bytes += chunk.length;
-        if (bytes > 4096) return fail(413);
-        chunks.push(Buffer.from(chunk));
-      }
-      let body;
-      try {
-        body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      } catch {
-        return fail(400);
-      }
-      if (!body || Object.keys(body).length !== 1) return fail(400);
-      const description =
-        kind === 'item'
-          ? typeof body.itemId === 'string' && Object.hasOwn(items, body.itemId)
-            ? items[body.itemId].description
-            : undefined
-          : body.description;
-      if (!validDescription(description)) return fail(400);
-      if (controller.signal.aborted) return;
-      lastStarted = Date.now();
-      const png = await generateCharacter(description, key, controller.signal, fetcher, kind);
-      if (controller.signal.aborted || !(await authorize())) return fail(401);
-      res.setHeader('Content-Type', 'image/png');
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.end(png);
-    } catch {
-      fail(502);
-    } finally {
-      clearTimeout(timer);
-      res.off('close', cancel);
-      active = false;
-    }
-  };
 }

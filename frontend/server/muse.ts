@@ -1,5 +1,3 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
-
 export const MUSE_MODEL = 'meta-models/muse-spark-open-1026';
 export const MAX_AUDIO_BYTES = 640044; // Twenty seconds, mono PCM16 at 16 kHz.
 
@@ -75,59 +73,4 @@ export async function transcribe(
   const text: unknown = body?.choices?.[0]?.message?.content;
   if (typeof text !== 'string' || text.length > 300) throw new Error('Invalid transcript');
   return text.trim();
-}
-
-/** Local synthetic demo only; caller verifies Host, Origin, CSRF and profile. No audio is persisted. */
-export function museHandler(key: string | undefined, authorize: () => Promise<boolean>) {
-  let active = false;
-  let lastStarted = 0;
-  return async (req: IncomingMessage, res: ServerResponse) => {
-    const fail = (status: number) => {
-      res.statusCode = status;
-      res.end();
-    };
-    if (!key) return fail(503);
-    if (req.headers['content-type'] !== 'audio/wav') return fail(415);
-    if (active || Date.now() - lastStarted < 2000) return fail(429);
-    active = true;
-    lastStarted = Date.now();
-    const controller = new AbortController();
-    const timer = setTimeout(() => {
-      controller.abort();
-      if (!res.writableEnded) fail(504);
-    }, 30000);
-    const cancel = () => {
-      controller.abort();
-      if (!req.complete) req.destroy();
-    };
-    res.on('close', cancel);
-    try {
-      if (!(await authorize())) return fail(401);
-      if (controller.signal.aborted) return;
-      const chunks: Buffer[] = [];
-      let bytes = 0;
-      for await (const chunk of req) {
-        bytes += chunk.length;
-        if (bytes > MAX_AUDIO_BYTES) {
-          fail(413);
-          return;
-        }
-        if (controller.signal.aborted) return;
-        chunks.push(Buffer.from(chunk));
-      }
-      const data = Buffer.concat(chunks);
-      if (!validRecording(data)) return fail(400);
-      const text = await transcribe(data, key, controller.signal);
-      if (!res.writableEnded) {
-        res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-        res.end(text);
-      }
-    } catch {
-      if (!res.writableEnded) fail(502);
-    } finally {
-      clearTimeout(timer);
-      res.off('close', cancel);
-      active = false;
-    }
-  };
 }
