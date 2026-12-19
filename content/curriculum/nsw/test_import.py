@@ -119,17 +119,23 @@ class ReplacementTests(unittest.TestCase):
         pa_item = by_skill['E-K-PA-001']['E-K-PA-001.P01']['items'][0]
         self.assertTrue(pa_item['stimuli'])
         self.assertNotIn('Birds fly.', json.dumps(pa_item['stimuli']))
-        # Context note duplicating a hidden audio script is stripped on workshop fallback.
+        # Situational context_note on E-K-OLC-006 gesture workshops is preserved alongside the diagram.
         olc_item = by_skill['E-K-OLC-006']['E-K-OLC-006.P01']['items'][0]
-        self.assertNotIn('sleeping baby', json.dumps(olc_item['stimuli']).lower())
-        # Verify no hidden audio script (len >= 8) leaks into any workshop's visible stimuli.
+        self.assertIn('sleeping baby', json.dumps(olc_item['stimuli']).lower())
+        # Verify no hidden audio script (len >= 8) leaks into any non-context_note workshop stimulus.
         src_items = {it['id']: it for s in self.source['skills'] for it in s['practice_items']}
         for skill in self.bank['skills']:
             for ex in skill['exercises']:
                 if ex['assessmentMode'] != 'human_review':
                     continue
-                hidden = compiler._hidden_audio_scripts(src_items[ex['id']].get('stimulus', {}))
-                visible = ' '.join(st.get('text', '') for st in ex['items'][0]['stimuli']).lower()
+                src_stim = src_items[ex['id']].get('stimulus', {})
+                ctx = (src_stim.get('context_note') or '').strip().lower()
+                hidden = compiler._hidden_audio_scripts(src_stim)
+                visible = ' '.join(
+                    st.get('text', '')
+                    for st in ex['items'][0]['stimuli']
+                    if st.get('text', '').strip().lower() != ctx
+                ).lower()
                 for sc in hidden:
                     if len(sc) >= 8:
                         self.assertNotIn(sc, visible, ex['id'])
@@ -178,6 +184,42 @@ class ReplacementTests(unittest.TestCase):
         rot_svg = (compiler.ASSETS / (by_skill['M-4-030']['M-4-030.P03']['items'][0]['stimuli'][0]['assetId'] + '.svg')).read_text()
         self.assertIn('<polyline ', rot_svg)
         self.assertNotIn('<rect ', rot_svg)
+
+    def test_audio_allowlist_fail_closed_and_reviewed_compilation(self):
+        # Unreviewed audio fails closed; reviewed allowlisted audio compiles to kind=audio without leaking script.
+        olc_skill = next(s for s in self.source['skills'] if s['id'] == 'E-K-OLC-001')
+        olc_item = olc_skill['practice_items'][0]
+        asset_id = compiler.audio_asset_id(olc_item['stimulus']['audio'])
+        self.assertRegex(asset_id, r'^ww-audio-nsw-[a-f0-9]{16}$')
+        with self.assertRaises(compiler.Unsupported):
+            compiler.convert(olc_skill, olc_item, approved_audio=set())
+        interaction, stimuli, answer = compiler.convert(olc_skill, olc_item, approved_audio={asset_id})
+        self.assertEqual(interaction['kind'], 'single_choice')
+        self.assertIsNotNone(answer)
+        self.assertIn({'kind': 'audio', 'assetId': asset_id}, stimuli)
+        self.assertNotIn(olc_item['stimulus']['audio']['script'], json.dumps(stimuli))
+        # Graded E-K-OLC-006 with approved audio suppresses context_note duplicating hidden transcript.
+        gest_skill = next(s for s in self.source['skills'] if s['id'] == 'E-K-OLC-006')
+        gest_item = gest_skill['practice_items'][0]
+        gest_aid = compiler.audio_asset_id(gest_item['stimulus']['audio'])
+        _, gest_stimuli, _ = compiler.convert(gest_skill, gest_item, approved_audio={gest_aid})
+        self.assertIn({'kind': 'audio', 'assetId': gest_aid}, gest_stimuli)
+        self.assertNotIn('sleeping baby', json.dumps(gest_stimuli).lower())
+
+        # Audio recording plan tracks all blocked audio items honestly with pending review status.
+        plan = json.loads((compiler.PACK / 'audio-recording-plan-v1.json').read_text())
+        self.assertEqual(plan['reviewStatus'], 'pending')
+        self.assertFalse(plan['releaseEnabled'])
+        self.assertEqual(plan['reviewedRecordings'], 0)
+        self.assertGreaterEqual(plan['totalAudioItems'], 1070)
+        self.assertGreaterEqual(plan['uniqueRecordings'], 1100)
+        self.assertTrue(all(compiler.AUDIO_ID_RE.match(r['assetId']) for r in plan['recordings']))
+        tiers = [r['priorityTier'] for r in plan['recordings']]
+        self.assertEqual(tiers, sorted(tiers))
+        # Contrasting tone variants in E-3-OLC-003 keep distinct assetIds and delivery notes.
+        tone_recs = [r for r in plan['recordings'] if 'E-3-OLC-003' in r['skills']]
+        self.assertEqual(len(tone_recs), 15)
+        self.assertTrue(all(r['productionNote'] for r in tone_recs))
 
 
 if __name__ == '__main__': unittest.main()
