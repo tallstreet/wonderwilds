@@ -144,6 +144,7 @@ jobs:
           curl --fail --silent http://127.0.0.1:5173/ > /dev/null
           npm test --prefix qa/e2e
           node qa/e2e/club-header.mjs
+          node qa/e2e/mobile-hud.mjs
           node frontend/src/learning/activity.browser.mjs
           node frontend/src/mission-learning/activity.browser.mjs
           node qa/e2e/activity-review.mjs
