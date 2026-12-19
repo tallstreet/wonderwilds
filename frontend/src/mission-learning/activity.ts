@@ -117,6 +117,7 @@ export function mountMissionActivity(
     onStateChange(state) {
       setReadAloudLabel(state.speaking);
       if (state.used) root.dataset.readAloudUsed = 'true';
+      else delete root.dataset.readAloudUsed;
       readAloudStatus.textContent = state.statusText;
       readAloudStatus.hidden = !state.statusText;
     },
@@ -342,7 +343,7 @@ export function mountMissionActivity(
         recording = active;
         if (active) {
           drag.cancel();
-          readAloud.stop(true);
+          readAloud.stop();
         }
         update();
       });
@@ -404,7 +405,7 @@ export function mountMissionActivity(
         (id) => questionControl?.selectChoice(id),
         (active) => {
           recording = active;
-          if (active) readAloud.stop(true);
+          if (active) readAloud.stop();
           update();
         },
         task.interaction.kind === 'single_choice'
@@ -540,7 +541,7 @@ export function mountMissionActivity(
           () => {},
           (active) => {
             recording = active;
-            if (active) readAloud.stop(true);
+            if (active) readAloud.stop();
             update();
           },
           (text) => {

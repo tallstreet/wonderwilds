@@ -154,6 +154,8 @@ export function createReadAloudController(
   const start = () => {
     if (destroyed || !available) return;
     stop(true);
+    const usedBeforeAttempt = used;
+    let playbackStarted = false;
     try {
       const utterance = new host.SpeechSynthesisUtterance!(options.text);
       utterance.rate = 0.88;
@@ -166,6 +168,10 @@ export function createReadAloudController(
           ? 'Reading aloud with support. Listening helps access the question and is not independent reading.'
           : 'Reading the prompt aloud…',
       );
+      utterance.onstart = () => {
+        if (destroyed || activeUtterance !== utterance) return;
+        playbackStarted = true;
+      };
       utterance.onend = () => {
         if (destroyed || activeUtterance !== utterance) return;
         activeUtterance = undefined;
@@ -180,12 +186,14 @@ export function createReadAloudController(
         if (destroyed || activeUtterance !== utterance) return;
         activeUtterance = undefined;
         speaking = false;
+        if (!playbackStarted) used = usedBeforeAttempt;
         notify('Read aloud could not play in this browser. The question text is shown above.');
       };
       host.speechSynthesis!.speak(utterance);
     } catch {
       activeUtterance = undefined;
       speaking = false;
+      used = usedBeforeAttempt;
       notify('Read aloud is unavailable in this browser. The question text is shown above.');
     }
   };

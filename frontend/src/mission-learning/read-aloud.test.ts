@@ -194,3 +194,50 @@ test('createReadAloudController degrades gracefully when speechSynthesis is unav
   assert.equal(controller.wasUsed(), false);
   assert.equal(states.length, 0);
 });
+
+test('createReadAloudController reverts used state if synthesis fails before playback starts', () => {
+  const spoken: FakeUtterance[] = [];
+
+  class FakeUtterance {
+    rate = 1;
+    lang = '';
+    onstart: (() => void) | null = null;
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor(public text: string) {}
+  }
+
+  const fakeDoc = {
+    documentElement: { lang: 'en-AU' },
+    defaultView: {
+      speechSynthesis: {
+        speak(u: FakeUtterance) {
+          spoken.push(u);
+        },
+        cancel() {},
+      },
+      SpeechSynthesisUtterance: FakeUtterance,
+    },
+  } as unknown as Document;
+
+  const states: ReadAloudState[] = [];
+  const controller = createReadAloudController(fakeDoc, {
+    text: 'Read the story.',
+    readingSkill: true,
+    onStateChange: (state) => states.push(state),
+  });
+
+  controller.toggle();
+  assert.equal(controller.wasUsed(), true);
+  spoken[0]!.onerror?.();
+  assert.equal(controller.isSpeaking(), false);
+  assert.equal(controller.wasUsed(), false);
+  assert.equal(states.at(-1)!.used, false);
+  assert.match(states.at(-1)!.statusText, /could not play/);
+
+  controller.toggle();
+  spoken[1]!.onstart?.();
+  spoken[1]!.onerror?.();
+  assert.equal(controller.wasUsed(), true);
+  assert.equal(states.at(-1)!.used, true);
+});

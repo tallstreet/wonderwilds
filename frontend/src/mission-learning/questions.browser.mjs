@@ -293,7 +293,7 @@ try {
           },
         },
       });
-      window.mount(a, false, false);
+      window.mount(a, false, true);
     }, numericActivity);
     const pad = page.locator('.ww-number-pad');
     await pad.getByRole('button', { name: '1', exact: true }).tap();
@@ -311,8 +311,14 @@ try {
     assert.equal(await page.evaluate(() => window.spoken.length), 1);
     await page.getByRole('button', { name: 'Stop reading', exact: true }).click();
     assert.ok(await page.evaluate(() => window.speechCancels >= 2));
+    // Starting voice recording cancels active narration and resets the read-aloud button state.
+    await page.getByRole('button', { name: 'Read aloud', exact: true }).click();
+    await page.getByRole('button', { name: 'Say my answer', exact: true }).click();
+    await page.getByRole('button', { name: 'Finish recording', exact: true }).click();
+    const resetReadBtn = page.getByRole('button', { name: 'Read aloud', exact: true });
+    assert.equal(await resetReadBtn.getAttribute('aria-pressed'), 'false');
     await page.evaluate(() => window.control?.destroy());
-    assert.ok(await page.evaluate(() => window.speechCancels >= 3));
+    assert.ok(await page.evaluate(() => window.speechCancels >= 4));
     await page.evaluate(async () => {
       window.control?.destroy();
       const { renderStimulus } = await import('/src/mission-learning/stimulus.ts');
