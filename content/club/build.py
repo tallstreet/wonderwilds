@@ -12,7 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "bundled.v1.json"
 
-SCENE_FIELDS = {"id", "name", "region", "spawn", "arrivals", "entities"}
+SCENE_FIELDS = {"id", "name", "region", "spawn", "arrivals", "entities", "shortcuts"}
 ENTITY_FIELDS = {"id", "kind", "x", "y", "to", "item", "name", "label", "role", "sprite", "dialogue"}
 MISSION_DROP = {"activity"}
 

@@ -723,6 +723,21 @@
           "y": 192,
           "label": "Train together"
         }
+      ],
+      "shortcuts": [
+        {
+          "id": "misty-stones",
+          "label": "Misty Islet Stepping-Stones",
+          "requiredFriend": "moss",
+          "obstacleKind": "mist",
+          "hint": "Swirling sea fog hides stepping-stones toward a quiet islet — a companion who knows Mist sense could trace the safe path!",
+          "unlockedText": "Moss guided your paws across the misty stepping-stones, revealing a Star-Shell & Reedpearl cache!",
+          "rewardItem": "reedpearl",
+          "rewardXp": 12,
+          "curio": "cove-pearl-cache",
+          "x": 242,
+          "y": 162
+        }
       ]
     },
     "fernfall": {
@@ -1108,6 +1123,22 @@
           "y": 194,
           "label": "Train together"
         }
+      ],
+      "shortcuts": [
+        {
+          "id": "wind-ledge",
+          "label": "Highland Wind-Ledge",
+          "requiredFriend": "breeze",
+          "to": "windmills",
+          "obstacleKind": "wind",
+          "hint": "Warm updrafts whistle off this mossy ridge toward the highland mills — a companion who knows Gust glide could catch the shortcut!",
+          "unlockedText": "Breeze caught the highland updraft, opening a swift Gust glide shortcut to Windmill Downs and gifting a Cloudpetal!",
+          "rewardItem": "cloudpetal",
+          "rewardXp": 12,
+          "curio": "glade-highland-updraft",
+          "x": 344,
+          "y": 172
+        }
       ]
     },
     "meadow": {
@@ -1209,6 +1240,21 @@
           "x": 204,
           "y": 194,
           "label": "Train together"
+        }
+      ],
+      "shortcuts": [
+        {
+          "id": "star-archway",
+          "label": "Faded Star-Rune Archway",
+          "requiredFriend": "luma",
+          "obstacleKind": "runes",
+          "hint": "Faint star-runes sleep along this mossy archway — a companion who knows Starlight glow could awaken the hidden shrine!",
+          "unlockedText": "Luma’s Starlight glow lit every rune on the archway, opening a Moonflower & lore shrine!",
+          "rewardItem": "bellflower",
+          "rewardXp": 10,
+          "curio": "meadow-star-shrine",
+          "x": 294,
+          "y": 116
         }
       ]
     },
@@ -1496,6 +1542,21 @@
           "x": 282,
           "y": 196,
           "label": "Train together"
+        }
+      ],
+      "shortcuts": [
+        {
+          "id": "sandstone-wall",
+          "label": "Cracked Sandstone Wall",
+          "requiredFriend": "pebble",
+          "obstacleKind": "sandstone",
+          "hint": "A hollow echo rings behind this cracked sandstone wall — a companion who knows Quake tap could open the alcove!",
+          "unlockedText": "Pebble’s Quake tap popped the loose sandstone blocks apart, uncovering an Amberfig & keepsake alcove!",
+          "rewardItem": "amberfig",
+          "rewardXp": 12,
+          "curio": "orchard-amberfig-keepsake",
+          "x": 118,
+          "y": 92
         }
       ]
     },
@@ -2060,6 +2121,34 @@
           "y": 194,
           "label": "Train together"
         }
+      ],
+      "shortcuts": [
+        {
+          "id": "vine-chasm",
+          "label": "Overgrown Vine Chasm",
+          "requiredFriend": "clover",
+          "obstacleKind": "vines",
+          "hint": "Thick vines block a sunny alcove — a companion who knows Vine weave could braid a path!",
+          "unlockedText": "Clover braided the hanging vines into a sturdy bridge, revealing a hidden Sunberry cache!",
+          "rewardItem": "sunberry",
+          "rewardXp": 12,
+          "curio": "sunberry-vine-cache",
+          "x": 76,
+          "y": 148
+        },
+        {
+          "id": "frost-bridge",
+          "label": "Shimmering Frost-Bridge",
+          "requiredFriend": "frost",
+          "obstacleKind": "frost",
+          "hint": "Swift stream ripples guard a glittering bank alcove — a companion who knows Crystal chill could freeze a shimmering frost-bridge!",
+          "unlockedText": "Frost breathed a crystalline arch across the stream alcove, uncovering a cool Frostmint keepsake!",
+          "rewardItem": "frostmint",
+          "rewardXp": 12,
+          "curio": "stream-frost-alcove",
+          "x": 314,
+          "y": 178
+        }
       ]
     },
     "windmills": {
@@ -2074,6 +2163,10 @@
         "meadow": [
           44,
           130
+        ],
+        "glade": [
+          54,
+          154
         ],
         "bellcrest": [
           372,
@@ -2594,9 +2687,11 @@
       "resident": "alder",
       "description": "Clover wants to braid a strong cedar vine bridge, but the old weaving pattern was split across the forest trails.",
       "requires": [
-        "berries",
+        "berries"
+      ],
+      "requiresAny": [
         "chimes",
-        "glade-lights"
+        "lantern"
       ],
       "clues": [
         {
@@ -2605,18 +2700,16 @@
           "entity": "hazel",
           "prompt": "Clue: Visit the bridgewright west of Fernfall Hollow to ask about the cedar knot pattern.",
           "solved": "Hazel recalled that the cedar knot sketch was posted on the glade camp signpost to the east.",
-          "dialogue": "The three-knot vine pattern? I copied it onto the wooden signpost in Whispering Glade so travelers could tie emergency ropes. Bring a star-bright friend if the ink is faded!"
+          "dialogue": "The three-knot vine pattern? I copied it onto the wooden signpost in Whispering Glade so travelers could tie emergency ropes. Check closely at the weathered carving!"
         },
         {
           "id": "vb-2",
           "scene": "glade",
           "entity": "sign-glade",
-          "prompt": "Clue: Inspect the Whispering Glade signpost with a Star friend to reveal the faded knot sketch.",
-          "solved": "Luma’s Starlight glow lit up the three-knot diagram hidden on the glade signpost.",
-          "dialogue": "Under Luma’s soft Starlight glow, three braided cedar loops shimmer across the signpost! One note at the bottom says: 'Bring a spare emerald pineberry to the canopy lookout to borrow his brass shuttle.'",
-          "after": "vb-1",
-          "friend": "luma",
-          "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+          "prompt": "Clue: Inspect the Whispering Glade signpost to uncover the faded knot sketch.",
+          "solved": "Found the three-knot diagram carved onto the Whispering Glade signpost.",
+          "dialogue": "{friend} brushes the moss off the signpost, revealing three braided cedar loops! One note at the bottom says: 'Bring a spare emerald pineberry to the canopy lookout to borrow his brass shuttle.'",
+          "after": "vb-1"
         },
         {
           "id": "vb-3",
@@ -2659,8 +2752,11 @@
       "resident": "sora",
       "description": "Pebble heard a hollow echo beneath Amberleaf Gorge. Follow the canyon clues to unlock the old surveyor’s cache.",
       "requires": [
-        "berries",
-        "orchard-harvest"
+        "berries"
+      ],
+      "requiresAny": [
+        "chimes",
+        "lantern"
       ],
       "clues": [
         {
@@ -2669,18 +2765,16 @@
           "entity": "tamsin",
           "prompt": "Clue: Ask the sound sculptor in Redrock Echoes about the hollow canyon cache.",
           "solved": "Tamsin heard the cache’s key was left on the giant stone sundial farther west.",
-          "dialogue": "Oh, the surveyor’s cache! Stand by the twelve stones on Sundial Mesa and read the inscription — someone with a quick golden pounce can reach the loose stone on top!"
+          "dialogue": "Oh, the surveyor’s cache! Stand by the twelve stones on Sundial Mesa and read the inscription — check for a loose rubbing plate tucked behind the plaque!"
         },
         {
           "id": "cc-2",
           "scene": "sundial",
           "entity": "sign-sundial",
-          "prompt": "Clue: Inspect the Sundial Mesa inscription with a Sun friend to spot the loose stone.",
-          "solved": "Maple’s Sunbeam pounce nudged a brass rubbing plate tucked behind the sundial plaque.",
-          "dialogue": "Maple hops right onto the ledge and taps out a copper rubbing plate! It reads: 'Trade a warm golden orchard plum to Cyrus the sky surveyor for the cache latch.'",
-          "after": "cc-1",
-          "friend": "maple",
-          "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sun friend with quick Sunbeam pounce."
+          "prompt": "Clue: Inspect the Sundial Mesa inscription to spot the loose stone.",
+          "solved": "Nudged a brass rubbing plate tucked behind the Sundial Mesa plaque.",
+          "dialogue": "{friend} hops onto the ledge and taps out a copper rubbing plate! It reads: 'Trade a warm golden orchard plum to Cyrus the sky surveyor for the cache latch.'",
+          "after": "cc-1"
         },
         {
           "id": "cc-3",
@@ -2723,8 +2817,11 @@
       "resident": "nora",
       "description": "A strong gust carried off Nora’s brass weathervane. Trace the highland wind clues to recruit Breeze.",
       "requires": [
-        "berries",
-        "chimes"
+        "berries"
+      ],
+      "requiresAny": [
+        "chimes",
+        "lantern"
       ],
       "clues": [
         {
@@ -2733,18 +2830,16 @@
           "entity": "gideon",
           "prompt": "Clue: Ask the chime tuner on Bellcrest Terrace which way the gust carried Nora’s weathervane.",
           "solved": "Gideon heard the brass vane clang past the terrace toward the stargazer’s observatory.",
-          "dialogue": "I heard a bright brass 'ting!' fly straight past my bells toward Skycrag Observatory! Bring a Dream friend to listen closely at the observatory plaque."
+          "dialogue": "I heard a bright brass 'ting!' fly straight past my bells toward Skycrag Observatory! Listen closely by the observatory plaque."
         },
         {
           "id": "wv-2",
           "scene": "skycrag",
           "entity": "sign-skycrag",
-          "prompt": "Clue: Check the Skycrag Observatory star plaque with a Dream friend who hears subtle chimes.",
-          "solved": "Mochi’s Dream chime picked up a faint metallic hum behind the observatory signpost.",
-          "dialogue": "Mochi tilts an ear and hears the brass vane humming! A ribbon tied to it carries a note from Lyra: 'Found your vane! Bring me a chiming meadow blossom so I can trade you for it.'",
-          "after": "wv-1",
-          "friend": "mochi",
-          "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Dream friend who hears notes with Dream chime."
+          "prompt": "Clue: Check the Skycrag Observatory star plaque to trace the humming weathervane.",
+          "solved": "Picked up a faint metallic hum and a ribbon note behind the observatory signpost.",
+          "dialogue": "{friend} tilts an ear and hears the brass vane humming! A ribbon tied to it carries a note from Lyra: 'Found your vane! Bring me a chiming meadow blossom so I can trade you for it.'",
+          "after": "wv-1"
         },
         {
           "id": "wv-3",
@@ -2787,7 +2882,10 @@
       "resident": "maren",
       "description": "Low tide revealed a sealed tidepool chest, but its three-part marsh riddle is scattered across the lagoons.",
       "requires": [
-        "berries",
+        "berries"
+      ],
+      "requiresAny": [
+        "chimes",
         "lantern"
       ],
       "clues": [
@@ -2797,18 +2895,16 @@
           "entity": "pippa",
           "prompt": "Clue: Ask the firefly keeper at Reedfen Lanterns about the tidepool chest riddle.",
           "solved": "Pippa explained that Captain Bram’s ferry timetable hides the second half of the tide code.",
-          "dialogue": "Two green flickers mean safe passage, and the rest of the tide code is stamped on the ferry timetable at Mistisle Pier! Bring a Tide friend to read the waterline marks."
+          "dialogue": "Two green flickers mean safe passage, and the rest of the tide code is stamped on the ferry timetable at Mistisle Pier! Check the waterline marks carefully."
         },
         {
           "id": "tr-2",
           "scene": "mistisle",
           "entity": "sign-mistisle",
-          "prompt": "Clue: Inspect the Mistisle Pier ferry timetable with a Tide friend.",
-          "solved": "Skipper’s Tide signal decoded the waterline notches on the ferry timetable.",
-          "dialogue": "Skipper reads the salt-stained notches: 'Give Captain Bram a pearly Starfall Cove shell and he’ll share the brass tide dial.'",
-          "after": "tr-1",
-          "friend": "skipper",
-          "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Tide friend who reads water with Tide signal."
+          "prompt": "Clue: Inspect the Mistisle Pier ferry timetable to decode the waterline notches.",
+          "solved": "Decoded the salt-stained waterline notches on the Mistisle Pier ferry timetable.",
+          "dialogue": "{friend} reads the salt-stained notches: 'Give Captain Bram a pearly Starfall Cove shell and he’ll share the brass tide dial.'",
+          "after": "tr-1"
         },
         {
           "id": "tr-3",

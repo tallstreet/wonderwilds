@@ -712,6 +712,93 @@ function smallProp(kind: string, variant = 0): ArtAsset {
       p('M13.7 27.8l1-6.5q1.7-1.7 3.3 0l1.1 6.6Z', '#f39483', '#d38372', 0.55);
       r(14.3, 23.6, 4.3, 1.8, 0.6, '#fff0c6');
       break;
+    case 'shortcut-vines':
+      shadow(12);
+      if (variant) {
+        // Opened braided vine bridge + sunberry cache glow
+        r(4, 21.5, 24, 6.8, 2.2, '#78b86a', '#3d7448', 0.85);
+        l('M6 23.5h20m-20 2.6h20', '#4f8f53', 0.85);
+        e(16, 17, 5.2, 3.6, '#ffe89c', '#d5a147', 0.7);
+        e(14.5, 16.5, 1.8, 1.8, '#e85b5b');
+        e(17.8, 17.2, 1.7, 1.7, '#e85b5b');
+      } else {
+        // Thick overgrown vine tangle blocking alcove
+        p('M4 28Q7 12 16 11Q25 12 28 28Z', '#3b7345', '#274f30', 0.9);
+        l('M7 26q5-8 10-12m-4 13q5-7 11-11m-17 4q9-2 17 2', '#64a85b', 1.45);
+        e(11, 18, 2.1, 1.5, '#92cf72');
+        e(21, 16, 2.2, 1.5, '#92cf72');
+      }
+      break;
+    case 'shortcut-sandstone':
+      shadow(12);
+      if (variant) {
+        // Opened sandstone alcove with amberfig glow
+        p('M4 28V14q3-5 12-5q9 0 12 5v14h-6V18q-2-3-6-3q-4 0-6 3v10Z', '#d48d56', '#8d532d', 0.9);
+        e(16, 23, 5.2, 4.2, '#3d281d');
+        e(16, 23.5, 2.6, 2.2, '#ffcf73');
+      } else {
+        // Cracked sandstone wall
+        p('M4 28V13q4-4 12-4q8 0 12 4v15Z', '#cf8953', '#8c512c', 0.95);
+        l('M15 11l-2 5 3 4-2 6m5-12l-2 4 3 3', '#5c341d', 1.15);
+      }
+      break;
+    case 'shortcut-mist':
+      shadow(11);
+      if (variant) {
+        // Clear stepping-stones + pearl shimmer
+        e(9, 25, 4.5, 2.6, '#b7d4cc', '#5b8a82', 0.8);
+        e(17, 21.5, 4.5, 2.6, '#cbe6df', '#5b8a82', 0.8);
+        e(23.5, 17.5, 4.2, 2.4, '#dcf4ee', '#5b8a82', 0.8);
+        e(23.5, 14.5, 2.4, 2.4, '#fff4c8', '#78c3ba', 0.7);
+      } else {
+        // Swirling fog over hidden stones
+        e(11, 24, 6.5, 4, 'rgba(195,235,232,.82)', '#74aba6', 0.65);
+        e(19, 20, 7.5, 4.5, 'rgba(218,247,244,.86)', '#74aba6', 0.65);
+        e(15, 16, 6, 3.6, 'rgba(235,252,250,.9)');
+      }
+      break;
+    case 'shortcut-runes':
+      shadow(11);
+      if (variant) {
+        // Lit star-rune archway + moonflower shrine
+        p('M6 28V15q2-7 10-7q8 0 10 7v13h-4V16q-1-4-6-4q-5 0-6 4v12Z', '#7b8ec7', '#425285', 0.9);
+        e(16, 10.5, 2.2, 2.2, '#fff09c');
+        e(9, 17, 1.3, 1.3, '#c8e4ff');
+        e(23, 17, 1.3, 1.3, '#c8e4ff');
+        e(16, 22, 3.2, 2.4, '#d9c6ff', '#876bb3', 0.6);
+      } else {
+        // Faded mossy star-rune archway
+        p('M6 28V15q2-7 10-7q8 0 10 7v13h-4V16q-1-4-6-4q-5 0-6 4v12Z', '#8c949e', '#58606b', 0.9);
+        l('M14 10.5h4m-2-2v4m-8 5h2m12 0h2', '#b9c6d6', 0.85);
+      }
+      break;
+    case 'shortcut-wind':
+      shadow(11);
+      if (variant) {
+        // Active highland gust updraft ledge
+        p('M5 28l4-8h14l4 8Z', '#8fb68e', '#537a55', 0.85);
+        l('M9 21q7-4 14 0m-12-5q5-4 10 0m-8-5q3-3 6 0', '#dff5ff', 1.35);
+        e(16, 11, 2.4, 2.4, '#fff4b8');
+      } else {
+        // Quiet wind-ledge with faint air currents
+        p('M5 28l4-8h14l4 8Z', '#8a9c89', '#566858', 0.85);
+        l('M10 18q6-3 12 0m-9-4q4-2 8 0', '#a9cde0', 0.95);
+      }
+      break;
+    case 'shortcut-frost':
+      shadow(11);
+      if (variant) {
+        // Shimmering crystal frost-bridge
+        r(4, 20.5, 24, 7.2, 2.6, '#b8ebff', '#5394c4', 0.9);
+        l('M7 22.8h18m-15 2.5h12', '#ffffff', 0.95);
+        e(16, 15.5, 3, 3, '#e2f8ff', '#6ba3d6', 0.7);
+      } else {
+        // Icy stream bank obstacle
+        e(16, 24.5, 11.5, 4.2, '#8ac7e8', '#4a85b0', 0.85);
+        l('M9 24.5q3.5-2 7 0t7 0', '#d8f3ff', 1.05);
+        p('M14 21l2-5 2 5Z', '#c9efff', '#5e96c2', 0.7);
+      }
+      break;
   }
   return done(g, 16, 30);
 }

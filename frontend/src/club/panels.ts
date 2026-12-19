@@ -1,4 +1,5 @@
 import { CLUB, SCENES as AREAS } from './content.ts';
+import { mapAreaBadges, mapHubSummary } from './hm-world.ts';
 import { htmlText, icon, itemImage, patchIcon, portrait, typeIcons } from './ui-art.ts';
 import type { ClubView, ClubFriend } from './view.ts';
 
@@ -154,7 +155,7 @@ function patchesPanel(view: ClubView) {
 }
 
 function mapPanel(view: ClubView) {
-  return `<div class="panel-summary">${icon('compass')} <span>${Object.keys(AREAS).length} regions to explore across Clover Valley &amp; beyond.</span></div>
+  return `<div class="panel-summary">${icon('compass')} <span>${htmlText(mapHubSummary(view))}</span></div>
     <div class="region-list">${Object.values(AREAS)
       .sort((a, b) => Number(b.id === view.area.id) - Number(a.id === view.area.id))
       .map((area) => {
@@ -165,7 +166,7 @@ function mapPanel(view: ClubView) {
           : `<button type="button" class="region-thumbnail-button" data-route="${area.id}" aria-label="Follow the trail to ${htmlText(area.name)}" title="Follow the trail to ${htmlText(area.name)}">${thumbnail}</button>`;
         return `<article class="region-entry${here ? ' here' : ''}">${media}<div>
         <div class="region-status">${here ? `${icon('pin')} You are here` : htmlText(`${area.region} · ${regionNotes[area.id]?.landmark ?? ''}`)}</div>
-        <h3>${htmlText(area.name)}</h3><p>${htmlText(regionNotes[area.id]?.text ?? '')}</p>
+        <h3>${htmlText(area.name)}</h3><p>${htmlText(regionNotes[area.id]?.text ?? '')}</p>${mapAreaBadges(area, view)}
         ${here ? '' : `<button class="text-button" data-route="${area.id}">Follow the trail ${icon('arrow')}</button>`}</div></article>`;
       })
       .join('')}</div>`;

@@ -15,19 +15,7 @@ pub fn unlock_shortcut(
     scene: &str,
     shortcut_id: &str,
 ) -> Result<ClubEffect, ClubError> {
-    if shortcut_id.is_empty() || state.scene != scene || !def.scenes.contains_key(scene) {
-        return Err(ClubError::IllegalAction);
-    }
-    let key = shortcut_key(scene, shortcut_id);
-    let inserted = state.unlocked_shortcuts.insert(key);
-    Ok(ClubEffect::Notice {
-        title: if inserted {
-            "Shortcut opened!".into()
-        } else {
-            "Shortcut already open".into()
-        },
-        text: "A new trail connection is open for your Rescue Club.".into(),
-    })
+    super::hm_world::unlock_shortcut(def, state, scene, shortcut_id)
 }
 
 pub fn record_secret(

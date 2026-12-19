@@ -16,6 +16,13 @@ import { clearStep, nearestWalkable, routeTo } from './world-walking.ts';
 import { SCENERY, FLOOR_PROPS, sceneryFor, harvestFor } from './world-scenery.ts';
 import { ART_BASE, CLUB, SCENES } from './content.ts';
 import type { ClubEntity } from './content.ts';
+import {
+  parseShortcutEntityId,
+  sceneShortcuts,
+  shortcutKey,
+  shortcutLabel,
+  shortcutToEntity,
+} from './hm-world.ts';
 import type { RemoteExplorer } from './presence.ts';
 
 const COMPANIONS = CLUB.companions;
@@ -68,6 +75,7 @@ export interface WorldOptions {
   companion?: string;
   stage?: string;
   collected?: string[];
+  unlockedShortcuts?: string[];
   objective?: string | string[] | null;
   onMove?(point: { area: string; x: number; y: number }): void;
   onWalkTarget?(target: {
@@ -87,6 +95,7 @@ export interface ClubWorld {
   setArea(id: string, position?: { from?: string } | Point): void;
   setCompanion(id: string, growth?: string): void;
   setCollected(ids: string[] | undefined): void;
+  setUnlockedShortcuts(ids: string[] | undefined): void;
   setObjective(id: string | string[] | null): void;
   setRemoteExplorers(explorers: RemoteExplorer[]): void;
   upsertRemoteExplorer(explorer: RemoteExplorer): void;
@@ -270,6 +279,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       : CLUB.starterFriend;
   let stage = options.stage ?? STAGES[0]!;
   let collected = new Set(options.collected ?? []);
+  let unlockedShortcuts = new Set(options.unlockedShortcuts ?? []);
   let objective = options.objective ?? null;
   let paused = false,
     destroyed = false,
@@ -614,6 +624,17 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
             CAT_ART.has(residentSprite(e)) ? 17 : 24,
             CAT_ART.has(residentSprite(e)) ? 20 : 28,
           );
+      } else if (e.kind.startsWith('shortcut-')) {
+        const scId = parseShortcutEntityId(e.id);
+        const unlocked = Boolean(scId && unlockedShortcuts.has(shortcutKey(area.id, scId)));
+        e.image = decorate(scene, { kind: e.kind, x: e.x, y: e.y, variant: unlocked ? 1 : 0 });
+        const image = scene.add
+          .image(e.x + 5, e.y - 16, 'pickup-glint')
+          .setDisplaySize(unlocked ? 10 : 8, unlocked ? 10 : 8)
+          .setOrigin(0.5)
+          .setDepth(e.y + 0.3)
+          .setAlpha(0);
+        glints.push({ image, phase: e.x * 0.025 + e.y * 0.019 });
       } else {
         const resource = isResource(e),
           picked = resource && collected.has(e.id);
@@ -761,7 +782,14 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       .setOrigin(0)
       .setDepth(-100);
     for (const p of area.props) decorate(scene, p);
-    residents = area.entities.map((e) => ({ ...e, image: null, shadow: null }));
+    residents = [
+      ...area.entities.map((e) => ({ ...e, image: null, shadow: null })),
+      ...sceneShortcuts(area).map((sc) => ({
+        ...shortcutToEntity(sc, unlockedShortcuts.has(shortcutKey(area.id, sc.id))),
+        image: null,
+        shadow: null,
+      })),
+    ];
     let beside = { x: foot.x + 15, y: foot.y + 7 };
     if (!clearStep(area, foot.x, foot.y, beside.x, beside.y))
       beside = { x: foot.x - 13, y: foot.y + 5 };
@@ -1099,6 +1127,19 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       const next = new Set(ids ?? []);
       if (next.size === collected.size && [...next].every((n) => collected.has(n))) return;
       collected = next;
+      updateResidentImages();
+    },
+    setUnlockedShortcuts(ids) {
+      const next = new Set(ids ?? []);
+      if (next.size === unlockedShortcuts.size && [...next].every((n) => unlockedShortcuts.has(n)))
+        return;
+      unlockedShortcuts = next;
+      const byId = new Map(sceneShortcuts(area).map((sc) => [sc.id, sc]));
+      for (const e of residents) {
+        const scId = parseShortcutEntityId(e.id);
+        const sc = scId ? byId.get(scId) : undefined;
+        if (sc) e.label = shortcutLabel(sc, unlockedShortcuts.has(shortcutKey(area.id, sc.id)));
+      }
       updateResidentImages();
     },
     setObjective(id) {
