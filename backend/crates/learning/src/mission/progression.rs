@@ -1083,15 +1083,21 @@ mod tests {
                 "expected automatic Kindergarten English skill, got {chosen}"
             );
         }
-        // Exploring workshop-only E-K-OLC-001 progresses scheduling without claiming PracticeReady.
-        record(&mut state, &event("E-K-OLC-001", 1, false, true));
-        assert!(progressed_for_age("E-K-OLC-001", &state));
-        let olc_summary = summary("E-K-OLC-001", &state);
-        assert_eq!(olc_summary.status, Status::Practising);
-        assert_eq!(olc_summary.eligible_checks, 0);
+        // Exploring a workshop-only skill progresses scheduling without claiming PracticeReady.
+        let graph = CurriculumGraph::active().unwrap();
+        let workshop_skill = graph
+            .nodes()
+            .find(|n| exercises::automatic_item_count(&n.id) < 3)
+            .expect("graph has at least one workshop-only skill")
+            .id
+            .clone();
+        record(&mut state, &event(&workshop_skill, 1, false, true));
+        assert!(progressed_for_age(&workshop_skill, &state));
+        let ws_summary = summary(&workshop_skill, &state);
+        assert_eq!(ws_summary.status, Status::Practising);
+        assert_eq!(ws_summary.eligible_checks, 0);
 
         // Zero-auto prerequisites must not hard-block downstream automatic skills in frontier.
-        let graph = CurriculumGraph::active().unwrap();
         let unblocked = graph
             .nodes()
             .find(|n| {
@@ -1157,7 +1163,7 @@ mod tests {
             vec![
                 "Foundational literacy",
                 "Understanding texts",
-                "Foundational literacy",
+                "Oral language",
             ]
         );
 
