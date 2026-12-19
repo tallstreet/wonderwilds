@@ -53,6 +53,7 @@ const glyphs: Record<string, string> = {
   pointer:
     '<path d="M5.2 3.7c0-.6.6-.9 1.1-.5L19 13.3c.5.4.3 1.1-.3 1.2l-5.3.7 2.6 5-2.8 1.3-2.6-5.1-3.7 3.5c-.5.4-1.1.1-1.1-.5Z"/>',
   cross: '<path stroke-width="2.5" d="m5.8 5.8 12.4 12.4m0-12.4L5.8 18.2"/>',
+  menu: '<path stroke-width="2.4" d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   check: '<path stroke-width="2.8" d="m3.8 12.3 5.4 5.4 11-11.3"/>',
   lock: '<rect x="4.5" y="10" width="15" height="11" rx="2.7"/><path d="M7.8 9.7V7a4.2 4.2 0 0 1 8.4 0v2.7m-4.2 4.1v3.1"/>',
   talk: '<path d="M20.8 11.1c0 4.7-3.8 7.6-8.9 7.6-.9 0-1.7-.1-2.5-.3l-4.6 2.1.9-4.2c-1.6-1.4-2.5-3-2.5-5.2 0-4.6 3.8-7.7 8.7-7.7 5.1 0 8.9 3.1 8.9 7.7Z"/><g fill="currentColor" stroke="none"><circle cx="8" cy="11.1" r="1"/><circle cx="12" cy="11.1" r="1"/><circle cx="16" cy="11.1" r="1"/></g>',
