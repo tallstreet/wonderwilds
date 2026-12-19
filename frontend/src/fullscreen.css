@@ -133,16 +133,27 @@ body {
   padding: 5px 10px;
   min-width: 51px;
 }
-.game-dock {
+.game-bottom-hud {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
   left: 22px;
   right: 22px;
+  display: grid;
+  gap: 12px;
+  pointer-events: none;
+}
+.game-bottom-hud #toast {
+  position: static;
+  justify-self: center;
+  max-width: 100%;
+  transform: none;
+  transition: opacity 0.2s;
+}
+.game-dock {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 15px;
-  pointer-events: none;
 }
 .mission-button {
   pointer-events: auto;
@@ -198,6 +209,9 @@ body {
   font-size: 10px;
   color: #7d648d;
   font-weight: 800;
+}
+.game-touch-hint {
+  display: none;
 }
 .game-guidance b {
   padding: 0 6px;
@@ -260,10 +274,6 @@ body {
 .game-shell ~ dialog {
   z-index: 20;
 }
-.game-shell ~ #toast {
-  bottom: 110px;
-  z-index: 30;
-}
 @media (max-width: 700px) {
   .game-hud {
     inset: max(12px, env(safe-area-inset-top)) 12px auto;
@@ -318,10 +328,12 @@ body {
     font-size: 26px;
     min-width: 42px;
   }
-  .game-dock {
+  .game-bottom-hud {
     left: 12px;
     right: 12px;
     bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .game-dock {
     align-items: center;
     flex-direction: column;
     gap: 8px;
@@ -372,26 +384,16 @@ body {
 }
 @media (max-width: 430px) {
   .game-hud {
+    flex-flow: column nowrap;
     gap: 8px;
   }
   .game-hud nav {
     width: 100%;
-    justify-content: flex-end;
-  }
-  .location-badge {
-    position: absolute;
-    top: 0;
-    left: 0;
+    align-items: flex-start;
   }
   .game-hud nav .hud-stars {
-    margin-top: 61px;
+    order: -1;
     margin-right: auto;
-  }
-  .hud-button {
-    margin-top: 0;
-  }
-  .game-hud nav {
-    align-items: flex-start;
   }
   .location-badge h1 {
     font-size: 15px;
@@ -410,15 +412,12 @@ body {
     min-width: 43px;
     padding: 4px 8px;
   }
-  .game-guidance > span {
-    font-size: 0;
-  }
-  .game-guidance > span:after {
-    content: 'Tap to explore · Tap a friend to play';
-    font-size: 9px;
-  }
-  .game-guidance b {
+  .game-keyboard-hint {
     display: none;
+  }
+  .game-guidance > .game-touch-hint {
+    display: inline;
+    font-size: 9px;
   }
   .game-guidance small {
     font-size: 7px;
@@ -444,7 +443,7 @@ body {
     height: 46px;
     min-height: 46px;
   }
-  .game-dock {
+  .game-bottom-hud {
     bottom: 10px;
   }
   .mission-button {
