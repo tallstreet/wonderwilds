@@ -16,7 +16,12 @@ export const SCENERY: Record<string, [number, number, number, number]> = {
 export const FLOOR_PROPS = new Set(['garden', 'beachmat']);
 export const CROWNED_FORMS = ['scout', 'guardian', 'keepsake'] as const;
 export type CompanionSpriteForm = 'rookie' | (typeof CROWNED_FORMS)[number];
-export const SHORTCUT_SPRITES = new Set(['shortcut-vines', 'shortcut-frost', 'shortcut-sandstone']);
+export const SHORTCUT_SPRITES = new Set([
+  'shortcut-vines',
+  'shortcut-frost',
+  'shortcut-sandstone',
+  'shortcut-wind',
+]);
 export const PROP_SPRITES = new Set(['practice']);
 
 export function resolveCompanionForm(

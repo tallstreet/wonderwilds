@@ -798,13 +798,19 @@ function smallProp(kind: string, variant = 0): ArtAsset {
       shadow(11);
       if (variant) {
         // Active highland gust updraft ledge
-        p('M5 28l4-8h14l4 8Z', '#8fb68e', '#537a55', 0.85);
-        l('M9 21q7-4 14 0m-12-5q5-4 10 0m-8-5q3-3 6 0', '#dff5ff', 1.35);
-        e(16, 11, 2.4, 2.4, '#fff4b8');
+        l('M6 17Q16 11 26 14M8 12Q16 7 24 10M11 7Q16 4 21 6', '#dff5ff', 1.75);
+        p('M4 27C3 22 6 18 9 18H23C26 18 29 22 28 27Z', '#8da196', '#44574f', 0.85);
+        p('M6 19Q16 14 26 19Q24 22 20 21Q16 22 12 21Q8 22 6 19Z', '#78c963', '#2c633f', 0.75);
+        l('M23 19v-7', '#9c6c3f', 1.2);
+        p('M23.6 12.5L28 14L23.6 15.8Z', '#66cef5', '#2d6e99', 0.55);
+        e(16, 10, 2.5, 2.5, '#fff4b8', '#9c6c1c', 0.55);
       } else {
-        // Quiet wind-ledge with faint air currents
-        p('M5 28l4-8h14l4 8Z', '#8a9c89', '#566858', 0.85);
-        l('M10 18q6-3 12 0m-9-4q4-2 8 0', '#a9cde0', 0.95);
+        // Quiet mossy wind-ledge with gentle breeze curls
+        l('M7 15Q16 10.5 25 13M10 11Q16 8 22 9.5', '#b9e3f5', 1.35);
+        p('M4 27C3 22 6 18 9 18H23C26 18 29 22 28 27Z', '#87998f', '#44574f', 0.85);
+        p('M6 19Q16 14 26 19Q24 22 20 21Q16 22 12 21Q8 22 6 19Z', '#69ba61', '#2c633f', 0.75);
+        l('M23 19v-6.5', '#8c623d', 1.2);
+        p('M23.6 13Q26 14 25.5 16.5L23.6 15.5Z', '#a8d8f0', '#427fa3', 0.55);
       }
       break;
     case 'shortcut-frost':

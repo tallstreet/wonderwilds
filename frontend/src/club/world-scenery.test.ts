@@ -23,13 +23,15 @@ test('resolveCompanionForm prefers explicit equipped form and falls back to stag
   assert.equal(resolveCompanionForm('Scout', 'guardian', STAGES), 'guardian');
 });
 
-test('shortcutTextureKey maps bundled vine, frost, and sandstone shortcut artwork', () => {
+test('shortcutTextureKey maps bundled vine, frost, sandstone, and wind shortcut artwork', () => {
   assert.equal(shortcutTextureKey('shortcut-vines', false), 'shortcut-vines');
   assert.equal(shortcutTextureKey('shortcut-vines', true), 'shortcut-vines-open');
   assert.equal(shortcutTextureKey('shortcut-frost', false), 'shortcut-frost');
   assert.equal(shortcutTextureKey('shortcut-frost', true), 'shortcut-frost-open');
   assert.equal(shortcutTextureKey('shortcut-sandstone', false), 'shortcut-sandstone');
   assert.equal(shortcutTextureKey('shortcut-sandstone', true), 'shortcut-sandstone-open');
+  assert.equal(shortcutTextureKey('shortcut-wind', false), 'shortcut-wind');
+  assert.equal(shortcutTextureKey('shortcut-wind', true), 'shortcut-wind-open');
   assert.equal(shortcutTextureKey('shortcut-mist', false), null);
 });
 
