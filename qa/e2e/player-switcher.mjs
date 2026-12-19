@@ -37,12 +37,16 @@ try {
     await page.locator('#world canvas').waitFor();
     const switcher = page.getByRole('button', { name: 'Switch player (Player 1)', exact: true });
     await switcher.locator('.player-button-icon').waitFor();
-    assert.equal(await switcher.locator('.player-button-label').isVisible(), false);
-    const tools = await page.locator('.header-tools button').evaluateAll(buttons => buttons
-      .filter(button => button.getClientRects().length)
-      .map(button => button.getBoundingClientRect().toJSON()));
-    assert.ok(tools.every((box, i) => box.left >= (tools[i - 1]?.right ?? 0) && box.right <= width),
-      `Header controls should fit without overlapping at ${width}px`);
+    assert.equal(await switcher.textContent(), '');
+    const menu = page.locator('.menu-toggle');
+    const [switcherBox, menuBox] = await Promise.all([switcher.boundingBox(), menu.boundingBox()]);
+    assert.ok(switcherBox && menuBox && switcherBox.x >= 0 &&
+      switcherBox.x + switcherBox.width <= menuBox.x && menuBox.x + menuBox.width <= width,
+    `Switcher and menu should fit without overlapping at ${width}px`);
+    await menu.tap();
+    await page.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
+    assert.equal(await switcher.count(), 1, 'The open drawer does not duplicate the compact switcher');
+    await menu.tap();
 
     await switcher.tap();
     const dialog = page.getByRole('dialog', { name: 'Players' });

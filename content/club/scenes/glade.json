@@ -190,5 +190,21 @@
       "y": 194,
       "label": "Train together"
     }
+  ],
+  "shortcuts": [
+    {
+      "id": "wind-ledge",
+      "label": "Highland Wind-Ledge",
+      "requiredFriend": "breeze",
+      "to": "windmills",
+      "obstacleKind": "wind",
+      "hint": "Warm updrafts whistle off this mossy ridge toward the highland mills — a companion who knows Gust glide could catch the shortcut!",
+      "unlockedText": "Breeze caught the highland updraft, opening a swift Gust glide shortcut to Windmill Downs and gifting a Cloudpetal!",
+      "rewardItem": "cloudpetal",
+      "rewardXp": 12,
+      "curio": "glade-highland-updraft",
+      "x": 344,
+      "y": 172
+    }
   ]
 }

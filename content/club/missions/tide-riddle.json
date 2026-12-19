@@ -7,7 +7,10 @@
   "resident": "maren",
   "description": "Low tide revealed a sealed tidepool chest, but its three-part marsh riddle is scattered across the lagoons.",
   "requires": [
-    "berries",
+    "berries"
+  ],
+  "requiresAny": [
+    "chimes",
     "lantern"
   ],
   "clues": [
@@ -17,18 +20,16 @@
       "entity": "pippa",
       "prompt": "Clue: Ask the firefly keeper at Reedfen Lanterns about the tidepool chest riddle.",
       "solved": "Pippa explained that Captain Bram’s ferry timetable hides the second half of the tide code.",
-      "dialogue": "Two green flickers mean safe passage, and the rest of the tide code is stamped on the ferry timetable at Mistisle Pier! Bring a Tide friend to read the waterline marks."
+      "dialogue": "Two green flickers mean safe passage, and the rest of the tide code is stamped on the ferry timetable at Mistisle Pier! Check the waterline marks carefully."
     },
     {
       "id": "tr-2",
       "scene": "mistisle",
       "entity": "sign-mistisle",
-      "prompt": "Clue: Inspect the Mistisle Pier ferry timetable with a Tide friend.",
-      "solved": "Skipper’s Tide signal decoded the waterline notches on the ferry timetable.",
-      "dialogue": "Skipper reads the salt-stained notches: 'Give Captain Bram a pearly Starfall Cove shell and he’ll share the brass tide dial.'",
-      "after": "tr-1",
-      "friend": "skipper",
-      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Tide friend who reads water with Tide signal."
+      "prompt": "Clue: Inspect the Mistisle Pier ferry timetable to decode the waterline notches.",
+      "solved": "Decoded the salt-stained waterline notches on the Mistisle Pier ferry timetable.",
+      "dialogue": "{friend} reads the salt-stained notches: 'Give Captain Bram a pearly Starfall Cove shell and he’ll share the brass tide dial.'",
+      "after": "tr-1"
     },
     {
       "id": "tr-3",

@@ -921,7 +921,8 @@
        "type": "string",
        "enum": [
         "mission",
-        "practice"
+        "practice",
+        "encounter"
        ]
       },
       "missionId": {
@@ -935,6 +936,11 @@
        "maxLength": 120
       },
       "entityId": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "companionId": {
        "type": "string",
        "minLength": 1,
        "maxLength": 120
@@ -6867,6 +6873,14 @@
         "type": {
          "type": "string",
          "const": "adopt"
+        },
+        "starter_friend": {
+         "type": "string",
+         "enum": [
+          "pip",
+          "mochi",
+          "skipper"
+         ]
         }
        },
        "required": [
@@ -7046,6 +7060,179 @@
         "type",
         "position"
        ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "select_partner"
+        },
+        "friend_id": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "rest_at_camp"
+        }
+       },
+       "required": [
+        "type"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "equip_tricks"
+        },
+        "friend_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "tricks": {
+         "type": "array",
+         "maxItems": 4,
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         }
+        }
+       },
+       "required": [
+        "type",
+        "friend_id",
+        "tricks"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "equip_form"
+        },
+        "friend_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "form": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "required": [
+        "type",
+        "friend_id",
+        "form"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "encounter_action"
+        },
+        "companion_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "action": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "item_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "ability_friend_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "required": [
+        "type",
+        "companion_id",
+        "action"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "unlock_shortcut"
+        },
+        "scene": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "shortcut_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "required": [
+        "type",
+        "scene",
+        "shortcut_id"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "record_secret"
+        },
+        "scene": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "secret_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "required": [
+        "type",
+        "scene",
+        "secret_id"
+       ]
       }
      ]
     }
@@ -7163,6 +7350,9 @@
          "active": {
           "type": "boolean"
          },
+         "partner": {
+          "type": "boolean"
+         },
          "level": {
           "type": "integer",
           "minimum": 0,
@@ -7189,6 +7379,29 @@
          },
          "maxLevel": {
           "type": "boolean"
+         },
+         "equippedTricks": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 120
+          }
+         },
+         "unlockedForms": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 120
+          }
+         },
+         "equippedForm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
          }
         },
         "required": [
@@ -7534,6 +7747,164 @@
        ],
        "minLength": 1,
        "maxLength": 120
+      },
+      "partnerFriend": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "abilityCharges": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 16
+      },
+      "maxAbilityCharges": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 16
+      },
+      "equippedTricks": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "maxProperties": 32
+      },
+      "unlockedForms": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "maxItems": 32,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        }
+       },
+       "maxProperties": 32
+      },
+      "equippedForms": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       },
+       "maxProperties": 32
+      },
+      "activeEncounter": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "companionId": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "scene": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "trust": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000
+        },
+        "trustGoal": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1000
+        },
+        "step": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000
+        },
+        "mood": {
+         "type": "string",
+         "maxLength": 60
+        },
+        "hintsUsed": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000
+        },
+        "learningCompleted": {
+         "type": "boolean"
+        },
+        "log": {
+         "type": "array",
+         "maxItems": 32,
+         "items": {
+          "type": "string",
+          "maxLength": 400
+         }
+        }
+       },
+       "required": [
+        "companionId",
+        "scene",
+        "trust",
+        "trustGoal"
+       ]
+      },
+      "unlockedShortcuts": {
+       "type": "array",
+       "maxItems": 128,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+       }
+      },
+      "secretsFound": {
+       "type": "array",
+       "maxItems": 128,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+       }
+      },
+      "curios": {
+       "type": "array",
+       "maxItems": 128,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
+      },
+      "tradedItems": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100000
+       },
+       "maxProperties": 256
+      },
+      "relayBadges": {
+       "type": "array",
+       "maxItems": 128,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+       }
       }
      },
      "required": [
@@ -7764,7 +8135,8 @@
            "type": "string",
            "enum": [
             "mission",
-            "practice"
+            "practice",
+            "encounter"
            ]
           },
           "mission_id": {
@@ -7778,6 +8150,11 @@
            "maxLength": 120
           },
           "entity_id": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 120
+          },
+          "companion_id": {
            "type": "string",
            "minLength": 1,
            "maxLength": 120
@@ -7801,6 +8178,50 @@
         "target",
         "label",
         "introduction"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "encounter"
+        },
+        "companion_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "title": {
+         "type": "string",
+         "maxLength": 200
+        },
+        "text": {
+         "type": "string",
+         "maxLength": 2000
+        },
+        "trust": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000
+        },
+        "trust_goal": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 1000
+        },
+        "resolved": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "type",
+        "companion_id",
+        "title",
+        "text",
+        "trust",
+        "trust_goal"
        ]
       }
      ]

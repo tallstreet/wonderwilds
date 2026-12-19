@@ -14422,5 +14422,176 @@
     "clubRevision": 3
    }
   }
+ },
+ {
+  "name": "club-adopt-starter-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-adopt-mochi",
+   "expectedRevision": 0,
+   "payload": {
+    "type": "adopt",
+    "starter_friend": "mochi"
+   }
+  }
+ },
+ {
+  "name": "club-adopt-starter-invalid",
+  "contract": "ClubCommand",
+  "valid": false,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-adopt-bad",
+   "expectedRevision": 0,
+   "payload": {
+    "type": "adopt",
+    "starter_friend": "dragon"
+   }
+  }
+ },
+ {
+  "name": "club-select-partner-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-partner-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "select_partner",
+    "friend_id": "mochi"
+   }
+  }
+ },
+ {
+  "name": "club-rest-at-camp-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-rest-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "rest_at_camp"
+   }
+  }
+ },
+ {
+  "name": "club-equip-tricks-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-tricks-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "equip_tricks",
+    "friend_id": "pip",
+    "tricks": [
+     "leaf_leap",
+     "berry_sniff"
+    ]
+   }
+  }
+ },
+ {
+  "name": "club-equip-tricks-too-many",
+  "contract": "ClubCommand",
+  "valid": false,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-tricks-bad",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "equip_tricks",
+    "friend_id": "pip",
+    "tricks": [
+     "t1",
+     "t2",
+     "t3",
+     "t4",
+     "t5"
+    ]
+   }
+  }
+ },
+ {
+  "name": "club-equip-form-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-form-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "equip_form",
+    "friend_id": "pip",
+    "form": "scout_cape"
+   }
+  }
+ },
+ {
+  "name": "club-encounter-action-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-enc-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "encounter_action",
+    "companion_id": "mochi",
+    "action": "offer_treat",
+    "item_id": "bellflower"
+   }
+  }
+ },
+ {
+  "name": "club-unlock-shortcut-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-shortcut-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "unlock_shortcut",
+    "scene": "village",
+    "shortcut_id": "meadow_bridge"
+   }
+  }
+ },
+ {
+  "name": "club-record-secret-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-secret-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "record_secret",
+    "scene": "village",
+    "secret_id": "hollow_oak"
+   }
+  }
+ },
+ {
+  "name": "club-begin-encounter-step-valid",
+  "contract": "MissionLearningCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-learn-enc-1",
+   "expectedRevision": 0,
+   "payload": {
+    "type": "begin_club_step",
+    "targetKind": "encounter",
+    "companionId": "mochi",
+    "clubRevision": 4
+   }
+  }
  }
 ]

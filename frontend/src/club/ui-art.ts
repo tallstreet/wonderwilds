@@ -55,6 +55,7 @@ const glyphs: Record<string, string> = {
   pointer:
     '<path d="M5.2 3.7c0-.6.6-.9 1.1-.5L19 13.3c.5.4.3 1.1-.3 1.2l-5.3.7 2.6 5-2.8 1.3-2.6-5.1-3.7 3.5c-.5.4-1.1.1-1.1-.5Z"/>',
   cross: '<path stroke-width="2.5" d="m5.8 5.8 12.4 12.4m0-12.4L5.8 18.2"/>',
+  menu: '<path stroke-width="2.4" d="M4 6.5h16M4 12h16M4 17.5h16"/>',
   check: '<path stroke-width="2.8" d="m3.8 12.3 5.4 5.4 11-11.3"/>',
   lock: '<rect x="4.5" y="10" width="15" height="11" rx="2.7"/><path d="M7.8 9.7V7a4.2 4.2 0 0 1 8.4 0v2.7m-4.2 4.1v3.1"/>',
   talk: '<path d="M20.8 11.1c0 4.7-3.8 7.6-8.9 7.6-.9 0-1.7-.1-2.5-.3l-4.6 2.1.9-4.2c-1.6-1.4-2.5-3-2.5-5.2 0-4.6 3.8-7.7 8.7-7.7 5.1 0 8.9 3.1 8.9 7.7Z"/><g fill="currentColor" stroke="none"><circle cx="8" cy="11.1" r="1"/><circle cx="12" cy="11.1" r="1"/><circle cx="16" cy="11.1" r="1"/></g>',
@@ -73,7 +74,53 @@ export const typeIcons: Record<string, string> = {
   Tide: 'drop',
   Sun: 'sun',
   Star: 'moon',
+  Fern: 'leaf',
+  Stone: 'pin',
+  Sky: 'wind',
+  Mist: 'drop',
+  Ice: 'spark',
 };
+
+export type CompanionVisualForm = 'rookie' | 'scout' | 'guardian' | 'keepsake';
+
+export function companionVisualForm(friend: {
+  stage?: string;
+  equippedForm?: string | null;
+}): CompanionVisualForm {
+  const form = friend.equippedForm?.toLowerCase();
+  if (form === 'rookie' || form === 'scout' || form === 'guardian' || form === 'keepsake') {
+    return form;
+  }
+  const stage = friend.stage?.toLowerCase();
+  if (stage === 'guardian') return 'guardian';
+  if (stage === 'scout') return 'scout';
+  return 'rookie';
+}
+
+function formOverlay(form: CompanionVisualForm) {
+  if (form === 'scout') {
+    return `<svg class="stage-accessory form-scout" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <path d="M16 47q16 9 32 0l-4 8q-12 5-24 0Z" fill="#e86f4a" stroke="#7c321c" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M38 50l9 7-6 3-5-7Z" fill="#f39a54" stroke="#7c321c" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="32" cy="52" r="3.4" fill="#ffe27a" stroke="#8a5a18" stroke-width="1.5"/>
+    </svg>`;
+  }
+  if (form === 'guardian') {
+    return `<svg class="stage-accessory form-guardian" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="#ffd86b" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.9"/>
+      <path d="M11 45q21 12 42 0l-3 14q-18 6-36 0Z" fill="#5e5ce6" fill-opacity="0.86" stroke="#ffd86b" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M32 45l3 5 5 1-4 4 1 5-5-3-5 3 1-5-4-4 5-1Z" fill="#fff099" stroke="#996b18" stroke-width="1.2"/>
+    </svg>`;
+  }
+  if (form === 'keepsake') {
+    return `<svg class="stage-accessory form-keepsake" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <path d="M18 48q14 7 28 0l-3 7q-11 4-22 0Z" fill="#d96b98" stroke="#6f2848" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="32" cy="52" r="4.2" fill="#ffe580" stroke="#8a5b16" stroke-width="1.5"/>
+      <path d="M32 49.5l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3Z" fill="#fff9d6"/>
+    </svg>`;
+  }
+  return '';
+}
 
 export function artImage(file: string, classes = '', alt = '', format = 'png') {
   return `<img class="game-art ${classes}" src="${ART_BASE}${file}.${format}" alt="${htmlText(alt)}" draggable="false">`;
@@ -81,6 +128,16 @@ export function artImage(file: string, classes = '', alt = '', format = 'png') {
 
 export function portrait(friend: { id: string; name: string; art?: string }, classes = '') {
   return artImage('portrait-' + (friend.art ?? friend.id), classes, friend.name, 'webp');
+}
+
+export function stagedPortrait(
+  friend: { id: string; name: string; art?: string; stage?: string; equippedForm?: string | null },
+  options?: { silhouette?: boolean; classes?: string },
+) {
+  const form = companionVisualForm(friend);
+  const silhouette = Boolean(options?.silhouette);
+  const classes = options?.classes ?? '';
+  return `<span class="staged-portrait form-${form}${silhouette ? ' is-silhouette' : ''}${classes ? ` ${classes}` : ''}">${portrait(friend)}${silhouette ? '' : formOverlay(form)}</span>`;
 }
 
 export function itemImage(id: string, classes = '') {

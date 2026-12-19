@@ -7,9 +7,11 @@
   "resident": "alder",
   "description": "Clover wants to braid a strong cedar vine bridge, but the old weaving pattern was split across the forest trails.",
   "requires": [
-    "berries",
+    "berries"
+  ],
+  "requiresAny": [
     "chimes",
-    "glade-lights"
+    "lantern"
   ],
   "clues": [
     {
@@ -18,18 +20,16 @@
       "entity": "hazel",
       "prompt": "Clue: Visit the bridgewright west of Fernfall Hollow to ask about the cedar knot pattern.",
       "solved": "Hazel recalled that the cedar knot sketch was posted on the glade camp signpost to the east.",
-      "dialogue": "The three-knot vine pattern? I copied it onto the wooden signpost in Whispering Glade so travelers could tie emergency ropes. Bring a star-bright friend if the ink is faded!"
+      "dialogue": "The three-knot vine pattern? I copied it onto the wooden signpost in Whispering Glade so travelers could tie emergency ropes. Check closely at the weathered carving!"
     },
     {
       "id": "vb-2",
       "scene": "glade",
       "entity": "sign-glade",
-      "prompt": "Clue: Inspect the Whispering Glade signpost with a Star friend to reveal the faded knot sketch.",
-      "solved": "Luma’s Starlight glow lit up the three-knot diagram hidden on the glade signpost.",
-      "dialogue": "Under Luma’s soft Starlight glow, three braided cedar loops shimmer across the signpost! One note at the bottom says: 'Bring a spare emerald pineberry to the canopy lookout to borrow his brass shuttle.'",
-      "after": "vb-1",
-      "friend": "luma",
-      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Star friend whose Starlight glow reveals hidden ink."
+      "prompt": "Clue: Inspect the Whispering Glade signpost to uncover the faded knot sketch.",
+      "solved": "Found the three-knot diagram carved onto the Whispering Glade signpost.",
+      "dialogue": "{friend} brushes the moss off the signpost, revealing three braided cedar loops! One note at the bottom says: 'Bring a spare emerald pineberry to the canopy lookout to borrow his brass shuttle.'",
+      "after": "vb-1"
     },
     {
       "id": "vb-3",
