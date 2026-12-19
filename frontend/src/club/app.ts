@@ -250,7 +250,11 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         companionVisualForm(v.activeFriend),
       );
       world.setSpeedMultiplier?.(hasTrailSprint(v) ? 1.2 : 1);
-      world.setPartner(v.partnerFriend?.id ?? null, v.partnerFriend?.stage ?? null);
+      world.setPartner(
+        v.partnerFriend?.id ?? null,
+        v.partnerFriend?.stage ?? null,
+        v.partnerFriend ? companionVisualForm(v.partnerFriend) : '',
+      );
       world.setObjective(targetForQuest(v));
       world.setSecretHotspots(visibleSecretHotspots(v.area.id, v));
       syncMeadowPresence(v.area.id);
@@ -1808,6 +1812,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       speedMultiplier: hasTrailSprint(v) ? 1.2 : 1,
       partner: v.partnerFriend?.id ?? null,
       partnerStage: v.partnerFriend?.stage ?? null,
+      partnerForm: v.partnerFriend ? companionVisualForm(v.partnerFriend) : '',
       collected: snapshot!.club?.harvested?.[v.area.id] ?? [],
       unlockedShortcuts: v.unlockedShortcuts,
       objective: targetForQuest(v),

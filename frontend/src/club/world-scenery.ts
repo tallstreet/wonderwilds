@@ -14,6 +14,29 @@ export const SCENERY: Record<string, [number, number, number, number]> = {
 };
 
 export const FLOOR_PROPS = new Set(['garden', 'beachmat']);
+export const CROWNED_FORMS = ['scout', 'guardian', 'keepsake'] as const;
+export type CompanionSpriteForm = 'rookie' | (typeof CROWNED_FORMS)[number];
+export const SHORTCUT_SPRITES = new Set(['shortcut-vines', 'shortcut-frost']);
+
+export function resolveCompanionForm(
+  stage: string,
+  form: string | null | undefined,
+  stages: readonly string[],
+): CompanionSpriteForm {
+  if (form === 'keepsake' || form === 'guardian' || form === 'scout' || form === 'rookie') {
+    return form;
+  }
+  const rank = Math.max(0, stages.indexOf(stage));
+  if (rank > 1) return 'guardian';
+  if (rank > 0) return 'scout';
+  return 'rookie';
+}
+
+export function shortcutTextureKey(kind: string, unlocked: boolean): string | null {
+  if (!SHORTCUT_SPRITES.has(kind)) return null;
+  return unlocked ? `${kind}-open` : kind;
+}
+
 const harvestKinds: Record<string, string> = {
   berry: 'sunberry',
   flower: 'moonflower',

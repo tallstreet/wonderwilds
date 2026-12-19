@@ -13,7 +13,17 @@ import { art, marker } from './world-art.ts';
 import { ground } from './world-ground.ts';
 import { painting, pawShape } from './world-paint.ts';
 import { clearStep, nearestWalkable, routeTo } from './world-walking.ts';
-import { SCENERY, FLOOR_PROPS, sceneryFor, harvestFor } from './world-scenery.ts';
+import {
+  SCENERY,
+  FLOOR_PROPS,
+  CROWNED_FORMS,
+  SHORTCUT_SPRITES,
+  resolveCompanionForm,
+  shortcutTextureKey,
+  sceneryFor,
+  harvestFor,
+  type CompanionSpriteForm,
+} from './world-scenery.ts';
 import { ART_BASE, CLUB, SCENES } from './content.ts';
 import type { ClubEntity } from './content.ts';
 import {
@@ -80,6 +90,7 @@ interface WorldOptions {
   speedMultiplier?: number;
   partner?: string | null;
   partnerStage?: string | null;
+  partnerForm?: string | null;
   collected?: string[];
   unlockedShortcuts?: string[];
   objective?: string | string[] | null;
@@ -102,7 +113,7 @@ export interface ClubWorld {
   setArea(id: string, position?: { from?: string } | Point): void;
   setCompanion(id: string, growth?: string, form?: string): void;
   setSpeedMultiplier?(multiplier: number): void;
-  setPartner(id: string | null, growth?: string | null): void;
+  setPartner(id: string | null, growth?: string | null, form?: string | null): void;
   setCollected(ids: string[] | undefined): void;
   setUnlockedShortcuts(ids: string[] | undefined): void;
   setObjective(id: string | string[] | null): void;
@@ -135,11 +146,26 @@ function campFriend(entity: ClubEntity) {
   return entity.friend || entity.companion || entity.id;
 }
 
-function facingTexture(scene: Phaser.Scene, stem: string, facing: string) {
+function facingTexture(
+  scene: Phaser.Scene,
+  stem: string,
+  facing: string,
+  form: CompanionSpriteForm = 'rookie',
+) {
   const suffix = facing === 'up' ? '-back' : facing === 'left' || facing === 'right' ? '-side' : '';
+  if (form !== 'rookie') {
+    const crownedKey = 'actor-' + stem + '-' + form + suffix;
+    if (scene.textures.exists(crownedKey)) return crownedKey;
+    const crownedFrontKey = 'actor-' + stem + '-' + form;
+    if (scene.textures.exists(crownedFrontKey)) return crownedFrontKey;
+  }
   return scene.textures.exists('actor-' + stem + suffix)
     ? 'actor-' + stem + suffix
     : actorTexture(scene, stem);
+}
+
+function hasCrownedTexture(scene: Phaser.Scene, stem: string, form: CompanionSpriteForm) {
+  return form !== 'rookie' && scene.textures.exists('actor-' + stem + '-' + form);
 }
 
 function finitePoint(point: unknown): point is Point {
@@ -305,6 +331,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       ? options.partner
       : null;
   let partnerStage = options.partnerStage ?? STAGES[0]!;
+  let partnerForm = options.partnerForm ?? '';
   let collected = new Set(options.collected ?? []);
   let unlockedShortcuts = new Set(options.unlockedShortcuts ?? []);
   let objective = options.objective ?? null;
@@ -706,7 +733,15 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       } else if (e.kind.startsWith('shortcut-')) {
         const scId = parseShortcutEntityId(e.id);
         const unlocked = Boolean(scId && unlockedShortcuts.has(shortcutKey(area.id, scId)));
-        e.image = decorate(scene, { kind: e.kind, x: e.x, y: e.y, variant: unlocked ? 1 : 0 });
+        const shortcutTex = shortcutTextureKey(e.kind, unlocked);
+        e.image =
+          shortcutTex && scene.textures.exists(shortcutTex)
+            ? scene.add
+                .image(e.x, e.y, shortcutTex)
+                .setDisplaySize(32, 30)
+                .setOrigin(0.5, 0.94)
+                .setDepth(e.y)
+            : decorate(scene, { kind: e.kind, x: e.x, y: e.y, variant: unlocked ? 1 : 0 });
         const image = scene.add
           .image(e.x + 5, e.y - 16, 'pickup-glint')
           .setDisplaySize(unlocked ? 10 : 8, unlocked ? 10 : 8)
@@ -744,24 +779,16 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
   }
   function updateCat() {
     if (!scene || !companion) return;
-    companion.setTexture(actorTexture(scene, companionArt(catId))).setOrigin(0.5, 0.96);
+    const stem = companionArt(catId);
+    const effectiveForm = resolveCompanionForm(stage, companionForm, STAGES);
+    companion.setTexture(facingTexture(scene, stem, catFacing, effectiveForm)).setOrigin(0.5, 0.96);
     const rank = Math.max(0, STAGES.indexOf(stage));
     const height = 15 + Math.min(2, rank);
     companion.setDisplaySize((height * 24) / 28, height);
     if (badge) badge.destroy();
-    const effectiveForm =
-      companionForm === 'keepsake' ||
-      companionForm === 'guardian' ||
-      companionForm === 'scout' ||
-      companionForm === 'rookie'
-        ? companionForm
-        : rank > 1
-          ? 'guardian'
-          : rank > 0
-            ? 'scout'
-            : 'rookie';
-    const badgeTexture =
-      effectiveForm === 'keepsake'
+    const badgeTexture = hasCrownedTexture(scene, stem, effectiveForm)
+      ? null
+      : effectiveForm === 'keepsake'
         ? 'badge-keepsake'
         : effectiveForm === 'guardian'
           ? 'badge-guardian'
@@ -783,6 +810,8 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       updateResidentImages();
       return;
     }
+    const stem = companionArt(partnerId);
+    const effectiveForm = resolveCompanionForm(partnerStage, partnerForm, STAGES);
     if (!partnerShadow) {
       partnerShadow = fx(scene, partnerFoot.x, partnerFoot.y, 'foot-shadow')
         .setOrigin(0.5, 0.55)
@@ -792,23 +821,28 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       partner = scene.add.image(
         partnerFoot.x,
         partnerFoot.y,
-        actorTexture(scene, companionArt(partnerId)),
+        facingTexture(scene, stem, partnerFacing, effectiveForm),
       );
     }
-    partner.setTexture(actorTexture(scene, companionArt(partnerId))).setOrigin(0.5, 0.96);
+    partner
+      .setTexture(facingTexture(scene, stem, partnerFacing, effectiveForm))
+      .setOrigin(0.5, 0.96);
     const rank = Math.max(0, STAGES.indexOf(partnerStage));
     const height = 15 + Math.min(2, rank);
     partner.setDisplaySize((height * 24) / 28, height);
     if (partnerBadge) partnerBadge.destroy();
-    partnerBadge =
-      rank > 0
-        ? fx(
-            scene,
-            partnerFoot.x,
-            partnerFoot.y - 19,
-            rank > 1 ? 'badge-guardian' : 'badge-scout',
-          ).setOrigin(0.5)
-        : null;
+    const partnerBadgeTexture = hasCrownedTexture(scene, stem, effectiveForm)
+      ? null
+      : effectiveForm === 'keepsake'
+        ? 'badge-keepsake'
+        : effectiveForm === 'guardian'
+          ? 'badge-guardian'
+          : effectiveForm === 'scout'
+            ? 'badge-scout'
+            : null;
+    partnerBadge = partnerBadgeTexture
+      ? fx(scene, partnerFoot.x, partnerFoot.y - 19, partnerBadgeTexture).setOrigin(0.5)
+      : null;
     updateResidentImages();
   }
   function makeAmbient() {
@@ -866,7 +900,8 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       (moving && !reducedMotion ? Math.abs(Math.sin(stepTime * 0.02 + 1.5)) * 0.55 : 0) +
       (idlePose?.active ? idlePose.dy : 0);
     const cx = catFoot.x + (idlePose?.active ? idlePose.dx : 0);
-    const companionKey = facingTexture(scene, companionArt(catId), catFacing);
+    const effectiveCatForm = resolveCompanionForm(stage, companionForm, STAGES);
+    const companionKey = facingTexture(scene, companionArt(catId), catFacing, effectiveCatForm);
     if (companion!.texture.key !== companionKey) companion!.setTexture(companionKey);
     const catBaseHeight = STAGES.indexOf(stage) > 1 ? 18 : 16;
     const catBaseWidth = (catBaseHeight * 24) / 28;
@@ -908,7 +943,13 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       const py =
         partnerFoot.y -
         (moving && !reducedMotion ? Math.abs(Math.sin(stepTime * 0.02 + 3.0)) * 0.55 : 0);
-      const partnerKey = facingTexture(scene, companionArt(partnerId), partnerFacing);
+      const effectivePartnerForm = resolveCompanionForm(partnerStage, partnerForm, STAGES);
+      const partnerKey = facingTexture(
+        scene,
+        companionArt(partnerId),
+        partnerFacing,
+        effectivePartnerForm,
+      );
       if (partner.texture.key !== partnerKey) partner.setTexture(partnerKey);
       partner
         .setPosition(partnerFoot.x, py)
@@ -1299,7 +1340,18 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
         actors.add(stem + '-back');
         actors.add(stem + '-side');
       }
+      for (const stem of CAT_ART) {
+        for (const form of CROWNED_FORMS) {
+          actors.add(stem + '-' + form);
+          actors.add(stem + '-' + form + '-back');
+          actors.add(stem + '-' + form + '-side');
+        }
+      }
       for (const name of actors) this.load.image('actor-' + name, base + 'sprite-' + name + '.png');
+      for (const kind of SHORTCUT_SPRITES) {
+        this.load.image(kind, base + kind + '.png');
+        this.load.image(kind + '-open', base + kind + '-open.png');
+      }
       const harvests = new Set(
         entities
           .map((entity) => harvestFor(entity, CLUB.items))
@@ -1379,12 +1431,18 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     setSpeedMultiplier(multiplier: number) {
       speedMultiplier = Math.max(0.5, Math.min(2, multiplier));
     },
-    setPartner(id, growth = STAGES[0]!) {
+    setPartner(id, growth = STAGES[0]!, form = '') {
       const nextId = id && Object.hasOwn(COMPANIONS, id) && id !== catId ? id : null;
       const nextStage = growth ?? STAGES[0]!;
-      if (destroyed || (partnerId === nextId && partnerStage === nextStage)) return;
+      const nextForm = form ?? '';
+      if (
+        destroyed ||
+        (partnerId === nextId && partnerStage === nextStage && partnerForm === nextForm)
+      )
+        return;
       partnerId = nextId;
       partnerStage = nextStage;
+      partnerForm = nextForm;
       updatePartner();
       sortActors();
     },
