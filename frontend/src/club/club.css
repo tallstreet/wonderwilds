@@ -2026,8 +2026,28 @@ body.club-page {
     sans-serif;
 }
 /* --- Collection Loop (Field Guide + 3-Starter Picker) & Evolution + Field Tricks --- */
+.club .field-panel[data-screen='adopt'] .panel-body {
+  padding-bottom: 0;
+}
 .club .starter-adoption {
   max-width: 680px;
+  padding-bottom: 0;
+}
+.club .starter-adoption .age-field {
+  scroll-margin-bottom: 76px;
+}
+.club .starter-adoption .age-status:empty {
+  display: none;
+}
+.club .starter-adoption .result-buttons {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 14px -21px 0;
+  padding: 12px 21px 16px;
+  background: var(--paper);
+  border-top: 1px solid #e3d8ea;
+  box-shadow: 0 -6px 16px rgba(45, 34, 55, 0.08);
 }
 .club .starter-lead {
   margin: 0 0 12px;
@@ -2459,6 +2479,88 @@ body.club-page {
   }
   .club .trick-grid {
     grid-template-columns: 1fr;
+  }
+  .club .starter-grid {
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .club .starter-card {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 3px;
+    align-items: center;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .club .starter-portrait {
+    grid-row: 1 / span 3;
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    border-radius: 12px;
+  }
+  .club .starter-portrait img {
+    width: 44px;
+    height: 44px;
+  }
+  .club .starter-desc {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+}
+@media (max-width: 540px), (max-height: 680px) {
+  .club .field-panel[data-screen='adopt'] {
+    width: min(650px, calc(100% - 16px));
+    max-height: calc(100dvh - 16px);
+  }
+  .club .field-panel[data-screen='adopt'] .panel-heading {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .club .field-panel[data-screen='adopt'] .panel-heading-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+  }
+  .club .field-panel[data-screen='adopt'] .panel-heading-icon .icon {
+    width: 17px;
+    height: 17px;
+  }
+  .club .field-panel[data-screen='adopt'] .panel-heading h2 {
+    font-size: 17px;
+    letter-spacing: -0.5px;
+  }
+  .club .field-panel[data-screen='adopt'] .panel-body {
+    padding: 10px 12px 0;
+  }
+  .club .starter-adoption h3 {
+    font-size: 16px;
+  }
+  .club .starter-lead {
+    margin: 2px 0 8px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .club .starter-adoption .age-field {
+    margin: 8px auto 6px;
+    gap: 4px;
+  }
+  .club .starter-adoption .age-field select {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  .club .starter-adoption .age-note {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .club .starter-adoption .result-buttons {
+    margin: 10px -12px 0;
+    padding: 10px 12px 12px;
+  }
+  .club .starter-adoption .result-buttons .button {
+    width: 100%;
+    justify-content: center;
   }
 }
 /* ---- Trust Encounter Overlay ---- */
