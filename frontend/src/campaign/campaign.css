@@ -267,6 +267,53 @@
   padding-inline: 0.65rem;
 }
 
+@media (max-width: 600px) {
+  .campaign-starters {
+    grid-template-columns: 1fr;
+  }
+  .campaign-starters .campaign-card {
+    display: grid;
+    grid-template:
+      'portrait name choose' auto
+      'portrait description choose' auto / auto minmax(0, 1fr) auto;
+    gap: 0.25rem 0.65rem;
+    align-items: center;
+    padding: 0.65rem;
+  }
+  .campaign-starters .campaign-portrait {
+    grid-area: portrait;
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .campaign-starters h3 {
+    grid-area: name;
+    align-self: end;
+    margin: 0;
+  }
+  .campaign-starters p {
+    grid-area: description;
+    align-self: start;
+    margin: 0;
+    line-height: 1.35;
+  }
+  .campaign-starters .campaign-actions {
+    grid-area: choose;
+    margin: 0;
+  }
+  .campaign-starters button {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .campaign-starters .campaign-card {
+    grid-template:
+      'portrait name' auto
+      'portrait description' auto
+      'choose choose' auto / auto minmax(0, 1fr);
+  }
+}
+
 .campaign-seal {
   text-align: center;
   padding: 0.5rem;

@@ -975,9 +975,11 @@ export class CampaignWorld {
     if (s.encounter) return this.encounter();
     if (this.panel === 'surveys') return this.surveyPanel();
     if (!s.starter) {
-      const brief = missionBrief(s.flags, 'welcome');
-      const meet = c.legal_actions.find((a) => a.id === 'welcome_meet');
-      return `<div class="campaign-objective"><h3>${escape(brief.title)}</h3><p>${escape(brief.story)}</p><p><strong>First:</strong> Meet Hazel, then choose one friend to help you. Together you will investigate the broken bridge.</p></div>${meet ? `<div class="campaign-actions"><button data-campaign-command="welcome_meet">Meet Hazel and hear the plan</button></div>` : `<p>Choose one travelling friend. Every friend can complete the adventure, and you can meet the others later.</p><div class="campaign-grid">${this.snapshot.starters.map((friend) => `<article class="campaign-card">${portrait(friend.id)}<h3>${escape(friend.name)}</h3><p>${escape(({ pip: 'Find hidden clues with a little light.', tansy: 'Help plants grow and make new paths.', nib: 'Build and steady things together.' } as Record<string, string>)[friend.id] ?? friend.affinity)}</p><div class="campaign-actions">${this.button(`Choose ${friend.name}`, { type: 'choose_starter', companion_id: friend.id })}</div></article>`).join('')}</div>`}`;
+      if (c.legal_actions.some((a) => a.id === 'welcome_meet')) {
+        const brief = missionBrief(s.flags, 'welcome');
+        return `<div class="campaign-objective"><h3>${escape(brief.title)}</h3><p>${escape(brief.story)}</p><p><strong>First:</strong> Meet Hazel, then choose one friend to help you. Together you will investigate the broken bridge.</p></div><div class="campaign-actions"><button data-campaign-command="welcome_meet">Meet Hazel and hear the plan</button></div>`;
+      }
+      return `<p>Choose one travelling friend. Every friend can complete the adventure, and you can meet the others later.</p><div class="campaign-grid campaign-starters">${this.snapshot.starters.map((friend) => `<article class="campaign-card">${portrait(friend.id)}<h3>${escape(friend.name)}</h3><p>${escape(({ pip: 'Find hidden clues with a little light.', tansy: 'Help plants grow and make new paths.', nib: 'Build and steady things together.' } as Record<string, string>)[friend.id] ?? friend.affinity)}</p><div class="campaign-actions">${this.button(`Choose ${friend.name}`, { type: 'choose_starter', companion_id: friend.id })}</div></article>`).join('')}</div>`;
     }
     if (this.panel === 'more') {
       const pages = [
