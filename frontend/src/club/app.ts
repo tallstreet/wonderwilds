@@ -168,6 +168,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   let linkSnapshot: LinkCableSnapshot | null = null;
   let linkGoalFetched = false;
   let relayQuestionControl: ReturnType<typeof mountQuestionControl> | null = null;
+  let relayQuestionActivityId: string | null = null;
   let meadowExplorers: RemoteExplorer[] = [];
 
   let snapshot: ClubSnapshot | null = null;
@@ -321,8 +322,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
               if (!destroyed) {
                 snapshot = next;
                 renderHud();
+                if (panel.open && panel.dataset.screen === 'link') {
+                  void openLinkCablePanel();
+                }
               }
             });
+            return;
           }
           if (panel.open && panel.dataset.screen === 'link') {
             void openLinkCablePanel();
@@ -336,8 +341,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
               if (!destroyed) {
                 snapshot = next;
                 renderHud();
+                if (panel.open && panel.dataset.screen === 'link') {
+                  void openLinkCablePanel();
+                }
               }
             });
+            return;
           }
           if (panel.open && panel.dataset.screen === 'link') {
             void openLinkCablePanel();
@@ -446,21 +455,41 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   }
   function renderLinkPanel(statusMessage?: string) {
     if (destroyed || !snapshot) return;
-    relayQuestionControl?.destroy();
-    relayQuestionControl = null;
+    const activeActivity = linkSnapshot?.activeRelayActivity;
+    const sameQuestion =
+      Boolean(relayQuestionControl) &&
+      Boolean(relayQuestionActivityId) &&
+      activeActivity?.id === relayQuestionActivityId &&
+      activeActivity?.task?.kind === 'question' &&
+      Boolean(activeActivity.task.interaction);
+    let preservedMount: HTMLElement | null = null;
+    if (sameQuestion) {
+      preservedMount = panel.querySelector<HTMLElement>('#link-relay-question-mount');
+      preservedMount?.remove();
+    } else {
+      relayQuestionControl?.destroy();
+      relayQuestionControl = null;
+      relayQuestionActivityId = null;
+    }
     displayPanel(
       'link',
       'Safe Link Cable',
       'spark',
       renderLinkCablePanel(view(), linkSnapshot, meadowExplorers, statusMessage),
     );
-    const activeActivity = linkSnapshot?.activeRelayActivity;
     const mountEl = panel.querySelector<HTMLElement>('#link-relay-question-mount');
-    if (mountEl && activeActivity?.task?.kind === 'question' && activeActivity.task.interaction) {
-      const submitBtn = panel.querySelector<HTMLButtonElement>('[data-link-relay-submit]');
-      const syncSubmit = () => {
-        if (submitBtn) submitBtn.disabled = relayQuestionControl?.answer() === undefined;
-      };
+    const syncSubmit = () => {
+      const btn = panel.querySelector<HTMLButtonElement>('[data-link-relay-submit]');
+      if (btn) btn.disabled = relayQuestionControl?.answer() === undefined;
+    };
+    if (mountEl && preservedMount && sameQuestion) {
+      mountEl.replaceWith(preservedMount);
+      syncSubmit();
+    } else if (
+      mountEl &&
+      activeActivity?.task?.kind === 'question' &&
+      activeActivity.task.interaction
+    ) {
       relayQuestionControl = mountQuestionControl(
         mountEl,
         activeActivity.task.interaction,
@@ -468,6 +497,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         () => true,
         syncSubmit,
       );
+      relayQuestionActivityId = activeActivity.id;
       syncSubmit();
     }
   }
@@ -523,6 +553,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     learningActivity = null;
     relayQuestionControl?.destroy();
     relayQuestionControl = null;
+    relayQuestionActivityId = null;
     if (panel.open) panel.close();
     world?.setPaused(false);
     highlightNav('explore');
