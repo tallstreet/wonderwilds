@@ -67,6 +67,8 @@ export interface WorldOptions {
   initial?: { area?: string; position?: Point | null; arrivalFrom?: string | null };
   companion?: string;
   stage?: string;
+  form?: string;
+  speedMultiplier?: number;
   collected?: string[];
   objective?: string | string[] | null;
   onMove?(point: { area: string; x: number; y: number }): void;
@@ -85,7 +87,8 @@ export interface WorldOptions {
 export interface ClubWorld {
   ready: Promise<void>;
   setArea(id: string, position?: { from?: string } | Point): void;
-  setCompanion(id: string, growth?: string): void;
+  setCompanion(id: string, growth?: string, form?: string): void;
+  setSpeedMultiplier?(multiplier: number): void;
   setCollected(ids: string[] | undefined): void;
   setObjective(id: string | string[] | null): void;
   setRemoteExplorers(explorers: RemoteExplorer[]): void;
@@ -138,8 +141,9 @@ const FX_SIZE: Record<string, [number, number]> = {
   ripple: [13, 5],
   petal: [4, 3],
   smoke: [8, 7],
-  'badge-scout': [6, 6],
-  'badge-guardian': [8, 7],
+  'badge-scout': [8, 7],
+  'badge-guardian': [12, 10],
+  'badge-keepsake': [9, 8],
   'friend-camp': [17, 22],
 };
 
@@ -166,17 +170,26 @@ function utilityTextures(scene: Phaser.Scene) {
       '#fff0d6',
     );
   });
-  make('badge-scout', (g) =>
+  make('badge-scout', (g) => {
+    // Scout bandana scarf + star pin
+    g.path('M.8 3.1q3.2 2.2 6.4 0l-.9 2.3q-2.3 1.2-4.6 0Z', '#e86f4a', '#7c321c', 0.45);
     g.path(
-      'M3 0q.5 2.1 2.6 2.3Q4 3.4 4.5 5.3L3 4.4l-1.8 1l.2-2Q.4 3.1 0 2.2Q2.4 2.1 3 0Z',
+      'M4 0.3q.4 1.4 1.8 1.6Q4.7 2.6 5 3.9L4 3.2l-1.2.7.1-1.3Q2.1 2.2 1.9 1.8Q3.5 1.7 4 0.3Z',
       '#ffe28b',
-      '#d9ad56',
+      '#b8832c',
       0.3,
-    ),
-  );
+    );
+  });
   make('badge-guardian', (g) => {
-    g.path('M.5 1.6l2 1.8L3.9.5l1.7 2.8l1.9-1.7l-.8 4.3H1.5Z', '#ffdb81', '#d6aa57', 0.45);
-    g.dot(4, 4.5, 0.62, '#f3998a');
+    // Glowing Guardian cloak mantle & starlight aura
+    g.ellipse(6, 5.2, 5.2, 4.1, 'rgba(255, 224, 128, 0.28)', '#ffd86b', 0.5);
+    g.path('M1.2 4.6q4.8 2.8 9.6 0l-.8 3.8q-4 1.4-8 0Z', '#5e5ce6', '#ffd86b', 0.55);
+    g.path('M2.5 2.1l2 1.7L6 1l1.6 2.7L9.5 2.1l-.7 3.8H3.2Z', '#ffdb81', '#b6832f', 0.45);
+    g.dot(6, 4.8, 0.7, '#fff2b2');
+  });
+  make('badge-keepsake', (g) => {
+    g.path('M1 3.4q3.5 2.2 7 0l-.8 2.8q-2.7 1.1-5.4 0Z', '#d96b98', '#6f2848', 0.45);
+    g.dot(4.5, 4.4, 1.3, '#ffe580');
   });
   make('friend-camp', (g) => {
     g.shadow(8, 20, 6, 1.6);
@@ -269,6 +282,8 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       ? options.companion
       : CLUB.starterFriend;
   let stage = options.stage ?? STAGES[0]!;
+  let companionForm = options.form ?? '';
+  let speedMultiplier = options.speedMultiplier ?? 1;
   let collected = new Set(options.collected ?? []);
   let objective = options.objective ?? null;
   let paused = false,
@@ -649,15 +664,26 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     const height = 15 + Math.min(2, rank);
     companion.setDisplaySize((height * 24) / 28, height);
     if (badge) badge.destroy();
-    badge =
-      rank > 0
-        ? fx(
-            scene,
-            catFoot.x,
-            catFoot.y - 19,
-            rank > 1 ? 'badge-guardian' : 'badge-scout',
-          ).setOrigin(0.5)
-        : null;
+    const effectiveForm =
+      companionForm === 'keepsake' ||
+      companionForm === 'guardian' ||
+      companionForm === 'scout' ||
+      companionForm === 'rookie'
+        ? companionForm
+        : rank > 1
+          ? 'guardian'
+          : rank > 0
+            ? 'scout'
+            : 'rookie';
+    const badgeTexture =
+      effectiveForm === 'keepsake'
+        ? 'badge-keepsake'
+        : effectiveForm === 'guardian'
+          ? 'badge-guardian'
+          : effectiveForm === 'scout'
+            ? 'badge-scout'
+            : null;
+    badge = badgeTexture ? fx(scene, catFoot.x, catFoot.y - 19, badgeTexture).setOrigin(0.5) : null;
     updateResidentImages();
   }
   function makeAmbient() {
@@ -857,7 +883,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       dy = path[0]!.y - foot.y;
     }
     const length = Math.hypot(dx, dy);
-    const speed = (60 * Math.min(dt, 80)) / 1000;
+    const speed = (60 * speedMultiplier * Math.min(dt, 80)) / 1000;
     let moved = false;
     if (length > 0.01) {
       const amount = keyActive ? speed : Math.min(length, speed);
@@ -1088,12 +1114,21 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       foot = localPosition(area, position, from);
       if (scene) buildLevel(foot, from);
     },
-    setCompanion(id, growth = STAGES[0]!) {
-      if (!Object.hasOwn(COMPANIONS, id) || destroyed || (catId === id && stage === growth)) return;
+    setCompanion(id, growth = STAGES[0]!, form = '') {
+      if (
+        !Object.hasOwn(COMPANIONS, id) ||
+        destroyed ||
+        (catId === id && stage === growth && companionForm === form)
+      )
+        return;
       catId = id;
       stage = growth;
+      companionForm = form;
       updateCat();
       sortActors();
+    },
+    setSpeedMultiplier(multiplier: number) {
+      speedMultiplier = Math.max(0.5, Math.min(2, multiplier));
     },
     setCollected(ids) {
       const next = new Set(ids ?? []);

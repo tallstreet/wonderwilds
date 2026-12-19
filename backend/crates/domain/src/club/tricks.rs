@@ -1,9 +1,8 @@
 //! Companion trick loadouts and field ability charges.
-use std::collections::BTreeSet;
-
+use super::collection_evolution;
 use super::{ClubDefinition, ClubEffect, ClubError, ClubState};
 
-pub const MAX_EQUIPPED_TRICKS: usize = 4;
+pub const MAX_EQUIPPED_TRICKS: usize = collection_evolution::MAX_ACTIVE_FIELD_TRICKS;
 
 pub fn equip_tricks(
     def: &ClubDefinition,
@@ -11,23 +10,7 @@ pub fn equip_tricks(
     friend_id: &str,
     tricks: &[String],
 ) -> Result<ClubEffect, ClubError> {
-    if !state.friends.contains_key(friend_id) {
-        return Err(ClubError::IllegalAction);
-    }
-    if tricks.len() > MAX_EQUIPPED_TRICKS {
-        return Err(ClubError::IllegalAction);
-    }
-    let mut seen = BTreeSet::new();
-    let mut normalized = Vec::with_capacity(tricks.len());
-    for trick in tricks {
-        if trick.is_empty() || !seen.insert(trick.as_str()) {
-            return Err(ClubError::IllegalAction);
-        }
-        if !def.tricks.is_empty() && !def.tricks.contains_key(trick) {
-            return Err(ClubError::IllegalAction);
-        }
-        normalized.push(trick.clone());
-    }
+    let normalized = collection_evolution::validate_trick_loadout(def, state, friend_id, tricks)?;
     let friend = def
         .companions
         .get(friend_id)

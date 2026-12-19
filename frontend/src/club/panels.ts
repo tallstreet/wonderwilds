@@ -1,6 +1,7 @@
 import { CLUB, SCENES as AREAS } from './content.ts';
-import { htmlText, icon, itemImage, patchIcon, portrait, typeIcons } from './ui-art.ts';
-import type { ClubView, ClubFriend } from './view.ts';
+import { renderFieldGuidePanel } from './field-guide.ts';
+import { htmlText, icon, itemImage, patchIcon, stagedPortrait } from './ui-art.ts';
+import type { ClubView } from './view.ts';
 
 export { targetForQuest } from './view.ts';
 
@@ -23,19 +24,11 @@ export function menu() {
     .join('');
 }
 
-function portraitTile(friend: ClubFriend) {
-  return `<div class="portrait-tile ${htmlText(friend.type.toLowerCase())}">
-    <span class="pixel-glint glint-one"></span><span class="pixel-glint glint-two"></span>
-    <span class="portrait-shadow"></span>${portrait(friend)}
-    ${friend.stage !== CLUB.stages[0]!.name ? `<span class="rank-pin" title="${htmlText(friend.stage)} insignia">${icon(friend.stage === CLUB.stages.at(-1)!.name ? 'crest' : 'star')}</span>` : ''}
-  </div>`;
-}
-
 export function companionCard(view: ClubView) {
   const f = view.activeFriend;
   const homeMatch = CLUB.companions[f.id]?.home === view.area.id;
-  return `<button class="companion-summary${homeMatch ? ' home-boost' : ''}" data-panel="friends" aria-label="Open friend roster, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP">
-    <span class="tiny-portrait">${portrait(f)}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small></span>
+  return `<button class="companion-summary${homeMatch ? ' home-boost' : ''}" data-panel="friends" aria-label="Open Field Guide, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP">
+    <span class="tiny-portrait">${stagedPortrait(f)}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small></span>
     <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span></span></button>
     <button class="train-button" data-action="train" aria-label="Train together" title="Train with ${htmlText(f.name)}">${icon('spark')}<span>Train</span></button>`;
 }
@@ -55,34 +48,7 @@ export function questCard(view: ClubView) {
 }
 
 function friendsPanel(view: ClubView) {
-  const count = view.friends.filter((f) => f.joined).length;
-  const favoriteFor = (friendId: string) => {
-    const home = CLUB.companions[friendId]?.home;
-    return Object.values(CLUB.items).find((item) => item.area && item.area === home);
-  };
-  const nextStageFor = (level: number) => CLUB.stages.find((stage) => stage.level > level);
-  return `<div class="panel-summary">${icon('paw')} <span>${count} of ${view.friends.length} friends collected in your rescue club</span></div>
-    <div class="friend-list">${view.friends
-      .map((f) => {
-        const home = CLUB.companions[f.id]?.home ?? '';
-        const favorite = favoriteFor(f.id);
-        const nextStage = nextStageFor(f.level);
-        const shinesHere = f.joined && home === view.area.id;
-        return `<article class="friend-entry">
-      ${portraitTile(f)}
-      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}</div>
-        <p>${htmlText(f.joined ? f.description : f.hint)}</p>
-        ${
-          f.joined
-            ? `<div class="friend-traits"><span>${icon('spark')} ${htmlText(f.ability)}</span>${favorite ? `<span>${icon('heart')} Loves ${htmlText(favorite.name)}</span>` : ''}</div>
-              <div class="rank-detail"><b>Lv. ${f.level} · ${htmlText(f.stage)}</b><span>${f.xp} / ${f.xpNeeded} XP${nextStage ? ` · ${htmlText(nextStage.name)} at Lv. ${nextStage.level}` : ' · Max rank'}</span></div>`
-            : `<span class="unmet">${icon('pin')}${htmlText(AREAS[home]?.name ?? '')}</span>`
-        }
-      </div>
-      <div class="entry-action">${f.active ? `<span class="active-label">${icon('check')} With you</span>` : f.joined ? `<button class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>` : `<span class="unmet compact">${icon('lock')} Unmet</span>`}</div>
-    </article>`;
-      })
-      .join('')}</div>`;
+  return renderFieldGuidePanel(view);
 }
 
 function satchelPanel(view: ClubView) {
@@ -186,7 +152,7 @@ export const panels: Record<
   string,
   { title: string; glyph: string; body: (view: ClubView) => string }
 > = {
-  friends: { title: 'Your friends', glyph: 'paw', body: friendsPanel },
+  friends: { title: 'Field Guide', glyph: 'paw', body: friendsPanel },
   satchel: { title: 'Field satchel', glyph: 'bag', body: satchelPanel },
   journal: { title: 'Quest journal', glyph: 'book', body: journalPanel },
   patches: { title: 'Rescue patches', glyph: 'crest', body: patchesPanel },
