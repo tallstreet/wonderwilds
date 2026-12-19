@@ -54,6 +54,28 @@ class AudioGeneratorTests(unittest.TestCase):
             self.assertNotIn('script', asset)
             self.assertNotIn(rec['script'], manifest_path.read_text())
 
+            # Filtered --review-status reviewed only approves selected_ids, not other files on disk.
+            rec2 = self.plan['recordings'][1]
+            mp3_path2 = tmp_root / rec2['suggestedPath'].lstrip('/')
+            mp3_path2.write_bytes(b'ID3' + b'\x01' * 512)
+            manifest2 = gen.update_manifest(
+                manifest_path,
+                self.plan,
+                gen.DEFAULT_VOICE_ID,
+                gen.DEFAULT_MODEL_ID,
+                review_status='reviewed',
+                public_dir=tmp_root,
+                selected_ids={rec['assetId']},
+            )
+            statuses = {a['id']: a['reviewStatus'] for a in manifest2['assets']}
+            self.assertEqual(statuses[rec['assetId']], 'reviewed')
+            self.assertEqual(statuses[rec2['assetId']], 'pending')
+
+            # Non-MP3 --output-format is rejected; out-of-checkout --manifest path works.
+            with self.assertRaises(SystemExit):
+                gen.main(['--output-format', 'pcm_44100', '--dry-run'])
+            self.assertEqual(gen.main(['--manifest', str(manifest_path), '--sync-manifest-only']), 0)
+
 
 if __name__ == '__main__':
     unittest.main()

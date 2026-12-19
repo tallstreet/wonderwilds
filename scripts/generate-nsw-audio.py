@@ -118,7 +118,7 @@ def synthesize_one(record, api_key, voice_id, model_id, output_format, timeout=6
     raise RuntimeError(f'Exhausted retries for {record["assetId"]}')
 
 
-def update_manifest(manifest_path, plan, voice_id, model_id, review_status='pending', public_dir=PUBLIC_DIR):
+def update_manifest(manifest_path, plan, voice_id, model_id, review_status='pending', public_dir=PUBLIC_DIR, selected_ids=None):
     """Sync audio-v1.json with existing MP3 files on disk without leaking scripts."""
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text())
@@ -138,8 +138,12 @@ def update_manifest(manifest_path, plan, voice_id, model_id, review_status='pend
         digest = hashlib.sha256(raw).hexdigest()
         prev = existing.get(aid, {})
         prev_status = prev.get('reviewStatus')
-        # Preserve an existing 'reviewed' status if the file bytes are unchanged.
-        status = prev_status if (prev_status == 'reviewed' and prev.get('sha256') == digest) else review_status
+        in_scope = selected_ids is None or aid in selected_ids
+        if not in_scope:
+            status = prev_status if (prev_status in ('pending', 'reviewed') and prev.get('sha256') == digest) else 'pending'
+        else:
+            # Preserve an existing 'reviewed' status if the file bytes are unchanged.
+            status = prev_status if (prev_status == 'reviewed' and prev.get('sha256') == digest) else review_status
         existing[aid] = {
             'id': aid,
             'path': rel_path,
@@ -190,14 +194,29 @@ def parse_args(argv=None):
     parser.add_argument('--workers', type=int, default=4, help='Concurrent API requests (default: 4)')
     parser.add_argument('--review-status', choices=['pending', 'reviewed'], default='pending', help='reviewStatus written to audio-v1.json (default: pending)')
     parser.add_argument('--force', action='store_true', help='Regenerate files even if already present on disk')
+    parser.add_argument('--sync-manifest-only', action='store_true', help='Only update audio-v1.json for MP3s already on disk (no API calls)')
     parser.add_argument('--dry-run', action='store_true', help='Print planned work without calling ElevenLabs or writing files')
     return parser.parse_args(argv)
 
 
+def _display_path(path):
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def main(argv=None):
     args = parse_args(argv)
+    if not args.output_format.startswith('mp3_'):
+        raise SystemExit(f'Unsupported --output-format {args.output_format!r}: only mp3_* formats match .mp3 asset paths.')
     plan = json.loads(args.plan.read_text())
     recordings = select_recordings(plan, tiers=args.tier, kind=args.kind, limit=args.limit)
+    selected_ids = {r['assetId'] for r in recordings}
+    if args.sync_manifest_only:
+        update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status, selected_ids=selected_ids)
+        print(f'Synced {_display_path(args.manifest)} (reviewStatus={args.review_status}).')
+        return 0
 
     todo = []
     skipped = 0
@@ -255,7 +274,7 @@ def main(argv=None):
                     failed.append((aid, str(exc)))
                     print(f'  ERROR {aid}: {exc}', file=sys.stderr, flush=True)
 
-        update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status)
+        update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status, selected_ids=selected_ids)
         if quota_hit:
             print(f'Stopped cleanly on quota after generating {generated} file(s); re-run later to resume.')
             return 0
@@ -263,9 +282,9 @@ def main(argv=None):
             print(f'Completed with {len(failed)} failure(s); re-run to resume.', file=sys.stderr)
             return 1
     else:
-        update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status)
+        update_manifest(args.manifest, plan, args.voice_id, args.model_id, review_status=args.review_status, selected_ids=selected_ids)
 
-    print(f'Updated {args.manifest.relative_to(ROOT)} (reviewStatus={args.review_status}).')
+    print(f'Updated {_display_path(args.manifest)} (reviewStatus={args.review_status}).')
     return 0
 
 
