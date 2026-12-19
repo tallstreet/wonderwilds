@@ -484,10 +484,10 @@ impl PresenceHub {
         if action == PresenceSwapAction::Completed {
             return;
         }
-        if let Some(ref value) = id {
-            if !valid_structured_id(value) || !is_catalog_swap_id(kind, value) {
-                return;
-            }
+        if let Some(ref value) = id
+            && (!valid_structured_id(value) || !is_catalog_swap_id(kind, value))
+        {
+            return;
         }
         let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
         let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
