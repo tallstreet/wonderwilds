@@ -129,6 +129,7 @@ try {
       };
       await page.evaluate((a) => window.mount(a), activity);
       const root = page.locator('.ww-question-shell');
+      assert.equal(await root.locator('.ww-mission-warmup').isVisible(), true);
       const check = root.getByRole('button', { name: 'Check answer', exact: false });
       const interaction = item.interaction;
       if (interaction.kind === 'single_choice') {
@@ -144,6 +145,10 @@ try {
         assert.equal(await page.evaluate(() => window.answers[0].choiceIds.length), 2);
       }
       if (interaction.kind === 'number_entry') {
+        const pad = root.locator('.ww-number-pad');
+        assert.equal(await pad.isVisible(), true, 'Touch-friendly number pad is shown');
+        const keyBox = await pad.getByRole('button', { name: '1', exact: true }).boundingBox();
+        assert.ok(keyBox.width >= 44 && keyBox.height >= 44, 'Number pad keys are >= 44px');
         for (const value of item.answer.values)
           await root
             .getByLabel(interaction.fields.find((f) => f.id === value.fieldId).label, {
@@ -174,6 +179,12 @@ try {
       }
       if (interaction.kind === 'workshop') {
         assert.equal(await check.count(), 0);
+        assert.equal(await root.locator('.ww-workshop-card').isVisible(), true);
+        const step = root.locator('.ww-workshop-step input[type="checkbox"]').first();
+        await step.check();
+        assert.equal(await step.isChecked(), true);
+        assert.equal(await root.locator('.ww-workshop-notes').evaluate((d) => d.open), false);
+        await root.locator('.ww-workshop-notes summary').click();
         await root.getByRole('textbox').fill('Dear Pip, meet me for a picnic.');
         await root.getByRole('button', { name: 'Finish activity', exact: false }).click();
         assert.equal(await page.evaluate(() => window.finished), 1);
@@ -262,6 +273,46 @@ try {
     }
     await page.getByRole('button', { name: 'Check answer', exact: false }).click();
     assert.equal(await page.evaluate(() => window.answers[0].values[0].value), '7');
+    // Touch keypad entry, backspace, clear, and read-aloud synthesis lifecycle.
+    await page.evaluate((a) => {
+      window.spoken = [];
+      window.speechCancels = 0;
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) {
+          this.text = text;
+          this.rate = 1;
+          this.lang = '';
+        }
+      };
+      Object.defineProperty(window, 'speechSynthesis', {
+        configurable: true,
+        value: {
+          speak: (u) => window.spoken.push(u),
+          cancel: () => {
+            window.speechCancels++;
+          },
+        },
+      });
+      window.mount(a, false, false);
+    }, numericActivity);
+    const pad = page.locator('.ww-number-pad');
+    await pad.getByRole('button', { name: '1', exact: true }).tap();
+    await pad.getByRole('button', { name: '2', exact: true }).tap();
+    assert.equal(await numberField.inputValue(), '12');
+    await pad.getByRole('button', { name: 'Backspace', exact: true }).tap();
+    assert.equal(await numberField.inputValue(), '1');
+    await pad.getByRole('button', { name: 'Clear answer', exact: true }).tap();
+    assert.equal(await numberField.inputValue(), '');
+    await pad.getByRole('button', { name: '7', exact: true }).tap();
+    assert.equal(await numberField.inputValue(), '7');
+    const readBtn = page.getByRole('button', { name: 'Read aloud', exact: true });
+    assert.equal(await readBtn.isVisible(), true);
+    await readBtn.click();
+    assert.equal(await page.evaluate(() => window.spoken.length), 1);
+    await page.getByRole('button', { name: 'Stop reading', exact: true }).click();
+    assert.ok(await page.evaluate(() => window.speechCancels >= 2));
+    await page.evaluate(() => window.control?.destroy());
+    assert.ok(await page.evaluate(() => window.speechCancels >= 3));
     await page.evaluate(async () => {
       window.control?.destroy();
       const { renderStimulus } = await import('/src/mission-learning/stimulus.ts');

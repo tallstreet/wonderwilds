@@ -36,18 +36,27 @@ export function renderStimulus(document: Document, stimulus: QuestionStimulus): 
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'ww-picture-reveal';
-        button.textContent = 'I’m ready';
+        button.replaceChildren(activityIcon('eye'), document.createTextNode('I’m ready'));
         button.disabled = true;
         const stage = document.createElement('div');
-        stage.className = 'ww-timed-picture';
-        const placeholder = text('p', 'Ready when you are.');
+        stage.className = 'ww-timed-picture is-waiting';
+        const placeholder = document.createElement('p');
         placeholder.className = 'ww-picture-placeholder';
+        const setPlaceholder = (iconName: string, message: string) => {
+          placeholder.replaceChildren(activityIcon(iconName), document.createTextNode(message));
+        };
+        setPlaceholder('eye', 'Ready when you are.');
+        const peekBar = document.createElement('span');
+        peekBar.className = 'ww-timed-bar';
+        peekBar.setAttribute('aria-hidden', 'true');
+        peekBar.style.setProperty('--ww-exposure-ms', `${stimulus.exposureMs}ms`);
         img.style.visibility = 'hidden';
         let showing = false;
         const ready = () => {
           button.disabled = false;
           status.textContent =
-            'Choose “I’m ready” to see the picture briefly. You can show it again.';
+            'Tap “I’m ready” for a quick peek at the picture. You can look again anytime.';
+          setPlaceholder('eye', 'Ready when you are — tap “I’m ready” for a quick peek.');
         };
         img.addEventListener('load', ready, { once: true });
         img.addEventListener(
@@ -65,21 +74,30 @@ export function renderStimulus(document: Document, stimulus: QuestionStimulus): 
           if (showing || button.disabled) return;
           showing = true;
           button.setAttribute('aria-disabled', 'true');
+          stage.classList.remove('is-waiting', 'is-hidden');
+          stage.classList.add('is-showing');
           placeholder.style.visibility = 'hidden';
           img.style.visibility = 'visible';
-          status.textContent = 'Look at the picture now.';
+          status.textContent = 'Look closely at the picture now!';
           document.defaultView?.setTimeout(() => {
             if (!img.isConnected) return;
             img.style.visibility = 'hidden';
+            stage.classList.remove('is-showing');
+            stage.classList.add('is-hidden');
             placeholder.style.visibility = 'visible';
-            placeholder.textContent = 'Picture hidden. You can show it again.';
-            status.textContent = 'What did you see? Give your answer, or choose “Show again”.';
-            button.textContent = 'Show again';
+            setPlaceholder(
+              'replay',
+              'Picture hidden. Take your time — answer below, or tap “Show again” to look again.',
+            );
+            status.textContent =
+              'What did you see? Give your answer, or tap “Show again” to look again.';
+            button.classList.add('is-replay');
+            button.replaceChildren(activityIcon('replay'), document.createTextNode('Show again'));
             button.removeAttribute('aria-disabled');
             showing = false;
           }, stimulus.exposureMs);
         });
-        stage.append(img, placeholder);
+        stage.append(img, placeholder, peekBar);
         root.append(status, button, stage);
       } else {
         root.append(img);
