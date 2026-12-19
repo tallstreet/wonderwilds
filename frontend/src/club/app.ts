@@ -12,10 +12,31 @@ import {
 import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
-import { ClubClient, ClubSession, type ClubPayload } from './client.ts';
+import {
+  ClubClient,
+  ClubSession,
+  clubCommands,
+  type ClubPayload,
+  type StarterFriend,
+} from './client.ts';
 import { CLUB, MISSIONS, SCENES, firstTrail } from './content.ts';
+import {
+  hasTrailSprint,
+  isStarterFriend,
+  nextTrickLoadout,
+  renderStarterAdoption,
+  renderTransformationModal,
+} from './field-guide.ts';
 import { clubStepPayload } from './learning.ts';
-import { artImage, htmlText, icon, itemImage, patchIcon, portrait } from './ui-art.ts';
+import {
+  artImage,
+  companionVisualForm,
+  htmlText,
+  icon,
+  itemImage,
+  patchIcon,
+  portrait,
+} from './ui-art.ts';
 import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
 import { viewFor, type ClubView } from './view.ts';
 import { playSound, soundEnabled, toggleSound } from './sound.ts';
@@ -132,6 +153,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   let positionSavedAt = 0;
   let positionSaving = false;
   let destroyed = false;
+  let selectedStarter: StarterFriend = isStarterFriend(CLUB.starterFriend)
+    ? CLUB.starterFriend
+    : 'pip';
 
   const view = (): ClubView => viewFor(snapshot!);
   const aborters = new Set<AbortController>();
@@ -177,7 +201,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     $('#quest').innerHTML = questCard(v);
     if (world) {
       world.setCollected(snapshot.club?.harvested?.[v.area.id] ?? []);
-      world.setCompanion(v.activeFriend.id, v.activeFriend.stage);
+      world.setCompanion(
+        v.activeFriend.id,
+        v.activeFriend.stage,
+        companionVisualForm(v.activeFriend),
+      );
+      world.setSpeedMultiplier?.(hasTrailSprint(v) ? 1.2 : 1);
       world.setObjective(targetForQuest(v));
       syncMeadowPresence(v.area.id);
     }
@@ -371,6 +400,19 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           : isPractice
             ? 'Training complete'
             : 'Friendship';
+    if (effect.growth?.stageUp && grownFriend) {
+      displayPanel(
+        'evolution',
+        'Stage transformation!',
+        'crest',
+        renderTransformationModal(grownFriend, {
+          title: effect.title,
+          text: effect.text,
+          xp: effect.growth.xp,
+        }),
+      );
+      return;
+    }
     displayPanel(
       'result',
       badge,
@@ -430,6 +472,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             : `+1 ${item?.name ?? effect.item ?? 'item'}`,
           homeMatch ? 'spark' : 'bag',
         );
+        if (effect.growth?.stageUp) showResult(effect);
       } else showResult(effect);
     } else if (effect.type === 'dialogue') {
       renderMessage(effect);
@@ -938,6 +981,38 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       void command({ type: 'select_friend', friend_id: data.selectFriend });
       return;
     }
+    if (data.equipForm) {
+      const [friendId, formId] = data.equipForm.split(':');
+      if (friendId && formId) {
+        void command(clubCommands.equipForm(friendId, formId)).then(() => {
+          if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+        });
+      }
+      return;
+    }
+    if (data.toggleTrick) {
+      const [friendId, trickId] = data.toggleTrick.split(':');
+      if (friendId && trickId) {
+        const friend = view().friends.find((f) => f.id === friendId);
+        const current = friend?.equippedTricks ?? view().equippedTricks[friendId] ?? [];
+        const next = nextTrickLoadout(current, trickId);
+        void command(clubCommands.equipTricks(friendId, next)).then(() => {
+          if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+        });
+      }
+      return;
+    }
+    if (data.pickStarter && isStarterFriend(data.pickStarter)) {
+      selectedStarter = data.pickStarter;
+      const ageSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+      const savedAgeValue = ageSelect?.value ?? '';
+      showAdoptPanel();
+      if (savedAgeValue) {
+        const nextSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+        if (nextSelect) nextSelect.value = savedAgeValue;
+      }
+      return;
+    }
     if (data.gift) {
       void command({ type: 'feed', item_id: data.gift });
       return;
@@ -984,12 +1059,13 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (data.adopt !== undefined) {
+      const chosen = isStarterFriend(data.adopt) ? data.adopt : selectedStarter;
       void (async () => {
         if (panel.querySelector('#adopt-age-select')) {
           const saved = await saveClubAge('adopt-age-select', 'adopt-age-status');
           if (!saved) return;
         }
-        await command({ type: 'adopt' });
+        await command(clubCommands.adopt(chosen));
         if (panel.dataset.screen === 'adopt') closePanel(true);
       })();
       return;
@@ -1130,6 +1206,27 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     resolveReady = resolve;
   });
 
+  function showAdoptPanel() {
+    const hasAge = typeof learning.snapshot?.learnerAge === 'number';
+    const ageBlock = hasAge
+      ? `<p class="age-note">Starting curriculum around ${htmlText(ageLabel(learning.snapshot!.learnerAge!))} — adjusts automatically from answers.</p>`
+      : `<div class="age-field">
+          <label for="adopt-age-select">Player’s age</label>
+          <select id="adopt-age-select">
+            <option value="">Choose an age</option>
+            ${ageOptionsHtml()}
+          </select>
+          <p class="age-note">Sets the starting point in the curriculum, steps back if tasks are tricky, and progresses higher when ready.</p>
+          <p class="age-status" id="adopt-age-status" role="status"></p>
+        </div>`;
+    displayPanel(
+      'adopt',
+      'Wonderwilds Rescue Club',
+      'paw',
+      renderStarterAdoption(selectedStarter, ageBlock, hasAge),
+    );
+  }
+
   async function boot() {
     await session.refresh();
     if (session.hasPending) {
@@ -1141,27 +1238,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     const v = view();
     const hasAge = typeof learning.snapshot?.learnerAge === 'number';
     if (!snapshot!.adopted) {
-      const starter = CLUB.companions[CLUB.starterFriend]!;
-      const ageBlock = hasAge
-        ? `<p class="age-note">Starting curriculum around ${htmlText(ageLabel(learning.snapshot!.learnerAge!))} — adjusts automatically from answers.</p>`
-        : `<div class="age-field">
-            <label for="adopt-age-select">Player’s age</label>
-            <select id="adopt-age-select">
-              <option value="">Choose an age</option>
-              ${ageOptionsHtml()}
-            </select>
-            <p class="age-note">Sets the starting point in the curriculum, steps back if tasks are tricky, and progresses higher when ready.</p>
-            <p class="age-status" id="adopt-age-status" role="status"></p>
-          </div>`;
-      displayPanel(
-        'adopt',
-        'Wonderwilds Rescue Club',
-        'paw',
-        `<div class="result-body"><div class="result-art">${portrait({ id: CLUB.starterFriend, name: starter.name, art: starter.art })}</div>
-        <h3>A new friend is waiting</h3><p>${htmlText(starter.description)} Adopt ${htmlText(starter.name)} to open your rescue club.</p>
-        ${ageBlock}
-        <div class="result-buttons"><button class="button primary" data-adopt>${hasAge ? `Adopt ${htmlText(starter.name)}` : `Save age & adopt ${htmlText(starter.name)}`} ${icon('arrow')}</button></div></div>`,
-      );
+      showAdoptPanel();
     } else if (learning.snapshot && !hasAge) {
       await openAgePanel();
     }
@@ -1171,6 +1248,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       initial: { area: snapshot!.club?.scene ?? v.area.id, position },
       companion: v.activeFriend.id,
       stage: v.activeFriend.stage,
+      form: companionVisualForm(v.activeFriend),
+      speedMultiplier: hasTrailSprint(v) ? 1.2 : 1,
       collected: snapshot!.club?.harvested?.[v.area.id] ?? [],
       objective: targetForQuest(v),
       onMove: (point) => {

@@ -1976,6 +1976,442 @@ body.club-page {
     display: none;
   }
 }
+/* --- Collection Loop (Field Guide + 3-Starter Picker) & Evolution + Field Tricks --- */
+.club .starter-adoption {
+  max-width: 680px;
+}
+.club .starter-lead {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: #5b5246;
+}
+.club .starter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.club .starter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 2px solid #dfd1b5;
+  border-radius: 14px;
+  background: #fffcf4;
+  color: #3a3328;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+.club .starter-card:hover {
+  transform: translateY(-2px);
+  border-color: #c2a778;
+}
+.club .starter-card.selected {
+  border-color: #3e8b69;
+  background: #eef9f2;
+  box-shadow: 0 4px 12px rgba(53, 119, 91, 0.16);
+}
+.club .starter-portrait {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 2px;
+  border-radius: 14px;
+  background: #f5ebd4;
+}
+.club .starter-portrait img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+.club .starter-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.club .starter-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b6959;
+}
+.club .starter-meta .icon {
+  width: 12px;
+  height: 12px;
+}
+.club .starter-desc {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #5f574b;
+}
+
+.club .staged-portrait {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.club .staged-portrait .stage-accessory {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.club .staged-portrait.is-silhouette img,
+.club .glimmer-emblem.is-silhouette {
+  filter: brightness(0) saturate(0) opacity(0.72);
+}
+.club .staged-portrait.form-guardian {
+  filter: drop-shadow(0 0 6px rgba(255, 216, 107, 0.72));
+}
+.club .staged-portrait.form-keepsake {
+  filter: drop-shadow(0 0 4px rgba(217, 107, 152, 0.45));
+}
+.club .glimmer-emblem {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #4d6fb5;
+}
+.club .glimmer-emblem .icon {
+  width: 34px;
+  height: 34px;
+}
+
+.club .field-guide-summary {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.club .field-guide-summary .summary-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club .dex-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: #eadec7;
+  overflow: hidden;
+}
+.club .dex-progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #52a67d, #89c97a);
+  border-radius: 999px;
+}
+
+.club .field-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+.club .dex-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+.club .dex-card.unmet-card {
+  background: #f6f1e6;
+  border-style: dashed;
+}
+.club .dex-card.is-active {
+  border-color: #4b9674;
+  box-shadow: 0 3px 10px rgba(53, 119, 91, 0.12);
+}
+.club .dex-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.club .dex-number {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ede1ca;
+  color: #5b4d38;
+}
+.club .dex-card .entry-action {
+  margin-left: 0;
+  align-self: flex-start;
+}
+
+.club .form-switcher,
+.club .trick-loadout {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.club .sub-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #5d5144;
+}
+.club .sub-label .icon {
+  width: 12px;
+  height: 12px;
+}
+.club .chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.club .chip-button {
+  padding: 4px 8px;
+  border: 1.5px solid #d9cbb2;
+  border-radius: 999px;
+  background: #fffdf8;
+  color: #4b4236;
+  font:
+    700 11px/1.2 Nunito,
+    sans-serif;
+  cursor: pointer;
+}
+.club .chip-button.active {
+  background: #3e8b69;
+  border-color: #2f7053;
+  color: #ffffff;
+}
+.club .chip-button.locked {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.club .trick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.club .trick-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1.5px solid #dcd0b8;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #3f372d;
+  text-align: left;
+  cursor: pointer;
+}
+.club .trick-chip.active {
+  border-color: #4b9674;
+  background: #e6f6ed;
+}
+.club .trick-chip.locked {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.club .trick-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.club .trick-title .icon {
+  width: 12px;
+  height: 12px;
+}
+.club .trick-chip small {
+  font-size: 10px;
+  line-height: 1.25;
+  color: #675e53;
+}
+
+.club .field-guide-checklist {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1.5px solid #e5d8bf;
+  border-radius: 14px;
+  background: #fcf7eb;
+}
+.club .checklist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.club .checklist-header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+}
+.club .checklist-header span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6b6154;
+}
+.club .checklist-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.club .checklist-box h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #4f4437;
+}
+.club .checklist-box h4 .icon {
+  width: 13px;
+  height: 13px;
+}
+.club .stamp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.club .stamp-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #efe6d4;
+  color: #6b6256;
+  font-size: 11px;
+  font-weight: 700;
+}
+.club .stamp-list li.done {
+  background: #dff2e7;
+  color: #2c6d51;
+}
+.club .stamp-list li .icon {
+  width: 11px;
+  height: 11px;
+}
+.club .checklist-empty {
+  margin: 0;
+  font-size: 12px;
+  color: #6f665b;
+}
+
+.club .evolution-modal {
+  position: relative;
+  overflow: hidden;
+}
+.club .evolution-burst {
+  position: absolute;
+  inset: -40px auto auto 50%;
+  width: 220px;
+  height: 220px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 122, 0.55) 0%, rgba(255, 226, 122, 0) 70%);
+  pointer-events: none;
+  animation: evolution-pulse 2.2s ease-in-out infinite;
+}
+@keyframes evolution-pulse {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(0.95);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.1);
+    opacity: 1;
+  }
+}
+.club .evolution-stage-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  position: relative;
+}
+.club .stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.club .stage-pill.prior {
+  background: #ece3d2;
+  color: #6d6356;
+}
+.club .stage-pill.next {
+  background: #fff0b8;
+  color: #7c5210;
+  border: 1.5px solid #e6b84c;
+}
+.club .stage-pill .icon,
+.club .stage-arrow .icon {
+  width: 13px;
+  height: 13px;
+}
+.club .evolution-portrait {
+  position: relative;
+}
+.club .evolution-highlight,
+.club .evolution-trick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.club .evolution-highlight {
+  background: #fff4d1;
+  color: #7c5210;
+}
+.club .evolution-trick {
+  background: #e4f4ec;
+  color: #2b694e;
+}
+.club .evolution-highlight .icon,
+.club .evolution-trick .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .club .starter-grid,
+  .club .checklist-columns,
+  .club .field-guide-grid {
+    grid-template-columns: 1fr;
+  }
+  .club .trick-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .club *,
   .club *::before,

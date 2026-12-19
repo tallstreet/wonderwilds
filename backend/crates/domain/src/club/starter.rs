@@ -41,14 +41,14 @@ pub fn adopt_with_starter(
             "missing starter friend {starter}"
         )));
     }
-    Ok(ClubState {
+    let mut state = ClubState {
         content_version: def.version.clone(),
         rules_version: RULES_VERSION.into(),
         scene: def.start_scene.clone(),
         position: None,
         arrival_from: None,
         active_friend: starter.clone(),
-        friends: BTreeMap::from([(starter, 0)]),
+        friends: BTreeMap::from([(starter.clone(), 0)]),
         gifts: def.items.keys().map(|id| (id.clone(), 0)).collect(),
         harvested: BTreeMap::new(),
         discovered: BTreeSet::new(),
@@ -68,7 +68,9 @@ pub fn adopt_with_starter(
         curios: BTreeSet::new(),
         traded_items: BTreeMap::new(),
         relay_badges: BTreeSet::new(),
-    })
+    };
+    super::collection_evolution::sync_unlocked_forms_for_friend(def, &mut state, &starter, false);
+    Ok(state)
 }
 
 pub fn select_partner(

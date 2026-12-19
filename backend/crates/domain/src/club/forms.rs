@@ -1,4 +1,5 @@
 //! Companion stage forms and unlockable outfits.
+use super::collection_evolution;
 use super::{ClubDefinition, ClubEffect, ClubError, ClubState};
 
 pub fn equip_form(
@@ -10,12 +11,7 @@ pub fn equip_form(
     if !state.friends.contains_key(friend_id) || form.is_empty() {
         return Err(ClubError::IllegalAction);
     }
-    let unlocked = form == "default"
-        || state
-            .unlocked_forms
-            .get(friend_id)
-            .is_some_and(|forms| forms.contains(form));
-    if !unlocked {
+    if !collection_evolution::is_form_unlocked(def, state, friend_id, form) {
         return Err(ClubError::IllegalAction);
     }
     let friend = def

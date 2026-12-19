@@ -8,6 +8,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod collection_evolution;
 pub mod encounter;
 pub mod exploration;
 pub mod forms;
@@ -785,12 +786,14 @@ fn grow(
         .ok_or_else(|| ClubError::InvalidContent(format!("unjoined friend {friend}")))? =
         after_total;
     let (after_level, after_stage, _, _) = profile_level(def, after_total);
+    let stage_up = after_stage != before_stage;
+    collection_evolution::sync_unlocked_forms_for_friend(def, state, friend, stage_up);
     Ok(Growth {
         friend: friend.into(),
         xp: after_total - before_total,
         level: after_level,
         level_up: after_level > before_level,
-        stage_up: after_stage != before_stage,
+        stage_up,
     })
 }
 
@@ -831,6 +834,13 @@ pub fn finish_mission(
     if let Some(recruit) = &reward.recruit {
         state.friends.entry(recruit.clone()).or_insert(0);
     }
+    let joined = collection_evolution::maybe_recruit_default_starter(
+        def,
+        state,
+        mission_id,
+        reward.recruit.clone(),
+    );
+    collection_evolution::sync_all_unlocked_forms(def, state);
     if let Some(gift) = &reward.gift {
         let entry = state.gifts.entry(gift.clone()).or_insert(0);
         *entry = (*entry).saturating_add(1).min(9999);
@@ -869,7 +879,7 @@ pub fn finish_mission(
             None
         }),
         patch: reward.patch.clone(),
-        joined: reward.recruit.clone(),
+        joined,
         gift: reward.gift.clone(),
         quest: Some(mission_id.into()),
         finale: mission.kind == "finale",
@@ -892,7 +902,11 @@ pub fn finish_practice(
         .map_or("Your friend", |c| c.name.as_str())
         .to_owned();
     let remaining = xp_cap(def).saturating_sub(*state.friends.get(&friend).unwrap_or(&0));
-    let earned = def.training.xp.min(remaining);
+    let training_xp = def
+        .training
+        .xp
+        .saturating_add(collection_evolution::practice_xp_bonus(state));
+    let earned = training_xp.min(remaining);
     let growth = grow(def, state, earned, &friend)?;
     let text = if earned > 0 {
         format!("{name} followed every mark and earned {earned} friendship XP.")
@@ -1284,10 +1298,14 @@ fn collect(
     nodes.insert(entity.id.clone());
     let owner = node_owner(def, &state.scene, &entity.id);
     let reserved = owner.is_some_and(|mission| !done(state, &mission.id));
-    if !reserved {
+    let yield_count = if reserved {
+        0
+    } else {
+        let count = collection_evolution::harvest_yield(state);
         let entry = state.gifts.entry(item_id.clone()).or_insert(0);
-        *entry = (*entry).saturating_add(1).min(9999);
-    }
+        *entry = (*entry).saturating_add(count).min(9999);
+        count
+    };
     state.discovered.insert(item_id.clone());
     let item = def
         .items
@@ -1299,10 +1317,15 @@ fn collect(
             progress(state, mission),
             mission.nodes.len()
         )
+    } else if yield_count > 1 {
+        " Double Harvest found an extra one for your satchel!".to_owned()
     } else {
         " Give it to a friend from your satchel.".to_owned()
     };
-    let growth = grow(def, state, def.pickup_xp, &state.active_friend.clone())?;
+    let pickup_xp = def
+        .pickup_xp
+        .saturating_add(collection_evolution::pickup_xp_bonus(state));
+    let growth = grow(def, state, pickup_xp, &state.active_friend.clone())?;
     Ok(ClubEffect::Reward {
         speaker: "Field satchel".into(),
         title: format!("{} found!", item.name),
@@ -1379,7 +1402,8 @@ fn feed(
         def.gift_xp.saturating_add(def.gift_xp / 2)
     } else {
         def.gift_xp
-    };
+    }
+    .saturating_add(collection_evolution::feed_xp_bonus(s, &friend));
     let total = *s.friends.get(&friend).unwrap_or(&0);
     let earned = base_xp.min(xp_cap(def).saturating_sub(total));
     if earned == 0 {
@@ -2038,6 +2062,7 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
     if upgraded.partner_friend.as_deref() == Some(upgraded.active_friend.as_str()) {
         upgraded.partner_friend = None;
     }
+    collection_evolution::sync_all_unlocked_forms(def, &mut upgraded);
     // Reopen any completed finale whose expanded prerequisites are not yet satisfied.
     for mission in &def.missions {
         if mission.kind == "finale"
