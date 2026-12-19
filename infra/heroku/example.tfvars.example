@@ -1,0 +1,23 @@
+# Copy to infra/heroku/terraform.tfvars (gitignored) and fill in your values.
+# Authenticate Terraform with:
+#   export HEROKU_EMAIL="you@example.com"
+#   export HEROKU_API_KEY="$(heroku auth:token)"
+
+app_name      = "wonderwilds-app"
+region        = "us"
+postgres_plan = "heroku-postgresql:essential-0"
+
+# Set to true after running `bash infra/heroku/release.sh` the first time so
+# Terraform manages dyno size and count.
+manage_formation = false
+dyno_size        = "basic"
+dyno_quantity    = 1
+
+# Optional custom domain (requires basic dyno or higher for free Heroku ACM TLS).
+# custom_domain = "wonderwilds.tallstreet.com"
+# acm_enabled   = true
+
+# Optional WorkOS AuthKit credentials (pass workos_api_key via TF_VAR_workos_api_key
+# instead of committing it to a file).
+# workos_client_id = "client_..."
+# workos_api_key   = "sk_..."
