@@ -143,12 +143,16 @@ jobs:
           done
           curl --fail --silent http://127.0.0.1:5173/ > /dev/null
           npm test --prefix qa/e2e
+          node qa/e2e/club-header.mjs
+          node qa/e2e/club-number-pad.mjs
           node frontend/src/learning/activity.browser.mjs
           node frontend/src/mission-learning/activity.browser.mjs
           node qa/e2e/activity-review.mjs
           node qa/e2e/campaign-portrait.mjs
+          node qa/e2e/campaign-map-dialog.mjs
           node qa/e2e/player-switcher.mjs
-          node qa/e2e/club-number-pad.mjs
+          node qa/e2e/campaign-learning-dialog.mjs
+          node qa/e2e/campaign-starter-mobile.mjs
           node frontend/src/mission-learning/questions.browser.mjs
       - name: Check default authored world with real API and disposable PostgreSQL
         if: matrix.suite == 'browser'
