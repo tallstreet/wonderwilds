@@ -887,11 +887,13 @@ impl Repository for PostgresRepository {
                         )?;
                     }
                     if let Some(step) = &active.club_step {
+                        let independent = !active.worked_example && active.hint_count == 0;
                         crate::club::repository::complete_club_learning(
                             &mut tx,
                             identity,
                             step,
                             request["commandId"].as_str().ok_or(Error::InvalidInput)?,
+                            independent,
                         )?;
                     }
                     state.active = None;
@@ -1016,6 +1018,7 @@ impl Repository for PostgresRepository {
                         identity,
                         step,
                         request["commandId"].as_str().ok_or(Error::InvalidInput)?,
+                        false,
                     )?;
                 }
                 let activity = if let Some(variant) = variant {

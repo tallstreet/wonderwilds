@@ -334,7 +334,7 @@ export function renderFieldGuidePanel(view: ClubView): string {
           ? `<span class="active-label">${icon('check')} With you</span>`
           : f.joined
             ? `<button type="button" class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>`
-            : `<span class="unmet compact">${icon('lock')} Unmet</span>`
+            : `<button type="button" class="button small primary" data-start-encounter="${htmlText(f.id)}" aria-label="Befriend ${htmlText(f.name)}">${icon('heart')} Befriend</button>`
       }</div>
     </article>`;
       })

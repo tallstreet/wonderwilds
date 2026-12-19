@@ -217,6 +217,7 @@ pub(crate) fn complete_club_learning(
     identity: &Identity,
     step: &club::ClubLearningStep,
     command_id: &str,
+    independent: bool,
 ) -> Result<(), Error> {
     let def = definition()?;
     if step.content_version != def.version || step.rules_version != club::RULES_VERSION {
@@ -224,7 +225,8 @@ pub(crate) fn complete_club_learning(
     }
     let (rev, state) = load(tx, identity)?;
     let mut current = state.ok_or(Error::Unavailable)?;
-    let Some(effect) = club::complete_learning(&def, &mut current, step).map_err(domain_error)?
+    let Some(effect) = club::complete_learning_with_support(&def, &mut current, step, independent)
+        .map_err(domain_error)?
     else {
         return Ok(());
     };

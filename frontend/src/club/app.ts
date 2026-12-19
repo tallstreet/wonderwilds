@@ -28,6 +28,7 @@ import {
   renderTransformationModal,
 } from './field-guide.ts';
 import { clubStepPayload } from './learning.ts';
+import { renderTrustEncounter } from './trust-encounter.ts';
 import {
   artImage,
   companionVisualForm,
@@ -149,6 +150,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   let presencePopupTimer = 0;
   let presenceClient: MeadowPresenceClient | null = null;
   let learningActivity: { destroy(): void; focus(): void } | null = null;
+  let selectedEncounterTreat: string | undefined;
   let lastMove: { x: number; y: number } | null = null;
   let positionSavedAt = 0;
   let positionSaving = false;
@@ -447,6 +449,24 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (target) world.walkToEntity(target);
   }
 
+  function openEncounterPanel(noticeText?: string) {
+    if (!snapshot) return;
+    const v = view();
+    if (!v.activeEncounter) return;
+    const companion = CLUB.companions[v.activeEncounter.companionId];
+    const title = companion ? `Trust Encounter · ${companion.name}` : 'Trust Encounter';
+    displayPanel(
+      'encounter',
+      title,
+      'heart',
+      renderTrustEncounter(v, {
+        selectedTreatId: selectedEncounterTreat,
+        busy: session.busy,
+      }),
+    );
+    if (noticeText) toast(noticeText, 'heart');
+  }
+
   function handleEffect(effect: Effect | undefined) {
     if (!effect) return;
     if (effect.type === 'travel') {
@@ -457,6 +477,20 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     renderHud();
     if (effect.type === 'learning') {
       void beginLearning(effect);
+      return;
+    }
+    if (effect.type === 'encounter') {
+      playSound(effect.resolved ? 'select' : 'reward');
+      if (snapshot?.club?.activeEncounter && !effect.resolved) {
+        openEncounterPanel();
+      } else {
+        if (panel.dataset.screen === 'encounter') closePanel(true);
+        renderMessage({
+          title: effect.title,
+          text: effect.text,
+          portrait: CLUB.companions[effect.companion_id]?.art ?? effect.companion_id,
+        });
+      }
       return;
     }
     $('#dialogue').hidden = true;
@@ -480,6 +514,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     } else if (effect.type === 'notice') {
       playSound('select');
       toast(effect.title);
+      if (panel.dataset.screen === 'encounter' && !snapshot?.club?.activeEncounter) {
+        closePanel(true);
+      }
     }
     if (effect.type === 'travel' && navigation) requestAnimationFrame(continueRoute);
   }
@@ -923,7 +960,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             .then((updated) => {
               applySnapshot(updated);
               closePanel(true);
-              handleEffect(updated.effect ?? inferredLearningReward(before, updated));
+              const effect = updated.effect ?? inferredLearningReward(before, updated);
+              if (effect) handleEffect(effect);
+              else if (updated.club?.activeEncounter)
+                openEncounterPanel('Learning Spark complete!');
             })
             .catch(() => {
               closePanel(true);
@@ -1010,6 +1050,35 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       if (savedAgeValue) {
         const nextSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
         if (nextSelect) nextSelect.value = savedAgeValue;
+      }
+      return;
+    }
+    if (data.startEncounter) {
+      selectedEncounterTreat = undefined;
+      void command(clubCommands.encounterAction(data.startEncounter, 'start'));
+      return;
+    }
+    if (data.selectTreat) {
+      selectedEncounterTreat = data.selectTreat;
+      openEncounterPanel();
+      return;
+    }
+    if (data.encounterAction) {
+      const active = snapshot?.club?.activeEncounter;
+      if (!active) return;
+      const action = data.encounterAction;
+      if (action === 'treat') {
+        const itemId = data.treatId ?? selectedEncounterTreat;
+        if (!itemId) return;
+        void command(clubCommands.encounterAction(active.companionId, 'treat', { itemId }));
+      } else if (action === 'ability') {
+        void command(
+          clubCommands.encounterAction(active.companionId, 'ability', {
+            abilityFriendId: view().activeFriend.id,
+          }),
+        );
+      } else {
+        void command(clubCommands.encounterAction(active.companionId, action));
       }
       return;
     }
