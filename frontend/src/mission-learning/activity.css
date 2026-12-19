@@ -582,3 +582,90 @@
   font-size: 2rem;
   margin-right: 8px;
 }
+
+.ww-mission-warmup {
+  align-items: flex-start;
+  background: #f3f7ec;
+  border: 1px solid #d7e5c8;
+  border-radius: 12px;
+  color: #36523d;
+  display: flex;
+  font-size: 0.92rem;
+  gap: 8px;
+  line-height: 1.4;
+  margin-top: 8px;
+  padding: 10px 12px;
+}
+
+.ww-mission-warmup .ww-question-icon {
+  color: #5c7d47;
+  flex-shrink: 0;
+  height: 18px;
+  margin-top: 2px;
+  width: 18px;
+}
+
+.ww-mission-warmup-label {
+  color: #2f5136;
+}
+
+.ww-mission-prompt-row {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  justify-content: space-between;
+}
+
+.ww-mission-prompt-row .ww-mission-prompt {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ww-mission-read-aloud {
+  align-items: center;
+  background: #eef5e7;
+  border: 2px solid #96b385;
+  border-radius: 12px;
+  color: #2d4c33;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+}
+
+.ww-mission-read-aloud:hover:not(:disabled) {
+  background: #e1eed6;
+  border-color: #5c8350;
+}
+
+.ww-mission-read-aloud[aria-pressed='true'] {
+  background: #466a3c;
+  border-color: #466a3c;
+  color: #fff;
+}
+
+.ww-mission-read-aloud:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.ww-mission-read-aloud .ww-question-icon {
+  height: 20px;
+  width: 20px;
+}
+
+.ww-mission-read-aloud-status {
+  color: #546652;
+  font-size: 0.85rem;
+}
+
+.ww-mission-read-aloud-status[hidden] {
+  display: none;
+}

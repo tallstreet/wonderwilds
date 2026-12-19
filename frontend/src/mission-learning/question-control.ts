@@ -46,6 +46,7 @@ export function mountQuestionControl(
   let canUndo = false;
   const textInputs: HTMLInputElement[] = [];
   let draft: HTMLTextAreaElement | undefined;
+  let notesDrawer: HTMLDetailsElement | undefined;
   if (interaction.kind === 'single_choice' || interaction.kind === 'multi_choice') {
     const fieldset = node('fieldset', '', 'ww-question-choices');
     fieldset.append(
@@ -147,6 +148,7 @@ export function mountQuestionControl(
           : undefined,
       );
     };
+    let activeInput: HTMLInputElement | undefined;
     for (const field of fields) {
       const label = node('label', field.label, 'ww-question-entry');
       const input = node('input');
@@ -157,32 +159,106 @@ export function mountQuestionControl(
         field.format === 'integer' ? 'numeric' : field.format === 'decimal' ? 'decimal' : 'text';
       input.placeholder = field.format === 'text' ? 'Type here' : '?';
       input.oninput = read;
+      input.addEventListener('focus', () => {
+        activeInput = input;
+      });
       label.append(input);
       if ('unit' in field && field.unit) label.append(node('span', field.unit));
       root.append(label);
       textInputs.push(input);
       entries.set(field.id, input);
+      activeInput ??= input;
+    }
+    if (interaction.kind === 'number_entry') {
+      const pad = node('div', '', 'ww-number-pad');
+      pad.setAttribute('role', 'group');
+      pad.setAttribute('aria-label', 'Number pad');
+      const applyToActive = (transform: (current: string, maxLength: number) => string) => {
+        const target = activeInput ?? textInputs[0];
+        if (!target || target.disabled) return;
+        target.value = transform(target.value, target.maxLength > 0 ? target.maxLength : 32);
+        read();
+      };
+      const keys = [
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        'clear',
+        '0',
+        'backspace',
+      ] as const;
+      for (const key of keys) {
+        if (key === 'clear') {
+          const btn = button(
+            'Clear',
+            () => applyToActive(() => ''),
+            'ww-number-key ww-number-key-action',
+          );
+          btn.setAttribute('aria-label', 'Clear answer');
+          pad.append(btn);
+        } else if (key === 'backspace') {
+          const btn = button(
+            '',
+            () => applyToActive((current) => current.slice(0, -1)),
+            'ww-number-key ww-number-key-action',
+          );
+          btn.setAttribute('aria-label', 'Backspace');
+          btn.append(activityIcon('backspace'), node('span', 'Back'));
+          pad.append(btn);
+        } else {
+          const btn = button(
+            key,
+            () => applyToActive((current, max) => (current.length < max ? current + key : current)),
+            'ww-number-key',
+          );
+          pad.append(btn);
+        }
+      }
+      root.append(pad);
     }
   } else if (interaction.kind === 'workshop') {
-    root.append(node('p', interaction.scaffold, 'ww-question-scaffold'));
-    const label = node(
-      'label',
-      'Your ideas (write, draw or talk with a grown-up)',
-      'ww-question-entry',
+    const card = node('section', '', 'ww-workshop-card');
+    card.setAttribute('aria-label', 'Activity with a grown-up');
+    const badge = node('p', '', 'ww-workshop-badge');
+    badge.append(activityIcon('together'), node('span', 'Together with a grown-up'));
+    card.append(badge, node('p', interaction.scaffold, 'ww-question-scaffold'));
+    root.append(card);
+    if (interaction.rubric.length > 0) {
+      const checklist = node('fieldset', '', 'ww-workshop-checklist');
+      checklist.append(node('legend', 'Things to try together'));
+      interaction.rubric.forEach((rule) => {
+        const step = node('label', '', 'ww-workshop-step');
+        const box = node('input');
+        box.type = 'checkbox';
+        step.append(box, node('span', rule));
+        checklist.append(step);
+      });
+      root.append(checklist);
+    }
+    notesDrawer = node('details', '', 'ww-workshop-notes');
+    const summary = node(
+      'summary',
+      'Optional notes (write or dictate ideas)',
+      'ww-workshop-notes-toggle',
     );
+    const label = node('label', 'Your ideas (optional)', 'ww-question-entry');
     draft = node('textarea');
-    draft.rows = 5;
+    draft.rows = 3;
     draft.maxLength = 16000;
-    draft.placeholder = 'Start your idea here…';
+    draft.placeholder = 'Jot down an idea together…';
     label.append(draft);
-    root.append(label);
-    const rubric = node('ul', '', 'ww-question-rubric');
-    interaction.rubric.forEach((rule) => rubric.append(node('li', rule)));
+    notesDrawer.append(summary, label);
     root.append(
-      rubric,
+      notesDrawer,
       node(
         'p',
-        'A grown-up reviews this work. It is not automatically marked. This draft stays on this screen and is discarded when you close it.',
+        'A grown-up explores this with you. It is not automatically marked. Any notes stay on this screen and are discarded when you close it.',
         'ww-question-note',
       ),
     );
@@ -342,6 +418,7 @@ export function mountQuestionControl(
     },
     useText(value: string) {
       if (draft) {
+        if (notesDrawer) notesDrawer.open = true;
         draft.value = value.slice(0, 16000);
         return true;
       }

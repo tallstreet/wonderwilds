@@ -44,6 +44,12 @@ import {
   Pencil,
   Hash,
   ArrowRight,
+  Volume2,
+  VolumeX,
+  Eye,
+  Sparkles,
+  Delete,
+  RotateCcw,
 } from 'lucide';
 const icons = {
   apple: Apple,
@@ -91,6 +97,12 @@ const icons = {
   pencil: Pencil,
   number: Hash,
   next: ArrowRight,
+  readAloud: Volume2,
+  stopReading: VolumeX,
+  eye: Eye,
+  sparkles: Sparkles,
+  backspace: Delete,
+  replay: RotateCcw,
 };
 export function activityIcon(name: string, label?: string) {
   const icon = createElement(icons[name as keyof typeof icons] ?? Gift, {

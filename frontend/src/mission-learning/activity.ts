@@ -7,6 +7,12 @@ import type {
 import './activity.css';
 import { mountQuestionControl } from './question-control.ts';
 import { activityIcon } from './icons.ts';
+import {
+  buildReadAloudText,
+  createReadAloudController,
+  isReadingSkill,
+  warmupTipForActivity,
+} from './read-aloud.ts';
 import { pointerMoves } from '../learning/drag.ts';
 import type { AnswerRecorder } from '../learning/voice.ts';
 import { voiceEntry } from './voice.ts';
@@ -61,6 +67,19 @@ export function mountMissionActivity(
   else if (!modern) intro.append(objective, lesson, context);
   else intro.append(context);
 
+  const warmup = warmupTipForActivity(activity);
+  if (modern || activity.storyStep || !activity.presentation.lessonText.trim()) {
+    const tip = document.createElement('p');
+    tip.className = 'ww-mission-warmup';
+    const badge = document.createElement('strong');
+    badge.className = 'ww-mission-warmup-label';
+    badge.textContent = `${warmup.label}: `;
+    tip.append(activityIcon('sparkles'), badge, document.createTextNode(warmup.text));
+    intro.append(tip);
+  }
+
+  const promptRow = document.createElement('div');
+  promptRow.className = 'ww-mission-prompt-row';
   const prompt = document.createElement('p');
   prompt.className = 'ww-mission-prompt';
   prompt.textContent = activity.presentation.prompt;
@@ -75,6 +94,39 @@ export function mountMissionActivity(
       prompt.replaceChildren(before!, strong, after!);
     }
   }
+  const readAloudButton = document.createElement('button');
+  readAloudButton.type = 'button';
+  readAloudButton.className = 'ww-mission-read-aloud';
+  readAloudButton.setAttribute('aria-pressed', 'false');
+  const setReadAloudLabel = (speaking: boolean) => {
+    readAloudButton.replaceChildren(
+      activityIcon(speaking ? 'stopReading' : 'readAloud'),
+      document.createTextNode(speaking ? 'Stop reading' : 'Read aloud'),
+    );
+    readAloudButton.setAttribute('aria-pressed', String(speaking));
+  };
+  setReadAloudLabel(false);
+  const readAloudStatus = document.createElement('p');
+  readAloudStatus.className = 'ww-mission-read-aloud-status';
+  readAloudStatus.setAttribute('role', 'status');
+  readAloudStatus.setAttribute('aria-live', 'polite');
+  readAloudStatus.hidden = true;
+  const readAloud = createReadAloudController(document, {
+    text: buildReadAloudText(activity),
+    readingSkill: isReadingSkill(activity.skillId),
+    onStateChange(state) {
+      setReadAloudLabel(state.speaking);
+      if (state.used) root.dataset.readAloudUsed = 'true';
+      readAloudStatus.textContent = state.statusText;
+      readAloudStatus.hidden = !state.statusText;
+    },
+  });
+  readAloudButton.hidden = !readAloud.available;
+  readAloudButton.addEventListener('click', () => {
+    if (busy || recording || complete || destroyed || callbacks.hasPending()) return;
+    readAloud.toggle();
+  });
+  promptRow.append(prompt, readAloudButton);
   const form = document.createElement('form');
   form.className = 'ww-mission-task';
   form.addEventListener('submit', (event) => event.preventDefault());
@@ -134,7 +186,7 @@ export function mountMissionActivity(
     titles.append(eyebrow, heading);
     welcome.append(art(document, 'pip', 'hero'), titles);
   } else welcome.append(art(document, 'pip', 'hero'), heading);
-  root.append(welcome, intro, prompt, form, status, help, actions);
+  root.append(welcome, intro, promptRow, readAloudStatus, form, status, help, actions);
   container.replaceChildren(root);
 
   let questionControl: ReturnType<typeof mountQuestionControl> | undefined;
@@ -209,6 +261,7 @@ export function mountMissionActivity(
       busy || recording || complete || pending || currentActivity.support.workedExample;
     abandon.disabled = busy || recording || complete || pending;
     together.disabled = busy || recording || complete || pending;
+    readAloudButton.disabled = busy || recording || complete || pending || !readAloud.available;
     retry.hidden = !retryAvailable;
     retry.disabled = busy || !retryAvailable;
     refresh.hidden = !refreshAvailable;
@@ -287,7 +340,10 @@ export function mountMissionActivity(
     if (callbacks.recorder && !noVoice.has(activity.skillId)) {
       voice = voiceEntry(form, callbacks.recorder, labels, editable, choose, (active) => {
         recording = active;
-        if (active) drag.cancel();
+        if (active) {
+          drag.cancel();
+          readAloud.stop(true);
+        }
         update();
       });
     }
@@ -348,6 +404,7 @@ export function mountMissionActivity(
         (id) => questionControl?.selectChoice(id),
         (active) => {
           recording = active;
+          if (active) readAloud.stop(true);
           update();
         },
         task.interaction.kind === 'single_choice'
@@ -483,6 +540,7 @@ export function mountMissionActivity(
           () => {},
           (active) => {
             recording = active;
+            if (active) readAloud.stop(true);
             update();
           },
           (text) => {
@@ -657,6 +715,7 @@ export function mountMissionActivity(
   function finish() {
     if (destroyed || complete) return;
     complete = true;
+    readAloud.stop(true);
     root.hidden = true;
     drag.cancel();
     queueMicrotask(() => {
@@ -678,6 +737,7 @@ export function mountMissionActivity(
       (snapshot.activeActivity.id !== activity.id ||
         snapshot.activeActivity.variantId !== activity.variantId)
     ) {
+      readAloud.stop(true);
       if (modern && snapshot.lastFeedback?.result === 'incorrect') {
         status.textContent = snapshot.lastFeedback.explanation ?? snapshot.lastFeedback.message;
         form.hidden = true;
@@ -877,6 +937,7 @@ export function mountMissionActivity(
   return {
     destroy() {
       destroyed = true;
+      readAloud.destroy();
       questionControl?.destroy();
       voice?.destroy();
       drag.destroy();
