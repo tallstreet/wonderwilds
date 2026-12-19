@@ -95,7 +95,7 @@ export function companionVisualForm(friend: {
   return 'rookie';
 }
 
-export function formOverlay(form: CompanionVisualForm) {
+function formOverlay(form: CompanionVisualForm) {
   if (form === 'scout') {
     return `<svg class="stage-accessory form-scout" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
       <path d="M16 47q16 9 32 0l-4 8q-12 5-24 0Z" fill="#e86f4a" stroke="#7c321c" stroke-width="2" stroke-linejoin="round"/>

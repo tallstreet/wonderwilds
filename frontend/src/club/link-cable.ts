@@ -225,7 +225,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Validates an untrusted Link Cable wire snapshot before the panel consumes its fields. */
-export function parseLinkCableSnapshot(raw: unknown): LinkCableSnapshot {
+function parseLinkCableSnapshot(raw: unknown): LinkCableSnapshot {
   if (!isRecord(raw)) throw new ApiFailure('UNAVAILABLE', 502);
   if (raw.schemaVersion !== '1.0') throw new ApiFailure('UNAVAILABLE', 502);
   if (typeof raw.revision !== 'number' || !Number.isSafeInteger(raw.revision) || raw.revision < 0) {
