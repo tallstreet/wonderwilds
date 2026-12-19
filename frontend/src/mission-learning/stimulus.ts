@@ -28,6 +28,7 @@ export function renderStimulus(document: Document, stimulus: QuestionStimulus): 
       const img = document.createElement('img');
       img.src = `/assets/learning/nsw/${stimulus.assetId}.svg`;
       img.alt = stimulus.description;
+      img.draggable = false;
       img.style.maxWidth = '100%';
       img.style.maxHeight = '320px';
       if (stimulus.exposureMs) {
