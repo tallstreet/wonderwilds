@@ -75,8 +75,26 @@ try {
   assert.ok(buttons.every(button => button.inView), 'All three Choose buttons fit in the initial viewport');
   assert.ok(buttons.every(button => button.height === buttons[0].height && button.height >= 44 && button.lines === 1),
     'Choose buttons have equal touch-friendly heights and single-line labels');
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  if (process.env.WW_CAMPAIGN_STARTER_NARROW_SCREENSHOT) {
+    await page.screenshot({ path: process.env.WW_CAMPAIGN_STARTER_NARROW_SCREENSHOT });
+  }
+  const overflowingDescriptions = await dialog.locator('.campaign-starters .campaign-card').evaluateAll(cards =>
+    cards.flatMap(card => {
+      const description = card.querySelector('p');
+      const bounds = description.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(description);
+      return [...range.getClientRects()].some(line => line.left < bounds.left || line.right > bounds.right + 1)
+        ? [card.querySelector('h3').textContent]
+        : [];
+    }),
+  );
+  assert.deepEqual(overflowingDescriptions, [], 'Starter descriptions stay within their columns at 320px');
   assert.deepEqual(errors, []);
   console.log('Campaign starter selection: no stale summary, all three Choose buttons fit at 390×844.');
+  console.log('Campaign starter selection: no description overflow at 320×568.');
 } finally {
   await browser.close();
 }

@@ -301,6 +301,15 @@
   }
 }
 
+@media (max-width: 360px) {
+  .campaign-starters .campaign-card {
+    grid-template:
+      'portrait name' auto
+      'portrait description' auto
+      'choose choose' auto / auto minmax(0, 1fr);
+  }
+}
+
 .campaign-seal {
   text-align: center;
   padding: 0.5rem;
