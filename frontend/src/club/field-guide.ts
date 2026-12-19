@@ -224,8 +224,16 @@ function renderTrickLoadout(friend: ClubFriend, view: ClubView): string {
 }
 
 function renderGlimmerSlot(view: ClubView): string {
-  const discovered = isGlimmerDiscovered(view);
-  return `<article class="friend-entry dex-card secret-slot${discovered ? ' discovered' : ' unmet-card'}">
+  const glimmer = view.friends.find((f) => f.id === 'glimmer' && f.joined);
+  const discovered = Boolean(glimmer) || isGlimmerDiscovered(view);
+  const actionHtml = glimmer
+    ? glimmer.active
+      ? `<span class="active-label">${icon('check')} Lead</span>`
+      : glimmer.partner
+        ? `<span class="partner-label">${icon('paw')} Partner</span><button type="button" class="button small" data-select-friend="glimmer">Make lead</button><button type="button" class="button small ghost" data-select-partner="">Rest partner</button>`
+        : `<button type="button" class="button small" data-select-friend="glimmer">Travel together</button><button type="button" class="button small ghost" data-select-partner="glimmer">Set partner</button>`
+    : `<span class="unmet compact">${icon(discovered ? 'spark' : 'lock')} ${discovered ? 'Revealed' : 'Secret'}</span>`;
+  return `<article class="friend-entry dex-card secret-slot${discovered ? ' discovered' : ' unmet-card'}${glimmer?.active ? ' is-active' : ''}">
     <div class="dex-head">
       <span class="dex-number">#11</span>
       <span class="type-label star">${icon('spark')} ${discovered ? 'Starlight' : 'Secret'}</span>
@@ -233,23 +241,24 @@ function renderGlimmerSlot(view: ClubView): string {
     <div class="portrait-tile star">
       <span class="portrait-shadow"></span>
       ${
-        discovered
-          ? `<span class="glimmer-emblem" aria-label="Glimmer">${icon('spark')}</span>`
-          : `<span class="glimmer-emblem is-silhouette" aria-label="Unknown secret companion">${icon('paw')}</span>`
+        glimmer
+          ? stagedPortrait(glimmer)
+          : discovered
+            ? `<span class="glimmer-emblem" aria-label="Glimmer">${icon('spark')}</span>`
+            : `<span class="glimmer-emblem is-silhouette" aria-label="Unknown secret companion">${icon('paw')}</span>`
       }
     </div>
     <div class="friend-details">
       <div class="friend-name"><h3>${discovered ? 'Glimmer' : '???'}</h3></div>
       <p>${
         discovered
-          ? 'A rare starlight sprite drawn to scouts who uncover Clover Valley’s hidden curios and secrets.'
+          ? (glimmer?.description ??
+            'A rare starlight sprite drawn to scouts who uncover Clover Valley’s hidden curios and secrets.')
           : 'Secret Field Guide slot. Uncover hidden curios and valley secrets to reveal who waits at #11.'
       }</p>
       <span class="unmet">${icon('pin')} ${discovered ? 'Starlight Glade · Revealed' : `${(view.secretsFound ?? []).length}/3 valley secrets found`}</span>
     </div>
-    <div class="entry-action">
-      <span class="unmet compact">${icon(discovered ? 'spark' : 'lock')} ${discovered ? 'Revealed' : 'Secret'}</span>
-    </div>
+    <div class="entry-action">${actionHtml}</div>
   </article>`;
 }
 

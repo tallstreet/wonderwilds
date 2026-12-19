@@ -24,17 +24,5 @@ pub fn record_secret(
     scene: &str,
     secret_id: &str,
 ) -> Result<ClubEffect, ClubError> {
-    if secret_id.is_empty() || state.scene != scene || !def.scenes.contains_key(scene) {
-        return Err(ClubError::IllegalAction);
-    }
-    let key = secret_key(scene, secret_id);
-    let inserted = state.secrets_found.insert(key);
-    Ok(ClubEffect::Notice {
-        title: if inserted {
-            "Secret discovered!".into()
-        } else {
-            "Secret already noted".into()
-        },
-        text: "You marked this hidden spot in your field notebook.".into(),
-    })
+    super::secrets::record_secret(def, state, scene, secret_id)
 }

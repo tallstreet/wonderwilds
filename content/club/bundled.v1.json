@@ -141,6 +141,17 @@
       "description": "A bright-pawed alpine guide whose cool breath reveals frost-etched inscriptions.",
       "ability": "Crystal chill",
       "hint": "Follow the Frostpass Trail Marks with Freya on Frostpass Trail."
+    },
+    "glimmer": {
+      "id": "glimmer",
+      "art": "luma",
+      "name": "Glimmer",
+      "type": "Star",
+      "home": "glade",
+      "color": "#7b6be6",
+      "description": "A mythic starlight kitten who follows hidden prism trails through Whispering Glade.",
+      "ability": "Prism shimmer",
+      "hint": "Whispered rumor: visit Whispering Glade with Luma after earning five rescue patches."
     }
   },
   "items": {

@@ -46,8 +46,9 @@ import {
   portrait,
 } from './ui-art.ts';
 import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
+import { SecretTracker, visibleSecretHotspots, type SecretAction } from './secrets.ts';
 import { viewFor, type ClubView } from './view.ts';
-import { playSound, soundEnabled, toggleSound } from './sound.ts';
+import { playRegionMotif, playSound, soundEnabled, toggleSound } from './sound.ts';
 import {
   COOP_FORM_ID,
   LinkCableClient,
@@ -237,6 +238,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       world.setSpeedMultiplier?.(hasTrailSprint(v) ? 1.2 : 1);
       world.setPartner(v.partnerFriend?.id ?? null, v.partnerFriend?.stage ?? null);
       world.setObjective(targetForQuest(v));
+      world.setSecretHotspots(visibleSecretHotspots(v.area.id, v));
       syncMeadowPresence(v.area.id);
     }
   }
@@ -598,11 +600,30 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (noticeText) toast(noticeText, 'heart');
   }
 
+  const secretTracker = new SecretTracker();
+  let lastRegion = '';
+
+  function applySecretAction(action: SecretAction) {
+    if (action.kind === 'hint') {
+      if (action.sound) playSound(action.sound);
+      toast(action.text, 'spark');
+    } else if (action.kind === 'unlock') {
+      playSound(action.sound);
+      void command(clubCommands.recordSecret(action.scene, action.secretId));
+    }
+  }
   function handleEffect(effect: Effect | undefined) {
     if (!effect) return;
     if (effect.type === 'travel') {
+      secretTracker.onSceneChange();
       world?.setArea(effect.area, { from: effect.from });
-      playSound('travel');
+      const region = SCENES[effect.area]?.region ?? '';
+      if (region && region !== lastRegion) {
+        lastRegion = region;
+        playRegionMotif(region);
+      } else {
+        playSound('travel');
+      }
       toast(effect.title, 'pin');
     }
     renderHud();
@@ -626,7 +647,11 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     }
     $('#dialogue').hidden = true;
     if (effect.type === 'reward') {
-      playSound(effect.collected ? 'collect' : 'reward');
+      if (effect.growth?.stageUp) {
+        playSound('evolution');
+      } else {
+        playSound(effect.collected ? 'collect' : 'reward');
+      }
       if (effect.collected) {
         const v = view();
         const item = v.items.find((i) => i.id === effect.item);
@@ -642,6 +667,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     } else if (effect.type === 'dialogue') {
       renderMessage(effect);
       playSound('talk');
+    } else if (effect.type === 'encounter') {
+      playSound(effect.resolved ? 'encounterSuccess' : 'encounterStart');
+      toast(effect.title, 'spark');
     } else if (effect.type === 'notice') {
       playSound('select');
       toast(effect.title);
@@ -766,8 +794,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     snapshot = next;
     renderHud();
   }
+  function inspectSecret(scene: string, secretId: string) {
+    applySecretAction(secretTracker.onHotspotInspect(scene, secretId, view()));
+  }
   function entityInteract(id: string) {
     const v = view();
+    const secretAction = secretTracker.onEntityInteract(v.area.id, id, v);
     const point = world?.getPosition();
     const position = point && point.area === v.area.id ? { x: point.x, y: point.y } : undefined;
     const shortcutId = parseShortcutEntityId(id);
@@ -793,7 +825,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       position
         ? { type: 'interact', entity_id: id, position }
         : { type: 'interact', entity_id: id },
-    );
+    ).then(() => {
+      if (secretAction.kind !== 'none') applySecretAction(secretAction);
+    });
   }
 
   let pendingLearningEffect: Extract<Effect, { type: 'learning' }> | null = null;
@@ -1614,10 +1648,14 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       onReady: () => {
         $('#world-loading').hidden = true;
         world?.setPaused(panel.open);
-        syncMeadowPresence(view().area.id);
+        const current = view();
+        lastRegion = current.area.region;
+        world?.setSecretHotspots(visibleSecretHotspots(current.area.id, current));
+        syncMeadowPresence(current.area.id);
         if (navigation) continueRoute();
       },
       onInteract: entityInteract,
+      onSecretInspect: inspectSecret,
     });
     syncMeadowPresence(v.area.id);
     resolveReady();

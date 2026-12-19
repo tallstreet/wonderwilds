@@ -3,6 +3,7 @@ import { CLUB, SCENES as AREAS } from './content.ts';
 import { renderFieldGuidePanel } from './field-guide.ts';
 import { mapAreaBadges, mapHubSummary } from './hm-world.ts';
 import { giftXpFor, renderTradedBadge, tradedCountFor } from './link-cable.ts';
+import { CURIOS } from './secrets.ts';
 import { htmlText, icon, itemImage, patchIcon, stagedPortrait } from './ui-art.ts';
 import type { ClubView } from './view.ts';
 
@@ -73,7 +74,20 @@ function satchelPanel(view: ClubView) {
       })
       .join('')}</div>
     <button class="collection-link" data-panel="link">${icon('spark')} Safe Link Cable <span>Swaps &amp; Relay ${icon('next')}</span></button>
-    <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>`;
+    <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>${
+      (view.curios ?? []).length
+        ? `<div class="panel-summary">${icon('spark')} <span>${view.curios.length} secret ${view.curios.length === 1 ? 'curio' : 'curios'} discovered</span></div>
+    <div class="supply-list">${view.curios
+      .map((curioId) => {
+        const meta = CURIOS[curioId];
+        const name = meta?.name ?? curioId;
+        const description =
+          meta?.description ?? 'A hidden keepsake tucked into your field notebook.';
+        return `<article class="supply-entry"><div class="item-tile">${icon('spark')}</div><div class="supply-body"><h3>${htmlText(name)}</h3><p>${htmlText(description)}</p></div></article>`;
+      })
+      .join('')}</div>`
+        : ''
+    }`;
 }
 
 function journalPanel(view: ClubView) {

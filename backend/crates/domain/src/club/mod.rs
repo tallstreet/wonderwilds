@@ -15,6 +15,7 @@ pub mod exploration;
 pub mod forms;
 pub mod hm_world;
 pub mod link_cable;
+pub mod secrets;
 pub mod social;
 pub mod starter;
 pub mod tricks;
@@ -1130,11 +1131,16 @@ fn visit_resident(
             .iter()
             .find(|mission| !done(state, &mission.id) && mission.dialogue.blocked.is_some());
         let last = hosted.iter().rev().find(|mission| done(state, &mission.id));
-        let text = blocked
-            .and_then(|mission| mission.dialogue.blocked.clone())
-            .or_else(|| last.and_then(|mission| mission.dialogue.after.clone()))
-            .or_else(|| entity.dialogue.clone())
-            .unwrap_or_else(|| entity.display_name());
+        let text = secrets::append_rumor(
+            blocked
+                .and_then(|mission| mission.dialogue.blocked.clone())
+                .or_else(|| last.and_then(|mission| mission.dialogue.after.clone()))
+                .or_else(|| entity.dialogue.clone())
+                .unwrap_or_else(|| entity.display_name()),
+            &state.scene,
+            &entity.id,
+            state,
+        );
         return Ok(ClubEffect::Dialogue {
             speaker: entity.display_name(),
             title: entity.display_name(),
@@ -1719,10 +1725,15 @@ pub fn apply(
                         ClubEffect::Dialogue {
                             speaker: entity.display_name(),
                             title: entity.display_name(),
-                            text: entity
-                                .dialogue
-                                .clone()
-                                .unwrap_or_else(|| entity.display_name()),
+                            text: secrets::append_rumor(
+                                entity
+                                    .dialogue
+                                    .clone()
+                                    .unwrap_or_else(|| entity.display_name()),
+                                &s.scene,
+                                &entity.id,
+                                &s,
+                            ),
                             portrait: entity.sprite.clone(),
                         }
                     }
@@ -2214,6 +2225,7 @@ pub fn snapshot(def: &ClubDefinition, state: &ClubState) -> Result<ClubProjectio
     let friends = def
         .companions
         .keys()
+        .filter(|id| secrets::is_companion_visible(id, state))
         .map(|id| {
             let companion = &def.companions[id];
             let total_xp = *state.friends.get(id).unwrap_or(&0);
