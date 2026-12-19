@@ -13,6 +13,16 @@
       "bytes": 7984
     },
     {
+      "id": "ww-audio-nsw-0043787839da8038",
+      "path": "/assets/learning/audio/ww-audio-nsw-0043787839da8038.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8acf411f4b67d7923b0229e8dc7e2c482ea1e7397c6f3b18435091540b94ee64",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-00fc29c998617c5e",
       "path": "/assets/learning/audio/ww-audio-nsw-00fc29c998617c5e.mp3",
       "reviewStatus": "reviewed",
@@ -23,6 +33,16 @@
       "bytes": 7148
     },
     {
+      "id": "ww-audio-nsw-0171461cea32dc08",
+      "path": "/assets/learning/audio/ww-audio-nsw-0171461cea32dc08.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "bca52d46a616b105cf0931c58dca08431c0b1aff71114867cd75bf8bbfe1d78e",
+      "bytes": 11327
+    },
+    {
       "id": "ww-audio-nsw-0238c86bc6d90933",
       "path": "/assets/learning/audio/ww-audio-nsw-0238c86bc6d90933.mp3",
       "reviewStatus": "reviewed",
@@ -31,6 +51,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "cae51d89ec377f74ebf4325619f2e493ce8ecec4a5cc1d2c22d3d27c08919360",
       "bytes": 27210
+    },
+    {
+      "id": "ww-audio-nsw-049b35f1104d1037",
+      "path": "/assets/learning/audio/ww-audio-nsw-049b35f1104d1037.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "68922cadf12b5b8a7ece8ce2277dcdfb5227656dd95bbb27e40e98041789fbe0",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-050e329728cdd6ec",
@@ -53,6 +83,36 @@
       "bytes": 26165
     },
     {
+      "id": "ww-audio-nsw-0557d39566a74bb3",
+      "path": "/assets/learning/audio/ww-audio-nsw-0557d39566a74bb3.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1b2ed3260ce8276472fef8692786eb7abf49c15beb5f8d3aeb9f31575880e39b",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-05d5e562397ddb30",
+      "path": "/assets/learning/audio/ww-audio-nsw-05d5e562397ddb30.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1031606b6109df918573cae2158016f39d4c86bdd077b5b5e5833865e4a35c22",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-0618757c55f5c670",
+      "path": "/assets/learning/audio/ww-audio-nsw-0618757c55f5c670.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "ecca2984480bf51a63f00db0c7d66d8d9785e53377d037a5a1c45432277ef257",
+      "bytes": 7566
+    },
+    {
       "id": "ww-audio-nsw-08201c71420d011d",
       "path": "/assets/learning/audio/ww-audio-nsw-08201c71420d011d.mp3",
       "reviewStatus": "reviewed",
@@ -61,6 +121,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "7ec549a49ea434c714ef7a5645b28c90d66b4d51288ae7ab8b68bbb5fffe4cf1",
       "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-0865c580caa936ac",
+      "path": "/assets/learning/audio/ww-audio-nsw-0865c580caa936ac.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "58cc321f129b6b4bec3971e0f991f2949dcc775e18514d02d9ad082cee657506",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-0969ee6fda2712c4",
@@ -103,6 +173,16 @@
       "bytes": 25120
     },
     {
+      "id": "ww-audio-nsw-0a505617e6d93c49",
+      "path": "/assets/learning/audio/ww-audio-nsw-0a505617e6d93c49.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "d3abe9d090e9f4a802ca4be54ff574d35b73dacdf3f288dbef5b063fa648ee42",
+      "bytes": 10283
+    },
+    {
       "id": "ww-audio-nsw-0a774d2329e53cce",
       "path": "/assets/learning/audio/ww-audio-nsw-0a774d2329e53cce.mp3",
       "reviewStatus": "reviewed",
@@ -123,6 +203,16 @@
       "bytes": 12790
     },
     {
+      "id": "ww-audio-nsw-0b3141c640e3f26c",
+      "path": "/assets/learning/audio/ww-audio-nsw-0b3141c640e3f26c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9c6441a5f868b69d96da453b6fedec75ce22aebdc80b6c879c93b3848a65f9f1",
+      "bytes": 7566
+    },
+    {
       "id": "ww-audio-nsw-0baf34888c340ad0",
       "path": "/assets/learning/audio/ww-audio-nsw-0baf34888c340ad0.mp3",
       "reviewStatus": "reviewed",
@@ -131,6 +221,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "45726677f2a0192e476c10a243955f5500660238eb150b61f554a791788d16d4",
       "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-0c0cc4ec1ffbb65c",
+      "path": "/assets/learning/audio/ww-audio-nsw-0c0cc4ec1ffbb65c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "f81b324ad6fc43bff6d121421d675523b9ef439b12a42daca681fe592f578b5e",
+      "bytes": 6103
     },
     {
       "id": "ww-audio-nsw-0cfe44d4bef279c4",
@@ -171,6 +271,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "fd4f6007aaaffbcb7d4ee9dfb32c31008b3d0597817cfadd8644e93e61f81ed3",
       "bytes": 26165
+    },
+    {
+      "id": "ww-audio-nsw-0e720179a4b73f73",
+      "path": "/assets/learning/audio/ww-audio-nsw-0e720179a4b73f73.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "95f6a38fbe1610dde2e338c77d4ffa8099b1294fed4c91668d1997cc0032a612",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-0ec702d92b52ade0",
@@ -223,6 +333,26 @@
       "bytes": 7148
     },
     {
+      "id": "ww-audio-nsw-11b8a46cce735423",
+      "path": "/assets/learning/audio/ww-audio-nsw-11b8a46cce735423.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "224b95bf30381b94915398e181076b204a3f4ff966985839ed3dc0abb524f770",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-125f12a2c4c30898",
+      "path": "/assets/learning/audio/ww-audio-nsw-125f12a2c4c30898.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "3a892de8dd77b8ba374080278fda723db2a9abd744fd61c1468cd21c1c97b9a8",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-1297d7f8e73edd41",
       "path": "/assets/learning/audio/ww-audio-nsw-1297d7f8e73edd41.mp3",
       "reviewStatus": "reviewed",
@@ -231,6 +361,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "4c30c7a1369d089940574860d2b3aaeaac3667506808ffb0b49c34ba1eeefea3",
       "bytes": 7984
+    },
+    {
+      "id": "ww-audio-nsw-13067d8e807fedf5",
+      "path": "/assets/learning/audio/ww-audio-nsw-13067d8e807fedf5.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "bea0cb3239537188894f9971a486bd5603bb9dede696d15237cbf18d0f593e51",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-1424c28642b55833",
@@ -253,6 +393,16 @@
       "bytes": 18851
     },
     {
+      "id": "ww-audio-nsw-14b02cbee3370ce5",
+      "path": "/assets/learning/audio/ww-audio-nsw-14b02cbee3370ce5.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "c0597074168e571cae4790c8a031806b191f9fbf150cc6b128ebaf566105b3d9",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-14f7b250f3bd60e0",
       "path": "/assets/learning/audio/ww-audio-nsw-14f7b250f3bd60e0.mp3",
       "reviewStatus": "reviewed",
@@ -261,6 +411,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "16673943f99c7128a417f4895516a36dde2bff6df76e06b82f0e6fce63e62dc4",
       "bytes": 23866
+    },
+    {
+      "id": "ww-audio-nsw-1553308fdf900398",
+      "path": "/assets/learning/audio/ww-audio-nsw-1553308fdf900398.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "09601c3250202e92bd658bf2f3856131e496aae146f9c3e820ac396d635fedae",
+      "bytes": 12372
     },
     {
       "id": "ww-audio-nsw-15ff7d50195e1c2b",
@@ -353,6 +513,16 @@
       "bytes": 25120
     },
     {
+      "id": "ww-audio-nsw-1a39c6456e4633a4",
+      "path": "/assets/learning/audio/ww-audio-nsw-1a39c6456e4633a4.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "47f109c917f2348414876ee33b984aa923dc0e3282cf6eadf8412bba5ef12f5b",
+      "bytes": 15507
+    },
+    {
       "id": "ww-audio-nsw-1a99a46a65375d20",
       "path": "/assets/learning/audio/ww-audio-nsw-1a99a46a65375d20.mp3",
       "reviewStatus": "reviewed",
@@ -383,6 +553,26 @@
       "bytes": 13626
     },
     {
+      "id": "ww-audio-nsw-1bd49ead46a3128a",
+      "path": "/assets/learning/audio/ww-audio-nsw-1bd49ead46a3128a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "68d2271ce9e16529c6e9657ef8b234b1d628d572ef72d8ebb80483777da81497",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-1bdeb6d524eb5350",
+      "path": "/assets/learning/audio/ww-audio-nsw-1bdeb6d524eb5350.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "90ad7dfca2b428bc630aab02050d1477c7304b426baff90d4d7d812d79063bbf",
+      "bytes": 11745
+    },
+    {
       "id": "ww-audio-nsw-1c1cc561940cb409",
       "path": "/assets/learning/audio/ww-audio-nsw-1c1cc561940cb409.mp3",
       "reviewStatus": "reviewed",
@@ -401,6 +591,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "6eadbb2ee83da7806f8bfaab4a480d5a60cc5733b2d4cd491ca691dbcf2b11ea",
       "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-1e67949a1f5f7367",
+      "path": "/assets/learning/audio/ww-audio-nsw-1e67949a1f5f7367.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "38875dce6479a68b87202cf57360ffb998491a3e9e85eb5c37fd090c2d78f721",
+      "bytes": 13208
+    },
+    {
+      "id": "ww-audio-nsw-1f144620b6a6d825",
+      "path": "/assets/learning/audio/ww-audio-nsw-1f144620b6a6d825.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8ba501756dcf0a7dd4211f15a5bb85cb1577b380ab02ace4f9001143961c6e85",
+      "bytes": 14253
     },
     {
       "id": "ww-audio-nsw-1f2950420657045d",
@@ -423,6 +633,16 @@
       "bytes": 25538
     },
     {
+      "id": "ww-audio-nsw-20bc377b8109a629",
+      "path": "/assets/learning/audio/ww-audio-nsw-20bc377b8109a629.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "52cda75961e3f8d26bbefafdc4eea401684a407f475cf372426d8961d31f8903",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-20c0209900cc1f82",
       "path": "/assets/learning/audio/ww-audio-nsw-20c0209900cc1f82.mp3",
       "reviewStatus": "reviewed",
@@ -443,6 +663,16 @@
       "bytes": 22194
     },
     {
+      "id": "ww-audio-nsw-22afb0c1bde94943",
+      "path": "/assets/learning/audio/ww-audio-nsw-22afb0c1bde94943.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "dd2776fccc8212dad749723b4d26a46396e1493ae22aafb97d955ec3f0eab694",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-2358d098083dca44",
       "path": "/assets/learning/audio/ww-audio-nsw-2358d098083dca44.mp3",
       "reviewStatus": "reviewed",
@@ -451,6 +681,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "30638b649536b39f57c24596a6d539729edc787e6e888b033b7433133a3b6b95",
       "bytes": 40585
+    },
+    {
+      "id": "ww-audio-nsw-23ff98ebdb9955f7",
+      "path": "/assets/learning/audio/ww-audio-nsw-23ff98ebdb9955f7.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "47a3ef323c64b9964ac7673579f0c469313d89a6ccfb0931e471a41dc8e5462b",
+      "bytes": 7148
     },
     {
       "id": "ww-audio-nsw-251cf464d13f8438",
@@ -503,6 +743,16 @@
       "bytes": 22403
     },
     {
+      "id": "ww-audio-nsw-27fcbd3ea4035e2b",
+      "path": "/assets/learning/audio/ww-audio-nsw-27fcbd3ea4035e2b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "6e0daef81eab31dc675d3b3e730a21035d0a07d5289039adf69c65418c335466",
+      "bytes": 7566
+    },
+    {
       "id": "ww-audio-nsw-28787359ed7bf2c5",
       "path": "/assets/learning/audio/ww-audio-nsw-28787359ed7bf2c5.mp3",
       "reviewStatus": "reviewed",
@@ -511,6 +761,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "09e32636ac27b2588105d164f77421628424a0012ff32520a15f0fffac023a64",
       "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-289b16bc652b6054",
+      "path": "/assets/learning/audio/ww-audio-nsw-289b16bc652b6054.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "98d16ce60e97924988b1188464875e192ea9183e06d3900b23b2c861c0db57ab",
+      "bytes": 5476
+    },
+    {
+      "id": "ww-audio-nsw-293508531ff0fcd7",
+      "path": "/assets/learning/audio/ww-audio-nsw-293508531ff0fcd7.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "69a327a32f70fb4a6f9f07233bc2d9c57fca7beb3c1a6321b02ba91c74f5ff76",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-296e791bcd175678",
@@ -553,6 +823,16 @@
       "bytes": 6939
     },
     {
+      "id": "ww-audio-nsw-2bc5480c2f0af557",
+      "path": "/assets/learning/audio/ww-audio-nsw-2bc5480c2f0af557.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9818729531b91a969842689b722904bc3f7a291320ccfab2e781039b93983205",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-2d23941d33bc1dfa",
       "path": "/assets/learning/audio/ww-audio-nsw-2d23941d33bc1dfa.mp3",
       "reviewStatus": "reviewed",
@@ -581,6 +861,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "50e116c86c56cf84fed60fb742a994a58c5d7dc4b527b42dbf4530318431efee",
       "bytes": 30345
+    },
+    {
+      "id": "ww-audio-nsw-2e7b7feda464346a",
+      "path": "/assets/learning/audio/ww-audio-nsw-2e7b7feda464346a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "b6417b955f5e6ccf05b5d6a552fbca3fc86c113cfdb47d0f66cf3e129b2067a6",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-2f8bc1460360a622",
+      "path": "/assets/learning/audio/ww-audio-nsw-2f8bc1460360a622.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "f1456016d939a977221109ba9c23fa0d294907b5443379df7c87fb81b52b595f",
+      "bytes": 6103
     },
     {
       "id": "ww-audio-nsw-2fb99d1a9e635c5b",
@@ -643,6 +943,16 @@
       "bytes": 46645
     },
     {
+      "id": "ww-audio-nsw-342d0aab4aa127f6",
+      "path": "/assets/learning/audio/ww-audio-nsw-342d0aab4aa127f6.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "768daae07554bd5116e72d87a764fc5f926b5a2da090cd21a0984febe3e410fe",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-35316e906ccf50db",
       "path": "/assets/learning/audio/ww-audio-nsw-35316e906ccf50db.mp3",
       "reviewStatus": "reviewed",
@@ -653,6 +963,16 @@
       "bytes": 36614
     },
     {
+      "id": "ww-audio-nsw-35cf36ae42e13d66",
+      "path": "/assets/learning/audio/ww-audio-nsw-35cf36ae42e13d66.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "469f9bae3c539a41ff0abf944e5742eb927e870ba8920cb99d0bd7cb12115e29",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-35f283eae0607439",
       "path": "/assets/learning/audio/ww-audio-nsw-35f283eae0607439.mp3",
       "reviewStatus": "reviewed",
@@ -661,6 +981,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "d3a7e154a437e818b58a85a4cfe98c4a75cd1d0fea2c241c56d8007b4368ce56",
       "bytes": 13626
+    },
+    {
+      "id": "ww-audio-nsw-361eb35a0edb923a",
+      "path": "/assets/learning/audio/ww-audio-nsw-361eb35a0edb923a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "22578ad10613a67bd5b2bba095e2e85dc640483b5c8570419cd1249d877f5ef1",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-3635bb882fbdab13",
@@ -691,6 +1021,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "3955a3766655592c2a895c7fcb40075272e370436c3322ddbd3f4802ef8a9016",
       "bytes": 13626
+    },
+    {
+      "id": "ww-audio-nsw-381eba1725938da8",
+      "path": "/assets/learning/audio/ww-audio-nsw-381eba1725938da8.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1f36490a6d951afa599265a23eb40baa640a4c8d6627082635f43989822eaca0",
+      "bytes": 15507
     },
     {
       "id": "ww-audio-nsw-38d12338ec50de86",
@@ -733,6 +1073,26 @@
       "bytes": 42465
     },
     {
+      "id": "ww-audio-nsw-3a41513ba306192d",
+      "path": "/assets/learning/audio/ww-audio-nsw-3a41513ba306192d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1acbe798fe8ddea6fa50a9a465c25e1002c9a4d862a35a32c0c57ff8a15da677",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-3a902a43725c6431",
+      "path": "/assets/learning/audio/ww-audio-nsw-3a902a43725c6431.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "90e0e8a564d2db3f3494c920e196d5079f9c1de10a6fad336036daba0d4d7dff",
+      "bytes": 6103
+    },
+    {
       "id": "ww-audio-nsw-3a92f8999f179a1d",
       "path": "/assets/learning/audio/ww-audio-nsw-3a92f8999f179a1d.mp3",
       "reviewStatus": "reviewed",
@@ -741,6 +1101,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "9ac60eddd34aec11719e65de279e24467327b45917fef2aea7baac34374e91f9",
       "bytes": 12790
+    },
+    {
+      "id": "ww-audio-nsw-3b74130d63ceca5f",
+      "path": "/assets/learning/audio/ww-audio-nsw-3b74130d63ceca5f.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "59a59211c1abf7a1b34630dfa4558dcd168e9ec6f54ebe35b19013164a13e4ac",
+      "bytes": 17597
     },
     {
       "id": "ww-audio-nsw-3b7496200c23a1bf",
@@ -813,6 +1183,16 @@
       "bytes": 16970
     },
     {
+      "id": "ww-audio-nsw-41d59888a0280ddd",
+      "path": "/assets/learning/audio/ww-audio-nsw-41d59888a0280ddd.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2918de13986e46f47989cb4eba79f510db5e8d3e5caa6f046a0beabd69dcd1bb",
+      "bytes": 7984
+    },
+    {
       "id": "ww-audio-nsw-425a3d608ff04874",
       "path": "/assets/learning/audio/ww-audio-nsw-425a3d608ff04874.mp3",
       "reviewStatus": "reviewed",
@@ -843,6 +1223,16 @@
       "bytes": 23239
     },
     {
+      "id": "ww-audio-nsw-456ae5c10e0da999",
+      "path": "/assets/learning/audio/ww-audio-nsw-456ae5c10e0da999.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "702df509f2d74ea48d6e6ea600b5179b3784755958b43e3bdfc7964808b657a5",
+      "bytes": 7566
+    },
+    {
       "id": "ww-audio-nsw-45a6e291938126b6",
       "path": "/assets/learning/audio/ww-audio-nsw-45a6e291938126b6.mp3",
       "reviewStatus": "reviewed",
@@ -863,6 +1253,16 @@
       "bytes": 11327
     },
     {
+      "id": "ww-audio-nsw-46d3e1abed40bf3a",
+      "path": "/assets/learning/audio/ww-audio-nsw-46d3e1abed40bf3a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "f1d1e9c52b185faa31e591e0b218065d45c6347a7feb27c231148136183058b5",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-46fa4ee8a80bc46a",
       "path": "/assets/learning/audio/ww-audio-nsw-46fa4ee8a80bc46a.mp3",
       "reviewStatus": "reviewed",
@@ -871,6 +1271,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "c690c651500375fc83096913cb895a1e64a05b6a9f6ad407c4919b5ff6e877ff",
       "bytes": 19478
+    },
+    {
+      "id": "ww-audio-nsw-474332720ec040c6",
+      "path": "/assets/learning/audio/ww-audio-nsw-474332720ec040c6.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "96043a9591717e664042dd7276141124622000f40795a586b86351413307f783",
+      "bytes": 16970
     },
     {
       "id": "ww-audio-nsw-478dc9a3e2034c46",
@@ -943,6 +1353,16 @@
       "bytes": 11745
     },
     {
+      "id": "ww-audio-nsw-4b09c2f5831442a9",
+      "path": "/assets/learning/audio/ww-audio-nsw-4b09c2f5831442a9.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "f6116cba555ae809ef91366eb14edbba05cc60aef1d67f4adf9eddd0d279951c",
+      "bytes": 6103
+    },
+    {
       "id": "ww-audio-nsw-4cb058d74974df99",
       "path": "/assets/learning/audio/ww-audio-nsw-4cb058d74974df99.mp3",
       "reviewStatus": "reviewed",
@@ -1003,6 +1423,16 @@
       "bytes": 10909
     },
     {
+      "id": "ww-audio-nsw-4ddd09bf9dabff78",
+      "path": "/assets/learning/audio/ww-audio-nsw-4ddd09bf9dabff78.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "e3efe1f50e03b7e04174fcc30438eaa280e8f9e090f61a6765a07e23cf44917e",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-4ef0cde53ef662bf",
       "path": "/assets/learning/audio/ww-audio-nsw-4ef0cde53ef662bf.mp3",
       "reviewStatus": "reviewed",
@@ -1013,6 +1443,16 @@
       "bytes": 7566
     },
     {
+      "id": "ww-audio-nsw-4f8235619ad21438",
+      "path": "/assets/learning/audio/ww-audio-nsw-4f8235619ad21438.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "50f61f99eb1aeba3cdce5565fda91e567798b7412bf6998757b79add197c3b09",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-4fb19859082c3982",
       "path": "/assets/learning/audio/ww-audio-nsw-4fb19859082c3982.mp3",
       "reviewStatus": "reviewed",
@@ -1021,6 +1461,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "fa4b22f8f6afc391083a0e80d2ed5c8f52cf2c65fdfd470aa6dd9f476d71290c",
       "bytes": 10909
+    },
+    {
+      "id": "ww-audio-nsw-50093fa27e9a71b6",
+      "path": "/assets/learning/audio/ww-audio-nsw-50093fa27e9a71b6.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "5aba220d288b3535571d9ea7ad75efdcdc23d60cb4b9d99b5007d61fa32dffdc",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-5022f4657d10ce3f",
@@ -1043,6 +1493,26 @@
       "bytes": 21358
     },
     {
+      "id": "ww-audio-nsw-512118a9ab7b8eba",
+      "path": "/assets/learning/audio/ww-audio-nsw-512118a9ab7b8eba.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "c321a1cac46f53d2dad9a7546c38505524b5930ca1ff57c876de325d7dfd03bd",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-51d9d18ba0510c9c",
+      "path": "/assets/learning/audio/ww-audio-nsw-51d9d18ba0510c9c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "4dc604893c6de3a2d76bc462ad3e5687e8ca69ac0feb7960485913b696bf7c2e",
+      "bytes": 6103
+    },
+    {
       "id": "ww-audio-nsw-51fa2a89d4e5498a",
       "path": "/assets/learning/audio/ww-audio-nsw-51fa2a89d4e5498a.mp3",
       "reviewStatus": "reviewed",
@@ -1051,6 +1521,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "663c7851529ae37382a108c85cc7e559cf7a98f419d869e04b0ecd19803edc74",
       "bytes": 16552
+    },
+    {
+      "id": "ww-audio-nsw-524787802de620b0",
+      "path": "/assets/learning/audio/ww-audio-nsw-524787802de620b0.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "5e4b917fd008ba64a53e1086d8da340bae8682897aab71926af17dad98ab6209",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-545314ea67cf7144",
@@ -1071,6 +1551,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "930acdb4306418c5e33b7c68f1a8bca6738991f0cd79807e2b2c15668457678d",
       "bytes": 37659
+    },
+    {
+      "id": "ww-audio-nsw-5603aceb80538c42",
+      "path": "/assets/learning/audio/ww-audio-nsw-5603aceb80538c42.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "a30216032c1d8746a356effeb0a6750c14d7e0dd02661dc99a5b6c97416b1613",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-5614d887eebf3402",
@@ -1113,6 +1603,16 @@
       "bytes": 25747
     },
     {
+      "id": "ww-audio-nsw-57bbf90179c8461a",
+      "path": "/assets/learning/audio/ww-audio-nsw-57bbf90179c8461a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8d7df27691a1819870912e0fd86608630b949e7bef59a414dd63ecdb3cac49b7",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-57bc0e85982366ff",
       "path": "/assets/learning/audio/ww-audio-nsw-57bc0e85982366ff.mp3",
       "reviewStatus": "reviewed",
@@ -1133,6 +1633,16 @@
       "bytes": 11327
     },
     {
+      "id": "ww-audio-nsw-589802f55c631a25",
+      "path": "/assets/learning/audio/ww-audio-nsw-589802f55c631a25.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "d758924c96b003d77b961c22a4e943fa98f4db3985788dab72b28adfdb2cbe17",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-58b1cb9d8f5046ed",
       "path": "/assets/learning/audio/ww-audio-nsw-58b1cb9d8f5046ed.mp3",
       "reviewStatus": "reviewed",
@@ -1141,6 +1651,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "e23d2e2743b45af915a6ae21dcfd579e9688688d335580a853943c77932aec12",
       "bytes": 25747
+    },
+    {
+      "id": "ww-audio-nsw-58e0696880897b6b",
+      "path": "/assets/learning/audio/ww-audio-nsw-58e0696880897b6b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "b20d3eeff19fa3992493289c063316e2ff7a4e4bc3400395f3b1d7dcb4d103b9",
+      "bytes": 10492
+    },
+    {
+      "id": "ww-audio-nsw-596e436e383154bf",
+      "path": "/assets/learning/audio/ww-audio-nsw-596e436e383154bf.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1ccfd2d54929290a85d4b1fd15973dc750aeeac8beb6af062d51da093b72cc11",
+      "bytes": 7566
     },
     {
       "id": "ww-audio-nsw-5978718e68dff244",
@@ -1161,6 +1691,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "4b50d8f110bc1a69445ac5fbd47eb81896ec359625430742b9fabb4a5bf60b25",
       "bytes": 10283
+    },
+    {
+      "id": "ww-audio-nsw-5b90d532f6517b52",
+      "path": "/assets/learning/audio/ww-audio-nsw-5b90d532f6517b52.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "35a04c75c5dcf7703ee5fa4100888d0271599537d2c8c7b29a35fd1c33298d0e",
+      "bytes": 17597
     },
     {
       "id": "ww-audio-nsw-5ba664433b95aaf7",
@@ -1203,6 +1743,16 @@
       "bytes": 22821
     },
     {
+      "id": "ww-audio-nsw-5e937610a850637c",
+      "path": "/assets/learning/audio/ww-audio-nsw-5e937610a850637c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "ae9c2d816582f686ddaddd5aac372537537fffc841bb3da02b90c2d3bad3fcb6",
+      "bytes": 15089
+    },
+    {
       "id": "ww-audio-nsw-5fec9ec67e40daf4",
       "path": "/assets/learning/audio/ww-audio-nsw-5fec9ec67e40daf4.mp3",
       "reviewStatus": "reviewed",
@@ -1213,6 +1763,76 @@
       "bytes": 7566
     },
     {
+      "id": "ww-audio-nsw-5fff704ca30603df",
+      "path": "/assets/learning/audio/ww-audio-nsw-5fff704ca30603df.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "26242775134700c33dc18196e0a28ca08a9053b41c35bb8f14b2997cc84b41dd",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-6025c7143244b14b",
+      "path": "/assets/learning/audio/ww-audio-nsw-6025c7143244b14b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "67371f9f30a5c8c24ff550cb98b1918ba0294e12621ab9ec994ea08b8bc7132c",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-60823e26c685c549",
+      "path": "/assets/learning/audio/ww-audio-nsw-60823e26c685c549.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "e7687d39ff5bb532d17d4b5e483cb519f680fec85b1e2d082e9d02d75b07fd5d",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-60c32f26f86e4cb3",
+      "path": "/assets/learning/audio/ww-audio-nsw-60c32f26f86e4cb3.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "10f32dfd61abafefafc0d029de015f19fe91c7ab0a168c59b17e37c3b547d884",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-612ca728bca1bd5f",
+      "path": "/assets/learning/audio/ww-audio-nsw-612ca728bca1bd5f.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "b03b7856a2ccf0f68ea189f14cc3bdd01e493fc8b7902f5ca00450cfdc340cf0",
+      "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-613b538a5239b6d4",
+      "path": "/assets/learning/audio/ww-audio-nsw-613b538a5239b6d4.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2b30055dd5359040e5302c620c6bc81721bd6319b00c71cebc497fbe4a918c38",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-627f9b8e9161f502",
+      "path": "/assets/learning/audio/ww-audio-nsw-627f9b8e9161f502.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "fd9ef04254184268f2e62add13c5de2d22e7f450da5afe0e508a2fb654b79e3a",
+      "bytes": 8402
+    },
+    {
       "id": "ww-audio-nsw-62c299c92953b1cb",
       "path": "/assets/learning/audio/ww-audio-nsw-62c299c92953b1cb.mp3",
       "reviewStatus": "reviewed",
@@ -1221,6 +1841,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "d8067780c3687cb5c2ff8207793776d85b8cc528c6cea7fe746d6bf6fa825938",
       "bytes": 10909
+    },
+    {
+      "id": "ww-audio-nsw-62e17a5cf11c321f",
+      "path": "/assets/learning/audio/ww-audio-nsw-62e17a5cf11c321f.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "df4758cdcd4de783331e179066d757f2eccbbf68706706666464d7ef488d3be2",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-62f728cfa52b710c",
+      "path": "/assets/learning/audio/ww-audio-nsw-62f728cfa52b710c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "218436639738607dedea50415034112fa920b931051189d1625068c61b3dd6cd",
+      "bytes": 16970
     },
     {
       "id": "ww-audio-nsw-63162e72b4132d8e",
@@ -1263,6 +1903,26 @@
       "bytes": 10909
     },
     {
+      "id": "ww-audio-nsw-65a1c476a1517383",
+      "path": "/assets/learning/audio/ww-audio-nsw-65a1c476a1517383.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "e22189976dbc7a1e5d91bb205512a5ab1f54d50e9b8be90b969f8de9b257e8f9",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-65d191ae042737cf",
+      "path": "/assets/learning/audio/ww-audio-nsw-65d191ae042737cf.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "7de9d986409fd87d9bf5f065baa6b170fd66e9eb1443f9aef79913999aac58c2",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-663dd42ccc35560d",
       "path": "/assets/learning/audio/ww-audio-nsw-663dd42ccc35560d.mp3",
       "reviewStatus": "reviewed",
@@ -1283,6 +1943,26 @@
       "bytes": 28046
     },
     {
+      "id": "ww-audio-nsw-670a906a5aa88332",
+      "path": "/assets/learning/audio/ww-audio-nsw-670a906a5aa88332.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "d3fb836b98a56e97fca658e0101c4e3a939c4930a4cf1537a083a9acf632f74b",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-6711e94335d3152d",
+      "path": "/assets/learning/audio/ww-audio-nsw-6711e94335d3152d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "ae046281b3aa49121082969b36ffb9fad4255ed3f389631b01c4377267a62e33",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-675d4dbac9582315",
       "path": "/assets/learning/audio/ww-audio-nsw-675d4dbac9582315.mp3",
       "reviewStatus": "reviewed",
@@ -1301,6 +1981,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "99f642591049699ccbff4f41ed138c0c008fdc4fc567f42874d062914366393b",
       "bytes": 22194
+    },
+    {
+      "id": "ww-audio-nsw-67fc8bb28f907021",
+      "path": "/assets/learning/audio/ww-audio-nsw-67fc8bb28f907021.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "0aa6962031d13da1c62aa042393e9f4594b9238c5db67274c5c261fb086f32a7",
+      "bytes": 15089
     },
     {
       "id": "ww-audio-nsw-682caa1cab38dd9c",
@@ -1341,6 +2031,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "5c9022946942ba291fa01b277e78e5b15913f4e69c3897dec8be037b6ff15018",
       "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-6a21a27ac4a67429",
+      "path": "/assets/learning/audio/ww-audio-nsw-6a21a27ac4a67429.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "676052dcb499142202e04f766d49f9d259db7f42b81debdf68eafae83a2cf50c",
+      "bytes": 18433
     },
     {
       "id": "ww-audio-nsw-6a350845e97751dd",
@@ -1391,6 +2091,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "2b4620e2ef29daaf7e26955243b0b1dd57d3b83e3b25ff77af5293c312b236ba",
       "bytes": 15716
+    },
+    {
+      "id": "ww-audio-nsw-6e13b3651befafcb",
+      "path": "/assets/learning/audio/ww-audio-nsw-6e13b3651befafcb.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "4f1cddf5cecec40d20880b7b2d413ccb38d7ca0fa8fcc8efc3fb9430c9c76b68",
+      "bytes": 7148
     },
     {
       "id": "ww-audio-nsw-6ec8563d72375776",
@@ -1473,6 +2183,36 @@
       "bytes": 16552
     },
     {
+      "id": "ww-audio-nsw-721869c64f5701b0",
+      "path": "/assets/learning/audio/ww-audio-nsw-721869c64f5701b0.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "cd27567f35f9106cf2e051f86b577225aa68a0686db602e44491afee1642e63f",
+      "bytes": 14671
+    },
+    {
+      "id": "ww-audio-nsw-72fd2dda1569f74e",
+      "path": "/assets/learning/audio/ww-audio-nsw-72fd2dda1569f74e.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "4f55e852ab5998001215afe1436d4b32f8d95b48c0fa3ba47dbfdd81770c9b52",
+      "bytes": 6103
+    },
+    {
+      "id": "ww-audio-nsw-73cfe61040ec8e90",
+      "path": "/assets/learning/audio/ww-audio-nsw-73cfe61040ec8e90.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "78de6ba07d5d28008da9cca4c53960916bf25d97595de0c3e64d34b21f23f92f",
+      "bytes": 16134
+    },
+    {
       "id": "ww-audio-nsw-7729bea7da9a0236",
       "path": "/assets/learning/audio/ww-audio-nsw-7729bea7da9a0236.mp3",
       "reviewStatus": "reviewed",
@@ -1491,6 +2231,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "81d6fdd3b63b97969bdcdf6e2ebc3012904a57beed24851e4d9306cbb75f54db",
       "bytes": 17597
+    },
+    {
+      "id": "ww-audio-nsw-780eff41c4b3e46b",
+      "path": "/assets/learning/audio/ww-audio-nsw-780eff41c4b3e46b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "fc294398b3481aae7df9eee23c3b88b5dc8034578b4ca784ab1d78f912ae8885",
+      "bytes": 15507
     },
     {
       "id": "ww-audio-nsw-79da0d5ab032847f",
@@ -1533,6 +2283,16 @@
       "bytes": 25538
     },
     {
+      "id": "ww-audio-nsw-7b56a6b5eefbfacb",
+      "path": "/assets/learning/audio/ww-audio-nsw-7b56a6b5eefbfacb.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "70e08190502b7dfea6b2fd13ec36c754efa03f3975f00dcd0a1eea79d4a42608",
+      "bytes": 7984
+    },
+    {
       "id": "ww-audio-nsw-7c34ba650ebb7d64",
       "path": "/assets/learning/audio/ww-audio-nsw-7c34ba650ebb7d64.mp3",
       "reviewStatus": "reviewed",
@@ -1541,6 +2301,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "798bfc6d6958bf3122b2045b000b62e20b3a5f5b3783b80c80b0a0bf3595242d",
       "bytes": 25747
+    },
+    {
+      "id": "ww-audio-nsw-7c46b3710a01106d",
+      "path": "/assets/learning/audio/ww-audio-nsw-7c46b3710a01106d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "3c813cfa2d08633a080e008a45ae86a122a4f338a02ab9a16b4af1732c822586",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-7c58288685ebba15",
+      "path": "/assets/learning/audio/ww-audio-nsw-7c58288685ebba15.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "367f812922a418e54b9c400507190c86de72360ef835d2f85b35eb3aeac7513f",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-7d0a558220882c73",
@@ -1673,6 +2453,16 @@
       "bytes": 22403
     },
     {
+      "id": "ww-audio-nsw-81c528f8aaf8fb12",
+      "path": "/assets/learning/audio/ww-audio-nsw-81c528f8aaf8fb12.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "cde3e1b07257a4760d8be7b3c4cfe4dc1212729b9d34ca25ab85793f844e86a1",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-82639c16e05a9e45",
       "path": "/assets/learning/audio/ww-audio-nsw-82639c16e05a9e45.mp3",
       "reviewStatus": "reviewed",
@@ -1693,6 +2483,16 @@
       "bytes": 12163
     },
     {
+      "id": "ww-audio-nsw-8276463489031154",
+      "path": "/assets/learning/audio/ww-audio-nsw-8276463489031154.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "5cc3cf99e0b268c591d714dc6641aa13b3296c2fab7d332efe2ab3c39c1c4ea6",
+      "bytes": 13835
+    },
+    {
       "id": "ww-audio-nsw-835a719a4c47bba8",
       "path": "/assets/learning/audio/ww-audio-nsw-835a719a4c47bba8.mp3",
       "reviewStatus": "reviewed",
@@ -1711,6 +2511,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "d11bf6d6eef1529b0fb47e3f109686a9f6690793a4f986843581c99e154bc902",
       "bytes": 12163
+    },
+    {
+      "id": "ww-audio-nsw-83658d473f50f976",
+      "path": "/assets/learning/audio/ww-audio-nsw-83658d473f50f976.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "375a142091c87b4858cfb9fedde2484c9b56523adb2bdc832dd2eec8638402ff",
+      "bytes": 6103
     },
     {
       "id": "ww-audio-nsw-83757d8fdd279e10",
@@ -1753,6 +2563,26 @@
       "bytes": 20314
     },
     {
+      "id": "ww-audio-nsw-852192b0159915a8",
+      "path": "/assets/learning/audio/ww-audio-nsw-852192b0159915a8.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "d4943ae44726fe4c3303fd4eb867301c3ba78d2401039c14181841a2971481af",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-85fafb91ded11a12",
+      "path": "/assets/learning/audio/ww-audio-nsw-85fafb91ded11a12.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1157300d0ff5ff78f394cc86ac0cc4c19f320f4e763f8987790a45b536e3d082",
+      "bytes": 16970
+    },
+    {
       "id": "ww-audio-nsw-867c1c6491f1c8ff",
       "path": "/assets/learning/audio/ww-audio-nsw-867c1c6491f1c8ff.mp3",
       "reviewStatus": "reviewed",
@@ -1783,6 +2613,36 @@
       "bytes": 31389
     },
     {
+      "id": "ww-audio-nsw-872dbe2de74e326d",
+      "path": "/assets/learning/audio/ww-audio-nsw-872dbe2de74e326d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "00530d782526d69d12dbb4dcbfe102f6145eb3a61e6c7f7aa3969d99bf1918c7",
+      "bytes": 7984
+    },
+    {
+      "id": "ww-audio-nsw-87e148e454e8de3a",
+      "path": "/assets/learning/audio/ww-audio-nsw-87e148e454e8de3a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2390abd5e0b454e01e23a83068fddd849fed1ab1ecd1e30f30863e5bf0a5ba24",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-88153570bb7dd5b9",
+      "path": "/assets/learning/audio/ww-audio-nsw-88153570bb7dd5b9.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "5ca314dbfd38063bbc9c3a7a721ab80577e25eda8bcafcb7a09fc027df7e897a",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-886f0bb7845ee547",
       "path": "/assets/learning/audio/ww-audio-nsw-886f0bb7845ee547.mp3",
       "reviewStatus": "reviewed",
@@ -1801,6 +2661,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "4a0a5585e4497013b47786b3f1ccaedc5d9edaff941c27436acd07b3b9c2f051",
       "bytes": 12163
+    },
+    {
+      "id": "ww-audio-nsw-897e1426d1bd887d",
+      "path": "/assets/learning/audio/ww-audio-nsw-897e1426d1bd887d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "5a40ad91b325af77f0f858af921cba431a7f715e96c2cf0cbd389c4c907c19dd",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-89af4ad2b23e37e4",
@@ -1823,6 +2693,16 @@
       "bytes": 24702
     },
     {
+      "id": "ww-audio-nsw-89fdf815b63067cb",
+      "path": "/assets/learning/audio/ww-audio-nsw-89fdf815b63067cb.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "fe9d4bda95346028ed4bb261a53f397ce13e5cf938512ea9cbdbbfedd1ce1c0e",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-8a0dd75ef5b9bcc0",
       "path": "/assets/learning/audio/ww-audio-nsw-8a0dd75ef5b9bcc0.mp3",
       "reviewStatus": "reviewed",
@@ -1843,6 +2723,16 @@
       "bytes": 47063
     },
     {
+      "id": "ww-audio-nsw-8a6245552966028c",
+      "path": "/assets/learning/audio/ww-audio-nsw-8a6245552966028c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "db04965f78664e2f0f2ebed5759b6ae4ded334b0bf20c7bc38d97ef476031aa7",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-8ab0663f61be1bd4",
       "path": "/assets/learning/audio/ww-audio-nsw-8ab0663f61be1bd4.mp3",
       "reviewStatus": "reviewed",
@@ -1851,6 +2741,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "d82e9febe3ca3a2d604339daaacd728abf407ababf3a6e1322fee9f6ffe1c927",
       "bytes": 12372
+    },
+    {
+      "id": "ww-audio-nsw-8aeb562f846fb4e6",
+      "path": "/assets/learning/audio/ww-audio-nsw-8aeb562f846fb4e6.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8692d815c54aaa3baf63597964defb9228bbca8a3d9fc7fdbdb21d3fe868d8c0",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-8b94efe40b2d205c",
@@ -1943,6 +2843,16 @@
       "bytes": 11327
     },
     {
+      "id": "ww-audio-nsw-921ffb0df6767190",
+      "path": "/assets/learning/audio/ww-audio-nsw-921ffb0df6767190.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8192292897246e0682c870bc6be392118b69873373c87e51ceaa4165d3d88115",
+      "bytes": 14671
+    },
+    {
       "id": "ww-audio-nsw-92849acaa3588bfd",
       "path": "/assets/learning/audio/ww-audio-nsw-92849acaa3588bfd.mp3",
       "reviewStatus": "reviewed",
@@ -1963,6 +2873,16 @@
       "bytes": 6939
     },
     {
+      "id": "ww-audio-nsw-940096c02f49a259",
+      "path": "/assets/learning/audio/ww-audio-nsw-940096c02f49a259.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "dd4d8c57632608a6efa43df2a175f5a056d781cda8f6d638b54f27bc13f54aff",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-9421fe3a7a53b6bd",
       "path": "/assets/learning/audio/ww-audio-nsw-9421fe3a7a53b6bd.mp3",
       "reviewStatus": "reviewed",
@@ -1971,6 +2891,56 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "20e4131f7382aff2909fc49e37d149059f394c7dd791b3dc626515a51e47e709",
       "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-9556328b7b5601c9",
+      "path": "/assets/learning/audio/ww-audio-nsw-9556328b7b5601c9.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "33d48698054d87544e179b06bced3d0ce98adab0b3472cef62934a2d1c147559",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-959e59e4beecdd24",
+      "path": "/assets/learning/audio/ww-audio-nsw-959e59e4beecdd24.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "075b9c30341dda3cdb506e466660bbc9e7ef214ff841f33e0b016d54999b644a",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-95b1f37df44946c4",
+      "path": "/assets/learning/audio/ww-audio-nsw-95b1f37df44946c4.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "edac54ee44b3d397bea020787661291edeaf85f4459dd7bfe785479a42e6b81a",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-968768c191470d1e",
+      "path": "/assets/learning/audio/ww-audio-nsw-968768c191470d1e.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "43288baa521d6d1cf86eac4ad4adf133aecd93e04111125da3ad7b50d1ec1993",
+      "bytes": 16970
+    },
+    {
+      "id": "ww-audio-nsw-96eb6739019778f4",
+      "path": "/assets/learning/audio/ww-audio-nsw-96eb6739019778f4.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "25225b110765e3a47513a6e942a77618fb7125b4e55efe50cca4bf0f408b7581",
+      "bytes": 6103
     },
     {
       "id": "ww-audio-nsw-97a6b9a963636bb4",
@@ -1983,6 +2953,26 @@
       "bytes": 24702
     },
     {
+      "id": "ww-audio-nsw-983d9c5c36a2c14e",
+      "path": "/assets/learning/audio/ww-audio-nsw-983d9c5c36a2c14e.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9246ad493ab10ec057b93f1fb61c59be0ab228dec64b21200df173efd89b083a",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-98e7e61ad50610b6",
+      "path": "/assets/learning/audio/ww-audio-nsw-98e7e61ad50610b6.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "c78c81900bb54d66cdc0b24406a62fa834c4f1da918d0c148d72f9f08a98dd0b",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-9a4232dd66ffa529",
       "path": "/assets/learning/audio/ww-audio-nsw-9a4232dd66ffa529.mp3",
       "reviewStatus": "reviewed",
@@ -1991,6 +2981,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "e159c3cdf3061d53720577e99903d68b9b72c6d5ffbddb6bac5adb00a82ddeb7",
       "bytes": 19060
+    },
+    {
+      "id": "ww-audio-nsw-9a724f43fa32ae4f",
+      "path": "/assets/learning/audio/ww-audio-nsw-9a724f43fa32ae4f.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "a7f453e75d901aa70581b332bfea70ca57257bd7ae04acd96fde499cfd0d1b23",
+      "bytes": 14253
     },
     {
       "id": "ww-audio-nsw-9addc690f826e344",
@@ -2011,6 +3011,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "1c46e5f7e18f005dad1be35b8a9fe7b5df8a9753353f32ff70dc9f4789952813",
       "bytes": 33897
+    },
+    {
+      "id": "ww-audio-nsw-9c57914300a29057",
+      "path": "/assets/learning/audio/ww-audio-nsw-9c57914300a29057.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "e4ad7738094b58b8281515986503291bb80adb405143beb32868821b7defb6f5",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-9c6d698d7563527d",
@@ -2053,6 +3063,16 @@
       "bytes": 19060
     },
     {
+      "id": "ww-audio-nsw-a0fc271375666cba",
+      "path": "/assets/learning/audio/ww-audio-nsw-a0fc271375666cba.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "17ab1d99ee505a7237c6bb8951e87235f2b60c47aa01536401eb64eff502101b",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-a17601238484a36c",
       "path": "/assets/learning/audio/ww-audio-nsw-a17601238484a36c.mp3",
       "reviewStatus": "reviewed",
@@ -2063,6 +3083,16 @@
       "bytes": 24702
     },
     {
+      "id": "ww-audio-nsw-a22922600e93f6fe",
+      "path": "/assets/learning/audio/ww-audio-nsw-a22922600e93f6fe.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "132ae5018f915352836af821d3a00521be4f7b867b226d1b1531e16441e625e7",
+      "bytes": 16970
+    },
+    {
       "id": "ww-audio-nsw-a329bebfd054c2f7",
       "path": "/assets/learning/audio/ww-audio-nsw-a329bebfd054c2f7.mp3",
       "reviewStatus": "reviewed",
@@ -2071,6 +3101,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "78a860676e0e1b9fc2f22236bde000bd95ec3f8663e29c1a7819eee5fd964c6e",
       "bytes": 27210
+    },
+    {
+      "id": "ww-audio-nsw-a32b12ffadbfab18",
+      "path": "/assets/learning/audio/ww-audio-nsw-a32b12ffadbfab18.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "d88224022997844adfd884b58eab6eba6cf69fc821bb3df3de9e035e04ba9141",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-a32ec6c8bf12770a",
@@ -2133,6 +3173,16 @@
       "bytes": 7148
     },
     {
+      "id": "ww-audio-nsw-a4aecd9760e26cbf",
+      "path": "/assets/learning/audio/ww-audio-nsw-a4aecd9760e26cbf.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "efd02d58fa5408e9cc4d29b4fb54089205782695a15fc6912da59c2a40567d8d",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-a4c626affd01169b",
       "path": "/assets/learning/audio/ww-audio-nsw-a4c626affd01169b.mp3",
       "reviewStatus": "reviewed",
@@ -2163,6 +3213,36 @@
       "bytes": 12372
     },
     {
+      "id": "ww-audio-nsw-a69331427472353b",
+      "path": "/assets/learning/audio/ww-audio-nsw-a69331427472353b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "6efb410974493c142c9a784e194d074c39da76fe14c70f95f6b5c6c291a88093",
+      "bytes": 16134
+    },
+    {
+      "id": "ww-audio-nsw-a730515cbc851001",
+      "path": "/assets/learning/audio/ww-audio-nsw-a730515cbc851001.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "14cea79904e222db22270609b1675114604717c7d01de214d5d6becaaa509aa5",
+      "bytes": 8402
+    },
+    {
+      "id": "ww-audio-nsw-a7a545f2d1b95075",
+      "path": "/assets/learning/audio/ww-audio-nsw-a7a545f2d1b95075.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "0d8d802fd37d90e0eb0e12baf5c2cc98becc33578396f9050b127b62cee44336",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-a8f4acc3b3a9ed01",
       "path": "/assets/learning/audio/ww-audio-nsw-a8f4acc3b3a9ed01.mp3",
       "reviewStatus": "reviewed",
@@ -2191,6 +3271,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "a2d732ebd1fd58fabbb0fbcaf49d0519d36f9a9719e99c3e4f2cd12803d9e40c",
       "bytes": 12163
+    },
+    {
+      "id": "ww-audio-nsw-aa1b28418a1a26e4",
+      "path": "/assets/learning/audio/ww-audio-nsw-aa1b28418a1a26e4.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "d2e7b4becbf94518a71ccca8fcd7d1aab1d356e85349e41dce5825d3b0fbbec0",
+      "bytes": 5685
     },
     {
       "id": "ww-audio-nsw-aa70fd25b310b210",
@@ -2243,6 +3333,16 @@
       "bytes": 41838
     },
     {
+      "id": "ww-audio-nsw-ad87b45e2cc0fbae",
+      "path": "/assets/learning/audio/ww-audio-nsw-ad87b45e2cc0fbae.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "5b5ad161a27480ca92d35b7cb3a48c6633ca9613219f2bf43f82963cf9a0ed7d",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-ade57b43bc2b9ee0",
       "path": "/assets/learning/audio/ww-audio-nsw-ade57b43bc2b9ee0.mp3",
       "reviewStatus": "reviewed",
@@ -2283,6 +3383,26 @@
       "bytes": 25120
     },
     {
+      "id": "ww-audio-nsw-b0fd5e45d4105053",
+      "path": "/assets/learning/audio/ww-audio-nsw-b0fd5e45d4105053.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "020042d5c985ef0edcfd2d34c37a209e41b31826a69e84c15522234ca10ac06c",
+      "bytes": 13208
+    },
+    {
+      "id": "ww-audio-nsw-b134a318c6602d90",
+      "path": "/assets/learning/audio/ww-audio-nsw-b134a318c6602d90.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "ad11591d12a2ff68f19edeaec395affa49ce67234f2d5e95d1254e80ec60ddaf",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-b1a3635f7b72455d",
       "path": "/assets/learning/audio/ww-audio-nsw-b1a3635f7b72455d.mp3",
       "reviewStatus": "reviewed",
@@ -2291,6 +3411,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "b3881ad3dea1f1b93e9022d4955226b78fa1c8b6e7575ce2fbeb56cc084f5923",
       "bytes": 11327
+    },
+    {
+      "id": "ww-audio-nsw-b281d258f7def4d0",
+      "path": "/assets/learning/audio/ww-audio-nsw-b281d258f7def4d0.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "b1eae9b2a93f706e0c02957ff6af9e6e4a1206b6f90c134c366c9e8d02b6e9d4",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-b29e883559638bc1",
@@ -2311,6 +3441,36 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "b7324c8aefd7cfe6f6ba1f02c9afa955620956d56fd8edb2b553f41ea8229fbe",
       "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-b3ff82d70a939a51",
+      "path": "/assets/learning/audio/ww-audio-nsw-b3ff82d70a939a51.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "81a11aeb35cf4f4d31b3fb24e8c8afbc355bce348db73089093c81f91bdaaeb7",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-b555b44ea148e3fc",
+      "path": "/assets/learning/audio/ww-audio-nsw-b555b44ea148e3fc.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "7e1429f4a8fde135d9ee424b0f2f3c685dae49a76ddf644e8e69caf7c4cc8cd0",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-b5f29b2338cf0d24",
+      "path": "/assets/learning/audio/ww-audio-nsw-b5f29b2338cf0d24.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9ed1a92f1f91ef69ba1ef2c4d077d1e8e7ee1cd8751d2dbb471ab1469b5dd9f0",
+      "bytes": 3595
     },
     {
       "id": "ww-audio-nsw-b60b40dfc4532251",
@@ -2361,6 +3521,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "36f71abb9a1514bac8a7a09074a794a64a9a744485157d352b19f64f367469ff",
       "bytes": 13208
+    },
+    {
+      "id": "ww-audio-nsw-b8e70836499705c2",
+      "path": "/assets/learning/audio/ww-audio-nsw-b8e70836499705c2.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "c0127edce16ff9a0227411c5602d2670e1c572bc7f9e82851091abac13131411",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-b8f1bf4b61508fea",
+      "path": "/assets/learning/audio/ww-audio-nsw-b8f1bf4b61508fea.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "289fd9a4b5bdde3aa93964e883b5658d76f97eae18776c62cf1d62f5973bd00f",
+      "bytes": 13835
     },
     {
       "id": "ww-audio-nsw-b96d99ac5acd8f1c",
@@ -2423,6 +3603,16 @@
       "bytes": 7566
     },
     {
+      "id": "ww-audio-nsw-bcb32473e7a8b067",
+      "path": "/assets/learning/audio/ww-audio-nsw-bcb32473e7a8b067.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "4ce6f18b56b7066b6ceed9d720893bdb9f4314f1b57e556b7595be1cf57b2923",
+      "bytes": 6103
+    },
+    {
       "id": "ww-audio-nsw-bd0c945ae869ad99",
       "path": "/assets/learning/audio/ww-audio-nsw-bd0c945ae869ad99.mp3",
       "reviewStatus": "reviewed",
@@ -2473,6 +3663,36 @@
       "bytes": 39122
     },
     {
+      "id": "ww-audio-nsw-bf00488d8647948f",
+      "path": "/assets/learning/audio/ww-audio-nsw-bf00488d8647948f.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "baab82cb317695ae2fb187b53731d4e30b887153617ad8b7cde43efa6b18bef3",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-bf2b951ba68edd2c",
+      "path": "/assets/learning/audio/ww-audio-nsw-bf2b951ba68edd2c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "7e30574fbd5ea10f9d7fa0f4f2b35957f4a689e448f636428460c8bbe0e55dce",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-bf8e5fa6d14dec99",
+      "path": "/assets/learning/audio/ww-audio-nsw-bf8e5fa6d14dec99.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "57b2833bfe787c5a69db1f8199185bb79a559e4a9c844f6c44c360ed0f4a5646",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-c0176a859933734d",
       "path": "/assets/learning/audio/ww-audio-nsw-c0176a859933734d.mp3",
       "reviewStatus": "reviewed",
@@ -2493,6 +3713,26 @@
       "bytes": 41838
     },
     {
+      "id": "ww-audio-nsw-c048782b3be18976",
+      "path": "/assets/learning/audio/ww-audio-nsw-c048782b3be18976.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "853b0f1bdff36380daac0183fcbabda131692f9ead72e9b59815a82ce1c96c55",
+      "bytes": 7984
+    },
+    {
+      "id": "ww-audio-nsw-c17d2c5ce87c6a61",
+      "path": "/assets/learning/audio/ww-audio-nsw-c17d2c5ce87c6a61.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "3830769a32ca4df962eed01c735ed17fc286976be752fe80061353e933aa5138",
+      "bytes": 6103
+    },
+    {
       "id": "ww-audio-nsw-c19dfea9e1389a2a",
       "path": "/assets/learning/audio/ww-audio-nsw-c19dfea9e1389a2a.mp3",
       "reviewStatus": "reviewed",
@@ -2501,6 +3741,36 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "a5cca0d7b01fc086b34cb664af7c0dff3dae2110019a6eb62667d0a6f1507908",
       "bytes": 24702
+    },
+    {
+      "id": "ww-audio-nsw-c1e6d7840106a218",
+      "path": "/assets/learning/audio/ww-audio-nsw-c1e6d7840106a218.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "abd15b2c125f027680258ac523493c28202eb70b5d943c8650a09fad9822459d",
+      "bytes": 21358
+    },
+    {
+      "id": "ww-audio-nsw-c2ad73c1e74f3923",
+      "path": "/assets/learning/audio/ww-audio-nsw-c2ad73c1e74f3923.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "a2ce073906c807adcc691c32b4d72908206339d4ed7c2c835ce5bd42e3782a25",
+      "bytes": 7984
+    },
+    {
+      "id": "ww-audio-nsw-c316a2027d1598ea",
+      "path": "/assets/learning/audio/ww-audio-nsw-c316a2027d1598ea.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "ea3cb41333d99058974d6904449e6fbd3b43feb10de725db63c8db4e628534bc",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-c321d54ef1963690",
@@ -2533,6 +3803,16 @@
       "bytes": 30345
     },
     {
+      "id": "ww-audio-nsw-c3b2c3900e483310",
+      "path": "/assets/learning/audio/ww-audio-nsw-c3b2c3900e483310.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "368833017faf12139dee090656e913d05efa88fbfef85ec67169737539b3b90c",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-c5e61046521a330e",
       "path": "/assets/learning/audio/ww-audio-nsw-c5e61046521a330e.mp3",
       "reviewStatus": "reviewed",
@@ -2543,6 +3823,16 @@
       "bytes": 28882
     },
     {
+      "id": "ww-audio-nsw-c701b62c4249ec34",
+      "path": "/assets/learning/audio/ww-audio-nsw-c701b62c4249ec34.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "0f96fb6cdb9237d0ede3090a99eb73c29698966a86c1bfdd94418c7d5084a44d",
+      "bytes": 7984
+    },
+    {
       "id": "ww-audio-nsw-c7c123d071189e87",
       "path": "/assets/learning/audio/ww-audio-nsw-c7c123d071189e87.mp3",
       "reviewStatus": "reviewed",
@@ -2551,6 +3841,36 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "b3b346e010c24979dd0afe3abccdc85442a0a7119d2b39bc5436ce0282311750",
       "bytes": 18015
+    },
+    {
+      "id": "ww-audio-nsw-c7e4bbe618b34cd3",
+      "path": "/assets/learning/audio/ww-audio-nsw-c7e4bbe618b34cd3.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "6f38f5554f823c9ef73fb8459fbf32d5cd9e00741fd740f2d774ede620e225ea",
+      "bytes": 7984
+    },
+    {
+      "id": "ww-audio-nsw-c848dd1b2d56f31d",
+      "path": "/assets/learning/audio/ww-audio-nsw-c848dd1b2d56f31d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9f65f8c5ee3cd8fddbb7e2995596eecc3dce203026f1dee9ac0e696a9f3d58dd",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-c9eb3ae8c1ee146e",
+      "path": "/assets/learning/audio/ww-audio-nsw-c9eb3ae8c1ee146e.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "74e6a76013794d2487f84f6a9fc3620d2d49eac9e8f378fba804648544931394",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-ca02be3bd8cbb8b4",
@@ -2583,6 +3903,16 @@
       "bytes": 65871
     },
     {
+      "id": "ww-audio-nsw-ce0c8251277cde93",
+      "path": "/assets/learning/audio/ww-audio-nsw-ce0c8251277cde93.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "7de043e4b926009c0f765893863a95cf1d47baeb1b35a403370a33b38606ae29",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-ceb7403ca639ab6d",
       "path": "/assets/learning/audio/ww-audio-nsw-ceb7403ca639ab6d.mp3",
       "reviewStatus": "reviewed",
@@ -2591,6 +3921,36 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "2356046c665e50f7c25a49811ccd7e060f1bf3a6b63b19c68f30459357a47e18",
       "bytes": 13626
+    },
+    {
+      "id": "ww-audio-nsw-cf0ecd69c63d4c81",
+      "path": "/assets/learning/audio/ww-audio-nsw-cf0ecd69c63d4c81.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "3bbe89a38b23442ada54999ac2927621dc020584d6b280ff987b78e0a7130b57",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-cf1cc8ec319d941a",
+      "path": "/assets/learning/audio/ww-audio-nsw-cf1cc8ec319d941a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "bade4ac660f380af9722b13b045291522f4c6bab6630e7f89f99402e1ebaac85",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-cf71d2b4121a1b1b",
+      "path": "/assets/learning/audio/ww-audio-nsw-cf71d2b4121a1b1b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2abd4d25cd42b0a49c3b1a588a5adb70c33b15b31a1582a88ea1fde56b49670c",
+      "bytes": 6939
     },
     {
       "id": "ww-audio-nsw-cfabc87547f21eb1",
@@ -2603,6 +3963,16 @@
       "bytes": 11327
     },
     {
+      "id": "ww-audio-nsw-d0021e25a2fb3756",
+      "path": "/assets/learning/audio/ww-audio-nsw-d0021e25a2fb3756.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "0879327f55e0f01218c92472be928cf437b41d2635017391af2f0ad064e62407",
+      "bytes": 7984
+    },
+    {
       "id": "ww-audio-nsw-d0ba0b227418531c",
       "path": "/assets/learning/audio/ww-audio-nsw-d0ba0b227418531c.mp3",
       "reviewStatus": "reviewed",
@@ -2611,6 +3981,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "ea6815d187951fc880e593eb37c75dad681f5f4bf5139abd4f3958bd78563ee9",
       "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-d139c7ad1cec389a",
+      "path": "/assets/learning/audio/ww-audio-nsw-d139c7ad1cec389a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "88a7cd240111af1c5f63c31280728a06a2915ccbbf4a33107d00f3d780f11c3b",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-d17b79fd2d93e158",
@@ -2643,6 +4023,26 @@
       "bytes": 6521
     },
     {
+      "id": "ww-audio-nsw-d2451f4b3b95dd90",
+      "path": "/assets/learning/audio/ww-audio-nsw-d2451f4b3b95dd90.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "279e6b8c64088cf9db85df85da7f0247b361ed3ec943bde38ad192fd510ac21c",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-d2d3d869c14f35c8",
+      "path": "/assets/learning/audio/ww-audio-nsw-d2d3d869c14f35c8.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2caa78d2a8ec63ead858d6cef43ee335117d4109b50ddd388839757d56761c06",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-d2f546c47f0c939f",
       "path": "/assets/learning/audio/ww-audio-nsw-d2f546c47f0c939f.mp3",
       "reviewStatus": "reviewed",
@@ -2673,6 +4073,16 @@
       "bytes": 10283
     },
     {
+      "id": "ww-audio-nsw-d34353157e63955a",
+      "path": "/assets/learning/audio/ww-audio-nsw-d34353157e63955a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "59fedf0fb6300d4a284d28c7e647fe5aaff1dc34aac5c938d819d623c5140c19",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-d3f93fed87a8692c",
       "path": "/assets/learning/audio/ww-audio-nsw-d3f93fed87a8692c.mp3",
       "reviewStatus": "reviewed",
@@ -2683,6 +4093,16 @@
       "bytes": 7566
     },
     {
+      "id": "ww-audio-nsw-d4647420d01db28b",
+      "path": "/assets/learning/audio/ww-audio-nsw-d4647420d01db28b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "406fa77b66be17aacb569263bd7552c99b7557315501c59684abefc9937c1e6b",
+      "bytes": 19478
+    },
+    {
       "id": "ww-audio-nsw-d4a12b6defd70953",
       "path": "/assets/learning/audio/ww-audio-nsw-d4a12b6defd70953.mp3",
       "reviewStatus": "reviewed",
@@ -2691,6 +4111,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "65fd151013830aa83ff9bdf9d62d0504a1f89344a33f49b1644b369576e1c8da",
       "bytes": 33270
+    },
+    {
+      "id": "ww-audio-nsw-d4e9e4da5acb6871",
+      "path": "/assets/learning/audio/ww-audio-nsw-d4e9e4da5acb6871.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "683bf68623692225077552c769f9b12fed8683727495ae46a8f9a94d095f1a79",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-d4f84d50a012f347",
+      "path": "/assets/learning/audio/ww-audio-nsw-d4f84d50a012f347.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "7e2f6d11e528fb390aeca094446bf27ff47072599fd500d83f22a412e07e593c",
+      "bytes": 12790
     },
     {
       "id": "ww-audio-nsw-d5039d056350648e",
@@ -2723,6 +4163,16 @@
       "bytes": 16970
     },
     {
+      "id": "ww-audio-nsw-d783c196e2c2e513",
+      "path": "/assets/learning/audio/ww-audio-nsw-d783c196e2c2e513.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "485766f8757516ec3ce88ba1118d205dca3c9f7973f4f12f3c5e5da6047f7bfe",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-d8c0a245733b29f6",
       "path": "/assets/learning/audio/ww-audio-nsw-d8c0a245733b29f6.mp3",
       "reviewStatus": "reviewed",
@@ -2743,6 +4193,26 @@
       "bytes": 12372
     },
     {
+      "id": "ww-audio-nsw-d92df4d4c0db63e0",
+      "path": "/assets/learning/audio/ww-audio-nsw-d92df4d4c0db63e0.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "b5dfe7a26dac8f088db138c59eb2e0b8f892aa0a4dcaafb27c66e46e84a58f88",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-d94f7f3cfaed871b",
+      "path": "/assets/learning/audio/ww-audio-nsw-d94f7f3cfaed871b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8634729fb5b5e4715ada8034928fba60008003d9340ab8a9f11357af7da609de",
+      "bytes": 7984
+    },
+    {
       "id": "ww-audio-nsw-d95cbb3d6ba293b7",
       "path": "/assets/learning/audio/ww-audio-nsw-d95cbb3d6ba293b7.mp3",
       "reviewStatus": "reviewed",
@@ -2753,6 +4223,16 @@
       "bytes": 11745
     },
     {
+      "id": "ww-audio-nsw-d9a132770b022562",
+      "path": "/assets/learning/audio/ww-audio-nsw-d9a132770b022562.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "23770aa77f642102e4c072b7c6619c5c13b9191d6d0a817e9067a9451e927a6f",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-d9a60dcc876c5673",
       "path": "/assets/learning/audio/ww-audio-nsw-d9a60dcc876c5673.mp3",
       "reviewStatus": "reviewed",
@@ -2761,6 +4241,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "e1fa38d24ed1688c4c948c40833c62bfbe29278f546396da25b11c4e3785137b",
       "bytes": 13835
+    },
+    {
+      "id": "ww-audio-nsw-da3669a68d9c29db",
+      "path": "/assets/learning/audio/ww-audio-nsw-da3669a68d9c29db.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "08fa405982fd3e99aa7e2e6604d04d56476011e256105cc9f7896ef1f333bcc0",
+      "bytes": 12163
     },
     {
       "id": "ww-audio-nsw-dae411940909f8f8",
@@ -2783,6 +4273,16 @@
       "bytes": 45182
     },
     {
+      "id": "ww-audio-nsw-db1d46345eacc266",
+      "path": "/assets/learning/audio/ww-audio-nsw-db1d46345eacc266.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "c797d0c18e030eea43de33a041c32d4fc542eec533736065021a3c4109f8d44a",
+      "bytes": 7566
+    },
+    {
       "id": "ww-audio-nsw-db5680288ff4d3e2",
       "path": "/assets/learning/audio/ww-audio-nsw-db5680288ff4d3e2.mp3",
       "reviewStatus": "reviewed",
@@ -2791,6 +4291,46 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "1162d54532a4a6348318ec23b1aa131b9dd195ab21d24341a17d6bad685e01ac",
       "bytes": 9447
+    },
+    {
+      "id": "ww-audio-nsw-db67c24b1734357b",
+      "path": "/assets/learning/audio/ww-audio-nsw-db67c24b1734357b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "392b9362ffd572528608b480e3b41acf9eb5267418910bb114e5e7eca2d40764",
+      "bytes": 6103
+    },
+    {
+      "id": "ww-audio-nsw-dbeb80dae8461ffd",
+      "path": "/assets/learning/audio/ww-audio-nsw-dbeb80dae8461ffd.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9cc1184144b5b52c3a84f4b3499da3ddbe96ff057df53d272209c4f187d8943f",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-dbf1628818116fbc",
+      "path": "/assets/learning/audio/ww-audio-nsw-dbf1628818116fbc.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "fe190adce1486ab93d40e7930c0e798c4438ff96f3482c70c21a18d22c2f4ea5",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-dc15b4865ce0ab4d",
+      "path": "/assets/learning/audio/ww-audio-nsw-dc15b4865ce0ab4d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "970eae1b45a0f985908da679597528145282c5587b2214a1f40bc845560296b3",
+      "bytes": 8820
     },
     {
       "id": "ww-audio-nsw-dc33abbf03f4d68a",
@@ -2813,6 +4353,16 @@
       "bytes": 10909
     },
     {
+      "id": "ww-audio-nsw-dd4b15b097970bc7",
+      "path": "/assets/learning/audio/ww-audio-nsw-dd4b15b097970bc7.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "37386a27ae67dae09e2fe7b2a1a3a123b3567a490361f6def6bf662beef1243b",
+      "bytes": 21358
+    },
+    {
       "id": "ww-audio-nsw-de68c1b5f0bfb47f",
       "path": "/assets/learning/audio/ww-audio-nsw-de68c1b5f0bfb47f.mp3",
       "reviewStatus": "reviewed",
@@ -2833,6 +4383,16 @@
       "bytes": 12163
     },
     {
+      "id": "ww-audio-nsw-de976fe0811028e7",
+      "path": "/assets/learning/audio/ww-audio-nsw-de976fe0811028e7.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "0fd9d9e7047335abc1362745bbeb19a2f825f9804bb151f567cf250f983a3ff1",
+      "bytes": 12372
+    },
+    {
       "id": "ww-audio-nsw-ded12250b2ffe3fa",
       "path": "/assets/learning/audio/ww-audio-nsw-ded12250b2ffe3fa.mp3",
       "reviewStatus": "reviewed",
@@ -2841,6 +4401,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "95e93ea9c0a50a5f88b5a664922f9dd50d38aa3894d2e625d2e82bff04303e3f",
       "bytes": 59602
+    },
+    {
+      "id": "ww-audio-nsw-df89336e1131db87",
+      "path": "/assets/learning/audio/ww-audio-nsw-df89336e1131db87.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "55aa38e1d86e889132e97f0419c44c8f192c5228b4046b4c7ec029f7befbcc86",
+      "bytes": 6521
     },
     {
       "id": "ww-audio-nsw-e03cbdd3a491b3f8",
@@ -2883,6 +4453,26 @@
       "bytes": 17179
     },
     {
+      "id": "ww-audio-nsw-e22dd4a32910f985",
+      "path": "/assets/learning/audio/ww-audio-nsw-e22dd4a32910f985.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "f00ddc12720d46475b696039e83f4f385d99d42504e19d627c7f6d7cd80a4b42",
+      "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-e3df6a7b9213ee23",
+      "path": "/assets/learning/audio/ww-audio-nsw-e3df6a7b9213ee23.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "628bff93eb0be0524c6fb9d7ab3ad34bd2eec5499c01ce071a2b3d26cf875809",
+      "bytes": 7566
+    },
+    {
       "id": "ww-audio-nsw-e41db7d2c058c946",
       "path": "/assets/learning/audio/ww-audio-nsw-e41db7d2c058c946.mp3",
       "reviewStatus": "reviewed",
@@ -2901,6 +4491,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "679ad003207f1f565e595dc448db0f17620bd05d07a0dcbd0d0dcff5af7ff162",
       "bytes": 26165
+    },
+    {
+      "id": "ww-audio-nsw-e4b7e18321a29e52",
+      "path": "/assets/learning/audio/ww-audio-nsw-e4b7e18321a29e52.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "fc02a76be28afb58e36bfb5f5d782a21897f65ec725a72063ddea06c2d18fb16",
+      "bytes": 5476
     },
     {
       "id": "ww-audio-nsw-e54eb59de2e01668",
@@ -2923,6 +4523,26 @@
       "bytes": 12372
     },
     {
+      "id": "ww-audio-nsw-e5dd473ce5bfdc97",
+      "path": "/assets/learning/audio/ww-audio-nsw-e5dd473ce5bfdc97.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "e53aafcdecf390569d18470fbbce8d2116d08df2a0799e2de93dc1fef4b0857f",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-e5dec8a28bb9c34d",
+      "path": "/assets/learning/audio/ww-audio-nsw-e5dec8a28bb9c34d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "a97375b3bb798ce304fc03fa73ecb353278e91de5f7cb24d24b1af720fa8318a",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-e609f42a2914d57e",
       "path": "/assets/learning/audio/ww-audio-nsw-e609f42a2914d57e.mp3",
       "reviewStatus": "reviewed",
@@ -2931,6 +4551,26 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "b2af6d883a1df6c03a0a89e70553936f94dcfeb50441187cd22c8287036c92af",
       "bytes": 16134
+    },
+    {
+      "id": "ww-audio-nsw-e631f76bd95566e8",
+      "path": "/assets/learning/audio/ww-audio-nsw-e631f76bd95566e8.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "17445b728e059d2980ae923f809bab4baa15532c4f27c0ee0d3be981411a031c",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-e6865884c6c8906b",
+      "path": "/assets/learning/audio/ww-audio-nsw-e6865884c6c8906b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1ee933b1cd4b423448eaad76fd60a5416aa52c4298dc7583b6e013ac94c6cca6",
+      "bytes": 13835
     },
     {
       "id": "ww-audio-nsw-e704a8ab66b02fc0",
@@ -2953,6 +4593,16 @@
       "bytes": 18433
     },
     {
+      "id": "ww-audio-nsw-e8c830d687324fd2",
+      "path": "/assets/learning/audio/ww-audio-nsw-e8c830d687324fd2.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "f545e01a293e0ffe961a262027fd6896ac6dab23445b2520aaf9013fb95d8737",
+      "bytes": 6521
+    },
+    {
       "id": "ww-audio-nsw-eb07c39027a2054f",
       "path": "/assets/learning/audio/ww-audio-nsw-eb07c39027a2054f.mp3",
       "reviewStatus": "reviewed",
@@ -2961,6 +4611,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "e5d28196ea2c8c2fad63f16ad5af742799f13792fa1817e7fda30f658edfc2d1",
       "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-ec2837b9a8837502",
+      "path": "/assets/learning/audio/ww-audio-nsw-ec2837b9a8837502.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "72fee984d5ba09a5b3e29ecc38cb75620935a9da3914c9dcabedaf867fbc2e8e",
+      "bytes": 8402
     },
     {
       "id": "ww-audio-nsw-ec8ca1da88e0bf6d",
@@ -3013,6 +4673,16 @@
       "bytes": 44764
     },
     {
+      "id": "ww-audio-nsw-ee87e32dea8c12af",
+      "path": "/assets/learning/audio/ww-audio-nsw-ee87e32dea8c12af.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8dd2a444307b5371276d1f5bd9ef3e53d72cf6e99726c79ffeec54f56d3c8498",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-eeade465f68205e7",
       "path": "/assets/learning/audio/ww-audio-nsw-eeade465f68205e7.mp3",
       "reviewStatus": "reviewed",
@@ -3033,6 +4703,16 @@
       "bytes": 39540
     },
     {
+      "id": "ww-audio-nsw-ef1ed65e4d98f74a",
+      "path": "/assets/learning/audio/ww-audio-nsw-ef1ed65e4d98f74a.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "eb97879459fb7527a43fd28bb90c483787c26767c50a05855e48897e1d22d551",
+      "bytes": 5058
+    },
+    {
       "id": "ww-audio-nsw-ef82075e5d44c330",
       "path": "/assets/learning/audio/ww-audio-nsw-ef82075e5d44c330.mp3",
       "reviewStatus": "reviewed",
@@ -3043,6 +4723,16 @@
       "bytes": 14253
     },
     {
+      "id": "ww-audio-nsw-efd03e03f3dbe422",
+      "path": "/assets/learning/audio/ww-audio-nsw-efd03e03f3dbe422.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2c339ad41012c569e5466bbc456b9231b59a08e765acf69cee8c3659490567c2",
+      "bytes": 6103
+    },
+    {
       "id": "ww-audio-nsw-efd7474b0e2d4f2c",
       "path": "/assets/learning/audio/ww-audio-nsw-efd7474b0e2d4f2c.mp3",
       "reviewStatus": "reviewed",
@@ -3051,6 +4741,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "934e150bcf00410e264b915b764f4d6d5f6e33154c081e31c7586e6295f924dd",
       "bytes": 11745
+    },
+    {
+      "id": "ww-audio-nsw-eff967ab86e90f09",
+      "path": "/assets/learning/audio/ww-audio-nsw-eff967ab86e90f09.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "9b27360bba18acf307451e84179a73ae339aecb68a65338f30513210e59b537a",
+      "bytes": 16134
     },
     {
       "id": "ww-audio-nsw-f14cfe4e07c92de4",
@@ -3071,6 +4771,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "9a91bd1fb78a5db651ed55c5ab605bf351fc1119d9d6a6dbe0a1bad57ece2ec6",
       "bytes": 32852
+    },
+    {
+      "id": "ww-audio-nsw-f269d56ede8c9ac2",
+      "path": "/assets/learning/audio/ww-audio-nsw-f269d56ede8c9ac2.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "38f12d55fa9a3551b500d74f846bfd11b725345ec0d4cb71d928eea5420e8382",
+      "bytes": 16970
     },
     {
       "id": "ww-audio-nsw-f27408b0eb27004c",
@@ -3103,6 +4813,16 @@
       "bytes": 74439
     },
     {
+      "id": "ww-audio-nsw-f3a797118ef12c9b",
+      "path": "/assets/learning/audio/ww-audio-nsw-f3a797118ef12c9b.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "74261ac1cfae33118c90305c63ec746370673bd87ea2b3607af928e9cee681da",
+      "bytes": 7148
+    },
+    {
       "id": "ww-audio-nsw-f3cdc31cedc258d4",
       "path": "/assets/learning/audio/ww-audio-nsw-f3cdc31cedc258d4.mp3",
       "reviewStatus": "reviewed",
@@ -3123,6 +4843,16 @@
       "bytes": 22821
     },
     {
+      "id": "ww-audio-nsw-f526f2d4e3af080d",
+      "path": "/assets/learning/audio/ww-audio-nsw-f526f2d4e3af080d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "82dcf6c25b73a25ebe77fb06faeb067f32f0efa8c38c9b96d95277a11316fbfb",
+      "bytes": 16552
+    },
+    {
       "id": "ww-audio-nsw-f5ddc2f56ab8b354",
       "path": "/assets/learning/audio/ww-audio-nsw-f5ddc2f56ab8b354.mp3",
       "reviewStatus": "reviewed",
@@ -3131,6 +4861,46 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "72e9014c30dfe0a791e61e81b459f0bb005d14809315da9a6fc42ccafe09df99",
       "bytes": 7566
+    },
+    {
+      "id": "ww-audio-nsw-f5ee91541a5d83c2",
+      "path": "/assets/learning/audio/ww-audio-nsw-f5ee91541a5d83c2.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "2a893f2d814ee085b87ffb3c27a464eb2eef494dd18f009d3437dc8467c82a22",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-f649555393ee7b04",
+      "path": "/assets/learning/audio/ww-audio-nsw-f649555393ee7b04.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "1b6ebffda3f05708d4d57faa22eeccf3bd10aef3619b9b7abb77b01258f3a39f",
+      "bytes": 7148
+    },
+    {
+      "id": "ww-audio-nsw-f653b4501eeb25cf",
+      "path": "/assets/learning/audio/ww-audio-nsw-f653b4501eeb25cf.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "8dfd3825e95aedaf1e5549aa11ac0f2fb31fada1d97bd2310922c613715a928c",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-f69da52ec0127ea6",
+      "path": "/assets/learning/audio/ww-audio-nsw-f69da52ec0127ea6.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "027f90fa64968cc65e00da9d75f60f723ef6a3af2c700c91066c1027bfa37c3c",
+      "bytes": 7148
     },
     {
       "id": "ww-audio-nsw-f6b5b36a332d3291",
@@ -3151,6 +4921,16 @@
       "modelId": "eleven_multilingual_v2",
       "sha256": "eb695e8f8b4c6293cd957a7b1dd56ee09e9ed9680713b68f33fe2f7c58b51f00",
       "bytes": 10283
+    },
+    {
+      "id": "ww-audio-nsw-f8a70b3ded29760d",
+      "path": "/assets/learning/audio/ww-audio-nsw-f8a70b3ded29760d.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "560b0c589b7c3136ba9d9758aee32c8ba539ff4a2240724611bd6be4f545d98a",
+      "bytes": 6103
     },
     {
       "id": "ww-audio-nsw-f93a02d7ba491b6d",
@@ -3233,6 +5013,46 @@
       "bytes": 10492
     },
     {
+      "id": "ww-audio-nsw-fc05a2661a0a5783",
+      "path": "/assets/learning/audio/ww-audio-nsw-fc05a2661a0a5783.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "abaef34fb10dfac3a5df2a04a1e2a02f07a7e71621dea626c80ed527bac8ecb4",
+      "bytes": 6939
+    },
+    {
+      "id": "ww-audio-nsw-fced0fb23240fb29",
+      "path": "/assets/learning/audio/ww-audio-nsw-fced0fb23240fb29.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "977db8cf9152a27cd3ef56b467ca75abafe224c785522f827c5c60efb361c5a1",
+      "bytes": 6521
+    },
+    {
+      "id": "ww-audio-nsw-fdc602f5c4d0e11c",
+      "path": "/assets/learning/audio/ww-audio-nsw-fdc602f5c4d0e11c.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "118de9b0d474908beed01f5bd67966d67a6eeede3da9ebde275cb680123b07ac",
+      "bytes": 6103
+    },
+    {
+      "id": "ww-audio-nsw-fde35e58d227290f",
+      "path": "/assets/learning/audio/ww-audio-nsw-fde35e58d227290f.mp3",
+      "reviewStatus": "reviewed",
+      "locale": "en-AU",
+      "voiceId": "XrExE9yKIg1WjnnlVkGX",
+      "modelId": "eleven_multilingual_v2",
+      "sha256": "e0d120d7eee67099333fe35bd2d2facf5fd2293fbb37881f877b4aa49d0479bd",
+      "bytes": 6939
+    },
+    {
       "id": "ww-audio-nsw-fe60b0968e20de0c",
       "path": "/assets/learning/audio/ww-audio-nsw-fe60b0968e20de0c.mp3",
       "reviewStatus": "reviewed",
@@ -3264,6 +5084,6 @@
     }
   ],
   "limitations": [
-    "326 of 1238 planned recordings are reviewed; remaining exercises use explicit human-supported routes."
+    "508 of 1238 planned recordings are reviewed; remaining exercises use explicit human-supported routes."
   ]
 }
