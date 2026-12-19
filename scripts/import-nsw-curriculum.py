@@ -1240,6 +1240,8 @@ def workshop_stimuli(source, reason):
 
 
 def convert(skill, item):
+    if item.get('type') == 'number_line':
+        raise Unsupported('Interactive number-line placement needs tap control')
     score = item['scoring']; typ = score['type']; stimuli = []
     source = item.get('stimulus', {})
     forbidden = set(source) - {'text','visual_spec','table','materials_note','materials','read_target_aloud','option_audio_allowed','preserve_line_breaks','context_note'}
