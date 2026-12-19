@@ -1886,6 +1886,8 @@ body.club-page {
     sans-serif;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .club .header-tools .save-progress-button:hover,
 .club .header-tools .save-progress-button:focus-visible {
@@ -1959,16 +1961,18 @@ body.club-page {
     sans-serif;
 }
 @media (max-width: 540px) {
-  .club .header-tools .player-button {
-    max-width: 78px;
-    padding: 5px 8px;
+  .club .header-tools .player-button,
+  .club .header-tools .save-progress-button {
+    max-width: 68px;
+    padding: 5px 7px;
     font-size: 11px;
   }
 }
 @media (max-width: 380px) {
-  .club .header-tools .player-button {
-    max-width: 56px;
-    padding: 4px 7px;
+  .club .header-tools .player-button,
+  .club .header-tools .save-progress-button {
+    max-width: 52px;
+    padding: 4px 6px;
   }
 }
 @media (max-width: 320px) {
