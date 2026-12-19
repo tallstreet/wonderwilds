@@ -75,7 +75,7 @@ export interface ClubScene {
   entities: ClubEntity[];
   shortcuts?: ClubShortcut[];
 }
-export interface ClubCompanion {
+interface ClubCompanion {
   id: string;
   art?: string;
   name: string;
@@ -95,7 +95,7 @@ export interface ClubItem {
   description: string;
   giftText?: string;
 }
-export interface ClubMission {
+interface ClubMission {
   id: string;
   kind: string;
   order: number;

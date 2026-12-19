@@ -11,8 +11,8 @@ export interface RemoteExplorer {
 }
 
 export type LinkEmote = 'wave' | 'cheer' | 'want_swap' | 'want_relay';
-export type PresenceSwapAction = 'offer' | 'confirm' | 'cancel' | 'completed';
-export type PresenceRelayAction = 'invite' | 'ready' | 'step_done' | 'completed' | 'cancel';
+type PresenceSwapAction = 'offer' | 'confirm' | 'cancel' | 'completed';
+type PresenceRelayAction = 'invite' | 'ready' | 'step_done' | 'completed' | 'cancel';
 export type PresenceSwapKind = 'treat' | 'postcard';
 
 export interface LinkWaveEvent {
@@ -35,7 +35,7 @@ export interface RelaySignalEvent {
   action: PresenceRelayAction;
 }
 
-export type ServerPresenceMessage =
+type ServerPresenceMessage =
   | {
       type: 'snapshot';
       room: string;
@@ -93,7 +93,7 @@ export interface PresenceSocketLike {
   removeEventListener(type: string, listener: (event: unknown) => void): void;
 }
 
-export interface MeadowPresenceOptions {
+interface MeadowPresenceOptions {
   profileId: string;
   room?: string;
   getPosition?: () => { x: number; y: number } | null;

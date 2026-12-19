@@ -6,8 +6,8 @@ const styleReference = `data:image/png;base64,${readFileSync(new URL('../public/
 
 const itemReference = `data:image/png;base64,${readFileSync(new URL('../public/assets/prop-atlas-v2.png', import.meta.url)).toString('base64')}`;
 
-export const CHARACTER_MODEL = 'muse-image-1.0';
-export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const CHARACTER_MODEL = 'muse-image-1.0';
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 export function validDescription(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.length <= 400;
 }

@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 export const MUSE_MODEL = 'meta-models/muse-spark-open-1026';
-export const MAX_AUDIO_BYTES = 640044; // Twenty seconds, mono PCM16 at 16 kHz.
+const MAX_AUDIO_BYTES = 640044; // Twenty seconds, mono PCM16 at 16 kHz.
 
 export function validRecording(data: Buffer): boolean {
   return (

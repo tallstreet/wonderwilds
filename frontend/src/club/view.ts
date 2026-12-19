@@ -3,10 +3,10 @@ import { CLUB, SCENES, journalIcon, firstTrail, type ClubScene } from './content
 
 type ClubState = NonNullable<ClubSnapshot['club']>;
 export type ClubFriend = ClubState['friends'][number];
-export type ClubItem = ClubState['items'][number];
-export type ClubQuest = ClubState['journal'][number];
+type ClubItem = ClubState['items'][number];
+type ClubQuest = ClubState['journal'][number];
 export type ClubEncounter = NonNullable<ClubState['activeEncounter']>;
-export type JournalEntry = ClubQuest & { iconItem: string };
+type JournalEntry = ClubQuest & { iconItem: string };
 
 export interface ClubView {
   area: ClubScene;

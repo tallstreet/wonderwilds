@@ -5,11 +5,11 @@ import { meadowPlacements } from './world-placements.ts';
 import { isRecord } from './types.ts';
 
 /** Local conversation preferences only. Activity progress always comes from the server. */
-export interface QuestTrailState {
+interface QuestTrailState {
   accepted: boolean;
   returned: boolean;
 }
-export interface TrailStep {
+interface TrailStep {
   id: string;
   label: string;
   region: MapId;
