@@ -338,6 +338,15 @@ pub fn router(state: AppState) -> Router {
             "/api/v1/club/presence",
             get(crate::club::presence::websocket),
         )
+        .route("/api/v1/club/link", get(crate::club::link_cable::snapshot))
+        .route(
+            "/api/v1/club/link/swap",
+            post(crate::club::link_cable::swap),
+        )
+        .route(
+            "/api/v1/club/link/relay",
+            post(crate::club::link_cable::relay),
+        )
         .route("/api/v1/campaign", get(crate::campaign::http::snapshot))
         .route(
             "/api/v1/campaign/commands",

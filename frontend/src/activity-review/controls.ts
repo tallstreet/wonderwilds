@@ -9,7 +9,7 @@ export type ControlKind =
   | 'order'
   | 'assign'
   | 'workshop';
-export type PreviewAnswer = string | string[] | Record<string, string>;
+type PreviewAnswer = string | string[] | Record<string, string>;
 
 /** UI-only samples. These collect answers; no correctness or learning evidence is produced. */
 export function mountReviewControl(root: HTMLElement, kind: ControlKind, onChange: () => void) {

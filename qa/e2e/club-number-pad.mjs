@@ -53,7 +53,11 @@ try {
       authenticated: true, workosEnabled: true, provider: 'workos', profileId,
       csrf: 'synthetic-token-for-browser-testing-only',
     } }));
-    await page.route('**/api/v1/paired/profiles', route => route.fulfill({ json: { profiles: [] } }));
+    await page.route('**/api/v1/auth/profiles', route => route.fulfill({ json: {
+      defaultProfileId: profileId,
+      profiles: [{ id: profileId, adopted: true, learnerAge: 8 }],
+      maxProfiles: 12,
+    } }));
     await page.route('**/api/v1/club', route => route.fulfill({ json: club }));
     await page.route('**/api/v1/club/commands', route => {
       const { payload } = route.request().postDataJSON();
@@ -73,7 +77,7 @@ try {
     await page.goto(origin);
     await page.locator('#world canvas').waitFor();
     await page.locator('#world-loading').waitFor({ state: 'hidden' });
-    await page.getByRole('button', { name: 'Train together', exact: true }).and(page.locator('.train-button')).click();
+    await page.getByRole('button', { name: /^Train together\b/ }).and(page.locator('.train-button')).click();
     const dialog = page.getByRole('dialog', { name: title, exact: true });
     const pad = dialog.getByRole('group', { name: 'Number pad', exact: true });
     const check = dialog.getByRole('button', { name: 'Check answer', exact: true });

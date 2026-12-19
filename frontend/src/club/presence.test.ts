@@ -213,3 +213,161 @@ test('MeadowPresenceClient dispatches events, sends moves, reconnects on drop, a
   await new Promise((resolve) => setTimeout(resolve, 40));
   assert.equal(sockets.length, 2);
 });
+
+test('parseServerPresenceMessage accepts structured Link Cable signals and rejects free-text payloads', () => {
+  const wave = parseServerPresenceMessage(
+    JSON.stringify({
+      type: 'linkWave',
+      room: 'meadow',
+      profileId: 'p2',
+      name: 'Fern',
+      kind: 'want_swap',
+    }),
+  );
+  assert.deepEqual(wave, {
+    type: 'linkWave',
+    room: 'meadow',
+    profileId: 'p2',
+    name: 'Fern',
+    kind: 'want_swap',
+  });
+
+  // Unknown emotes or free-text swap IDs must be rejected.
+  assert.equal(
+    parseServerPresenceMessage(
+      JSON.stringify({
+        type: 'linkWave',
+        room: 'meadow',
+        profileId: 'p2',
+        name: 'Fern',
+        kind: 'hello world!',
+      }),
+    ),
+    null,
+  );
+  assert.equal(
+    parseServerPresenceMessage(
+      JSON.stringify({
+        type: 'swapSignal',
+        room: 'meadow',
+        profileId: 'p2',
+        name: 'Fern',
+        action: 'offer',
+        kind: 'treat',
+        id: 'meet me outside!',
+      }),
+    ),
+    null,
+  );
+
+  const swap = parseServerPresenceMessage(
+    JSON.stringify({
+      type: 'swapSignal',
+      room: 'meadow',
+      profileId: 'p2',
+      name: 'Fern',
+      action: 'offer',
+      kind: 'treat',
+      id: 'honey_clover',
+    }),
+  );
+  assert.deepEqual(swap, {
+    type: 'swapSignal',
+    room: 'meadow',
+    profileId: 'p2',
+    name: 'Fern',
+    action: 'offer',
+    kind: 'treat',
+    id: 'honey_clover',
+  });
+
+  const relay = parseServerPresenceMessage(
+    JSON.stringify({
+      type: 'relaySignal',
+      room: 'meadow',
+      profileId: 'p2',
+      name: 'Fern',
+      action: 'step_done',
+    }),
+  );
+  assert.deepEqual(relay, {
+    type: 'relaySignal',
+    room: 'meadow',
+    profileId: 'p2',
+    name: 'Fern',
+    action: 'step_done',
+  });
+});
+
+test('MeadowPresenceClient sends and dispatches structured Link Cable signals', () => {
+  const sockets: FakeSocket[] = [];
+  const waves: Array<{ profileId: string; kind: string }> = [];
+  const swaps: Array<{ profileId: string; action: string; id?: string }> = [];
+  const relays: Array<{ profileId: string; action: string }> = [];
+
+  const client = new MeadowPresenceClient({
+    profileId: 'profile-rowan',
+    baseUrl: 'ws://127.0.0.1:5173',
+    getPosition: () => ({ x: 61, y: 137 }),
+    reconnectBaseMs: 50,
+    pingIntervalMs: 60_000,
+    createSocket: (url) => {
+      const socket = new FakeSocket(url);
+      sockets.push(socket);
+      return socket;
+    },
+    onSnapshot: () => {},
+    onJoined: () => {},
+    onMoved: () => {},
+    onLeft: () => {},
+    onLinkWave: (event) => waves.push({ profileId: event.profileId, kind: event.kind }),
+    onSwapSignal: (event) =>
+      swaps.push({ profileId: event.profileId, action: event.action, id: event.id }),
+    onRelaySignal: (event) => relays.push({ profileId: event.profileId, action: event.action }),
+  });
+
+  client.connect();
+  sockets[0]!.open();
+
+  client.sendLinkWave('cheer');
+  client.sendSwapSignal('offer', 'treat', 'honey_clover');
+  client.sendSwapSignal('offer', 'treat', 'bad free text!');
+  client.sendRelaySignal('invite');
+
+  assert.equal(sockets[0]!.sent.length, 3);
+  assert.deepEqual(JSON.parse(sockets[0]!.sent[0]!), { type: 'linkWave', kind: 'cheer' });
+  assert.deepEqual(JSON.parse(sockets[0]!.sent[1]!), {
+    type: 'swapSignal',
+    action: 'offer',
+    kind: 'treat',
+    id: 'honey_clover',
+  });
+  assert.deepEqual(JSON.parse(sockets[0]!.sent[2]!), { type: 'relaySignal', action: 'invite' });
+
+  sockets[0]!.receive({
+    type: 'linkWave',
+    room: 'meadow',
+    profileId: 'profile-fern',
+    name: 'Fern',
+    kind: 'want_relay',
+  });
+  sockets[0]!.receive({
+    type: 'swapSignal',
+    room: 'meadow',
+    profileId: 'profile-fern',
+    name: 'Fern',
+    action: 'confirm',
+  });
+  sockets[0]!.receive({
+    type: 'relaySignal',
+    room: 'meadow',
+    profileId: 'profile-fern',
+    name: 'Fern',
+    action: 'completed',
+  });
+
+  assert.deepEqual(waves, [{ profileId: 'profile-fern', kind: 'want_relay' }]);
+  assert.deepEqual(swaps, [{ profileId: 'profile-fern', action: 'confirm', id: undefined }]);
+  assert.deepEqual(relays, [{ profileId: 'profile-fern', action: 'completed' }]);
+  client.disconnect(false);
+});

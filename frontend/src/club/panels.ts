@@ -1,6 +1,16 @@
-import { CLUB, SCENES as AREAS } from './content.ts';
-import { htmlText, icon, itemImage, patchIcon, portrait, typeIcons } from './ui-art.ts';
-import type { ClubView, ClubFriend } from './view.ts';
+import { evaluateSquadBoost, renderChargePips } from './affinity.ts';
+import { SCENES as AREAS } from './content.ts';
+import { renderFieldGuidePanel } from './field-guide.ts';
+import { mapAreaBadges, mapHubSummary } from './hm-world.ts';
+import {
+  giftXpFor,
+  renderTradedBadge,
+  tradedCountFor,
+  type CurriculumGoalView,
+} from './link-cable.ts';
+import { CURIOS } from './secrets.ts';
+import { htmlText, icon, itemImage, patchIcon, stagedPortrait } from './ui-art.ts';
+import type { ClubView } from './view.ts';
 
 export { targetForQuest } from './view.ts';
 
@@ -23,21 +33,20 @@ export function menu() {
     .join('');
 }
 
-function portraitTile(friend: ClubFriend) {
-  return `<div class="portrait-tile ${htmlText(friend.type.toLowerCase())}">
-    <span class="pixel-glint glint-one"></span><span class="pixel-glint glint-two"></span>
-    <span class="portrait-shadow"></span>${portrait(friend)}
-    ${friend.stage !== CLUB.stages[0]!.name ? `<span class="rank-pin" title="${htmlText(friend.stage)} insignia">${icon(friend.stage === CLUB.stages.at(-1)!.name ? 'crest' : 'star')}</span>` : ''}
-  </div>`;
-}
-
-export function companionCard(view: ClubView) {
+export function companionCard(view: ClubView, learningGoal?: CurriculumGoalView | null) {
   const f = view.activeFriend;
-  const homeMatch = CLUB.companions[f.id]?.home === view.area.id;
-  return `<button class="companion-summary${homeMatch ? ' home-boost' : ''}" data-panel="friends" aria-label="Open friend roster, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP">
-    <span class="tiny-portrait">${portrait(f)}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small></span>
-    <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span></span></button>
-    <button class="train-button" data-action="train" aria-label="Train together" title="Train with ${htmlText(f.name)}">${icon('spark')}<span>Train</span></button>`;
+  const partner = view.partnerFriend;
+  const squadBoost = evaluateSquadBoost(view);
+  const boostTitle = squadBoost ? ` · ${squadBoost.summaryText}` : '';
+  const partnerTitle = partner ? ` + ${partner.name}` : '';
+  const goalText = learningGoal?.objective
+    ? `Next goal (${learningGoal.subject}): ${learningGoal.objective}`
+    : `Train with ${f.name} to grow and advance your learning goals`;
+  return `<button class="companion-summary${squadBoost ? ' home-boost' : ''}" data-panel="friends" aria-label="Open Field Guide, ${htmlText(f.name)}, level ${f.level}${partner ? `, partner ${htmlText(partner.name)}` : ''}, ${view.abilityCharges} of ${view.maxAbilityCharges} ability charges" title="${htmlText(f.name)}${htmlText(partnerTitle)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP · ${view.abilityCharges}/${view.maxAbilityCharges} ability charges${htmlText(boostTitle)}">
+    <span class="tiny-portrait">${stagedPortrait(f)}${partner ? `<span class="partner-pip" aria-hidden="true">${stagedPortrait(partner)}</span>` : ''}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small>${squadBoost ? `<span class="stab-pill" title="${htmlText(squadBoost.summaryText)}">1.5×</span>` : ''}</span>
+    <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span>
+    <span class="hud-charges" aria-hidden="true">${renderChargePips(view.abilityCharges, view.maxAbilityCharges)}</span></span></button>
+    <button class="train-button" data-action="train" aria-label="Train together — ${htmlText(goalText)}" title="${htmlText(goalText)}">${icon('spark')}<span>Train${learningGoal?.subject ? `<small class="train-goal-tag">${htmlText(learningGoal.subject)}</small>` : ''}</span></button>`;
 }
 
 export function questCard(view: ClubView) {
@@ -55,52 +64,38 @@ export function questCard(view: ClubView) {
 }
 
 function friendsPanel(view: ClubView) {
-  const count = view.friends.filter((f) => f.joined).length;
-  const favoriteFor = (friendId: string) => {
-    const home = CLUB.companions[friendId]?.home;
-    return Object.values(CLUB.items).find((item) => item.area && item.area === home);
-  };
-  const nextStageFor = (level: number) => CLUB.stages.find((stage) => stage.level > level);
-  return `<div class="panel-summary">${icon('paw')} <span>${count} of ${view.friends.length} friends collected in your rescue club</span></div>
-    <div class="friend-list">${view.friends
-      .map((f) => {
-        const home = CLUB.companions[f.id]?.home ?? '';
-        const favorite = favoriteFor(f.id);
-        const nextStage = nextStageFor(f.level);
-        const shinesHere = f.joined && home === view.area.id;
-        return `<article class="friend-entry">
-      ${portraitTile(f)}
-      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}</div>
-        <p>${htmlText(f.joined ? f.description : f.hint)}</p>
-        ${
-          f.joined
-            ? `<div class="friend-traits"><span>${icon('spark')} ${htmlText(f.ability)}</span>${favorite ? `<span>${icon('heart')} Loves ${htmlText(favorite.name)}</span>` : ''}</div>
-              <div class="rank-detail"><b>Lv. ${f.level} · ${htmlText(f.stage)}</b><span>${f.xp} / ${f.xpNeeded} XP${nextStage ? ` · ${htmlText(nextStage.name)} at Lv. ${nextStage.level}` : ' · Max rank'}</span></div>`
-            : `<span class="unmet">${icon('pin')}${htmlText(AREAS[home]?.name ?? '')}</span>`
-        }
-      </div>
-      <div class="entry-action">${f.active ? `<span class="active-label">${icon('check')} With you</span>` : f.joined ? `<button class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>` : `<span class="unmet compact">${icon('lock')} Unmet</span>`}</div>
-    </article>`;
-      })
-      .join('')}</div>`;
+  return renderFieldGuidePanel(view);
 }
 
 function satchelPanel(view: ClubView) {
   const supplies = view.items.filter((i) => i.area);
   const supplyCount = supplies.reduce((sum, item) => sum + item.count, 0);
-  const activeHome = CLUB.companions[view.activeFriend.id]?.home;
-  const favXp = CLUB.giftXp + Math.floor(CLUB.giftXp / 2);
   return `<div class="panel-summary">${icon('bag')} <span>${supplyCount} ${supplyCount === 1 ? 'item' : 'items'} in your satchel</span></div>
     <div class="supply-list">${supplies
       .map((i) => {
-        const favorite = Boolean(i.area && i.area === activeHome);
+        const { xp, favorite } = giftXpFor(view, i.id);
+        const tradedCount = tradedCountFor(view, i.id);
         return `<article class="supply-entry"><div class="item-tile">${itemImage(i.id)}<b>×${i.count}</b></div>
-      <div class="supply-body"><h3>${htmlText(i.name)}${favorite ? ` <span class="favorite-chip">${icon('heart')} ${htmlText(view.activeFriend.name)}’s favorite</span>` : ''}</h3><p>${htmlText(i.description)}</p>
-      ${i.canGive ? `<button class="text-button" data-gift="${htmlText(i.id)}">Give to ${htmlText(view.activeFriend.name)} (+${favorite ? favXp : CLUB.giftXp} XP) ${icon('arrow')}</button>` : `<span class="unmet">${icon(i.count ? 'flag' : 'pin')}${htmlText(i.count ? 'Set aside for your errand' : (AREAS[i.area!]?.name ?? i.area))}</span>`}</div>
+      <div class="supply-body"><h3>${htmlText(i.name)}${favorite ? ` <span class="favorite-chip">${icon('heart')} ${htmlText(view.activeFriend.name)}’s favorite</span>` : ''}${tradedCount > 0 ? ` ${renderTradedBadge(tradedCount)}` : ''}</h3><p>${htmlText(i.description)}</p>
+      ${i.canGive ? `<button class="text-button" data-gift="${htmlText(i.id)}">Give to ${htmlText(view.activeFriend.name)} (+${xp} XP) ${icon('arrow')}</button>` : `<span class="unmet">${icon(i.count ? 'flag' : 'pin')}${htmlText(i.count ? 'Set aside for your errand' : (AREAS[i.area!]?.name ?? i.area))}</span>`}</div>
       </article>`;
       })
       .join('')}</div>
-    <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>`;
+    <button class="collection-link" data-panel="link">${icon('spark')} Safe Link Cable <span>Swaps &amp; Relay ${icon('next')}</span></button>
+    <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>${
+      (view.curios ?? []).length
+        ? `<div class="panel-summary">${icon('spark')} <span>${view.curios.length} secret ${view.curios.length === 1 ? 'curio' : 'curios'} discovered</span></div>
+    <div class="supply-list">${view.curios
+      .map((curioId) => {
+        const meta = CURIOS[curioId];
+        const name = meta?.name ?? curioId;
+        const description =
+          meta?.description ?? 'A hidden keepsake tucked into your field notebook.';
+        return `<article class="supply-entry"><div class="item-tile">${icon('spark')}</div><div class="supply-body"><h3>${htmlText(name)}</h3><p>${htmlText(description)}</p></div></article>`;
+      })
+      .join('')}</div>`
+        : ''
+    }`;
 }
 
 function journalPanel(view: ClubView) {
@@ -154,7 +149,7 @@ function patchesPanel(view: ClubView) {
 }
 
 function mapPanel(view: ClubView) {
-  return `<div class="panel-summary">${icon('compass')} <span>${Object.keys(AREAS).length} regions to explore across Clover Valley &amp; beyond.</span></div>
+  return `<div class="panel-summary">${icon('compass')} <span>${htmlText(mapHubSummary(view))}</span></div>
     <div class="region-list">${Object.values(AREAS)
       .sort((a, b) => Number(b.id === view.area.id) - Number(a.id === view.area.id))
       .map((area) => {
@@ -165,7 +160,7 @@ function mapPanel(view: ClubView) {
           : `<button type="button" class="region-thumbnail-button" data-route="${area.id}" aria-label="Follow the trail to ${htmlText(area.name)}" title="Follow the trail to ${htmlText(area.name)}">${thumbnail}</button>`;
         return `<article class="region-entry${here ? ' here' : ''}">${media}<div>
         <div class="region-status">${here ? `${icon('pin')} You are here` : htmlText(`${area.region} · ${regionNotes[area.id]?.landmark ?? ''}`)}</div>
-        <h3>${htmlText(area.name)}</h3><p>${htmlText(regionNotes[area.id]?.text ?? '')}</p>
+        <h3>${htmlText(area.name)}</h3><p>${htmlText(regionNotes[area.id]?.text ?? '')}</p>${mapAreaBadges(area, view)}
         ${here ? '' : `<button class="text-button" data-route="${area.id}">Follow the trail ${icon('arrow')}</button>`}</div></article>`;
       })
       .join('')}</div>`;
@@ -186,7 +181,7 @@ export const panels: Record<
   string,
   { title: string; glyph: string; body: (view: ClubView) => string }
 > = {
-  friends: { title: 'Your friends', glyph: 'paw', body: friendsPanel },
+  friends: { title: 'Field Guide', glyph: 'paw', body: friendsPanel },
   satchel: { title: 'Field satchel', glyph: 'bag', body: satchelPanel },
   journal: { title: 'Quest journal', glyph: 'book', body: journalPanel },
   patches: { title: 'Rescue patches', glyph: 'crest', body: patchesPanel },

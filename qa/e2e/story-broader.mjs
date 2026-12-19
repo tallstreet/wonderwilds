@@ -2,6 +2,7 @@ import { gotoLegacy } from './legacy-entry.mjs';
 // Seven stories, including clues, lasting choices, a new escort and parallel preparations.
 // Run only through run-training-qa.mjs with its fresh disposable database.
 import assert from 'node:assert/strict';
+import { signInWithMockWorkOs } from './auth.mjs';
 import { finishInlineStep } from './inline-step.mjs';
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
@@ -35,9 +36,9 @@ const observe = currentPage => {
 };
 observe(page);
 try {
+  let bootstrap = await signInWithMockWorkOs(page, origin);
   await gotoLegacy(page, `${origin}/?story=1`);
   await page.locator('#game canvas').waitFor();
-  const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
   const get = async path => {
     const started = performance.now();
     const response = await page.request.get(`${origin}${path}`, { headers: { 'X-Wonderwilds-Profile': bootstrap.profileId } });
@@ -190,6 +191,7 @@ try {
     });
     page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     observe(page);
+    bootstrap = await signInWithMockWorkOs(page, origin);
     await gotoLegacy(page, `${origin}/?story=1`);
     await page.locator('#game canvas').waitFor();
     const after = await ready();

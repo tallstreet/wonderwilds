@@ -19,7 +19,7 @@ import { voiceEntry } from './voice.ts';
 import { art, picture } from '../learning/visuals.ts';
 import { ApiFailure } from '../api/client.ts';
 
-export type MissionLearningActivityCallbacks = {
+type MissionLearningActivityCallbacks = {
   recorder?: AnswerRecorder;
   onAttempt(answer: MissionLearningAnswer): Promise<MissionLearningSnapshot>;
   onSupport(kind: 'hint' | 'worked_example'): Promise<MissionLearningSnapshot>;

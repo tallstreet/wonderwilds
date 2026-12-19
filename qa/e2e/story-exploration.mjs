@@ -1,6 +1,7 @@
 import { gotoLegacy } from './legacy-entry.mjs';
 // Real world, API, and disposable PostgreSQL regression. Never run against demo data.
 import assert from 'node:assert/strict';
+import { signInWithMockWorkOs } from './auth.mjs';
 import { finishInlineStep } from './inline-step.mjs';
 import { chromium } from 'playwright';
 const generated = process.env.WW_GENERATED_STORIES === '1';
@@ -10,9 +11,9 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 try {
+  const bootstrap = await signInWithMockWorkOs(page, origin);
   await gotoLegacy(page, `${origin}/?story=1`);
   await page.locator('#game canvas').waitFor();
-  const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
   const snapshot = async () => {
     const response = await page.request.get(`${origin}/api/v1/story`, { headers: { 'X-Wonderwilds-Profile': bootstrap.profileId } });
     assert.equal(response.status(), 200);

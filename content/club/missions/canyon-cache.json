@@ -7,8 +7,11 @@
   "resident": "sora",
   "description": "Pebble heard a hollow echo beneath Amberleaf Gorge. Follow the canyon clues to unlock the old surveyor’s cache.",
   "requires": [
-    "berries",
-    "orchard-harvest"
+    "berries"
+  ],
+  "requiresAny": [
+    "chimes",
+    "lantern"
   ],
   "clues": [
     {
@@ -17,18 +20,16 @@
       "entity": "tamsin",
       "prompt": "Clue: Ask the sound sculptor in Redrock Echoes about the hollow canyon cache.",
       "solved": "Tamsin heard the cache’s key was left on the giant stone sundial farther west.",
-      "dialogue": "Oh, the surveyor’s cache! Stand by the twelve stones on Sundial Mesa and read the inscription — someone with a quick golden pounce can reach the loose stone on top!"
+      "dialogue": "Oh, the surveyor’s cache! Stand by the twelve stones on Sundial Mesa and read the inscription — check for a loose rubbing plate tucked behind the plaque!"
     },
     {
       "id": "cc-2",
       "scene": "sundial",
       "entity": "sign-sundial",
-      "prompt": "Clue: Inspect the Sundial Mesa inscription with a Sun friend to spot the loose stone.",
-      "solved": "Maple’s Sunbeam pounce nudged a brass rubbing plate tucked behind the sundial plaque.",
-      "dialogue": "Maple hops right onto the ledge and taps out a copper rubbing plate! It reads: 'Trade a warm golden orchard plum to Cyrus the sky surveyor for the cache latch.'",
-      "after": "cc-1",
-      "friend": "maple",
-      "wrongFriend": "{friend} can’t quite crack this clue alone! Try switching to a Sun friend with quick Sunbeam pounce."
+      "prompt": "Clue: Inspect the Sundial Mesa inscription to spot the loose stone.",
+      "solved": "Nudged a brass rubbing plate tucked behind the Sundial Mesa plaque.",
+      "dialogue": "{friend} hops onto the ledge and taps out a copper rubbing plate! It reads: 'Trade a warm golden orchard plum to Cyrus the sky surveyor for the cache latch.'",
+      "after": "cc-1"
     },
     {
       "id": "cc-3",

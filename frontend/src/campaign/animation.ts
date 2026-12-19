@@ -13,7 +13,7 @@ const sheets = registry.sheets as Sheet[];
 const byActor = new Map(sheets.map((sheet) => [sheet.character, sheet]));
 const byTexture = new Map(sheets.map((sheet) => [sheet.texture, sheet]));
 export const campaignAnimationSheet = pilot;
-export const maximumCampaignMotionTextures = 4;
+const maximumCampaignMotionTextures = 4;
 export type CampaignPose = 'signature' | 'cheer' | 'rest';
 const effects: Record<CampaignPose, { frames: string[]; duration: number }> = {
   signature: {

@@ -4,6 +4,7 @@ import development from '../../content/creatures/development.v1.json';
 import story from '../../content/story/adventure.v1.json';
 import helping from '../../content/story/help-quests.v1.json';
 import progression from '../../content/story/progression.v1.json';
+import { escapeHtml as escape } from './html.ts';
 
 export type CompanionProgress = Pick<
   GameSnapshot,
@@ -17,12 +18,6 @@ export type CompanionProgress = Pick<
 export function companionProfile(id: string) {
   return creaturePack.creatures.find((creature) => creature.id === id);
 }
-
-const escape = (text: string) =>
-  text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 
 export function companionProgress(id: string, state: CompanionProgress) {
   const friend = companionProfile(id);

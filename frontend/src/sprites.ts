@@ -17,7 +17,7 @@ export const propFrames = [
 ];
 const atlasWidth = 1774,
   atlasHeight = 887;
-export const propRects: Rect[] = [
+const propRects: Rect[] = [
   [25, 105, 470, 270],
   [606, 25, 110, 385],
   [879, 95, 415, 284],

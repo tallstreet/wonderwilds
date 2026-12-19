@@ -198,5 +198,20 @@
       "y": 194,
       "label": "Train together"
     }
+  ],
+  "shortcuts": [
+    {
+      "id": "star-archway",
+      "label": "Faded Star-Rune Archway",
+      "requiredFriend": "luma",
+      "obstacleKind": "runes",
+      "hint": "Faint star-runes sleep along this mossy archway — a companion who knows Starlight glow could awaken the hidden shrine!",
+      "unlockedText": "Luma’s Starlight glow lit every rune on the archway, opening a Moonflower & lore shrine!",
+      "rewardItem": "bellflower",
+      "rewardXp": 10,
+      "curio": "meadow-star-shrine",
+      "x": 294,
+      "y": 116
+    }
   ]
 }

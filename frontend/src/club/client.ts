@@ -107,6 +107,48 @@ export class ClubClient {
 
 export type PendingStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export type ClubPayload = ClubCommand['payload'];
+export type StarterFriend = 'pip' | 'mochi' | 'skipper';
+
+export const clubCommands = {
+  adopt: (starterFriend?: StarterFriend): ClubPayload =>
+    starterFriend ? { type: 'adopt', starter_friend: starterFriend } : { type: 'adopt' },
+  selectPartner: (friendId: string | null): ClubPayload => ({
+    type: 'select_partner',
+    friend_id: friendId,
+  }),
+  restAtCamp: (): ClubPayload => ({ type: 'rest_at_camp' }),
+  equipTricks: (friendId: string, tricks: string[]): ClubPayload => ({
+    type: 'equip_tricks',
+    friend_id: friendId,
+    tricks,
+  }),
+  equipForm: (friendId: string, form: string): ClubPayload => ({
+    type: 'equip_form',
+    friend_id: friendId,
+    form,
+  }),
+  encounterAction: (
+    companionId: string,
+    action: string,
+    options?: { itemId?: string; abilityFriendId?: string },
+  ): ClubPayload => ({
+    type: 'encounter_action',
+    companion_id: companionId,
+    action,
+    ...(options?.itemId ? { item_id: options.itemId } : {}),
+    ...(options?.abilityFriendId ? { ability_friend_id: options.abilityFriendId } : {}),
+  }),
+  unlockShortcut: (scene: string, shortcutId: string): ClubPayload => ({
+    type: 'unlock_shortcut',
+    scene,
+    shortcut_id: shortcutId,
+  }),
+  recordSecret: (scene: string, secretId: string): ClubPayload => ({
+    type: 'record_secret',
+    scene,
+    secret_id: secretId,
+  }),
+};
 
 /** Persist only the exact uncertain command, never a client-owned progress snapshot. */
 export class ClubSession {
@@ -173,6 +215,34 @@ export class ClubSession {
     this.storage.setItem(this.storageKey, body);
     this.pending = body;
     return this.retry();
+  }
+  adopt(starterFriend?: StarterFriend) {
+    return this.choose(clubCommands.adopt(starterFriend));
+  }
+  selectPartner(friendId: string | null) {
+    return this.choose(clubCommands.selectPartner(friendId));
+  }
+  restAtCamp() {
+    return this.choose(clubCommands.restAtCamp());
+  }
+  equipTricks(friendId: string, tricks: string[]) {
+    return this.choose(clubCommands.equipTricks(friendId, tricks));
+  }
+  equipForm(friendId: string, form: string) {
+    return this.choose(clubCommands.equipForm(friendId, form));
+  }
+  encounterAction(
+    companionId: string,
+    action: string,
+    options?: { itemId?: string; abilityFriendId?: string },
+  ) {
+    return this.choose(clubCommands.encounterAction(companionId, action, options));
+  }
+  unlockShortcut(scene: string, shortcutId: string) {
+    return this.choose(clubCommands.unlockShortcut(scene, shortcutId));
+  }
+  recordSecret(scene: string, secretId: string) {
+    return this.choose(clubCommands.recordSecret(scene, secretId));
   }
   async retry() {
     if (this.active || !this.pending) throw new Error('There is no action ready to retry.');
