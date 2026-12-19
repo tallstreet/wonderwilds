@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub mod encounter;
 pub mod exploration;
 pub mod forms;
+pub mod link_cable;
 pub mod social;
 pub mod starter;
 pub mod tricks;
@@ -1375,11 +1376,13 @@ fn feed(
         .get(&friend)
         .ok_or_else(|| ClubError::InvalidContent(format!("missing friend {friend}")))?;
     let favorite = item.area.as_deref() == Some(companion.home.as_str());
+    let traded = link_cable::is_traded_item(s, item_id);
     let base_xp = if favorite {
         def.gift_xp.saturating_add(def.gift_xp / 2)
     } else {
         def.gift_xp
     };
+    let base_xp = link_cable::apply_traded_xp_bonus(base_xp, traded);
     let total = *s.friends.get(&friend).unwrap_or(&0);
     let earned = base_xp.min(xp_cap(def).saturating_sub(total));
     if earned == 0 {
@@ -1394,6 +1397,9 @@ fn feed(
     }
     if let Some(entry) = s.gifts.get_mut(item_id) {
         *entry = entry.saturating_sub(1);
+    }
+    if traded {
+        link_cable::consume_traded_item(s, item_id);
     }
     let growth = grow(def, s, earned, &friend)?;
     let mut text = if favorite {
@@ -1414,6 +1420,9 @@ fn feed(
         )
         .replace("{xp}", &earned.to_string())
     };
+    if traded {
+        text.push_str(" (Link Cable +50% traded treat bonus!)");
+    }
     if growth.level_up {
         text.push_str(&format!(
             " {} reached level {}!",

@@ -19,7 +19,22 @@ import { artImage, htmlText, icon, itemImage, patchIcon, portrait } from './ui-a
 import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
 import { viewFor, type ClubView } from './view.ts';
 import { playSound, soundEnabled, toggleSound } from './sound.ts';
-import { MEADOW_ROOM, MeadowPresenceClient } from './presence.ts';
+import {
+  COOP_FORM_ID,
+  LinkCableClient,
+  describeLinkWave,
+  describeRelaySignal,
+  describeSwapSignal,
+  renderLinkCablePanel,
+  type LinkCableSnapshot,
+} from './link-cable.ts';
+import {
+  MEADOW_ROOM,
+  MeadowPresenceClient,
+  type LinkEmote,
+  type PresenceSwapKind,
+  type RemoteExplorer,
+} from './presence.ts';
 import type { ClubWorld } from './world.ts';
 import './club.css';
 
@@ -117,6 +132,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     profileId,
     localStorage,
   );
+  const linkClient = new LinkCableClient(profileId, options.csrf, options.fetcher);
+  let linkSnapshot: LinkCableSnapshot | null = null;
+  let meadowExplorers: RemoteExplorer[] = [];
 
   let snapshot: ClubSnapshot | null = null;
   let world: ClubWorld | null = null;
@@ -213,14 +231,25 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           return pos && pos.area === MEADOW_ROOM ? { x: pos.x, y: pos.y } : null;
         },
         onSnapshot: (explorers) => {
+          meadowExplorers = explorers;
           if (!destroyed && view().area.id === MEADOW_ROOM) {
             world?.setRemoteExplorers(explorers);
           }
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
         },
         onJoined: (explorer) => {
+          meadowExplorers = [
+            ...meadowExplorers.filter((e) => e.profileId !== explorer.profileId),
+            explorer,
+          ];
           if (destroyed || view().area.id !== MEADOW_ROOM) return;
           world?.upsertRemoteExplorer(explorer);
           showPresencePopup(`${explorer.name} has joined the Meadow`);
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
         },
         onMoved: (explorer) => {
           if (!destroyed && view().area.id === MEADOW_ROOM) {
@@ -228,7 +257,45 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           }
         },
         onLeft: (leftProfileId) => {
+          meadowExplorers = meadowExplorers.filter((e) => e.profileId !== leftProfileId);
           world?.removeRemoteExplorer(leftProfileId);
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
+        },
+        onLinkWave: (event) => {
+          if (destroyed) return;
+          showPresencePopup(describeLinkWave(event));
+        },
+        onSwapSignal: (event) => {
+          if (destroyed) return;
+          showPresencePopup(describeSwapSignal(event));
+          if (event.action === 'completed') {
+            void session.refresh().then((next) => {
+              if (!destroyed) {
+                snapshot = next;
+                renderHud();
+              }
+            });
+          }
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
+        },
+        onRelaySignal: (event) => {
+          if (destroyed) return;
+          showPresencePopup(describeRelaySignal(event));
+          if (event.action === 'completed') {
+            void session.refresh().then((next) => {
+              if (!destroyed) {
+                snapshot = next;
+                renderHud();
+              }
+            });
+          }
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
         },
       });
     }
@@ -319,11 +386,66 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       openPlayersPanel();
       return;
     }
+    if (name === 'link') {
+      playSound('select');
+      void openLinkCablePanel();
+      return;
+    }
     const page = panels[name];
     if (page && snapshot) {
       playSound('select');
       displayPanel(name, page.title, page.glyph, page.body(view()));
       if (name === 'map') void fillPostcards();
+    }
+  }
+  async function openLinkCablePanel(statusMessage?: string) {
+    if (!snapshot) return;
+    try {
+      linkSnapshot = await linkClient.snapshot();
+    } catch {
+      statusMessage ??= 'Could not refresh Link Cable right now.';
+    }
+    if (destroyed || !snapshot) return;
+    displayPanel(
+      'link',
+      'Safe Link Cable',
+      'spark',
+      renderLinkCablePanel(view(), linkSnapshot, meadowExplorers, statusMessage),
+    );
+  }
+  async function runLinkAction(
+    action: () => Promise<LinkCableSnapshot>,
+    onDone?: (next: LinkCableSnapshot) => void,
+  ) {
+    try {
+      linkSnapshot = await action();
+      onDone?.(linkSnapshot);
+      if (linkSnapshot.swap?.completed || linkSnapshot.relay?.completed) {
+        snapshot = await session.refresh();
+        renderHud();
+      }
+      if (!destroyed && snapshot) {
+        displayPanel(
+          'link',
+          'Safe Link Cable',
+          'spark',
+          renderLinkCablePanel(view(), linkSnapshot, meadowExplorers),
+        );
+      }
+    } catch {
+      if (!destroyed && snapshot) {
+        displayPanel(
+          'link',
+          'Safe Link Cable',
+          'spark',
+          renderLinkCablePanel(
+            view(),
+            linkSnapshot,
+            meadowExplorers,
+            'That Link Cable action could not be completed yet. Refresh and try again.',
+          ),
+        );
+      }
     }
   }
   async function fillPostcards() {
@@ -940,6 +1062,118 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     }
     if (data.gift) {
       void command({ type: 'feed', item_id: data.gift });
+      return;
+    }
+    if (data.linkWave) {
+      presenceClient?.sendLinkWave(data.linkWave as LinkEmote);
+      toast('Wave sent to Honeybell Meadow!', 'spark');
+      return;
+    }
+    if (data.linkSwapStart) {
+      const partnerProfileId = data.linkSwapStart;
+      void runLinkAction(() => linkClient.swap({ type: 'start', partnerProfileId }));
+      return;
+    }
+    if (data.linkSwapOffer !== undefined) {
+      const select = panel.querySelector<HTMLSelectElement>('#link-swap-offer-select');
+      const value = select?.value ?? '';
+      const [kind, id] = value.split(':') as [PresenceSwapKind, string];
+      if (kind && id) {
+        void runLinkAction(
+          () => linkClient.swap({ type: 'offer', kind, id }),
+          () => presenceClient?.sendSwapSignal('offer', kind, id),
+        );
+      }
+      return;
+    }
+    if (data.linkSwapConfirm !== undefined) {
+      void runLinkAction(
+        () => linkClient.swap({ type: 'confirm' }),
+        (next) => presenceClient?.sendSwapSignal(next.swap?.completed ? 'completed' : 'confirm'),
+      );
+      return;
+    }
+    if (data.linkSwapCancel !== undefined) {
+      void runLinkAction(
+        () => linkClient.swap({ type: 'cancel' }),
+        () => presenceClient?.sendSwapSignal('cancel'),
+      );
+      return;
+    }
+    if (data.linkRelayCoop) {
+      const partnerProfileId = data.linkRelayCoop;
+      void runLinkAction(
+        () => linkClient.relay({ type: 'start_coop', partnerProfileId }),
+        () => presenceClient?.sendRelaySignal('invite'),
+      );
+      return;
+    }
+    if (data.linkRelaySolo !== undefined) {
+      void runLinkAction(() => linkClient.relay({ type: 'start_solo' }));
+      return;
+    }
+    if (data.linkRelayCancel !== undefined) {
+      void runLinkAction(
+        () => linkClient.relay({ type: 'cancel' }),
+        () => presenceClient?.sendRelaySignal('cancel'),
+      );
+      return;
+    }
+    if (data.linkRelayBegin !== undefined) {
+      void runLinkAction(
+        () => linkClient.relay({ type: 'begin_question' }),
+        () => presenceClient?.sendRelaySignal('ready'),
+      );
+      return;
+    }
+    if (data.linkRelayHint !== undefined) {
+      void runLinkAction(() => linkClient.relay({ type: 'request_hint' }));
+      return;
+    }
+    if (data.linkRelaySupported !== undefined) {
+      void runLinkAction(
+        () => linkClient.relay({ type: 'continue_supported' }),
+        (next) =>
+          presenceClient?.sendRelaySignal(next.relay?.completed ? 'completed' : 'step_done'),
+      );
+      return;
+    }
+    if (data.linkRelayChoice) {
+      const choiceId = data.linkRelayChoice;
+      void runLinkAction(
+        () =>
+          linkClient.relay({
+            type: 'submit_answer',
+            answer: { kind: 'choice', choiceId },
+          }),
+        (next) =>
+          presenceClient?.sendRelaySignal(next.relay?.completed ? 'completed' : 'step_done'),
+      );
+      return;
+    }
+    if (data.linkRelaySubmit !== undefined) {
+      const input = panel.querySelector<HTMLInputElement>('#link-relay-answer-input');
+      const raw = input?.value.trim() ?? '';
+      if (raw) {
+        const numeric = Number(raw);
+        const answer = Number.isFinite(numeric)
+          ? { kind: 'number', value: numeric }
+          : { kind: 'text', value: raw };
+        void runLinkAction(
+          () => linkClient.relay({ type: 'submit_answer', answer }),
+          (next) =>
+            presenceClient?.sendRelaySignal(next.relay?.completed ? 'completed' : 'step_done'),
+        );
+      }
+      return;
+    }
+    if (data.linkEquipForm) {
+      const friendId = data.linkEquipForm;
+      void command({ type: 'equip_form', friend_id: friendId, form: COOP_FORM_ID }).then(() => {
+        if (panel.open && panel.dataset.screen === 'link') {
+          void openLinkCablePanel();
+        }
+      });
       return;
     }
     if (data.track) {

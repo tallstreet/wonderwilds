@@ -48,6 +48,34 @@ pub struct ExplorerPresence {
     pub facing: String,
 }
 
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum LinkEmote {
+    Wave,
+    Cheer,
+    WantSwap,
+    WantRelay,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PresenceSwapAction {
+    Offer,
+    Confirm,
+    Cancel,
+    Completed,
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PresenceRelayAction {
+    Invite,
+    Ready,
+    StepDone,
+    Completed,
+    Cancel,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ClientMessage {
@@ -59,6 +87,19 @@ pub enum ClientMessage {
         #[serde(rename = "targetY")]
         target_y: f64,
         facing: String,
+    },
+    LinkWave {
+        kind: LinkEmote,
+    },
+    SwapSignal {
+        action: PresenceSwapAction,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        kind: Option<wonderwilds_domain::club::link_cable::SwapKind>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        id: Option<String>,
+    },
+    RelaySignal {
+        action: PresenceRelayAction,
     },
     Leave,
     Ping,
@@ -86,6 +127,31 @@ pub enum ServerMessage {
         #[serde(rename = "profileId")]
         profile_id: String,
         name: String,
+    },
+    LinkWave {
+        room: String,
+        #[serde(rename = "profileId")]
+        profile_id: String,
+        name: String,
+        kind: LinkEmote,
+    },
+    SwapSignal {
+        room: String,
+        #[serde(rename = "profileId")]
+        profile_id: String,
+        name: String,
+        action: PresenceSwapAction,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        kind: Option<wonderwilds_domain::club::link_cable::SwapKind>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        id: Option<String>,
+    },
+    RelaySignal {
+        room: String,
+        #[serde(rename = "profileId")]
+        profile_id: String,
+        name: String,
+        action: PresenceRelayAction,
     },
     Pong,
 }
@@ -367,6 +433,127 @@ impl PresenceHub {
         }
         if state.members.is_empty() {
             rooms.remove(&key);
+        }
+    }
+
+    pub fn broadcast_link_wave(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        connection_id: u64,
+        kind: LinkEmote,
+    ) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
+            return;
+        };
+        let Some(name) = state
+            .members
+            .get(profile_id)
+            .filter(|entry| entry.connection_id == connection_id)
+            .map(|entry| entry.explorer.name.clone())
+        else {
+            return;
+        };
+        let message = ServerMessage::LinkWave {
+            room: room.to_owned(),
+            profile_id: profile_id.to_owned(),
+            name,
+            kind,
+        };
+        for (other_id, entry) in &mut state.members {
+            if other_id != profile_id {
+                try_send_or_evict(entry, message.clone());
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn broadcast_swap_signal(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        connection_id: u64,
+        action: PresenceSwapAction,
+        kind: Option<wonderwilds_domain::club::link_cable::SwapKind>,
+        id: Option<String>,
+    ) {
+        if let Some(ref value) = id
+            && !valid_structured_id(value)
+        {
+            return;
+        }
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
+            return;
+        };
+        let Some(name) = state
+            .members
+            .get(profile_id)
+            .filter(|entry| entry.connection_id == connection_id)
+            .map(|entry| entry.explorer.name.clone())
+        else {
+            return;
+        };
+        let message = ServerMessage::SwapSignal {
+            room: room.to_owned(),
+            profile_id: profile_id.to_owned(),
+            name,
+            action,
+            kind,
+            id,
+        };
+        for (other_id, entry) in &mut state.members {
+            if other_id != profile_id {
+                try_send_or_evict(entry, message.clone());
+            }
+        }
+    }
+
+    pub fn broadcast_relay_signal(
+        &self,
+        parent_id: &str,
+        room: &str,
+        profile_id: &str,
+        connection_id: u64,
+        action: PresenceRelayAction,
+    ) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
+            return;
+        };
+        let Some(name) = state
+            .members
+            .get(profile_id)
+            .filter(|entry| entry.connection_id == connection_id)
+            .map(|entry| entry.explorer.name.clone())
+        else {
+            return;
+        };
+        let message = ServerMessage::RelaySignal {
+            room: room.to_owned(),
+            profile_id: profile_id.to_owned(),
+            name,
+            action,
+        };
+        for (other_id, entry) in &mut state.members {
+            if other_id != profile_id {
+                try_send_or_evict(entry, message.clone());
+            }
+        }
+    }
+
+    /// Broadcasts an authoritative server-originated Link Cable notification to every
+    /// explorer currently connected to the household's room.
+    pub fn notify_room(&self, parent_id: &str, room: &str, message: ServerMessage) {
+        let mut rooms = self.inner.rooms.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(state) = rooms.get_mut(&(parent_id.to_owned(), room.to_owned())) else {
+            return;
+        };
+        for entry in state.members.values_mut() {
+            try_send_or_evict(entry, message.clone());
         }
     }
 
@@ -679,6 +866,35 @@ async fn handle_socket(
                                 &facing,
                             );
                         }
+                        ClientMessage::LinkWave { kind } => {
+                            hub.broadcast_link_wave(
+                                &parent_id,
+                                &room,
+                                &profile_id,
+                                join.connection_id,
+                                kind,
+                            );
+                        }
+                        ClientMessage::SwapSignal { action, kind, id } => {
+                            hub.broadcast_swap_signal(
+                                &parent_id,
+                                &room,
+                                &profile_id,
+                                join.connection_id,
+                                action,
+                                kind,
+                                id,
+                            );
+                        }
+                        ClientMessage::RelaySignal { action } => {
+                            hub.broadcast_relay_signal(
+                                &parent_id,
+                                &room,
+                                &profile_id,
+                                join.connection_id,
+                                action,
+                            );
+                        }
                         ClientMessage::Leave => {
                             explicit_leave = true;
                             hub.leave_immediately(
@@ -748,6 +964,14 @@ fn unix_now_seconds() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|duration| duration.as_secs())
         .unwrap_or(0)
+}
+
+fn valid_structured_id(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 48
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
 }
 
 #[cfg(test)]
@@ -1271,5 +1495,89 @@ mod tests {
                 name: "Rowan".into(),
             })
         );
+    }
+
+    #[tokio::test]
+    async fn link_cable_structured_signals_stay_in_household_and_reject_free_text() {
+        let hub = PresenceHub::default();
+        let mut rowan = hub
+            .join("house-link", MEADOW_ROOM, "p-rowan", "Rowan", None)
+            .unwrap();
+        let mut fern = hub
+            .join("house-link", MEADOW_ROOM, "p-fern", "Fern", None)
+            .unwrap();
+        let mut outsider = hub
+            .join("house-other", MEADOW_ROOM, "p-out", "Pip", None)
+            .unwrap();
+        let _ = rowan.receiver.recv().await; // Fern joined
+
+        hub.broadcast_link_wave(
+            "house-link",
+            MEADOW_ROOM,
+            "p-rowan",
+            rowan.connection_id,
+            LinkEmote::WantSwap,
+        );
+        assert_eq!(
+            fern.receiver.recv().await,
+            Some(ServerMessage::LinkWave {
+                room: MEADOW_ROOM.into(),
+                profile_id: "p-rowan".into(),
+                name: "Rowan".into(),
+                kind: LinkEmote::WantSwap,
+            })
+        );
+
+        // Free-text payload with spaces is dropped silently (no free-text chat).
+        hub.broadcast_swap_signal(
+            "house-link",
+            MEADOW_ROOM,
+            "p-rowan",
+            rowan.connection_id,
+            PresenceSwapAction::Offer,
+            Some(wonderwilds_domain::club::link_cable::SwapKind::Treat),
+            Some("hello free text!".into()),
+        );
+        // Valid structured item identifier is delivered.
+        hub.broadcast_swap_signal(
+            "house-link",
+            MEADOW_ROOM,
+            "p-rowan",
+            rowan.connection_id,
+            PresenceSwapAction::Offer,
+            Some(wonderwilds_domain::club::link_cable::SwapKind::Treat),
+            Some("sunberry".into()),
+        );
+        assert_eq!(
+            fern.receiver.recv().await,
+            Some(ServerMessage::SwapSignal {
+                room: MEADOW_ROOM.into(),
+                profile_id: "p-rowan".into(),
+                name: "Rowan".into(),
+                action: PresenceSwapAction::Offer,
+                kind: Some(wonderwilds_domain::club::link_cable::SwapKind::Treat),
+                id: Some("sunberry".into()),
+            })
+        );
+
+        hub.broadcast_relay_signal(
+            "house-link",
+            MEADOW_ROOM,
+            "p-fern",
+            fern.connection_id,
+            PresenceRelayAction::Invite,
+        );
+        assert_eq!(
+            rowan.receiver.recv().await,
+            Some(ServerMessage::RelaySignal {
+                room: MEADOW_ROOM.into(),
+                profile_id: "p-fern".into(),
+                name: "Fern".into(),
+                action: PresenceRelayAction::Invite,
+            })
+        );
+
+        // Outsider household never receives any signal.
+        assert!(outsider.receiver.try_recv().is_err());
     }
 }

@@ -1976,6 +1976,129 @@ body.club-page {
     display: none;
   }
 }
+.club .traded-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff3d6;
+  border: 1.5px solid #e4a938;
+  color: #7c4a03;
+  font-size: 11.5px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.club .link-cable-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.club .link-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1.5px solid #dfd3e6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.club .link-card h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #463357;
+}
+.club .link-muted {
+  margin: 0;
+  font-size: 13px;
+  color: #665874;
+}
+.club .link-status {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5eefb;
+  color: #4a3360;
+  font-size: 13px;
+  font-weight: 700;
+}
+.club .link-emote-row,
+.club .link-partner-row,
+.club .link-actions,
+.club .relay-choices,
+.club .traded-summary-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.club .swap-status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.club .swap-slot {
+  padding: 10px;
+  border-radius: 10px;
+  background: #f9f6fc;
+  border: 1px solid #e4d9ec;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.club .swap-offer-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.club .swap-offer-picker select,
+.club .relay-input-row input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 2px solid #d4c4df;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #362943;
+  font:
+    700 13.5px/1.2 Nunito,
+    sans-serif;
+}
+.club .relay-question-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8f4fc;
+  border: 1.5px solid #d8c7e4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.club .relay-prompt {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #352646;
+}
+.club .relay-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff8e6;
+  border: 1px solid #ebd08c;
+  color: #6a4a09;
+  font-size: 13px;
+}
+.club .relay-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.club .relay-badges-list {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f3a66;
+}
 @media (prefers-reduced-motion: reduce) {
   .club *,
   .club *::before,
