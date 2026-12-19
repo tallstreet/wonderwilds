@@ -844,7 +844,9 @@ mod tests {
             .delete_profile(&alice_second_ctx, now_ts + 2)
             .unwrap();
         repository.delete_profile(&bob_ctx, now_ts + 2).unwrap();
-        repository.delete_profile(&switched_ctx, now_ts + 3).unwrap();
+        repository
+            .delete_profile(&switched_ctx, now_ts + 3)
+            .unwrap();
         repository.delete_profile(&anon2_ctx, now_ts + 3).unwrap();
 
         operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer IN ('synthetic-adapter','workos','anonymous'); DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();
