@@ -95,3 +95,36 @@ test('club client validates snapshots against the wire schema', async () => {
     false,
   );
 });
+
+test('club client accepts snapshots above 64 KiB up to 256 KiB and rejects larger bodies', async () => {
+  const padded = (size: number) => {
+    const base = JSON.stringify(snapshot(7));
+    return base + ' '.repeat(Math.max(0, size - base.length));
+  };
+  const okBody = padded(80 * 1024);
+  assert.ok(okBody.length > 64 * 1024 && okBody.length <= 256 * 1024);
+  const withinLimit = new ClubClient(
+    'p',
+    'csrf',
+    async () =>
+      new Response(okBody, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+  );
+  assert.equal((await withinLimit.snapshot()).revision, 7);
+
+  const oversized = new ClubClient(
+    'p',
+    'csrf',
+    async () =>
+      new Response(padded(256 * 1024 + 1), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+  );
+  await assert.rejects(
+    oversized.snapshot(),
+    (error: unknown) => error instanceof ApiFailure && error.code === 'UNAVAILABLE',
+  );
+});
