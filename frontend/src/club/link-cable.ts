@@ -112,6 +112,12 @@ export type RelayRequestPayload =
 
 export class LinkCableClient {
   private sequence = 0;
+  private pendingWrite: {
+    path: string;
+    payloadKey: string;
+    commandId: string;
+    body: string;
+  } | null = null;
 
   constructor(
     private readonly profileId: string,
@@ -124,17 +130,48 @@ export class LinkCableClient {
   }
 
   swap(payload: SwapRequestPayload): Promise<LinkCableSnapshot> {
-    return this.request('/api/v1/club/link/swap', {
-      commandId: this.nextCommandId('swap'),
-      payload,
-    });
+    return this.sendCommand('/api/v1/club/link/swap', 'swap', payload);
   }
 
   relay(payload: RelayRequestPayload): Promise<LinkCableSnapshot> {
-    return this.request('/api/v1/club/link/relay', {
-      commandId: this.nextCommandId('relay'),
-      payload,
-    });
+    return this.sendCommand('/api/v1/club/link/relay', 'relay', payload);
+  }
+
+  private async sendCommand(
+    path: string,
+    prefix: string,
+    payload: SwapRequestPayload | RelayRequestPayload,
+  ): Promise<LinkCableSnapshot> {
+    const payloadKey = JSON.stringify(payload);
+    let prepared = this.pendingWrite;
+    if (!prepared || prepared.path !== path || prepared.payloadKey !== payloadKey) {
+      const commandId = this.nextCommandId(prefix);
+      prepared = {
+        path,
+        payloadKey,
+        commandId,
+        body: JSON.stringify({ commandId, payload }),
+      };
+      this.pendingWrite = prepared;
+    }
+    try {
+      const snapshot = await this.request(path, prepared.body);
+      if (this.pendingWrite === prepared) this.pendingWrite = null;
+      return snapshot;
+    } catch (error) {
+      // Clear pending identity on definitive 4xx rejections; preserve on uncertain network/5xx errors.
+      if (
+        error instanceof ApiFailure &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        error.status !== 408 &&
+        error.status !== 429 &&
+        this.pendingWrite === prepared
+      ) {
+        this.pendingWrite = null;
+      }
+      throw error;
+    }
   }
 
   private nextCommandId(prefix: string): string {
@@ -146,8 +183,8 @@ export class LinkCableClient {
     return `${prefix}-${rand}-${this.sequence}`;
   }
 
-  private async request(path: string, body?: unknown): Promise<LinkCableSnapshot> {
-    const isPost = body !== undefined;
+  private async request(path: string, bodyJson?: string): Promise<LinkCableSnapshot> {
+    const isPost = bodyJson !== undefined;
     const response = await this.fetcher(path, {
       method: isPost ? 'POST' : 'GET',
       credentials: 'same-origin',
@@ -157,7 +194,7 @@ export class LinkCableClient {
         'X-Wonderwilds-Profile': this.profileId,
         ...(isPost ? { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf } : {}),
       },
-      body: isPost ? JSON.stringify(body) : undefined,
+      body: bodyJson,
     });
     if (!response.ok) {
       const code =

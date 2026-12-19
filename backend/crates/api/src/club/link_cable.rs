@@ -584,35 +584,40 @@ pub fn run_relay_command(
             if active_relay.player_done(&identity.profile_id) {
                 return Err(Error::RevisionConflict);
             }
-            let (learner_age, policy) = load_learner_age_and_policy(&mut tx, &identity.profile_id)?;
-            let seed = revision
-                .saturating_add(
-                    active_relay
-                        .completed_steps
-                        .get(&identity.profile_id)
-                        .copied()
-                        .unwrap_or(0) as u64,
-                )
-                .saturating_add(1);
-            let selected = mission::select_for_age(&policy, learner_age, None, seed)
-                .map_err(|_| Error::Unavailable)?
-                .ok_or(Error::NotFound)?;
-            let activity_id = format!("relay-{}-{}-{}", active_relay.relay_id, revision + 1, seed);
-            // Verify generation succeeds before persisting.
-            mission::practice_activity(&selected.skill_id, seed, &activity_id)
-                .map_err(|_| Error::Unavailable)?;
-            activities.insert(
-                identity.profile_id.clone(),
-                PendingRelayActivity {
-                    id: activity_id,
-                    skill_id: selected.skill_id,
-                    seed,
-                    hint_count: 0,
-                    worked_example: false,
-                    revealed_hint: None,
-                    last_feedback: None,
-                },
-            );
+            // Idempotent retry: preserve an already-generated question for this relay step.
+            if !activities.contains_key(&identity.profile_id) {
+                let (learner_age, policy) =
+                    load_learner_age_and_policy(&mut tx, &identity.profile_id)?;
+                let seed = revision
+                    .saturating_add(
+                        active_relay
+                            .completed_steps
+                            .get(&identity.profile_id)
+                            .copied()
+                            .unwrap_or(0) as u64,
+                    )
+                    .saturating_add(1);
+                let selected = mission::select_for_age(&policy, learner_age, None, seed)
+                    .map_err(|_| Error::Unavailable)?
+                    .ok_or(Error::NotFound)?;
+                let activity_id =
+                    format!("relay-{}-{}-{}", active_relay.relay_id, revision + 1, seed);
+                // Verify generation succeeds before persisting.
+                mission::practice_activity(&selected.skill_id, seed, &activity_id)
+                    .map_err(|_| Error::Unavailable)?;
+                activities.insert(
+                    identity.profile_id.clone(),
+                    PendingRelayActivity {
+                        id: activity_id,
+                        skill_id: selected.skill_id,
+                        seed,
+                        hint_count: 0,
+                        worked_example: false,
+                        revealed_hint: None,
+                        last_feedback: None,
+                    },
+                );
+            }
         }
         RelayRequest::RequestHint => {
             let pending = activities
