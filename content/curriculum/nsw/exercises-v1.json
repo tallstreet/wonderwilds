@@ -250443,6 +250443,10 @@
               "representation": "single_choice",
               "stimuli": [
                 {
+                  "kind": "text",
+                  "text": "A child holds one finger to their lips beside a sleeping baby."
+                },
+                {
                   "kind": "diagram",
                   "assetId": "43a202cf24abbb4bc1a4d49ae8bc8613745a01573fbc8b61bc3dbe1c9b0aa4d4",
                   "description": "Question diagram. Ask for an accessible supported activity if needed."
@@ -250487,6 +250491,10 @@
               "prompt": "In this situation, which message does the gesture most likely mean?",
               "representation": "single_choice",
               "stimuli": [
+                {
+                  "kind": "text",
+                  "text": "A child points to the empty space beside them and smiles."
+                },
                 {
                   "kind": "diagram",
                   "assetId": "05a5fc1356f3f8dd393321284f9aebd10dd00b564e1ef196f9131c741e5a28d2",
@@ -250533,6 +250541,10 @@
               "representation": "single_choice",
               "stimuli": [
                 {
+                  "kind": "text",
+                  "text": "A child waves from the doorway as a friend leaves."
+                },
+                {
                   "kind": "diagram",
                   "assetId": "6d36590ebc21db0314cf247f69ba0c8eb6c01cfe12ffa946ae26b8b8e63df3a9",
                   "description": "Question diagram. Ask for an accessible supported activity if needed."
@@ -250577,6 +250589,10 @@
               "prompt": "In this situation, which message does the gesture most likely mean?",
               "representation": "single_choice",
               "stimuli": [
+                {
+                  "kind": "text",
+                  "text": "A child holds up a flat palm towards someone approaching a spill."
+                },
                 {
                   "kind": "diagram",
                   "assetId": "6d36590ebc21db0314cf247f69ba0c8eb6c01cfe12ffa946ae26b8b8e63df3a9",
@@ -250623,6 +250639,10 @@
               "representation": "single_choice",
               "stimuli": [
                 {
+                  "kind": "text",
+                  "text": "A child nods after being asked if they want a turn."
+                },
+                {
                   "kind": "diagram",
                   "assetId": "adbeda2141ad1fd1c491781bb70f3b5a3e3852a5808c5399d3cf4d0c57a1b133",
                   "description": "Question diagram. Ask for an accessible supported activity if needed."
@@ -250667,6 +250687,10 @@
               "prompt": "In this situation, which message does the gesture most likely mean?",
               "representation": "single_choice",
               "stimuli": [
+                {
+                  "kind": "text",
+                  "text": "A child shakes their head after being offered more food."
+                },
                 {
                   "kind": "diagram",
                   "assetId": "18e7d08de8f66d1d85f7094cb0231f1660eb2bdb5edad445e67744ce5d89229a",
@@ -250713,6 +250737,10 @@
               "representation": "single_choice",
               "stimuli": [
                 {
+                  "kind": "text",
+                  "text": "A child cups one hand near their ear while looking puzzled."
+                },
+                {
                   "kind": "diagram",
                   "assetId": "24e2999c0cf533f9e256b7b84db0788c8558e73e33e429a41f929144fded55b0",
                   "description": "Question diagram. Ask for an accessible supported activity if needed."
@@ -250757,6 +250785,10 @@
               "prompt": "In this situation, which message does the gesture most likely mean?",
               "representation": "single_choice",
               "stimuli": [
+                {
+                  "kind": "text",
+                  "text": "A child points to a torn shoelace and looks towards an adult."
+                },
                 {
                   "kind": "diagram",
                   "assetId": "05a5fc1356f3f8dd393321284f9aebd10dd00b564e1ef196f9131c741e5a28d2",
@@ -250803,6 +250835,10 @@
               "representation": "single_choice",
               "stimuli": [
                 {
+                  "kind": "text",
+                  "text": "A child gives a thumbs-up after a friend fixes a tower."
+                },
+                {
                   "kind": "diagram",
                   "assetId": "45529c78c0ab8c7dfcb8160ff80f3f5f8f6d8744550d58f30aa01b8431e184d8",
                   "description": "Question diagram. Ask for an accessible supported activity if needed."
@@ -250847,6 +250883,10 @@
               "prompt": "In this situation, which message does the gesture most likely mean?",
               "representation": "single_choice",
               "stimuli": [
+                {
+                  "kind": "text",
+                  "text": "A child beckons towards them with an open hand."
+                },
                 {
                   "kind": "diagram",
                   "assetId": "f75bded6d8ae450c0202ece2d4345c7e07b7f7f1470bfb8f818964956d339202",

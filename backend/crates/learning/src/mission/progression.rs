@@ -1090,13 +1090,25 @@ mod tests {
         assert_eq!(olc_summary.status, Status::Practising);
         assert_eq!(olc_summary.eligible_checks, 0);
 
-        // Zero-auto prerequisite M-K-027 must not block same-year automatic skill M-K-028 in frontier.
-        assert_eq!(exercises::automatic_item_count("M-K-027"), 0);
-        assert!(exercises::automatic_item_count("M-K-028") > 0);
-        let maths_frontier = frontier(&MissionState::default(), Some("maths")).unwrap();
+        // Zero-auto prerequisites must not hard-block downstream automatic skills in frontier.
+        let graph = CurriculumGraph::active().unwrap();
+        let unblocked = graph
+            .nodes()
+            .find(|n| {
+                exercises::automatic_item_count(&n.id) > 0
+                    && !n.prerequisites.is_empty()
+                    && n.prerequisites
+                        .iter()
+                        .all(|p| exercises::automatic_item_count(p) == 0)
+            })
+            .expect("graph has at least one automatic skill with zero-auto prerequisites");
+        let subject_frontier =
+            frontier(&MissionState::default(), Some(&unblocked.subject)).unwrap();
         assert!(
-            maths_frontier.iter().any(|s| s.skill_id == "M-K-028"),
-            "M-K-028 should not be hard-blocked by zero-auto M-K-027"
+            subject_frontier.iter().any(|s| s.skill_id == unblocked.id),
+            "{} should not be hard-blocked by zero-auto prerequisites {:?}",
+            unblocked.id,
+            unblocked.prerequisites
         );
     }
 

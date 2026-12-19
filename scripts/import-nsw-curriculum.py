@@ -18,10 +18,48 @@ from xml.sax.saxutils import escape
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PACK = ROOT / 'content/curriculum/nsw'
 ASSETS = ROOT / 'frontend/public/assets/learning/nsw'
+PUBLIC = ROOT / 'frontend/public'
+AUDIO_MANIFEST = ROOT / 'content/activities/audio-v1.json'
+AUDIO_ID_RE = re.compile(r'^ww-audio-[a-z0-9-]+$')
+AUDIO_PATH_RE = re.compile(r'^/assets/learning/audio/[a-z0-9-]+\.(wav|mp3|ogg)$')
 CHECK = '--check' in sys.argv
 
 class Unsupported(ValueError):
     pass
+
+
+def audio_asset_id(audio_spec):
+    """Deterministic allowlist ID for an authored audio specification."""
+    if not isinstance(audio_spec, dict):
+        return None
+    script = audio_spec.get('script')
+    if not isinstance(script, str) or not script.strip():
+        return None
+    locale = str(audio_spec.get('locale') or 'en-AU').strip()
+    note = str(audio_spec.get('production_note') or '').strip()
+    payload = f'{locale}\n{script.strip()}\n{note}'.encode()
+    return 'ww-audio-nsw-' + hashlib.sha256(payload).hexdigest()[:16]
+
+
+def approved_audio_assets():
+    """Return asset IDs explicitly reviewed in audio-v1.json with an existing file on disk."""
+    if not AUDIO_MANIFEST.is_file():
+        return set()
+    manifest = json.loads(AUDIO_MANIFEST.read_text())
+    approved = set()
+    for entry in manifest.get('assets', []):
+        asset_id = entry.get('id', '')
+        path = entry.get('path', '')
+        if (
+            entry.get('reviewStatus') == 'reviewed'
+            and isinstance(asset_id, str)
+            and AUDIO_ID_RE.match(asset_id)
+            and isinstance(path, str)
+            and AUDIO_PATH_RE.match(path)
+            and (PUBLIC / path.lstrip('/')).is_file()
+        ):
+            approved.add(asset_id)
+    return approved
 
 
 def write(path, data):
@@ -1143,7 +1181,7 @@ def workshop_stimuli(source, reason):
         val = source.get(key)
         if isinstance(val, str) and val.strip():
             low = val.strip().lower()
-            if any(sc == low or (len(sc) >= 8 and sc in low) for sc in hidden_scripts):
+            if key != 'context_note' and any(sc == low or (len(sc) >= 8 and sc in low) for sc in hidden_scripts):
                 continue
             stimuli.append({'kind': 'passage' if key == 'text' else 'text', 'text': val.strip()[:12000]})
     if isinstance(source.get('materials'), list) and source['materials']:
@@ -1192,14 +1230,24 @@ def workshop_stimuli(source, reason):
     return stimuli[:6]
 
 
-def convert(skill, item):
+def convert(skill, item, approved_audio=None):
     if item.get('type') == 'number_line':
         raise Unsupported('Interactive number-line placement needs tap control')
     score = item['scoring']; typ = score['type']; stimuli = []
     source = item.get('stimulus', {})
-    forbidden = set(source) - {'text','visual_spec','table','materials_note','materials','read_target_aloud','option_audio_allowed','preserve_line_breaks','context_note'}
+    approved_audio = approved_audio_assets() if approved_audio is None else approved_audio
+    allowed_source = {'text','visual_spec','table','materials_note','materials','read_target_aloud','option_audio_allowed','preserve_line_breaks','context_note'}
+    audio_id = None
+    if 'audio' in source:
+        candidate = audio_asset_id(source.get('audio'))
+        if candidate and candidate in approved_audio:
+            allowed_source.add('audio')
+            audio_id = candidate
+    forbidden = set(source) - allowed_source
     if forbidden:
         raise Unsupported('Media/control needed: ' + ', '.join(sorted(forbidden)))
+    if audio_id:
+        stimuli.append({'kind': 'audio', 'assetId': audio_id})
     for key in ['text', 'context_note', 'materials_note']:
         if source.get(key):
             if not isinstance(source[key],str): raise Unsupported('Structured text needs renderer')
@@ -1249,8 +1297,80 @@ def convert(skill, item):
     return interaction, stimuli, answer
 
 
+def build_audio_recording_plan(data, approved_audio):
+    """Build a prioritized, deduplicated recording manifest for audio-blocked NSW items."""
+    year_rank = {'K': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6}
+    tier_for = lambda yr: 1 if yr == 'K' else (2 if yr in ('1', '2') else 3)
+    records = {}
+    blocked_items = set()
+
+    def register(spec, kind, skill, item_id):
+        aid = audio_asset_id(spec)
+        if not aid:
+            return
+        blocked_items.add(item_id)
+        yr = skill['year']
+        rec = records.get(aid)
+        if rec is None:
+            records[aid] = {
+                'assetId': aid,
+                'suggestedPath': f'/assets/learning/audio/{aid}.mp3',
+                'kind': kind,
+                'locale': str(spec.get('locale') or 'en-AU').strip(),
+                'script': spec['script'].strip(),
+                'productionNote': str(spec.get('production_note') or '').strip(),
+                'priorityTier': tier_for(yr),
+                'earliestYear': yr,
+                'skills': [skill['id']],
+                'itemCount': 1,
+                'reviewed': aid in approved_audio,
+            }
+        else:
+            if year_rank[yr] < year_rank[rec['earliestYear']]:
+                rec['earliestYear'] = yr
+                rec['priorityTier'] = tier_for(yr)
+            if rec['kind'] != kind:
+                rec['kind'] = 'stimulus_and_option'
+            if skill['id'] not in rec['skills']:
+                rec['skills'].append(skill['id'])
+            rec['itemCount'] += 1
+
+    for s in data['skills']:
+        for it in s['practice_items']:
+            st = it.get('stimulus', {})
+            if isinstance(st.get('audio'), dict):
+                register(st['audio'], 'stimulus', s, it['id'])
+            for variant in st.get('audio_variants') or []:
+                if isinstance(variant, dict):
+                    register(variant, 'stimulus', s, it['id'])
+            for opt in it.get('options', []):
+                if isinstance(opt.get('audio'), dict):
+                    register(opt['audio'], 'option', s, it['id'])
+
+    ordered = sorted(
+        records.values(),
+        key=lambda r: (r['priorityTier'], year_rank[r['earliestYear']], r['skills'][0], r['assetId']),
+    )
+    by_tier = collections.Counter(r['priorityTier'] for r in ordered)
+    return {
+        'schemaVersion': '1.0',
+        'reviewStatus': 'pending',
+        'releaseEnabled': False,
+        'totalAudioItems': len(blocked_items),
+        'uniqueRecordings': len(ordered),
+        'reviewedRecordings': sum(1 for r in ordered if r['reviewed']),
+        'byPriorityTier': {
+            'tier1Kindergarten': by_tier[1],
+            'tier2Years1To2': by_tier[2],
+            'tier3Years3To6': by_tier[3],
+        },
+        'recordings': ordered,
+    }
+
+
 def build():
     raw = (PACK/'source-v1.json').read_bytes(); data = json.loads(raw)
+    approved_audio = approved_audio_assets()
     nodes=[]; skills=[]; issues=[]; ids={s['id'] for s in data['skills']}
     assert len(ids)==len(data['skills'])==736
     for s in data['skills']:
@@ -1260,7 +1380,7 @@ def build():
         exercises=[]
         for i in s['practice_items']:
             try:
-                interaction,stimuli,answer = convert(s,i)
+                interaction,stimuli,answer = convert(s,i,approved_audio)
                 reason=None
             except Unsupported as error:
                 reason=str(error); issues.append({'skillId':s['id'],'itemId':i['id'],'reason':reason})
@@ -1276,6 +1396,7 @@ def build():
     write(PACK/'graph-v1.json',{'nodes':nodes,'reviewStatus':'pending','releaseEnabled':False})
     write(PACK/'exercises-v1.json',{'schemaVersion':'1.0','reviewStatus':'pending','releaseEnabled':False,'skills':skills})
     write(PACK/'delivery-report-v1.json',{'sourceSha256':hashlib.sha256(raw).hexdigest(),'skills':len(nodes),'items':sum(len(s['exercises']) for s in skills),'automaticItems':sum(e['assessmentMode']=='automatic' for s in skills for e in s['exercises']),'supportedItems':len(issues),'limitations':issues})
+    write(PACK/'audio-recording-plan-v1.json', build_audio_recording_plan(data, approved_audio))
     print(f'{len(nodes)} skills; {sum(len(s["exercises"]) for s in skills)} items; {len(issues)} explicit supported routes')
 
 if __name__=='__main__': build()
