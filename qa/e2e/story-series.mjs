@@ -2,6 +2,7 @@ import { gotoLegacy } from './legacy-entry.mjs';
 // Three connected authored missions through actual Phaser interactions and a disposable API.
 // WW_QA_BROWSER_TEST=qa/e2e/story-series.mjs node qa/e2e/run-training-qa.mjs
 import assert from 'node:assert/strict';
+import { signInWithMockWorkOs } from './auth.mjs';
 import { finishInlineStep } from './inline-step.mjs';
 import { waitForStoryVisit } from './story-visit.mjs';
 import { chromium } from 'playwright';
@@ -11,9 +12,9 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 try {
+  const bootstrap = await signInWithMockWorkOs(page, origin);
   await gotoLegacy(page, `${origin}/?story=1`);
   await page.locator('#game canvas').waitFor();
-  const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
   const get = async path => {
     const response = await page.request.get(`${origin}${path}`, { headers: { 'X-Wonderwilds-Profile': bootstrap.profileId } });
     assert.equal(response.status(), 200); return response.json();
