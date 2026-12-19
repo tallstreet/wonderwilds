@@ -1,3 +1,10 @@
+import {
+  evaluateCompanionBoost,
+  evaluateSquadBoost,
+  renderAffinityWheelGuide,
+  renderChargePips,
+  renderSquadSummary,
+} from './affinity.ts';
 import { CLUB, SCENES as AREAS } from './content.ts';
 import { htmlText, icon, itemImage, patchIcon, portrait, typeIcons } from './ui-art.ts';
 import type { ClubView, ClubFriend } from './view.ts';
@@ -33,10 +40,14 @@ function portraitTile(friend: ClubFriend) {
 
 export function companionCard(view: ClubView) {
   const f = view.activeFriend;
-  const homeMatch = CLUB.companions[f.id]?.home === view.area.id;
-  return `<button class="companion-summary${homeMatch ? ' home-boost' : ''}" data-panel="friends" aria-label="Open friend roster, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP">
-    <span class="tiny-portrait">${portrait(f)}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small></span>
-    <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span></span></button>
+  const partner = view.partnerFriend;
+  const squadBoost = evaluateSquadBoost(view);
+  const boostTitle = squadBoost ? ` · ${squadBoost.summaryText}` : '';
+  const partnerTitle = partner ? ` + ${partner.name}` : '';
+  return `<button class="companion-summary${squadBoost ? ' home-boost' : ''}" data-panel="friends" aria-label="Open friend roster, ${htmlText(f.name)}, level ${f.level}${partner ? `, partner ${htmlText(partner.name)}` : ''}, ${view.abilityCharges} of ${view.maxAbilityCharges} ability charges" title="${htmlText(f.name)}${htmlText(partnerTitle)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP · ${view.abilityCharges}/${view.maxAbilityCharges} ability charges${htmlText(boostTitle)}">
+    <span class="tiny-portrait">${portrait(f)}${partner ? `<span class="partner-pip" aria-hidden="true">${portrait(partner)}</span>` : ''}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small>${squadBoost ? `<span class="stab-pill" title="${htmlText(squadBoost.summaryText)}">1.5×</span>` : ''}</span>
+    <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span>
+    <span class="hud-charges" aria-hidden="true">${renderChargePips(view.abilityCharges, view.maxAbilityCharges)}</span></span></button>
     <button class="train-button" data-action="train" aria-label="Train together" title="Train with ${htmlText(f.name)}">${icon('spark')}<span>Train</span></button>`;
 }
 
@@ -62,15 +73,24 @@ function friendsPanel(view: ClubView) {
   };
   const nextStageFor = (level: number) => CLUB.stages.find((stage) => stage.level > level);
   return `<div class="panel-summary">${icon('paw')} <span>${count} of ${view.friends.length} friends collected in your rescue club</span></div>
+    ${renderSquadSummary(view)}
+    ${renderAffinityWheelGuide(view)}
     <div class="friend-list">${view.friends
       .map((f) => {
         const home = CLUB.companions[f.id]?.home ?? '';
         const favorite = favoriteFor(f.id);
         const nextStage = nextStageFor(f.level);
-        const shinesHere = f.joined && home === view.area.id;
+        const boost = evaluateCompanionBoost(f, view.area.id);
+        const actionHtml = f.active
+          ? `<span class="active-label">${icon('check')} Lead</span>`
+          : f.partner
+            ? `<span class="partner-label">${icon('paw')} Partner</span><button type="button" class="button small" data-select-friend="${htmlText(f.id)}">Make lead</button><button type="button" class="button small ghost" data-select-partner="">Rest partner</button>`
+            : f.joined
+              ? `<button type="button" class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>${count >= 2 ? `<button type="button" class="button small ghost" data-select-partner="${htmlText(f.id)}">Set partner</button>` : ''}`
+              : `<span class="unmet compact">${icon('lock')} Unmet</span>`;
         return `<article class="friend-entry">
       ${portraitTile(f)}
-      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}</div>
+      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${boost ? `<span class="home-chip" title="${htmlText(boost.summaryText)}">${icon('spark')} ${htmlText(boost.badgeText)}</span>` : ''}</div>
         <p>${htmlText(f.joined ? f.description : f.hint)}</p>
         ${
           f.joined
@@ -79,7 +99,7 @@ function friendsPanel(view: ClubView) {
             : `<span class="unmet">${icon('pin')}${htmlText(AREAS[home]?.name ?? '')}</span>`
         }
       </div>
-      <div class="entry-action">${f.active ? `<span class="active-label">${icon('check')} With you</span>` : f.joined ? `<button class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>` : `<span class="unmet compact">${icon('lock')} Unmet</span>`}</div>
+      <div class="entry-action">${actionHtml}</div>
     </article>`;
       })
       .join('')}</div>`;

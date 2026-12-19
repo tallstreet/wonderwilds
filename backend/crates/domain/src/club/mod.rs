@@ -8,6 +8,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
+pub mod affinity;
 pub mod encounter;
 pub mod exploration;
 pub mod forms;
@@ -728,7 +729,7 @@ fn friend_requirement_met(state: &ClubState, mission: &MissionDef) -> bool {
     mission
         .required_friend
         .as_deref()
-        .is_none_or(|friend| state.active_friend == friend)
+        .is_none_or(|friend| affinity::squad_has_friend(state, friend))
 }
 
 fn node_owner<'d>(def: &'d ClubDefinition, area: &str, node: &str) -> Option<&'d MissionDef> {
@@ -842,7 +843,15 @@ pub fn finish_mission(
         discover(state, &Some(def.patch_item.clone()));
     }
     let current = progress(state, mission);
-    let growth = grow(def, state, reward.xp, &state.active_friend.clone())?;
+    let (mission_xp, squad_bonus) =
+        affinity::boosted_xp_for_scene(def, state, &mission.area, reward.xp);
+    let growth = grow(def, state, mission_xp, &state.active_friend.clone())?;
+    if let Some(partner_id) = state.partner_friend.clone() {
+        let share = affinity::partner_share_xp(growth.xp);
+        if share > 0 {
+            let _ = grow(def, state, share, &partner_id);
+        }
+    }
     let mut text = substitute(
         &mission.dialogue.complete,
         current,
@@ -851,6 +860,10 @@ pub fn finish_mission(
             .get(&state.active_friend)
             .map_or("your friend", |c| c.name.as_str()),
     );
+    if let Some(bonus) = squad_bonus {
+        text.push(' ');
+        text.push_str(&bonus.notice_suffix());
+    }
     if growth.level_up {
         let name = def
             .companions
@@ -891,14 +904,28 @@ pub fn finish_practice(
         .get(&friend)
         .map_or("Your friend", |c| c.name.as_str())
         .to_owned();
+    let (boosted_xp, squad_bonus) =
+        affinity::boosted_xp_for_scene(def, state, &state.scene, def.training.xp);
     let remaining = xp_cap(def).saturating_sub(*state.friends.get(&friend).unwrap_or(&0));
-    let earned = def.training.xp.min(remaining);
+    let earned = boosted_xp.min(remaining);
     let growth = grow(def, state, earned, &friend)?;
-    let text = if earned > 0 {
+    if let Some(partner_id) = state.partner_friend.clone() {
+        let share = affinity::partner_share_xp(growth.xp);
+        if share > 0 {
+            let _ = grow(def, state, share, &partner_id);
+        }
+    }
+    let mut text = if earned > 0 {
         format!("{name} followed every mark and earned {earned} friendship XP.")
     } else {
         format!("{name} followed every mark like a seasoned scout.")
     };
+    if earned > 0
+        && let Some(bonus) = squad_bonus
+    {
+        text.push(' ');
+        text.push_str(&bonus.notice_suffix());
+    }
     Ok(ClubEffect::Reward {
         speaker: name.clone(),
         title: "Practice complete!".into(),
@@ -1215,7 +1242,7 @@ fn try_clue_interact(
         .get(&state.active_friend)
         .map_or("your friend", |c| c.name.as_str());
     if let Some(required_friend) = &clue.friend
-        && &state.active_friend != required_friend
+        && !affinity::squad_has_friend(state, required_friend)
     {
         let hint = clue.wrong_friend.as_deref().unwrap_or(
             "{friend} can’t quite uncover this clue alone. Try bringing a different Rescue Club friend!",
@@ -1257,7 +1284,18 @@ fn try_clue_interact(
         *entry = entry.saturating_sub(1);
     }
     state.clues.insert(clue.id.clone());
-    let _ = grow(def, state, def.pickup_xp, &state.active_friend.clone())?;
+    let (mut clue_xp, squad_bonus) =
+        affinity::boosted_xp_for_scene(def, state, &state.scene, def.pickup_xp);
+    if squad_bonus.is_some() && affinity::spend_ability_charge(state) {
+        clue_xp = clue_xp.saturating_add(affinity::FIELD_ABILITY_BONUS_XP);
+    }
+    let clue_growth = grow(def, state, clue_xp, &state.active_friend.clone())?;
+    if let Some(partner_id) = state.partner_friend.clone() {
+        let share = affinity::partner_share_xp(clue_growth.xp);
+        if share > 0 {
+            let _ = grow(def, state, share, &partner_id);
+        }
+    }
     let solved = clues_done(state, mission);
     let total = mission.clues.len();
     Ok(Some(ClubEffect::Dialogue {
@@ -1293,7 +1331,7 @@ fn collect(
         .items
         .get(&item_id)
         .ok_or_else(|| ClubError::InvalidContent(format!("missing item {item_id}")))?;
-    let detail = if let Some(mission) = owner.filter(|mission| !done(state, &mission.id)) {
+    let mut detail = if let Some(mission) = owner.filter(|mission| !done(state, &mission.id)) {
         format!(
             " You’ve gathered {} of {}.",
             progress(state, mission),
@@ -1302,7 +1340,33 @@ fn collect(
     } else {
         " Give it to a friend from your satchel.".to_owned()
     };
-    let growth = grow(def, state, def.pickup_xp, &state.active_friend.clone())?;
+    let (mut pickup_xp, squad_bonus) =
+        affinity::boosted_xp_for_scene(def, state, &state.scene, def.pickup_xp);
+    if let Some(bonus) = squad_bonus {
+        if affinity::spend_ability_charge(state) {
+            pickup_xp = pickup_xp.saturating_add(affinity::FIELD_ABILITY_BONUS_XP);
+            detail.push_str(&format!(
+                " {} ({} used {}, {}/{} charges left.)",
+                bonus.notice_suffix(),
+                bonus.friend_name,
+                bonus.ability,
+                state.ability_charges,
+                starter::max_ability_charges(def)
+            ));
+        } else {
+            detail.push_str(&format!(
+                " {} Rest at camp to refill ability charges.",
+                bonus.notice_suffix()
+            ));
+        }
+    }
+    let growth = grow(def, state, pickup_xp, &state.active_friend.clone())?;
+    if let Some(partner_id) = state.partner_friend.clone() {
+        let share = affinity::partner_share_xp(growth.xp);
+        if share > 0 {
+            let _ = grow(def, state, share, &partner_id);
+        }
+    }
     Ok(ClubEffect::Reward {
         speaker: "Field satchel".into(),
         title: format!("{} found!", item.name),
@@ -2541,7 +2605,14 @@ mod tests {
         )
         .expect("feed");
         assert!(matches!(denied.effect, ClubEffect::Notice { .. }));
-        assert_eq!(*denied.state.friends.get("pip").unwrap(), 2);
+        assert_eq!(
+            *denied.state.friends.get("pip").unwrap(),
+            *s.friends.get("pip").unwrap()
+        );
+        assert_eq!(
+            *denied.state.friends.get("pip").unwrap(),
+            affinity::apply_stab_multiplier(def.pickup_xp) + affinity::FIELD_ABILITY_BONUS_XP
+        );
     }
 
     #[test]

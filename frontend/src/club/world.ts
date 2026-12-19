@@ -67,6 +67,8 @@ export interface WorldOptions {
   initial?: { area?: string; position?: Point | null; arrivalFrom?: string | null };
   companion?: string;
   stage?: string;
+  partner?: string | null;
+  partnerStage?: string | null;
   collected?: string[];
   objective?: string | string[] | null;
   onMove?(point: { area: string; x: number; y: number }): void;
@@ -86,6 +88,7 @@ export interface ClubWorld {
   ready: Promise<void>;
   setArea(id: string, position?: { from?: string } | Point): void;
   setCompanion(id: string, growth?: string): void;
+  setPartner(id: string | null, growth?: string | null): void;
   setCollected(ids: string[] | undefined): void;
   setObjective(id: string | string[] | null): void;
   setRemoteExplorers(explorers: RemoteExplorer[]): void;
@@ -269,6 +272,11 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       ? options.companion
       : CLUB.starterFriend;
   let stage = options.stage ?? STAGES[0]!;
+  let partnerId: string | null =
+    options.partner && Object.hasOwn(COMPANIONS, options.partner) && options.partner !== catId
+      ? options.partner
+      : null;
+  let partnerStage = options.partnerStage ?? STAGES[0]!;
   let collected = new Set(options.collected ?? []);
   let objective = options.objective ?? null;
   let paused = false,
@@ -284,9 +292,12 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
   };
   let player: Phaser.GameObjects.Image | null = null,
     companion: Phaser.GameObjects.Image | null = null,
+    partner: Phaser.GameObjects.Image | null = null,
     playerShadow: Phaser.GameObjects.Image | null = null,
     catShadow: Phaser.GameObjects.Image | null = null,
+    partnerShadow: Phaser.GameObjects.Image | null = null,
     badge: Phaser.GameObjects.Image | null = null,
+    partnerBadge: Phaser.GameObjects.Image | null = null,
     waypoint: Phaser.GameObjects.Image | null = null;
   let residents: Resident[] = [],
     glints: { image: Phaser.GameObjects.Image; phase: number }[] = [],
@@ -300,9 +311,11 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     }[] = [],
     questMarkers: { image: Phaser.GameObjects.Image; y: number; id: string }[] = [];
   let catFoot: Point = { ...foot },
+    partnerFoot: Point = { ...foot },
     breadcrumbs: Point[] = [],
     facing = 'down',
     catFacing = 'down',
+    partnerFacing = 'down',
     stepTime = 0;
   let lastReported: { area: string; x: number; y: number } | null = null,
     lastNear: string | null = null,
@@ -597,7 +610,8 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (e.shadow) e.shadow.destroy();
       e.shadow = null;
       if (isResident(e)) {
-        const atCamp = campFriend(e) === catId;
+        const campId = campFriend(e);
+        const atCamp = campId === catId || (partnerId !== null && campId === partnerId);
         if (!atCamp)
           e.shadow = fx(scene, e.x, e.y, 'foot-shadow')
             .setDepth(e.y - 0.4)
@@ -655,6 +669,46 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
             scene,
             catFoot.x,
             catFoot.y - 19,
+            rank > 1 ? 'badge-guardian' : 'badge-scout',
+          ).setOrigin(0.5)
+        : null;
+    updateResidentImages();
+  }
+  function updatePartner() {
+    if (!scene) return;
+    if (!partnerId) {
+      partner?.destroy();
+      partnerShadow?.destroy();
+      partnerBadge?.destroy();
+      partner = null;
+      partnerShadow = null;
+      partnerBadge = null;
+      updateResidentImages();
+      return;
+    }
+    if (!partnerShadow) {
+      partnerShadow = fx(scene, partnerFoot.x, partnerFoot.y, 'foot-shadow')
+        .setOrigin(0.5, 0.55)
+        .setDisplaySize(9.5, 3.3);
+    }
+    if (!partner) {
+      partner = scene.add.image(
+        partnerFoot.x,
+        partnerFoot.y,
+        actorTexture(scene, companionArt(partnerId)),
+      );
+    }
+    partner.setTexture(actorTexture(scene, companionArt(partnerId))).setOrigin(0.5, 0.96);
+    const rank = Math.max(0, STAGES.indexOf(partnerStage));
+    const height = 15 + Math.min(2, rank);
+    partner.setDisplaySize((height * 24) / 28, height);
+    if (partnerBadge) partnerBadge.destroy();
+    partnerBadge =
+      rank > 0
+        ? fx(
+            scene,
+            partnerFoot.x,
+            partnerFoot.y - 19,
             rank > 1 ? 'badge-guardian' : 'badge-scout',
           ).setOrigin(0.5)
         : null;
@@ -725,6 +779,25 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
           cy - (STAGES.indexOf(stage) > 1 ? 14 : 12),
         )
         .setDepth(catFoot.y + 0.2);
+    if (partner && partnerShadow && partnerId) {
+      const py =
+        partnerFoot.y -
+        (moving && !reducedMotion ? Math.abs(Math.sin(stepTime * 0.02 + 3.0)) * 0.55 : 0);
+      const partnerKey = facingTexture(scene, companionArt(partnerId), partnerFacing);
+      if (partner.texture.key !== partnerKey) partner.setTexture(partnerKey);
+      partner
+        .setPosition(partnerFoot.x, py)
+        .setFlipX(partnerFacing === 'left')
+        .setDepth(partnerFoot.y + 0.11);
+      partnerShadow.setPosition(partnerFoot.x, partnerFoot.y).setDepth(partnerFoot.y - 0.41);
+      if (partnerBadge)
+        partnerBadge
+          .setPosition(
+            partnerFoot.x + (partnerFacing === 'left' ? -5 : 5),
+            py - (STAGES.indexOf(partnerStage) > 1 ? 14 : 12),
+          )
+          .setDepth(partnerFoot.y + 0.19);
+    }
     scene.cameras.main.centerOn(foot.x, foot.y);
   }
   function buildLevel(position?: unknown, from?: string) {
@@ -740,12 +813,16 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     ambient = [];
     questMarkers = [];
     badge = null;
+    partner = null;
+    partnerShadow = null;
+    partnerBadge = null;
     pressed.clear();
     path = [];
     target = null;
     wasMoving = false;
     facing = 'down';
     catFacing = 'down';
+    partnerFacing = 'down';
     lastNear = null;
     foot = localPosition(area, position, from);
     lastReported = null;
@@ -766,7 +843,11 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     if (!clearStep(area, foot.x, foot.y, beside.x, beside.y))
       beside = { x: foot.x - 13, y: foot.y + 5 };
     catFoot = nearestWalkable(area, beside.x, beside.y);
-    breadcrumbs = [{ ...catFoot }, { ...foot }];
+    let partnerBeside = { x: catFoot.x + 13, y: catFoot.y + 4 };
+    if (!clearStep(area, catFoot.x, catFoot.y, partnerBeside.x, partnerBeside.y))
+      partnerBeside = { x: catFoot.x - 13, y: catFoot.y + 4 };
+    partnerFoot = nearestWalkable(area, partnerBeside.x, partnerBeside.y);
+    breadcrumbs = [{ ...partnerFoot }, { ...catFoot }, { ...foot }];
     playerShadow = fx(scene, foot.x, foot.y, 'foot-shadow').setOrigin(0.5, 0.55);
     catShadow = fx(scene, catFoot.x, catFoot.y, 'foot-shadow')
       .setOrigin(0.5, 0.55)
@@ -776,6 +857,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     waypoint = fx(scene, 0, 0, 'destination').setDepth(-2).setVisible(false);
     makeAmbient();
     updateCat();
+    updatePartner();
     for (const actor of remoteActors.values()) mountRemoteActor(actor);
     sortActors();
     reportNear();
@@ -785,13 +867,18 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     const tail = breadcrumbs[breadcrumbs.length - 1];
     if (!tail || Math.hypot(foot.x - tail.x, foot.y - tail.y) > 0.9) breadcrumbs.push({ ...foot });
     let distance = 0,
-      keep = 0;
+      keep = 0,
+      foundLead = false,
+      foundPartner = false;
+    const leadSpacing = 15;
+    const partnerSpacing = 30;
     for (let i = breadcrumbs.length - 1; i > 0; i--) {
       const a = breadcrumbs[i]!,
         b = breadcrumbs[i - 1]!,
         segment = Math.hypot(a.x - b.x, a.y - b.y);
-      if (distance + segment >= 15) {
-        const t = (15 - distance) / segment;
+      if (segment <= 0) continue;
+      if (!foundLead && distance + segment >= leadSpacing) {
+        const t = (leadSpacing - distance) / segment;
         const next = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
         const dx = next.x - catFoot.x,
           dy = next.y - catFoot.y;
@@ -799,6 +886,18 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
           catFacing =
             Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
         catFoot = next;
+        foundLead = true;
+      }
+      if (!foundPartner && distance + segment >= partnerSpacing) {
+        const t = (partnerSpacing - distance) / segment;
+        const next = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+        const dx = next.x - partnerFoot.x,
+          dy = next.y - partnerFoot.y;
+        if (Math.abs(dx) + Math.abs(dy) > 0.15)
+          partnerFacing =
+            Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+        partnerFoot = next;
+        foundPartner = true;
         keep = i - 1;
         break;
       }
@@ -1092,7 +1191,20 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (!Object.hasOwn(COMPANIONS, id) || destroyed || (catId === id && stage === growth)) return;
       catId = id;
       stage = growth;
+      if (partnerId === id) {
+        partnerId = null;
+        updatePartner();
+      }
       updateCat();
+      sortActors();
+    },
+    setPartner(id, growth = STAGES[0]!) {
+      const nextId = id && Object.hasOwn(COMPANIONS, id) && id !== catId ? id : null;
+      const nextStage = growth ?? STAGES[0]!;
+      if (destroyed || (partnerId === nextId && partnerStage === nextStage)) return;
+      partnerId = nextId;
+      partnerStage = nextStage;
+      updatePartner();
       sortActors();
     },
     setCollected(ids) {
