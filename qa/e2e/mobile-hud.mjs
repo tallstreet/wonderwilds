@@ -44,6 +44,12 @@ try {
         const issues = [];
         const bounds = selector => document.querySelector(selector).getBoundingClientRect();
         const overlap = (a, b) => a.top < b.bottom && b.top < a.bottom && a.left < b.right && b.left < a.right;
+        const bag = bounds('#bag');
+        const neighbor = bounds(mode === 'earlier' ? '#campaign-return' : '.hud-stars');
+        const navY = bag.top + bag.height / 2;
+        const gapTarget = document.elementFromPoint((neighbor.right + bag.left) / 2, navY);
+        if (!gapTarget?.matches('#game canvas')) issues.push(`toolbar gap hits ${gapTarget?.tagName ?? 'nothing'} instead of the world canvas`);
+        if (!document.elementFromPoint(bag.left + bag.width / 2, navY)?.closest('#bag')) issues.push('bag button does not receive taps');
         const toast = bounds('#toast');
         if (toast.bottom >= bounds('.game-dock').top) issues.push('startup toast is not clear above the bottom dock');
         if (mode === 'earlier') {

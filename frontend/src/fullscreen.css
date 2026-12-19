@@ -390,6 +390,10 @@ body {
   .game-hud nav {
     width: 100%;
     align-items: flex-start;
+    pointer-events: none;
+  }
+  .game-hud nav > button {
+    pointer-events: auto;
   }
   .game-hud nav .hud-stars {
     order: -1;
