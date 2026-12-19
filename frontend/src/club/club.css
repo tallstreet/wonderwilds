@@ -1810,6 +1810,15 @@ body.club-page {
   .club .mast-inner {
     gap: 6px;
   }
+  .club .mast-inner:has(.player-button) {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    padding-block: 4px;
+  }
+  .club .header-tools:has(.player-button) {
+    flex: none;
+    margin-left: auto;
+  }
 }
 .club .age-field {
   display: flex;
@@ -1866,6 +1875,9 @@ body.club-page {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.club .player-button-icon {
+  display: none;
+}
 .club .header-tools .player-button:hover,
 .club .header-tools .player-button:focus-visible {
   background: #f5ead4;
@@ -1921,9 +1933,7 @@ body.club-page {
 .club .player-meta strong {
   font-size: 14px;
   color: #3a3328;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .club .player-meta small {
   font-size: 12px;
@@ -1960,15 +1970,23 @@ body.club-page {
 }
 @media (max-width: 540px) {
   .club .header-tools .player-button {
-    max-width: 78px;
-    padding: 5px 8px;
-    font-size: 11px;
+    display: inline-grid;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 8px;
   }
-}
-@media (max-width: 380px) {
-  .club .header-tools .player-button {
-    max-width: 56px;
-    padding: 4px 7px;
+  .club .player-button-label {
+    display: none;
+  }
+  .club .player-button-icon {
+    display: block;
+  }
+  .club .player-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
   }
 }
 @media (max-width: 320px) {

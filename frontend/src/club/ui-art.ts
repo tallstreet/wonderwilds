@@ -48,6 +48,8 @@ const glyphs: Record<string, string> = {
   next: '<path stroke-width="2.6" d="m9 5.6 6.4 6.4L9 18.4"/>',
   expand: '<path d="M8.6 3.8H3.8v4.8m11.6-4.8h4.8v4.8M3.8 15.4v4.8h4.8m11.6-4.8v4.8h-4.8"/>',
   shrink: '<path d="M8.6 3.8v4.8H3.8m11.6-4.8v4.8h4.8M3.8 15.4h4.8v4.8m11.6-4.8h-4.8v4.8"/>',
+  players:
+    '<circle cx="9" cy="7" r="3.2"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20m1.2-16a3.2 3.2 0 0 1 0 6.2m1 3.1a5.7 5.7 0 0 1 3.8 5.4V20"/>',
   signout:
     '<path d="M9.5 4.2H6.2A2.2 2.2 0 0 0 4 6.4v11.2a2.2 2.2 0 0 0 2.2 2.2h3.3M15.5 7.8 20 12l-4.5 4.2M20 12H9.5"/>',
   pointer:

@@ -71,7 +71,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     <section id="companion" aria-label="Trail companion"></section>
     <div class="header-tools">
       ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
-      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
+      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-haspopup="dialog" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})"><span class="player-button-label">${htmlText(activePlayerLabel())}</span>${icon('players', 'player-button-icon')}</button>` : ''}
       <button class="sound-button" data-action="sound"></button>
       <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
       <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
@@ -607,9 +607,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
 
   function syncPlayerButton() {
     const btn = root.querySelector<HTMLElement>('#player-switch-btn');
-    if (btn) {
+    const name = btn?.querySelector<HTMLElement>('.player-button-label');
+    if (btn && name) {
       const label = activePlayerLabel();
-      btn.textContent = label;
+      name.textContent = label;
       btn.setAttribute('aria-label', `Switch player (${label})`);
       btn.setAttribute('title', `Switch or add player (${label})`);
     }
