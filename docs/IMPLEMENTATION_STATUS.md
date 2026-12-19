@@ -1560,6 +1560,9 @@ The existing Phaser bundle-size warning remains.
 
 ### Optional Muse spoken answers — 30 October 2026
 
+The local bridge described below has since been removed. The application
+bootstrap does not enable spoken answers.
+
 The local backend-world activity UI supports typed answers and optional recorded
 answers for missing quantities and non-phonics single-choice tasks. A configured
 `BASETEN_API_KEY` enables the local server bridge to
@@ -1978,6 +1981,9 @@ linting, 129 frontend tests, the production build and changed-file formatting
 passed separately. `git diff --check` passed.
 
 ### Describe a playable character — 31 October 2026
+
+The local generation bridge described below has since been removed. Previously
+saved browser-local character art can still be restored or reset.
 
 The story HUD's top-left Wonderwilds title tile opens an accessible description/generation
 flow with animated directional preview, explicit apply, and restore-original.

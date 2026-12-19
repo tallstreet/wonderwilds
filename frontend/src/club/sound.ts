@@ -2,7 +2,7 @@ const SOUND_KEY = 'wonderwilds.sound';
 const LEGACY_SOUND_KEY = 'pawbound.sound';
 const REDUCED_AUDIO_KEY = 'wonderwilds.reducedAudio';
 
-export interface ChiptuneNote {
+interface ChiptuneNote {
   /** Frequency in Hz (0 for rest). */
   freq: number;
   /** Note length in beats. */
@@ -11,7 +11,7 @@ export interface ChiptuneNote {
   harmony?: number;
 }
 
-export interface ChiptuneMotif {
+interface ChiptuneMotif {
   tempo: number;
   wave: OscillatorType;
   harmonyWave?: OscillatorType;
@@ -79,7 +79,7 @@ export function toggleSound() {
   return enabled;
 }
 
-export function reducedAudioEnabled(): boolean {
+function reducedAudioEnabled(): boolean {
   if (reducedAudioPref !== null) return reducedAudioPref;
   try {
     return globalThis.window?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;

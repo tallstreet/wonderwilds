@@ -1,10 +1,10 @@
 import type { ClubView } from './view.ts';
 
 export const MYTHIC_COMPANION_ID = 'glimmer';
-export const GLIMMER_REQUIRED_FRIEND = 'luma';
-export const GLIMMER_REQUIRED_PATCHES = 5;
+const GLIMMER_REQUIRED_FRIEND = 'luma';
+const GLIMMER_REQUIRED_PATCHES = 5;
 
-export interface CurioMeta {
+interface CurioMeta {
   id: string;
   name: string;
   description: string;
@@ -54,7 +54,7 @@ export const CURIOS: Record<string, CurioMeta> = {
   },
 };
 
-export const SECRET_HOTSPOTS: readonly SecretHotspot[] = [
+const SECRET_HOTSPOTS: readonly SecretHotspot[] = [
   {
     secretId: 'wishing_stump',
     scene: 'village',
@@ -93,13 +93,13 @@ export const SECRET_HOTSPOTS: readonly SecretHotspot[] = [
   },
 ];
 
-export interface SecretView {
+interface SecretView {
   activeFriend: { id: string };
   patches: number;
   secretsFound: readonly string[];
 }
 
-export function secretKey(scene: string, secretId: string): string {
+function secretKey(scene: string, secretId: string): string {
   return `${scene}:${secretId}`;
 }
 

@@ -124,7 +124,7 @@ export class PairedClient {
 }
 
 export type PendingStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
-export type PairedPayload = PairedCommand['payload'];
+type PairedPayload = PairedCommand['payload'];
 
 /** Persist only the exact uncertain command, never a client-owned progress snapshot. */
 export class PairedSession {

@@ -16,7 +16,7 @@ import {
 import type { ClubFriend, ClubView } from './view.ts';
 
 export const STARTER_IDS: readonly StarterFriend[] = ['pip', 'mochi', 'skipper'];
-export const MAX_EQUIPPED_TRICKS = 2;
+const MAX_EQUIPPED_TRICKS = 2;
 
 export const FIELD_GUIDE_ORDER: readonly string[] = [
   'pip',
@@ -31,7 +31,7 @@ export const FIELD_GUIDE_ORDER: readonly string[] = [
   'frost',
 ];
 
-export interface FieldTrickMeta {
+interface FieldTrickMeta {
   id: string;
   name: string;
   unlockLevel: number;
@@ -39,7 +39,7 @@ export interface FieldTrickMeta {
   glyph: string;
 }
 
-export const FIELD_TRICKS: readonly FieldTrickMeta[] = [
+const FIELD_TRICKS: readonly FieldTrickMeta[] = [
   {
     id: 'sniff_treats',
     name: 'Sniff Hidden Treats',
@@ -70,14 +70,14 @@ export const FIELD_TRICKS: readonly FieldTrickMeta[] = [
   },
 ];
 
-export interface FormMeta {
+interface FormMeta {
   id: CompanionVisualForm;
   name: string;
   requirement: string;
   detail: string;
 }
 
-export const COMPANION_FORMS: readonly FormMeta[] = [
+const COMPANION_FORMS: readonly FormMeta[] = [
   {
     id: 'rookie',
     name: 'Rookie',
@@ -104,7 +104,7 @@ export const COMPANION_FORMS: readonly FormMeta[] = [
   },
 ];
 
-export function formatDexNumber(indexOneBased: number): string {
+function formatDexNumber(indexOneBased: number): string {
   return `#${String(indexOneBased).padStart(2, '0')}`;
 }
 

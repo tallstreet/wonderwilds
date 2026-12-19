@@ -1911,7 +1911,8 @@ body.club-page {
   font-weight: 700;
   color: #a63d2d;
 }
-.club .header-tools .player-button {
+.club .header-tools .player-button,
+.club .player-button-compact {
   display: inline-block;
   flex: 0 1 auto;
   min-width: 0;
@@ -1931,8 +1932,13 @@ body.club-page {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.club .player-button-compact {
+  display: none;
+}
 .club .header-tools .player-button:hover,
-.club .header-tools .player-button:focus-visible {
+.club .header-tools .player-button:focus-visible,
+.club .player-button-compact:hover,
+.club .player-button-compact:focus-visible {
   background: #f5ead4;
 }
 .club .header-tools .save-progress-button {
@@ -1988,9 +1994,7 @@ body.club-page {
 .club .player-meta strong {
   font-size: 14px;
   color: #3a3328;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .club .player-meta small {
   font-size: 12px;
@@ -2024,6 +2028,30 @@ body.club-page {
   font:
     700 13.5px/1.2 Nunito,
     sans-serif;
+}
+@media (max-width: 540px) {
+  .club .masthead-menu .header-tools .player-button {
+    display: none;
+  }
+  .club .player-button-compact {
+    order: 4;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 9px;
+  }
+  .club .player-button-compact .icon {
+    width: 18px;
+    height: 18px;
+  }
+  .club .player-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
 }
 /* --- Collection Loop (Field Guide + 3-Starter Picker) & Evolution + Field Tricks --- */
 .club .field-panel[data-screen='adopt'] .panel-body {

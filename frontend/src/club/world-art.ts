@@ -1,7 +1,7 @@
 import { painting, pawShape, bloom, type Paint } from './world-paint.ts';
 import { randomGenerator } from './world-map.ts';
 
-export type ArtAsset = Paint & { ox: number; oy: number };
+type ArtAsset = Paint & { ox: number; oy: number };
 
 const cache = new Map<string, ArtAsset>();
 const done = (g: Paint, ox: number, oy: number): ArtAsset => ({ ...g, ox, oy });
