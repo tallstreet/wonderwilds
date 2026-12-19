@@ -138,6 +138,18 @@ def _angle_arc(cx, cy, r, start_deg, sweep_deg, stroke='#35684b', width='1.4'):
     return f'<path d="M{f(x0)} {f(y0)} A{f(r)} {f(r)} 0 {large} {sweep_flag} {f(x1)} {f(y1)}" fill="none" stroke="{stroke}" stroke-width="{width}"/>'
 
 
+def _right_angle_marker(cx, cy, base_deg, size=9.0, stroke='#548dab', width='0.9'):
+    f = clock_coordinate
+    r0 = math.radians(base_deg)
+    r1 = math.radians(base_deg + 90.0)
+    u0x, u0y = math.cos(r0), -math.sin(r0)
+    u1x, u1y = math.cos(r1), -math.sin(r1)
+    p1 = f'{f(cx + size * u0x)},{f(cy + size * u0y)}'
+    p2 = f'{f(cx + size * (u0x + u1x))},{f(cy + size * (u0y + u1y))}'
+    p3 = f'{f(cx + size * u1x)},{f(cy + size * u1y)}'
+    return f'<polyline points="{p1} {p2} {p3}" fill="none" stroke="{stroke}" stroke-width="{width}"/>'
+
+
 def _solid_silhouette(solid, cx, cy):
     f = clock_coordinate
     if solid in ('sphere', 'smooth ball'):
@@ -361,7 +373,7 @@ def visual(v):
             rad = math.radians(deg)
             body += f'<line x1="{f(cx)}" y1="{f(cy)}" x2="{f(cx+ray_len*math.cos(rad))}" y2="{f(cy-ray_len*math.sin(rad))}" stroke="#254b3a" stroke-width="1.8"/>'
         if v.get('show_right_angle_marker'):
-            body += f'<rect x="{f(cx)}" y="{f(cy-10)}" width="10" height="10" fill="none" stroke="#254b3a" stroke-width="1"/>'
+            body += _right_angle_marker(cx, cy, base, 10.0, '#254b3a', '1')
         cur = base
         for deg in known:
             body += _angle_arc(cx, cy, 24, cur, deg, '#35684b')
@@ -382,7 +394,7 @@ def visual(v):
         if v.get('right_angle_comparison_visible'):
             r90 = math.radians(base + 90)
             body += f'<line x1="{f(cx)}" y1="{f(cy)}" x2="{f(cx+48*math.cos(r90))}" y2="{f(cy-48*math.sin(r90))}" stroke="#548dab" stroke-width="1" stroke-dasharray="3,3"/>'
-            body += f'<rect x="{f(cx)}" y="{f(cy-9)}" width="9" height="9" fill="none" stroke="#548dab" stroke-width="0.9"/>'
+            body += _right_angle_marker(cx, cy, base, 9.0, '#548dab', '0.9')
         for a in (base, base + deg):
             rad = math.radians(a)
             body += f'<line x1="{f(cx)}" y1="{f(cy)}" x2="{f(cx+ray_len*math.cos(rad))}" y2="{f(cy-ray_len*math.sin(rad))}" stroke="#254b3a" stroke-width="2"/>'
