@@ -1,3 +1,10 @@
+import {
+  evaluateCompanionBoost,
+  evaluateSquadBoost,
+  renderAffinityWheelGuide,
+  renderChargePips,
+  renderSquadSummary,
+} from './affinity.ts';
 import { CLUB, SCENES as AREAS } from './content.ts';
 import { renderFieldGuidePanel } from './field-guide.ts';
 import { htmlText, icon, itemImage, patchIcon, stagedPortrait } from './ui-art.ts';
@@ -26,10 +33,14 @@ export function menu() {
 
 export function companionCard(view: ClubView) {
   const f = view.activeFriend;
-  const homeMatch = CLUB.companions[f.id]?.home === view.area.id;
-  return `<button class="companion-summary${homeMatch ? ' home-boost' : ''}" data-panel="friends" aria-label="Open Field Guide, ${htmlText(f.name)}, level ${f.level}" title="${htmlText(f.name)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP">
-    <span class="tiny-portrait">${stagedPortrait(f)}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small></span>
-    <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span></span></button>
+  const partner = view.partnerFriend;
+  const squadBoost = evaluateSquadBoost(view);
+  const boostTitle = squadBoost ? ` · ${squadBoost.summaryText}` : '';
+  const partnerTitle = partner ? ` + ${partner.name}` : '';
+  return `<button class="companion-summary${squadBoost ? ' home-boost' : ''}" data-panel="friends" aria-label="Open Field Guide, ${htmlText(f.name)}, level ${f.level}${partner ? `, partner ${htmlText(partner.name)}` : ''}, ${view.abilityCharges} of ${view.maxAbilityCharges} ability charges" title="${htmlText(f.name)}${htmlText(partnerTitle)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP · ${view.abilityCharges}/${view.maxAbilityCharges} ability charges${htmlText(boostTitle)}">
+    <span class="tiny-portrait">${stagedPortrait(f)}${partner ? `<span class="partner-pip" aria-hidden="true">${stagedPortrait(partner)}</span>` : ''}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small>${squadBoost ? `<span class="stab-pill" title="${htmlText(squadBoost.summaryText)}">1.5×</span>` : ''}</span>
+    <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span>
+    <span class="hud-charges" aria-hidden="true">${renderChargePips(view.abilityCharges, view.maxAbilityCharges)}</span></span></button>
     <button class="train-button" data-action="train" aria-label="Train together" title="Train with ${htmlText(f.name)}">${icon('spark')}<span>Train</span></button>`;
 }
 

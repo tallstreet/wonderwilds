@@ -2734,6 +2734,341 @@ body.club-page {
     justify-content: center;
   }
 }
+/* Affinity Wheel, 1.5x STAB, 2-companion squad & camp ability charges */
+.club .companion-summary.home-boost {
+  box-shadow: 0 0 0 1.5px #f3c86b;
+  border-radius: 9px;
+}
+.club .tiny-portrait {
+  position: relative;
+}
+.club .partner-pip {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1.5px solid #453953;
+  background: #f5eff9;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.club .partner-pip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.club .stab-pill {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #f5ca64;
+  color: #362508;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.club .hud-charges {
+  display: inline-flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+.club .charge-pip {
+  width: 7px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 250, 245, 0.25);
+  border: 1px solid rgba(255, 250, 245, 0.45);
+}
+.club .charge-pip.filled {
+  background: #ffd978;
+  border-color: #f3b53c;
+}
+.club .squad-card {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #dfd8dd;
+  border-radius: 14px;
+  background: #faf6fc;
+  display: grid;
+  gap: 10px;
+}
+.club .squad-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.club .squad-slot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid #e1d8e6;
+  background: #fffdf9;
+}
+.club .squad-slot.lead {
+  border-color: #9dc7ab;
+  background: #f4fbf6;
+}
+.club .squad-slot.empty {
+  border-style: dashed;
+  background: #f7f3f9;
+}
+.club .squad-portrait {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #efe8f4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.club .squad-portrait img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.club .squad-slot-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.club .squad-slot-copy small {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6d6274;
+}
+.club .squad-slot-copy strong {
+  font-size: 14px;
+  color: #2f2633;
+}
+.club .squad-slot-copy span {
+  font-size: 11.5px;
+  color: #6d6274;
+}
+.club .squad-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.club .charges-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #463b4c;
+}
+.club .charges-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+.club .charges-label .icon {
+  width: 14px;
+  height: 14px;
+}
+.club .charges-box .charge-pips {
+  display: inline-flex;
+  gap: 4px;
+}
+.club .charges-box .charge-pip {
+  width: 12px;
+  height: 8px;
+  background: #ebe4ef;
+  border-color: #cfc4d6;
+}
+.club .charges-box .charge-pip.filled {
+  background: #f2be4c;
+  border-color: #c98e20;
+}
+.club .squad-boost-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff4d6;
+  border: 1px solid #efd087;
+  color: #5b3f0e;
+  font-size: 12.5px;
+}
+.club .squad-boost-banner.neutral {
+  background: #f3edf7;
+  border-color: #dfd6e6;
+  color: #4f4556;
+}
+.club .squad-boost-banner .icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.club .affinity-guide {
+  margin-bottom: 12px;
+  border: 1px solid #dfd8dd;
+  border-radius: 14px;
+  background: #fffdf9;
+  overflow: hidden;
+}
+.club .affinity-guide-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  color: #3a3040;
+  background: #f8f3fb;
+  list-style: none;
+}
+.club .affinity-guide-summary .icon {
+  width: 15px;
+  height: 15px;
+}
+.club .affinity-guide-summary small {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6b5e73;
+}
+.club .affinity-guide-body {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+}
+.club .affinity-wheel-svg {
+  width: 100%;
+  max-width: 230px;
+  height: auto;
+  justify-self: center;
+}
+.club .affinity-cycle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.club .affinity-rule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px 8px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: #463c4d;
+  background: #faf7fb;
+  border: 1px solid transparent;
+}
+.club .affinity-rule.in-squad {
+  border-color: #9dc7ab;
+  background: #f3faf5;
+}
+.club .affinity-rule.counters-scene {
+  border-color: #e6be6c;
+  background: #fff8e6;
+}
+.club .affinity-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+.club .affinity-pill .icon {
+  width: 12px;
+  height: 12px;
+}
+.club .affinity-verb {
+  color: #776d7e;
+  font-style: italic;
+}
+.club .affinity-here-tag {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f5ca64;
+  color: #362508;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.club .friend-entry .entry-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.club .partner-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #ebe4f6;
+  color: #4c3b6d;
+  font-size: 12px;
+  font-weight: 800;
+}
+.club .partner-label .icon {
+  width: 13px;
+  height: 13px;
+}
+.club .button.ghost {
+  background: transparent;
+  color: #554760;
+  border: 1px solid #cfc4d6;
+}
+.club .button.ghost:hover,
+.club .button.ghost:focus-visible {
+  background: #f4eef8;
+}
+.club .stab-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff1c7;
+  color: #6b470c;
+  font-size: 12px;
+  font-weight: 800;
+}
+.club .stab-reward-chip .icon {
+  width: 13px;
+  height: 13px;
+}
+@media (max-width: 640px) {
+  .club .squad-slots,
+  .club .affinity-guide-body {
+    grid-template-columns: 1fr;
+  }
+  .club .friend-entry .entry-action {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .club *,
   .club *::before,

@@ -1,3 +1,8 @@
+import {
+  evaluateCompanionBoost,
+  renderAffinityWheelGuide,
+  renderSquadSummary,
+} from './affinity.ts';
 import type { StarterFriend } from './client.ts';
 import { CLUB, SCENES as AREAS } from './content.ts';
 import {
@@ -126,9 +131,11 @@ export function hasTrailSprint(view: ClubView): boolean {
 }
 
 export function isGlimmerDiscovered(view: ClubView): boolean {
+  const secrets = view.secretsFound ?? [];
+  const curios = view.curios ?? [];
   return (
-    view.secretsFound.length >= 3 ||
-    view.curios.includes('glimmer_charm') ||
+    secrets.length >= 3 ||
+    curios.includes('glimmer_charm') ||
     view.friends.some((f) => f.id === 'glimmer' && f.joined)
   );
 }
@@ -178,7 +185,7 @@ export function renderStarterAdoption(
 }
 
 function unlockedFormsFor(friend: ClubFriend, view: ClubView): Set<string> {
-  const forms = new Set<string>(friend.unlockedForms ?? view.unlockedForms[friend.id] ?? []);
+  const forms = new Set<string>(friend.unlockedForms ?? view.unlockedForms?.[friend.id] ?? []);
   if (friend.joined) {
     forms.add('rookie');
     if (friend.level >= 2) forms.add('scout');
@@ -201,7 +208,7 @@ function renderFormSelector(friend: ClubFriend, view: ClubView): string {
 }
 
 function renderTrickLoadout(friend: ClubFriend, view: ClubView): string {
-  const equipped = friend.equippedTricks ?? view.equippedTricks[friend.id] ?? [];
+  const equipped = friend.equippedTricks ?? view.equippedTricks?.[friend.id] ?? [];
   const equippedCount = equipped.filter((id) => FIELD_TRICKS.some((t) => t.id === id)).length;
   return `<div class="trick-loadout" role="group" aria-label="${htmlText(friend.name)} field tricks">
     <span class="sub-label">${icon('spark')} Field tricks (${equippedCount}/${MAX_EQUIPPED_TRICKS} active)</span>
@@ -238,7 +245,7 @@ function renderGlimmerSlot(view: ClubView): string {
           ? 'A rare starlight sprite drawn to scouts who uncover Clover Valley’s hidden curios and secrets.'
           : 'Secret Field Guide slot. Uncover hidden curios and valley secrets to reveal who waits at #11.'
       }</p>
-      <span class="unmet">${icon('pin')} ${discovered ? 'Starlight Glade · Revealed' : `${view.secretsFound.length}/3 valley secrets found`}</span>
+      <span class="unmet">${icon('pin')} ${discovered ? 'Starlight Glade · Revealed' : `${(view.secretsFound ?? []).length}/3 valley secrets found`}</span>
     </div>
     <div class="entry-action">
       <span class="unmet compact">${icon(discovered ? 'spark' : 'lock')} ${discovered ? 'Revealed' : 'Secret'}</span>
@@ -247,17 +254,20 @@ function renderGlimmerSlot(view: ClubView): string {
 }
 
 function renderCuriosChecklist(view: ClubView): string {
-  const earnedPatches = view.journal.filter((q) => q.patch && q.status === 'complete');
-  const totalPatches = view.patchTotal;
+  const journal = view.journal ?? [];
+  const curios = view.curios ?? [];
+  const secrets = view.secretsFound ?? [];
+  const earnedPatches = journal.filter((q) => q.patch && q.status === 'complete');
+  const totalPatches = view.patchTotal ?? 0;
   return `<section class="field-guide-checklist" aria-label="Curios and rescue stamps checklist">
     <div class="checklist-header">
       <h3>${icon('book')} Field Guide Checklist</h3>
-      <span>${view.patches}/${totalPatches} stamps · ${view.curios.length} curios · ${view.secretsFound.length} secrets</span>
+      <span>${view.patches ?? 0}/${totalPatches} stamps · ${curios.length} curios · ${secrets.length} secrets</span>
     </div>
     <div class="checklist-columns">
       <div class="checklist-box">
         <h4>${icon('crest')} Rescue Stamps (${earnedPatches.length}/${totalPatches})</h4>
-        <ul class="stamp-list">${view.journal
+        <ul class="stamp-list">${journal
           .filter((q) => q.patch)
           .map((q) => {
             const done = q.status === 'complete';
@@ -266,11 +276,11 @@ function renderCuriosChecklist(view: ClubView): string {
           .join('')}</ul>
       </div>
       <div class="checklist-box">
-        <h4>${icon('spark')} Curios &amp; Secrets (${view.curios.length + view.secretsFound.length})</h4>
+        <h4>${icon('spark')} Curios &amp; Secrets (${curios.length + secrets.length})</h4>
         ${
-          view.curios.length === 0 && view.secretsFound.length === 0
+          curios.length === 0 && secrets.length === 0
             ? `<p class="checklist-empty">Explore side trails, hidden hollows, and landmarks to log curios and secret stamps.</p>`
-            : `<ul class="stamp-list">${[...view.curios, ...view.secretsFound]
+            : `<ul class="stamp-list">${[...curios, ...secrets]
                 .map(
                   (entry) =>
                     `<li class="done">${icon('spark')} <span>${htmlText(entry.replace(/[_:-]+/g, ' '))}</span></li>`,
@@ -298,19 +308,28 @@ export function renderFieldGuidePanel(view: ClubView): string {
       <div class="summary-main">${icon('paw')} <span><strong>${collected} of ${total}</strong> companions in your Field Guide${glimmerFound ? ' · #11 Glimmer revealed!' : ' · +1 secret slot (#11)'}</span></div>
       <div class="dex-progress" role="progressbar" aria-label="Field Guide completion" aria-valuenow="${collected}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${pct}%"></i></div>
     </div>
+    ${renderSquadSummary(view)}
+    ${renderAffinityWheelGuide(view)}
     <div class="friend-list field-guide-grid">${ordered
       .map((f, index) => {
         const dexNum = formatDexNumber(index + 1);
         const home = CLUB.companions[f.id]?.home ?? '';
         const favorite = favoriteFor(f.id);
         const nextStage = nextStageFor(f.level);
-        const shinesHere = f.joined && home === view.area.id;
+        const boost = evaluateCompanionBoost(f, view.area.id);
         const visualForm = companionVisualForm(f);
+        const actionHtml = f.active
+          ? `<span class="active-label">${icon('check')} Lead</span>`
+          : f.partner
+            ? `<span class="partner-label">${icon('paw')} Partner</span><button type="button" class="button small" data-select-friend="${htmlText(f.id)}">Make lead</button><button type="button" class="button small ghost" data-select-partner="">Rest partner</button>`
+            : f.joined
+              ? `<button type="button" class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>${collected >= 2 ? `<button type="button" class="button small ghost" data-select-partner="${htmlText(f.id)}">Set partner</button>` : ''}`
+              : `<button type="button" class="button small primary" data-start-encounter="${htmlText(f.id)}" aria-label="Befriend ${htmlText(f.name)}">${icon('heart')} Befriend</button>`;
         return `<article class="friend-entry dex-card${f.joined ? '' : ' unmet-card'}${f.active ? ' is-active' : ''}">
       <div class="dex-head">
         <span class="dex-number">${dexNum}</span>
         <span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>
-        ${shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}
+        ${boost ? `<span class="home-chip" title="${htmlText(boost.summaryText)}">${icon('spark')} ${htmlText(boost.badgeText)}</span>` : ''}
       </div>
       <div class="portrait-tile ${htmlText(f.type.toLowerCase())} form-${visualForm}">
         <span class="pixel-glint glint-one"></span><span class="pixel-glint glint-two"></span>
@@ -329,13 +348,7 @@ export function renderFieldGuidePanel(view: ClubView): string {
             : `<span class="unmet">${icon('pin')} Habitat: ${htmlText(AREAS[home]?.name ?? home)}</span>`
         }
       </div>
-      <div class="entry-action">${
-        f.active
-          ? `<span class="active-label">${icon('check')} With you</span>`
-          : f.joined
-            ? `<button type="button" class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>`
-            : `<button type="button" class="button small primary" data-start-encounter="${htmlText(f.id)}" aria-label="Befriend ${htmlText(f.name)}">${icon('heart')} Befriend</button>`
-      }</div>
+      <div class="entry-action">${actionHtml}</div>
     </article>`;
       })
       .join('')}${renderGlimmerSlot(view)}</div>

@@ -12,6 +12,7 @@ import {
 import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
+import { evaluateSquadBoost } from './affinity.ts';
 import {
   ClubClient,
   ClubSession,
@@ -209,6 +210,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         companionVisualForm(v.activeFriend),
       );
       world.setSpeedMultiplier?.(hasTrailSprint(v) ? 1.2 : 1);
+      world.setPartner(v.partnerFriend?.id ?? null, v.partnerFriend?.stage ?? null);
       world.setObjective(targetForQuest(v));
       syncMeadowPresence(v.area.id);
     }
@@ -421,7 +423,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       glyph,
       `<div class="result-body"><div class="result-art">${art}</div><h3>${htmlText(effect.title)}</h3><p>${htmlText(effect.text)}</p>
       ${effect.growth?.stageUp && grownFriend ? `<div class="stage-banner">${icon('crest')} ${htmlText(grownFriend.name)} grew into a ${htmlText(grownFriend.stage)}!</div>` : ''}
-      ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP</div>` : ''}
+      ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP${effect.text.includes('1.5×') ? ` <span class="stab-reward-chip">${icon('spark')} 1.5× Shines Here</span>` : ''}</div>` : ''}
       <div class="result-buttons"><button class="button primary" data-action="back">Back to adventure ${icon('arrow')}</button></div></div>`,
     );
   }
@@ -499,12 +501,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       if (effect.collected) {
         const v = view();
         const item = v.items.find((i) => i.id === effect.item);
-        const homeMatch = CLUB.companions[v.activeFriend.id]?.home === v.area.id;
+        const squadBoost = evaluateSquadBoost(v);
         toast(
-          homeMatch
-            ? `+1 ${item?.name ?? effect.item ?? 'item'} · ${v.activeFriend.name} used ${v.activeFriend.ability}!`
+          squadBoost
+            ? `+1 ${item?.name ?? effect.item ?? 'item'} · ${squadBoost.friendName} used ${squadBoost.ability} (1.5× XP, ${v.abilityCharges}/${v.maxAbilityCharges} charges)`
             : `+1 ${item?.name ?? effect.item ?? 'item'}`,
-          homeMatch ? 'spark' : 'bag',
+          squadBoost ? 'spark' : 'bag',
         );
         if (effect.growth?.stageUp) showResult(effect);
       } else showResult(effect);
@@ -1082,6 +1084,13 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       }
       return;
     }
+    if (data.selectPartner !== undefined) {
+      const friendId = data.selectPartner || null;
+      void command({ type: 'select_partner', friend_id: friendId }).then(() => {
+        if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+      });
+      return;
+    }
     if (data.gift) {
       void command({ type: 'feed', item_id: data.gift });
       return;
@@ -1158,6 +1167,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         else toast('Look for a practice post to train together.', 'spark');
         break;
       }
+      case 'rest-camp':
+        playSound('select');
+        void command({ type: 'rest_at_camp' }).then(() => {
+          if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+        });
+        break;
       case 'interact':
         if (nearby) {
           world?.focus();
@@ -1319,6 +1334,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       stage: v.activeFriend.stage,
       form: companionVisualForm(v.activeFriend),
       speedMultiplier: hasTrailSprint(v) ? 1.2 : 1,
+      partner: v.partnerFriend?.id ?? null,
+      partnerStage: v.partnerFriend?.stage ?? null,
       collected: snapshot!.club?.harvested?.[v.area.id] ?? [],
       objective: targetForQuest(v),
       onMove: (point) => {
