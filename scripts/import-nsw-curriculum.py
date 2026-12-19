@@ -1060,11 +1060,7 @@ def _misconception_tip(skill):
     miscs = [m.strip() for m in skill.get('common_misconceptions', []) if isinstance(m, str) and m.strip()]
     if not miscs:
         return ''
-    m = miscs[0]
-    first = m.split()[0].lower().rstrip('.,;:')
-    if first in _SLIP_PREFIXES:
-        return f'Watch out for a common slip: {m}'
-    return f'Keep in mind: {m}'
+    return f'Watch out for a common mistake: {miscs[0]}'
 
 
 def build_hints(skill, item, interaction_kind, stimuli):
@@ -1076,13 +1072,13 @@ def build_hints(skill, item, interaction_kind, stimuli):
     stim_kinds = {s.get('kind') for s in stimuli}
 
     if 'diagram' in stim_kinds:
-        cue = 'Look closely at the picture' if early else 'Examine the diagram carefully'
+        cue = 'Look closely at the picture and read the question slowly' if early else 'Examine the diagram and read the question carefully'
     elif 'table' in stim_kinds:
-        cue = 'Check each row and column in the table' if early else 'Read the headings and values in the table'
+        cue = 'Read the question and check each row and column in the table' if early else 'Read the question along with the headings and values in the table'
     elif 'passage' in stim_kinds:
-        cue = 'Read the short text again slowly' if early else 'Re-read the passage for the key clue'
+        cue = 'Read the question and the short text again slowly' if early else 'Re-read the question and passage for the key clue'
     else:
-        cue = 'Read the prompt slowly and notice the key words' if early else 'Identify the key information in the question'
+        cue = 'Read the question slowly and notice the key words' if early else 'Identify the key information in the question'
 
     if early:
         hint1 = f'{cue}. This activity practises how to {name_low} ({focus}).'
