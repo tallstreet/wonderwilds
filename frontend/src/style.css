@@ -1376,7 +1376,9 @@ dialog.auth-gate .auth-status {
   color: #a63d2d;
 }
 dialog.auth-gate .auth-status:empty {
-  display: none;
+  min-height: 0;
+  height: 0;
+  overflow: hidden;
 }
 dialog.auth-gate .auth-divider {
   margin: 14px 0 10px;

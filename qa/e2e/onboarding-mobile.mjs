@@ -65,6 +65,12 @@ try {
     assertInside(metrics.signUp, metrics.viewport, 'Sign up with WorkOS CTA in viewport');
     assertInside(metrics.signIn, metrics.viewport, 'Sign in with WorkOS CTA in viewport');
 
+    // Empty live region stays in the accessibility tree before validation fires
+    const emptyStatusDisplay = await page.evaluate(
+      () => getComputedStyle(document.querySelector('#signup-status')).display,
+    );
+    assert.notEqual(emptyStatusDisplay, 'none', '#signup-status live region must not use display: none');
+
     // Submitting without age shows validation status while keeping CTAs accessible
     await page.locator('#signup-form button[type="submit"]').click();
     await page.waitForFunction(
@@ -179,6 +185,33 @@ try {
     });
     assertInside(afterPick.adoptBtn, afterPick.body, 'Updated Mochi CTA inside panel body');
     assertInside(afterPick.adoptBtn, afterPick.viewport, 'Updated Mochi CTA inside viewport');
+
+    // Empty live region stays in the accessibility tree and missing-age submit focuses select above sticky footer
+    const emptyAdoptStatusDisplay = await page.evaluate(
+      () => getComputedStyle(document.querySelector('#adopt-age-status')).display,
+    );
+    assert.notEqual(
+      emptyAdoptStatusDisplay,
+      'none',
+      '#adopt-age-status live region must not use display: none',
+    );
+    await page.locator('[data-adopt]').click();
+    await page.waitForFunction(
+      () => document.activeElement?.id === 'adopt-age-select' &&
+        (document.querySelector('#adopt-age-status')?.textContent?.trim().length ?? 0) > 0,
+    );
+    const focusClearance = await page.evaluate(() => {
+      const dlg = document.querySelector('.field-panel[open][data-screen="adopt"]');
+      const body = dlg.querySelector('.panel-body').getBoundingClientRect();
+      const select = dlg.querySelector('#adopt-age-select').getBoundingClientRect();
+      const footer = dlg.querySelector('.result-buttons').getBoundingClientRect();
+      return { bodyTop: body.top, selectTop: select.top, selectBottom: select.bottom, footerTop: footer.top };
+    });
+    assert.ok(
+      focusClearance.selectTop >= focusClearance.bodyTop - 1 &&
+        focusClearance.selectBottom <= focusClearance.footerTop + 1,
+      `Focused #adopt-age-select (${Math.round(focusClearance.selectTop)}..${Math.round(focusClearance.selectBottom)}) must stay visible above sticky footer (${Math.round(focusClearance.footerTop)})`,
+    );
 
     assert.deepEqual(errors, []);
     await context.close();

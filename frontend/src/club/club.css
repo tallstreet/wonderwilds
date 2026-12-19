@@ -2039,7 +2039,10 @@ body.club-page {
   scroll-margin-bottom: 84px;
 }
 .club .starter-adoption .age-status:empty {
-  display: none;
+  min-height: 0;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
 }
 .club .starter-adoption .result-buttons {
   position: sticky;
