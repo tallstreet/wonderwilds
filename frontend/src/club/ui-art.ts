@@ -1,15 +1,7 @@
+import { escapeHtml } from '../html.ts';
 import { ART_BASE, CLUB } from './content.ts';
 
-const encoded: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-export function htmlText(value: unknown) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => encoded[character]!);
-}
+export const htmlText = escapeHtml;
 
 const paw = `<g fill="currentColor" stroke="none">
   <ellipse cx="4.9" cy="10.3" rx="2.1" ry="2.9" transform="rotate(-24 4.9 10.3)"/>

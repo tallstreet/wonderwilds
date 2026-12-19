@@ -3,12 +3,8 @@ import type {
   PairedCommand,
   PairedSnapshot,
 } from '../../../contracts/generated/contracts.ts';
+import { escapeHtml as escape } from '../html.ts';
 import { PairedClient, PairedSession } from './client.ts';
-const escape = (value: string) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!,
-  );
 const title = (value: string) =>
   value.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
 function profileCode(id: string) {
