@@ -352,9 +352,17 @@ export function mountQuestionControl(
       });
       piece.setAttribute('aria-label', `Choose ${item.label}`);
       piece.append(
-        ...(item.label.length === 1
-          ? []
-          : [item.picture ? activityIcon(item.picture) : pieceIcon(item.label)]),
+        ...(item.diagram
+          ? [
+              renderStimulus(doc, {
+                kind: 'diagram',
+                assetId: item.diagram,
+                description: item.label,
+              }),
+            ]
+          : item.label.length === 1
+            ? []
+            : [item.picture ? activityIcon(item.picture) : pieceIcon(item.label)]),
         node('strong', item.label),
         node('span', 'Choose', 'ww-question-caption'),
       );

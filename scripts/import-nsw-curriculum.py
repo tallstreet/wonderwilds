@@ -51,13 +51,17 @@ def approved_audio_assets():
     for entry in manifest.get('assets', []):
         asset_id = entry.get('id', '')
         path = entry.get('path', '')
+        file_path = PUBLIC / path.lstrip('/') if isinstance(path, str) else None
+        expected_sha = entry.get('sha256')
         if (
             entry.get('reviewStatus') == 'reviewed'
             and isinstance(asset_id, str)
             and AUDIO_ID_RE.match(asset_id)
             and isinstance(path, str)
             and AUDIO_PATH_RE.match(path)
-            and (PUBLIC / path.lstrip('/')).is_file()
+            and file_path is not None
+            and file_path.is_file()
+            and (expected_sha is None or hashlib.sha256(file_path.read_bytes()).hexdigest() == expected_sha)
         ):
             approved.add(asset_id)
     return approved

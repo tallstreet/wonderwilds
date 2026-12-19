@@ -2,8 +2,8 @@
   "sourceSha256": "839f316a66b3664b901e6199d04eacddb8ca75b5ddc94e5e037466fd1a072bce",
   "skills": 736,
   "items": 8125,
-  "automaticItems": 6726,
-  "supportedItems": 1399,
+  "automaticItems": 6953,
+  "supportedItems": 1172,
   "limitations": [
     {
       "skillId": "M-K-013",
@@ -956,304 +956,54 @@
       "reason": "Human observation required"
     },
     {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-001",
-      "itemId": "E-K-OLC-001.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-002",
-      "itemId": "E-K-OLC-002.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-003",
-      "itemId": "E-K-OLC-003.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-004",
       "itemId": "E-K-OLC-004.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-005",
-      "itemId": "E-K-OLC-005.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-OLC-006",
-      "itemId": "E-K-OLC-006.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-OLC-007",
@@ -1306,714 +1056,504 @@
       "reason": "Human observation required"
     },
     {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-001",
-      "itemId": "E-K-PA-001.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-002",
-      "itemId": "E-K-PA-002.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-003",
       "itemId": "E-K-PA-003.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-004",
       "itemId": "E-K-PA-004.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-005",
       "itemId": "E-K-PA-005.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-006",
       "itemId": "E-K-PA-006.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-007",
       "itemId": "E-K-PA-007.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-008",
       "itemId": "E-K-PA-008.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PA-009",
-      "itemId": "E-K-PA-009.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-010",
       "itemId": "E-K-PA-010.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-011",
       "itemId": "E-K-PA-011.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-012",
       "itemId": "E-K-PA-012.P10",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P01",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P02",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P03",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P04",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P05",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P06",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P07",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P08",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P09",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PA-013",
       "itemId": "E-K-PA-013.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P11",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-001",
-      "itemId": "E-K-PH-001.P12",
-      "reason": "Media/control needed: audio"
+      "reason": "Reviewed option audio needed"
     },
     {
       "skillId": "E-K-PH-002",
@@ -2322,18 +1862,8 @@
     },
     {
       "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-008",
       "itemId": "E-K-PH-008.P03",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P04",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-008",
@@ -2342,18 +1872,8 @@
     },
     {
       "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-008",
       "itemId": "E-K-PH-008.P07",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P08",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-008",
@@ -2362,18 +1882,8 @@
     },
     {
       "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-008",
       "itemId": "E-K-PH-008.P11",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P12",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-008",
@@ -2382,18 +1892,8 @@
     },
     {
       "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-008",
       "itemId": "E-K-PH-008.P15",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P16",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-008",
@@ -2402,18 +1902,8 @@
     },
     {
       "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P18",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-008",
       "itemId": "E-K-PH-008.P19",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-008",
-      "itemId": "E-K-PH-008.P20",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-009",
@@ -2422,18 +1912,8 @@
     },
     {
       "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-009",
       "itemId": "E-K-PH-009.P03",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P04",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-009",
@@ -2442,18 +1922,8 @@
     },
     {
       "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-009",
       "itemId": "E-K-PH-009.P07",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P08",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-009",
@@ -2462,18 +1932,8 @@
     },
     {
       "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-009",
       "itemId": "E-K-PH-009.P11",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P12",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-009",
@@ -2482,18 +1942,8 @@
     },
     {
       "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-009",
       "itemId": "E-K-PH-009.P15",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P16",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-009",
@@ -2502,18 +1952,8 @@
     },
     {
       "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P18",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-009",
       "itemId": "E-K-PH-009.P19",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-009",
-      "itemId": "E-K-PH-009.P20",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-010",
@@ -2522,18 +1962,8 @@
     },
     {
       "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-010",
       "itemId": "E-K-PH-010.P03",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P04",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-010",
@@ -2542,18 +1972,8 @@
     },
     {
       "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-010",
       "itemId": "E-K-PH-010.P07",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P08",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-010",
@@ -2562,18 +1982,8 @@
     },
     {
       "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-010",
       "itemId": "E-K-PH-010.P11",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P12",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-010",
@@ -2582,18 +1992,8 @@
     },
     {
       "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-010",
       "itemId": "E-K-PH-010.P15",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P16",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-010",
@@ -2602,18 +2002,8 @@
     },
     {
       "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P18",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-010",
       "itemId": "E-K-PH-010.P19",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-010",
-      "itemId": "E-K-PH-010.P20",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-011",
@@ -2622,18 +2012,8 @@
     },
     {
       "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-011",
       "itemId": "E-K-PH-011.P03",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P04",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-011",
@@ -2642,18 +2022,8 @@
     },
     {
       "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-011",
       "itemId": "E-K-PH-011.P07",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P08",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-011",
@@ -2662,18 +2032,8 @@
     },
     {
       "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-011",
       "itemId": "E-K-PH-011.P11",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P12",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-011",
@@ -2682,18 +2042,8 @@
     },
     {
       "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-011",
       "itemId": "E-K-PH-011.P15",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P16",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-011",
@@ -2702,18 +2052,8 @@
     },
     {
       "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P18",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-011",
       "itemId": "E-K-PH-011.P19",
       "reason": "Reviewed option audio needed"
-    },
-    {
-      "skillId": "E-K-PH-011",
-      "itemId": "E-K-PH-011.P20",
-      "reason": "Media/control needed: audio"
     },
     {
       "skillId": "E-K-PH-013",
@@ -2766,483 +2106,8 @@
       "reason": "Reviewed option audio needed"
     },
     {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P11",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P12",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P13",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P15",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-014",
-      "itemId": "E-K-PH-014.P16",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P11",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P12",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P13",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PH-015",
-      "itemId": "E-K-PH-015.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P11",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P12",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P13",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P14",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P15",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P16",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P17",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P18",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P19",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P20",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P21",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P22",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P23",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P24",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P25",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-PR-003",
-      "itemId": "E-K-PR-003.P26",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-001",
-      "itemId": "E-K-SP-001.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-003",
-      "itemId": "E-K-SP-003.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-SP-004",
-      "itemId": "E-K-SP-004.P10",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P01",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P02",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P03",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P04",
-      "reason": "Media/control needed: audio"
-    },
-    {
       "skillId": "E-K-VOC-004",
       "itemId": "E-K-VOC-004.P05",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P06",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P07",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P08",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P09",
-      "reason": "Media/control needed: audio"
-    },
-    {
-      "skillId": "E-K-VOC-004",
-      "itemId": "E-K-VOC-004.P10",
       "reason": "Media/control needed: audio"
     },
     {

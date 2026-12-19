@@ -115,13 +115,19 @@ class ReplacementTests(unittest.TestCase):
 
     def test_workshop_fallbacks_preserve_safe_stimuli_without_leaking_audio_scripts(self):
         by_skill = {s['skillId']: {e['id']: e for e in s['exercises']} for s in self.bank['skills']}
-        # Audio-only listening workshop gets grown-up guidance without leaking hidden script.
-        pa_item = by_skill['E-K-PA-001']['E-K-PA-001.P01']['items'][0]
-        self.assertTrue(pa_item['stimuli'])
-        self.assertNotIn('Birds fly.', json.dumps(pa_item['stimuli']))
-        # Situational context_note on E-K-OLC-006 gesture workshops is preserved alongside the diagram.
-        olc_item = by_skill['E-K-OLC-006']['E-K-OLC-006.P01']['items'][0]
-        self.assertIn('sleeping baby', json.dumps(olc_item['stimuli']).lower())
+        # Unreviewed audio-only listening workshop gets grown-up guidance without leaking hidden script.
+        pa_skill = next(s for s in self.source['skills'] if s['id'] == 'E-K-PA-001')
+        pa_ws = compiler.workshop_stimuli(pa_skill['practice_items'][0]['stimulus'], 'Media/control needed: audio')
+        self.assertTrue(pa_ws)
+        self.assertNotIn('Birds fly.', json.dumps(pa_ws))
+        # Situational context_note on E-K-OLC-006 gesture workshops is preserved on workshop fallback.
+        olc_skill = next(s for s in self.source['skills'] if s['id'] == 'E-K-OLC-006')
+        olc_ws = compiler.workshop_stimuli(olc_skill['practice_items'][0]['stimulus'], 'Media/control needed: audio')
+        self.assertIn('sleeping baby', json.dumps(olc_ws).lower())
+        # Live E-K-OLC-006.P01 compiles to graded audio + diagram without leaking hidden transcript.
+        olc_live = by_skill['E-K-OLC-006']['E-K-OLC-006.P01']['items'][0]
+        self.assertTrue(any(st.get('kind') == 'audio' for st in olc_live['stimuli']))
+        self.assertNotIn('sleeping baby', json.dumps(olc_live['stimuli']).lower())
         # Verify no hidden audio script (len >= 8) leaks into any non-context_note workshop stimulus.
         src_items = {it['id']: it for s in self.source['skills'] for it in s['practice_items']}
         for skill in self.bank['skills']:
@@ -210,7 +216,8 @@ class ReplacementTests(unittest.TestCase):
         plan = json.loads((compiler.PACK / 'audio-recording-plan-v1.json').read_text())
         self.assertEqual(plan['reviewStatus'], 'pending')
         self.assertFalse(plan['releaseEnabled'])
-        self.assertEqual(plan['reviewedRecordings'], 0)
+        self.assertEqual(plan['reviewedRecordings'], len(compiler.approved_audio_assets()))
+        self.assertGreaterEqual(plan['reviewedRecordings'], 326)
         self.assertGreaterEqual(plan['totalAudioItems'], 1070)
         self.assertGreaterEqual(plan['uniqueRecordings'], 1100)
         self.assertTrue(all(compiler.AUDIO_ID_RE.match(r['assetId']) for r in plan['recordings']))
