@@ -73,7 +73,7 @@ fn setup_household_tx(tx: &mut Transaction<'_>, identity: &Identity) -> Result<(
     .map_err(|_| Error::Unavailable)?;
     if tx
         .query_opt(
-            "SELECT id FROM wonderwilds.parents WHERE id=$1::text::uuid FOR UPDATE",
+            "SELECT id FROM wonderwilds.parents WHERE id=$1::text::uuid",
             &[&identity.parent_id],
         )
         .map_err(|_| Error::Unavailable)?
@@ -81,6 +81,11 @@ fn setup_household_tx(tx: &mut Transaction<'_>, identity: &Identity) -> Result<(
     {
         return Err(Error::Forbidden);
     }
+    tx.query_one(
+        "SELECT pg_advisory_xact_lock(718293, hashtext($1))",
+        &[&identity.parent_id],
+    )
+    .map_err(|_| Error::Unavailable)?;
     if tx
         .query_opt(
             "SELECT id FROM wonderwilds.profiles WHERE id=$1::text::uuid AND parent_id=$2::text::uuid",
