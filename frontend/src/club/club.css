@@ -2028,13 +2028,15 @@ body.club-page {
 /* --- Collection Loop (Field Guide + 3-Starter Picker) & Evolution + Field Tricks --- */
 .club .field-panel[data-screen='adopt'] .panel-body {
   padding-bottom: 0;
+  scroll-padding-bottom: 84px;
 }
 .club .starter-adoption {
   max-width: 680px;
   padding-bottom: 0;
 }
-.club .starter-adoption .age-field {
-  scroll-margin-bottom: 76px;
+.club .starter-adoption .age-field,
+.club .starter-adoption .age-field select {
+  scroll-margin-bottom: 84px;
 }
 .club .starter-adoption .age-status:empty {
   display: none;
