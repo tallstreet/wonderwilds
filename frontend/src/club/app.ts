@@ -22,6 +22,7 @@ import {
 } from './client.ts';
 import { CLUB, MISSIONS, SCENES } from './content.ts';
 import {
+  STARTER_IDS,
   hasTrailSprint,
   isStarterFriend,
   nextTrickLoadout,
@@ -1187,6 +1188,33 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   }
 
   on(document, 'fullscreenchange', updateFullscreen);
+  on(panel, 'keydown', (event) => {
+    if (!(event instanceof KeyboardEvent) || !(event.target instanceof Element)) return;
+    const starterBtn = event.target.closest<HTMLButtonElement>('button[data-pick-starter]');
+    if (!starterBtn) return;
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? -1
+          : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const currentIndex = STARTER_IDS.indexOf(selectedStarter);
+    const nextStarter =
+      STARTER_IDS[(Math.max(0, currentIndex) + step + STARTER_IDS.length) % STARTER_IDS.length]!;
+    selectedStarter = nextStarter;
+    const ageSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+    const savedAgeValue = ageSelect?.value ?? '';
+    showAdoptPanel();
+    if (savedAgeValue) {
+      const nextSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+      if (nextSelect) nextSelect.value = savedAgeValue;
+    }
+    panel
+      .querySelector<HTMLButtonElement>(`button[data-pick-starter="${nextStarter}"]`)
+      ?.focus();
+  });
   on(document, 'click', (event) => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest('button, a[data-panel]');

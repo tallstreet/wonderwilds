@@ -167,7 +167,7 @@ export function renderStarterAdoption(
     if (!companion) return '';
     const isSelected = id === selected;
     const homeName = AREAS[companion.home]?.name ?? companion.home;
-    return `<button type="button" class="starter-card${isSelected ? ' selected' : ''}" data-pick-starter="${htmlText(id)}" role="radio" aria-checked="${isSelected ? 'true' : 'false'}" aria-label="Choose ${htmlText(companion.name)}, ${htmlText(companion.type)} companion">
+    return `<button type="button" class="starter-card${isSelected ? ' selected' : ''}" data-pick-starter="${htmlText(id)}" role="radio" aria-checked="${isSelected ? 'true' : 'false'}" tabindex="${isSelected ? '0' : '-1'}" aria-label="Choose ${htmlText(companion.name)}, ${htmlText(companion.type)} companion">
       <span class="starter-portrait">${stagedPortrait({ id: companion.id, name: companion.name, art: companion.art, stage: 'Rookie' })}</span>
       <span class="starter-name"><strong>${htmlText(companion.name)}</strong><span class="type-label ${htmlText(companion.type.toLowerCase())}">${icon(typeIcons[companion.type] ?? 'paw')} ${htmlText(companion.type)}</span></span>
       <span class="starter-meta">${icon('spark')} ${htmlText(companion.ability)} · ${htmlText(homeName)}</span>
