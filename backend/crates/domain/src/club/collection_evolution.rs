@@ -316,6 +316,28 @@ mod tests {
     }
 
     #[test]
+    fn starter_mission_acknowledges_existing_bond_instead_of_rejoining() {
+        let def = definition();
+        let mut state = adopt_with_starter(&def, Some("mochi")).expect("adopt mochi");
+        assert!(state.friends.contains_key("mochi"));
+
+        let effect = finish_mission(&def, &mut state, "chimes").expect("finish chimes");
+        match effect {
+            ClubEffect::Reward {
+                joined,
+                title,
+                text,
+                ..
+            } => {
+                assert_eq!(joined, None);
+                assert!(title.contains("Bond with Mochi strengthened"), "{title}");
+                assert!(text.contains("already travelling with you"), "{text}");
+            }
+            other => panic!("expected reward, got {other:?}"),
+        }
+    }
+
+    #[test]
     fn tricks_enforce_two_slot_limit_and_unlock_levels() {
         let def = definition();
         let mut state = adopt_with_starter(&def, Some("pip")).expect("adopt pip");

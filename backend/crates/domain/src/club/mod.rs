@@ -858,15 +858,23 @@ pub fn finish_mission(
         state.tracked = None;
     }
     let reward = &mission.reward;
+    let already_joined_recruit = reward
+        .recruit
+        .as_deref()
+        .is_some_and(|recruit| state.friends.contains_key(recruit));
     if let Some(recruit) = &reward.recruit {
         state.friends.entry(recruit.clone()).or_insert(0);
     }
-    let joined = collection_evolution::maybe_recruit_default_starter(
-        def,
-        state,
-        mission_id,
-        reward.recruit.clone(),
-    );
+    let joined = if already_joined_recruit {
+        None
+    } else {
+        collection_evolution::maybe_recruit_default_starter(
+            def,
+            state,
+            mission_id,
+            reward.recruit.clone(),
+        )
+    };
     collection_evolution::sync_all_unlocked_forms(def, state);
     if let Some(gift) = &reward.gift {
         let entry = state.gifts.entry(gift.clone()).or_insert(0);
@@ -907,9 +915,29 @@ pub fn finish_mission(
             .map_or("Your friend", |c| c.name.as_str());
         text.push_str(&format!(" {name} reached level {}!", growth.level));
     }
+    let complete_title = if already_joined_recruit {
+        let recruit_name = reward
+            .recruit
+            .as_deref()
+            .and_then(|id| def.companions.get(id))
+            .map_or("your companion", |c| c.name.as_str());
+        format!("Bond with {recruit_name} strengthened!")
+    } else {
+        mission.dialogue.complete_title.clone()
+    };
+    if already_joined_recruit {
+        let recruit_name = reward
+            .recruit
+            .as_deref()
+            .and_then(|id| def.companions.get(id))
+            .map_or("Your friend", |c| c.name.as_str());
+        text.push_str(&format!(
+            " {recruit_name} is already travelling with you — your bond grew even stronger!"
+        ));
+    }
     Ok(ClubEffect::Reward {
         speaker: entity.display_name(),
-        title: mission.dialogue.complete_title.clone(),
+        title: complete_title,
         text,
         portrait: entity.sprite.clone(),
         item: reward.item.clone().or(if reward.patch.is_some() {

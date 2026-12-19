@@ -12,6 +12,7 @@ import {
 import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
+import { mountQuestionControl } from '../mission-learning/question-control.ts';
 import { evaluateSquadBoost } from './affinity.ts';
 import {
   ClubClient,
@@ -165,6 +166,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   );
   const linkClient = new LinkCableClient(profileId, options.csrf, options.fetcher);
   let linkSnapshot: LinkCableSnapshot | null = null;
+  let linkGoalFetched = false;
+  let relayQuestionControl: ReturnType<typeof mountQuestionControl> | null = null;
   let meadowExplorers: RemoteExplorer[] = [];
 
   let snapshot: ClubSnapshot | null = null;
@@ -226,7 +229,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     $('#weather').innerHTML = icon(notes.weatherIcon);
     $('#weather').title = notes.weather;
     $('.location-badge').title = `${v.area.name} · ${notes.weather} · Open region map`;
-    $('#companion').innerHTML = companionCard(v);
+    $('#companion').innerHTML = companionCard(v, linkSnapshot?.curriculumGoal);
     $('#quest').innerHTML = questCard(v);
     if (world) {
       world.setCollected(snapshot.club?.harvested?.[v.area.id] ?? []);
@@ -441,6 +444,44 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       if (name === 'map') void fillPostcards();
     }
   }
+  function renderLinkPanel(statusMessage?: string) {
+    if (destroyed || !snapshot) return;
+    relayQuestionControl?.destroy();
+    relayQuestionControl = null;
+    displayPanel(
+      'link',
+      'Safe Link Cable',
+      'spark',
+      renderLinkCablePanel(view(), linkSnapshot, meadowExplorers, statusMessage),
+    );
+    const activeActivity = linkSnapshot?.activeRelayActivity;
+    const mountEl = panel.querySelector<HTMLElement>('#link-relay-question-mount');
+    if (mountEl && activeActivity?.task?.kind === 'question' && activeActivity.task.interaction) {
+      const submitBtn = panel.querySelector<HTMLButtonElement>('[data-link-relay-submit]');
+      const syncSubmit = () => {
+        if (submitBtn) submitBtn.disabled = relayQuestionControl?.answer() === undefined;
+      };
+      relayQuestionControl = mountQuestionControl(
+        mountEl,
+        activeActivity.task.interaction,
+        activeActivity.task.stimuli ?? [],
+        () => true,
+        syncSubmit,
+      );
+      syncSubmit();
+    }
+  }
+  function refreshCurriculumGoal() {
+    if (destroyed || !snapshot?.club) return;
+    void linkClient
+      .snapshot()
+      .then((next) => {
+        if (destroyed) return;
+        linkSnapshot = next;
+        renderHud();
+      })
+      .catch(() => {});
+  }
   async function openLinkCablePanel(statusMessage?: string) {
     if (!snapshot) return;
     try {
@@ -448,13 +489,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     } catch {
       statusMessage ??= 'Could not refresh Link Cable right now.';
     }
-    if (destroyed || !snapshot) return;
-    displayPanel(
-      'link',
-      'Safe Link Cable',
-      'spark',
-      renderLinkCablePanel(view(), linkSnapshot, meadowExplorers, statusMessage),
-    );
+    renderLinkPanel(statusMessage);
   }
   async function runLinkAction(
     action: () => Promise<LinkCableSnapshot>,
@@ -467,28 +502,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         snapshot = await session.refresh();
         renderHud();
       }
-      if (!destroyed && snapshot) {
-        displayPanel(
-          'link',
-          'Safe Link Cable',
-          'spark',
-          renderLinkCablePanel(view(), linkSnapshot, meadowExplorers),
-        );
-      }
+      renderLinkPanel();
     } catch {
-      if (!destroyed && snapshot) {
-        displayPanel(
-          'link',
-          'Safe Link Cable',
-          'spark',
-          renderLinkCablePanel(
-            view(),
-            linkSnapshot,
-            meadowExplorers,
-            'That Link Cable action could not be completed yet. Refresh and try again.',
-          ),
-        );
-      }
+      renderLinkPanel('That Link Cable action could not be completed yet. Refresh and try again.');
     }
   }
   async function fillPostcards() {
@@ -505,6 +521,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function closePanel(focusWorld = false) {
     learningActivity?.destroy();
     learningActivity = null;
+    relayQuestionControl?.destroy();
+    relayQuestionControl = null;
     if (panel.open) panel.close();
     world?.setPaused(false);
     highlightNav('explore');
@@ -791,6 +809,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function applySnapshot(next: ClubSnapshot) {
     snapshot = next;
     renderHud();
+    if (next.club && !linkGoalFetched) {
+      linkGoalFetched = true;
+      refreshCurriculumGoal();
+    }
   }
   function inspectSecret(scene: string, secretId: string) {
     applySecretAction(secretTracker.onHotspotInspect(scene, secretId, view()));
@@ -1141,6 +1163,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             .refresh()
             .then((updated) => {
               applySnapshot(updated);
+              refreshCurriculumGoal();
               closePanel(true);
               const effect = updated.effect ?? inferredLearningReward(before, updated);
               if (effect) handleEffect(effect);
@@ -1401,42 +1424,30 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (data.linkRelaySubmit !== undefined) {
-      const submitKind = data.linkRelaySubmit;
-      let answer: Record<string, unknown> | null = null;
-      if (submitKind === 'choices') {
-        const choiceIds = Array.from(
-          panel.querySelectorAll<HTMLInputElement>('input[data-relay-multi-choice]:checked'),
-        )
-          .map((el) => el.dataset.relayMultiChoice ?? '')
-          .filter(Boolean);
-        if (choiceIds.length > 0) {
-          answer = { kind: 'choices', choiceIds };
+      const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
+      if (relayQuestionControl) {
+        const answer = relayQuestionControl.answer();
+        if (answer) {
+          void runLinkAction(
+            () =>
+              linkClient.relay({
+                type: 'submit_answer',
+                answer: answer as unknown as Record<string, unknown>,
+              }),
+            (next) => {
+              const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+              if (!next.relay?.completed && nextSteps > prevSteps) {
+                presenceClient?.sendRelaySignal('step_done');
+              }
+            },
+          );
         }
-      } else if (submitKind === 'numbers') {
-        const fieldInputs = Array.from(
-          panel.querySelectorAll<HTMLInputElement>('input[data-relay-number-field]'),
-        );
-        const values = fieldInputs
-          .map((el) => ({
-            fieldId: el.dataset.relayNumberField ?? '',
-            value: el.value.trim(),
-          }))
-          .filter((entry) => entry.fieldId && entry.value.length > 0);
-        if (values.length === fieldInputs.length && values.length > 0) {
-          answer = { kind: 'numbers', values };
-        }
-      } else {
-        const input = panel.querySelector<HTMLInputElement>(
-          'input[data-relay-text-input], #link-relay-answer-input',
-        );
-        const raw = input?.value.trim() ?? '';
-        if (raw) {
-          answer = { kind: 'text', value: raw };
-        }
+        return;
       }
-      if (answer) {
-        const submitted = answer;
-        const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
+      const input = panel.querySelector<HTMLInputElement>('#link-relay-answer-input');
+      const raw = input?.value.trim() ?? '';
+      if (raw) {
+        const submitted = { kind: 'text', value: raw };
         void runLinkAction(
           () => linkClient.relay({ type: 'submit_answer', answer: submitted }),
           (next) => {

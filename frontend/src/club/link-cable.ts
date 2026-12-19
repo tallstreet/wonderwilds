@@ -1,3 +1,7 @@
+import type {
+  QuestionInteraction,
+  QuestionStimulus,
+} from '../../../contracts/generated/contracts.ts';
 import { ApiFailure } from '../api/client.ts';
 import { CLUB, SCENES } from './content.ts';
 import type {
@@ -54,17 +58,14 @@ export interface RelayActivityView {
   presentation?: {
     title?: string;
     prompt?: string;
+    objective?: string;
   };
   task?: {
     kind?: string;
     exerciseId?: string;
     choices?: RelayQuestionChoice[];
-    interaction?: {
-      kind?: string;
-      options?: Array<{ id: string; label: string }>;
-      fields?: Array<{ id: string; label: string; format?: string }>;
-      label?: string;
-    };
+    interaction?: QuestionInteraction;
+    stimuli?: QuestionStimulus[];
   };
   hintCount?: number;
   workedExample?: boolean;
@@ -494,70 +495,50 @@ export function renderLinkCablePanel(
     } else if (!activity) {
       questionHtml = `<button type="button" class="button small" data-link-relay-begin="1">Start my age-adapted question</button>`;
     } else {
-      const interaction = activity.task?.interaction;
-      const singleChoices =
-        interaction?.kind === 'single_choice' && interaction.options?.length
-          ? interaction.options
-          : (activity.task?.choices ?? []);
-      const multiChoices =
-        interaction?.kind === 'multi_choice' && interaction.options?.length
-          ? interaction.options
-          : [];
-      const numberFields =
-        interaction?.kind === 'number_entry' && interaction.fields?.length
-          ? interaction.fields
-          : [];
-      let controlsHtml = '';
-      if (singleChoices.length > 0) {
-        controlsHtml = `<div class="relay-choices">
-            ${singleChoices
-              .map(
-                (c) =>
-                  `<button type="button" class="button small" data-link-relay-choice="${htmlText(c.id)}">${htmlText(c.label)}</button>`,
-              )
-              .join('')}
-          </div>`;
-      } else if (multiChoices.length > 0) {
-        controlsHtml = `<div class="relay-choices" data-relay-answer-kind="choices">
-            ${multiChoices
-              .map(
-                (c) =>
-                  `<label class="relay-check-option"><input type="checkbox" data-relay-multi-choice="${htmlText(c.id)}" /> <span>${htmlText(c.label)}</span></label>`,
-              )
-              .join('')}
-            <button type="button" class="button small" data-link-relay-submit="choices">Check answer</button>
-          </div>`;
-      } else if (numberFields.length > 0) {
-        controlsHtml = `<div class="relay-input-row" data-relay-answer-kind="numbers">
-            ${numberFields
-              .map(
-                (f) =>
-                  `<label class="relay-field-label"><span>${htmlText(f.label)}</span><input type="text" inputmode="decimal" data-relay-number-field="${htmlText(f.id)}" aria-label="${htmlText(f.label)}" placeholder="Enter number" /></label>`,
-              )
-              .join('')}
-            <button type="button" class="button small" data-link-relay-submit="numbers">Check answer</button>
-          </div>`;
-      } else {
-        const textLabel = interaction?.label ?? 'Your answer';
-        controlsHtml = `<div class="relay-input-row" data-relay-answer-kind="text">
-            <input id="link-relay-answer-input" type="text" data-relay-text-input="1" aria-label="${htmlText(textLabel)}" placeholder="Type your answer" />
-            <button type="button" class="button small" data-link-relay-submit="text">Check answer</button>
-          </div>`;
-      }
+      const isRichQuestion =
+        activity.task?.kind === 'question' && Boolean(activity.task.interaction);
+      const choices = activity.task?.choices ?? [];
       questionHtml = `<div class="relay-question-card">
           <h4>${htmlText(activity.presentation?.title ?? 'Rescue Relay Question')}</h4>
-          <p>${htmlText(activity.presentation?.prompt ?? 'Answer together to advance the relay!')}</p>
+          <p class="relay-question-prompt">${htmlText(activity.presentation?.prompt ?? 'Answer together to advance the relay!')}</p>
           ${activity.revealedHint ? `<p class="relay-hint"><strong>Hint:</strong> ${htmlText(activity.revealedHint)}</p>` : ''}
           ${activity.lastFeedback?.message ? `<p class="relay-feedback">${htmlText(activity.lastFeedback.message)}</p>` : ''}
-          ${controlsHtml}
-          <div class="link-actions">
-            <button type="button" class="text-button" data-link-relay-hint="1">Ask for a hint</button>
-            ${
-              (activity.hintCount ?? 0) > 0 || activity.workedExample
-                ? `<button type="button" class="text-button" data-link-relay-supported="1">Continue with guide</button>`
-                : ''
-            }
-          </div>
+          ${
+            isRichQuestion
+              ? `<div id="link-relay-question-mount" class="relay-question-mount"></div>
+                <div class="link-actions">
+                  <button type="button" class="button small" data-link-relay-submit="1" disabled>Check answer</button>
+                  <button type="button" class="text-button" data-link-relay-hint="1">Ask for a hint</button>
+                  ${
+                    (activity.hintCount ?? 0) > 0 || activity.workedExample
+                      ? `<button type="button" class="text-button" data-link-relay-supported="1">Continue with guide</button>`
+                      : ''
+                  }
+                </div>`
+              : `${
+                  choices.length > 0
+                    ? `<div class="relay-choices">
+                        ${choices
+                          .map(
+                            (c) =>
+                              `<button type="button" class="button small" data-link-relay-choice="${htmlText(c.id)}">${htmlText(c.label)}</button>`,
+                          )
+                          .join('')}
+                      </div>`
+                    : `<div class="relay-input-row">
+                        <input id="link-relay-answer-input" type="text" aria-label="Your answer" placeholder="Type your answer" />
+                        <button type="button" class="button small" data-link-relay-submit="1">Check answer</button>
+                      </div>`
+                }
+                <div class="link-actions">
+                  <button type="button" class="text-button" data-link-relay-hint="1">Ask for a hint</button>
+                  ${
+                    (activity.hintCount ?? 0) > 0 || activity.workedExample
+                      ? `<button type="button" class="text-button" data-link-relay-supported="1">Continue with guide</button>`
+                      : ''
+                  }
+                </div>`
+          }
         </div>`;
     }
 

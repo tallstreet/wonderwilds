@@ -2,7 +2,12 @@ import { evaluateSquadBoost, renderChargePips } from './affinity.ts';
 import { SCENES as AREAS } from './content.ts';
 import { renderFieldGuidePanel } from './field-guide.ts';
 import { mapAreaBadges, mapHubSummary } from './hm-world.ts';
-import { giftXpFor, renderTradedBadge, tradedCountFor } from './link-cable.ts';
+import {
+  giftXpFor,
+  renderTradedBadge,
+  tradedCountFor,
+  type CurriculumGoalView,
+} from './link-cable.ts';
 import { CURIOS } from './secrets.ts';
 import { htmlText, icon, itemImage, patchIcon, stagedPortrait } from './ui-art.ts';
 import type { ClubView } from './view.ts';
@@ -28,17 +33,20 @@ export function menu() {
     .join('');
 }
 
-export function companionCard(view: ClubView) {
+export function companionCard(view: ClubView, learningGoal?: CurriculumGoalView | null) {
   const f = view.activeFriend;
   const partner = view.partnerFriend;
   const squadBoost = evaluateSquadBoost(view);
   const boostTitle = squadBoost ? ` · ${squadBoost.summaryText}` : '';
   const partnerTitle = partner ? ` + ${partner.name}` : '';
+  const goalText = learningGoal?.objective
+    ? `Next goal (${learningGoal.subject}): ${learningGoal.objective}`
+    : `Train with ${f.name} to grow and advance your learning goals`;
   return `<button class="companion-summary${squadBoost ? ' home-boost' : ''}" data-panel="friends" aria-label="Open Field Guide, ${htmlText(f.name)}, level ${f.level}${partner ? `, partner ${htmlText(partner.name)}` : ''}, ${view.abilityCharges} of ${view.maxAbilityCharges} ability charges" title="${htmlText(f.name)}${htmlText(partnerTitle)} · ${htmlText(f.stage)} · ${htmlText(f.ability)} · ${f.xp} / ${f.xpNeeded} friendship XP · ${view.abilityCharges}/${view.maxAbilityCharges} ability charges${htmlText(boostTitle)}">
     <span class="tiny-portrait">${stagedPortrait(f)}${partner ? `<span class="partner-pip" aria-hidden="true">${stagedPortrait(partner)}</span>` : ''}</span><span class="tiny-stats"><span><strong>${htmlText(f.name)}</strong><small>Lv. ${f.level}</small>${squadBoost ? `<span class="stab-pill" title="${htmlText(squadBoost.summaryText)}">1.5×</span>` : ''}</span>
     <span class="mini-meter" role="progressbar" aria-label="${htmlText(f.name)} friendship XP" aria-valuenow="${f.xp}" aria-valuemin="0" aria-valuemax="${f.xpNeeded}"><i style="width:${f.xpNeeded > 0 ? (f.xp / f.xpNeeded) * 100 : 0}%"></i></span>
     <span class="hud-charges" aria-hidden="true">${renderChargePips(view.abilityCharges, view.maxAbilityCharges)}</span></span></button>
-    <button class="train-button" data-action="train" aria-label="Train together" title="Train with ${htmlText(f.name)}">${icon('spark')}<span>Train</span></button>`;
+    <button class="train-button" data-action="train" aria-label="Train together — ${htmlText(goalText)}" title="${htmlText(goalText)}">${icon('spark')}<span>Train${learningGoal?.subject ? `<small class="train-goal-tag">${htmlText(learningGoal.subject)}</small>` : ''}</span></button>`;
 }
 
 export function questCard(view: ClubView) {
