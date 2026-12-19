@@ -1087,7 +1087,7 @@ mod tests {
         let graph = CurriculumGraph::active().unwrap();
         let workshop_skill = graph
             .nodes()
-            .find(|n| exercises::automatic_item_count(&n.id) < 3)
+            .find(|n| exercises::automatic_item_count(&n.id) == 0)
             .expect("graph has at least one workshop-only skill")
             .id
             .clone();

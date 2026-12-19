@@ -54,7 +54,30 @@
         }
       }
     },
-    "entities": {"type": "array", "items": {"$ref": "#/definitions/entity"}}
+    "entities": {"type": "array", "items": {"$ref": "#/definitions/entity"}},
+    "shortcuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "x", "y"],
+        "properties": {
+          "id": {"$ref": "#/definitions/id"},
+          "label": {"$ref": "#/definitions/text"},
+          "requiredFriend": {"$ref": "#/definitions/id"},
+          "requiredType": {"$ref": "#/definitions/text"},
+          "to": {"$ref": "#/definitions/id"},
+          "hint": {"$ref": "#/definitions/text"},
+          "unlockedText": {"$ref": "#/definitions/text"},
+          "rewardItem": {"$ref": "#/definitions/id"},
+          "rewardXp": {"type": "integer", "minimum": 0},
+          "curio": {"$ref": "#/definitions/id"},
+          "obstacleKind": {"enum": ["vines", "sandstone", "mist", "runes", "wind", "frost"]},
+          "x": {"type": "number", "minimum": 0, "maximum": 416},
+          "y": {"type": "number", "minimum": 0, "maximum": 240}
+        }
+      }
+    }
   },
   "definitions": {
     "id": {

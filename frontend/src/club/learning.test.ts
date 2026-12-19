@@ -34,8 +34,18 @@ test('practice learning effects carry scene and entity identifiers', () => {
   );
 });
 
+test('encounter learning effects carry companion identifier', () => {
+  assert.deepEqual(clubStepPayload(learning({ kind: 'encounter', companion_id: 'mochi' }), 15), {
+    type: 'begin_club_step',
+    targetKind: 'encounter',
+    companionId: 'mochi',
+    clubRevision: 15,
+  });
+});
+
 test('incomplete targets fail closed instead of sending a partial command', () => {
   assert.equal(clubStepPayload(learning({ kind: 'mission' }), 3), null);
   assert.equal(clubStepPayload(learning({ kind: 'practice', scene: 'village' }), 3), null);
   assert.equal(clubStepPayload(learning({ kind: 'practice', entity_id: 'p' }), 3), null);
+  assert.equal(clubStepPayload(learning({ kind: 'encounter' }), 3), null);
 });

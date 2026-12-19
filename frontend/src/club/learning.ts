@@ -34,5 +34,14 @@ export function clubStepPayload(
       clubRevision,
     };
   }
+  if (target.kind === 'encounter') {
+    if (!target.companion_id) return null;
+    return {
+      type: 'begin_club_step',
+      targetKind: 'encounter',
+      companionId: target.companion_id,
+      clubRevision,
+    };
+  }
   return null;
 }

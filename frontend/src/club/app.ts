@@ -12,14 +12,61 @@ import {
 import { ApiFailure } from '../api/client.ts';
 import { MissionLearningClient, MissionLearningSession } from '../mission-learning/client.ts';
 import { mountMissionActivity } from '../mission-learning/activity.ts';
-import { ClubClient, ClubSession, type ClubPayload } from './client.ts';
-import { CLUB, MISSIONS, SCENES, firstTrail } from './content.ts';
+import { mountQuestionControl } from '../mission-learning/question-control.ts';
+import { evaluateSquadBoost } from './affinity.ts';
+import {
+  ClubClient,
+  ClubSession,
+  clubCommands,
+  type ClubPayload,
+  type StarterFriend,
+} from './client.ts';
+import { CLUB, MISSIONS, SCENES } from './content.ts';
+import {
+  STARTER_IDS,
+  hasTrailSprint,
+  isStarterFriend,
+  nextTrickLoadout,
+  renderStarterAdoption,
+  renderTransformationModal,
+} from './field-guide.ts';
+import {
+  firstTrailWithShortcuts,
+  inspectShortcut,
+  parseShortcutEntityId,
+  sceneShortcuts,
+} from './hm-world.ts';
 import { clubStepPayload } from './learning.ts';
-import { artImage, htmlText, icon, itemImage, patchIcon, portrait } from './ui-art.ts';
+import { renderTrustEncounter } from './trust-encounter.ts';
+import {
+  artImage,
+  companionVisualForm,
+  htmlText,
+  icon,
+  itemImage,
+  patchIcon,
+  portrait,
+} from './ui-art.ts';
 import { companionCard, menu, panels, questCard, regionNotes, targetForQuest } from './panels.ts';
+import { SecretTracker, visibleSecretHotspots, type SecretAction } from './secrets.ts';
 import { viewFor, type ClubView } from './view.ts';
-import { playSound, soundEnabled, toggleSound } from './sound.ts';
-import { MEADOW_ROOM, MeadowPresenceClient } from './presence.ts';
+import { playRegionMotif, playSound, soundEnabled, toggleSound } from './sound.ts';
+import {
+  COOP_FORM_ID,
+  LinkCableClient,
+  describeLinkWave,
+  describeRelaySignal,
+  describeSwapSignal,
+  renderLinkCablePanel,
+  type LinkCableSnapshot,
+} from './link-cable.ts';
+import {
+  MEADOW_ROOM,
+  MeadowPresenceClient,
+  type LinkEmote,
+  type PresenceSwapKind,
+  type RemoteExplorer,
+} from './presence.ts';
 import type { ClubWorld } from './world.ts';
 import './club.css';
 
@@ -67,15 +114,18 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     <a class="brand" href="#" data-panel="explore" aria-label="Wonderwilds Rescue Club, explore">
       <span class="brand-art"><img src="${import.meta.env.BASE_URL}assets/club/club-mark.svg" alt=""></span><span class="brand-type"><strong>Wonderwilds</strong><small>RESCUE CLUB</small></span>
     </a>
-    <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
     <section id="companion" aria-label="Trail companion"></section>
-    <div class="header-tools">
-      ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
-      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
-      <button class="sound-button" data-action="sound"></button>
-      <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
-      <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
-      ${options.onSignOut ? `<button class="signout-button" data-action="signout" aria-label="Sign out" title="Sign out">${icon('signout')}</button>` : ''}
+    <button type="button" class="menu-toggle" data-action="toggle-menu" aria-expanded="false" aria-controls="header-drawer" aria-label="Open menu" title="Menu">${icon('menu')}</button>
+    <div class="masthead-menu" id="header-drawer">
+      <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
+      <div class="header-tools">
+        ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
+        ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
+        <button class="sound-button" data-action="sound"></button>
+        <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}<span>How to play</span></button>
+        <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}<span>Fullscreen</span></button>
+        ${options.onSignOut ? `<button class="signout-button" data-action="signout" aria-label="Sign out" title="Sign out">${icon('signout')}<span>Sign out</span></button>` : ''}
+      </div>
     </div>
   </div></header>
   <main class="playfield" aria-label="Game world">
@@ -117,6 +167,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     profileId,
     localStorage,
   );
+  const linkClient = new LinkCableClient(profileId, options.csrf, options.fetcher);
+  let linkSnapshot: LinkCableSnapshot | null = null;
+  let linkGoalFetched = false;
+  let relayQuestionControl: ReturnType<typeof mountQuestionControl> | null = null;
+  let relayQuestionActivityId: string | null = null;
+  let meadowExplorers: RemoteExplorer[] = [];
 
   let snapshot: ClubSnapshot | null = null;
   let world: ClubWorld | null = null;
@@ -128,10 +184,14 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   let presencePopupTimer = 0;
   let presenceClient: MeadowPresenceClient | null = null;
   let learningActivity: { destroy(): void; focus(): void } | null = null;
+  let selectedEncounterTreat: string | undefined;
   let lastMove: { x: number; y: number } | null = null;
   let positionSavedAt = 0;
   let positionSaving = false;
   let destroyed = false;
+  let selectedStarter: StarterFriend = isStarterFriend(CLUB.starterFriend)
+    ? CLUB.starterFriend
+    : 'pip';
 
   const view = (): ClubView => viewFor(snapshot!);
   const aborters = new Set<AbortController>();
@@ -173,12 +233,20 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     $('#weather').innerHTML = icon(notes.weatherIcon);
     $('#weather').title = notes.weather;
     $('.location-badge').title = `${v.area.name} · ${notes.weather} · Open region map`;
-    $('#companion').innerHTML = companionCard(v);
+    $('#companion').innerHTML = companionCard(v, linkSnapshot?.curriculumGoal);
     $('#quest').innerHTML = questCard(v);
     if (world) {
       world.setCollected(snapshot.club?.harvested?.[v.area.id] ?? []);
-      world.setCompanion(v.activeFriend.id, v.activeFriend.stage);
+      world.setUnlockedShortcuts(v.unlockedShortcuts);
+      world.setCompanion(
+        v.activeFriend.id,
+        v.activeFriend.stage,
+        companionVisualForm(v.activeFriend),
+      );
+      world.setSpeedMultiplier?.(hasTrailSprint(v) ? 1.2 : 1);
+      world.setPartner(v.partnerFriend?.id ?? null, v.partnerFriend?.stage ?? null);
       world.setObjective(targetForQuest(v));
+      world.setSecretHotspots(visibleSecretHotspots(v.area.id, v));
       syncMeadowPresence(v.area.id);
     }
   }
@@ -213,14 +281,25 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           return pos && pos.area === MEADOW_ROOM ? { x: pos.x, y: pos.y } : null;
         },
         onSnapshot: (explorers) => {
+          meadowExplorers = explorers;
           if (!destroyed && view().area.id === MEADOW_ROOM) {
             world?.setRemoteExplorers(explorers);
           }
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
         },
         onJoined: (explorer) => {
+          meadowExplorers = [
+            ...meadowExplorers.filter((e) => e.profileId !== explorer.profileId),
+            explorer,
+          ];
           if (destroyed || view().area.id !== MEADOW_ROOM) return;
           world?.upsertRemoteExplorer(explorer);
           showPresencePopup(`${explorer.name} has joined the Meadow`);
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
         },
         onMoved: (explorer) => {
           if (!destroyed && view().area.id === MEADOW_ROOM) {
@@ -228,7 +307,53 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           }
         },
         onLeft: (leftProfileId) => {
+          meadowExplorers = meadowExplorers.filter((e) => e.profileId !== leftProfileId);
           world?.removeRemoteExplorer(leftProfileId);
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
+        },
+        onLinkWave: (event) => {
+          if (destroyed) return;
+          showPresencePopup(describeLinkWave(event));
+        },
+        onSwapSignal: (event) => {
+          if (destroyed) return;
+          showPresencePopup(describeSwapSignal(event));
+          if (event.action === 'completed') {
+            void session.refresh().then((next) => {
+              if (!destroyed) {
+                snapshot = next;
+                renderHud();
+                if (panel.open && panel.dataset.screen === 'link') {
+                  void openLinkCablePanel();
+                }
+              }
+            });
+            return;
+          }
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
+        },
+        onRelaySignal: (event) => {
+          if (destroyed) return;
+          showPresencePopup(describeRelaySignal(event));
+          if (event.action === 'completed') {
+            void session.refresh().then((next) => {
+              if (!destroyed) {
+                snapshot = next;
+                renderHud();
+                if (panel.open && panel.dataset.screen === 'link') {
+                  void openLinkCablePanel();
+                }
+              }
+            });
+            return;
+          }
+          if (panel.open && panel.dataset.screen === 'link') {
+            void openLinkCablePanel();
+          }
         },
       });
     }
@@ -291,7 +416,23 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       else btn.removeAttribute('aria-current');
     }
   }
+  let headerMenuOpen = false;
+  function setHeaderMenuOpen(open: boolean, returnFocusToToggle = false) {
+    if (headerMenuOpen === open) return;
+    headerMenuOpen = open;
+    const drawer = root.querySelector<HTMLElement>('#header-drawer');
+    const toggle = root.querySelector<HTMLButtonElement>('.menu-toggle');
+    drawer?.classList.toggle('open', open);
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      toggle.title = open ? 'Close menu' : 'Menu';
+      toggle.innerHTML = icon(open ? 'cross' : 'menu');
+      if (!open && returnFocusToToggle) toggle.focus({ preventScroll: true });
+    }
+  }
   function displayPanel(name: string, title: string, glyph: string, html: string) {
+    setHeaderMenuOpen(false);
     navigation = null;
     world?.setPaused(true);
     if (!panel.open) returnFocus = document.activeElement;
@@ -319,11 +460,109 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       openPlayersPanel();
       return;
     }
+    if (name === 'link') {
+      playSound('select');
+      void openLinkCablePanel();
+      return;
+    }
     const page = panels[name];
     if (page && snapshot) {
       playSound('select');
       displayPanel(name, page.title, page.glyph, page.body(view()));
       if (name === 'map') void fillPostcards();
+    }
+  }
+  function renderLinkPanel(statusMessage?: string) {
+    if (destroyed || !snapshot) return;
+    const activeActivity = linkSnapshot?.activeRelayActivity;
+    const sameQuestion =
+      Boolean(relayQuestionControl) &&
+      Boolean(relayQuestionActivityId) &&
+      activeActivity?.id === relayQuestionActivityId &&
+      activeActivity?.task?.kind === 'question' &&
+      Boolean(activeActivity.task.interaction);
+    let preservedMount: HTMLElement | null = null;
+    if (sameQuestion) {
+      preservedMount = panel.querySelector<HTMLElement>('#link-relay-question-mount');
+      preservedMount?.remove();
+    } else {
+      relayQuestionControl?.destroy();
+      relayQuestionControl = null;
+      relayQuestionActivityId = null;
+    }
+    displayPanel(
+      'link',
+      'Safe Link Cable',
+      'spark',
+      renderLinkCablePanel(view(), linkSnapshot, meadowExplorers, statusMessage),
+    );
+    const mountEl = panel.querySelector<HTMLElement>('#link-relay-question-mount');
+    const syncSubmit = () => {
+      const btn = panel.querySelector<HTMLButtonElement>('[data-link-relay-submit]');
+      if (btn) btn.disabled = relayQuestionControl?.answer() === undefined;
+    };
+    if (mountEl && preservedMount && sameQuestion) {
+      mountEl.replaceWith(preservedMount);
+      syncSubmit();
+    } else if (
+      mountEl &&
+      activeActivity?.task?.kind === 'question' &&
+      activeActivity.task.interaction
+    ) {
+      relayQuestionControl = mountQuestionControl(
+        mountEl,
+        activeActivity.task.interaction,
+        activeActivity.task.stimuli ?? [],
+        () => true,
+        syncSubmit,
+      );
+      relayQuestionActivityId = activeActivity.id;
+      syncSubmit();
+    }
+  }
+  function refreshCurriculumGoal() {
+    if (destroyed || !snapshot?.club) return;
+    void linkClient
+      .snapshot()
+      .then((next) => {
+        if (destroyed) return;
+        linkSnapshot = next;
+        renderHud();
+      })
+      .catch(() => {});
+  }
+  async function openLinkCablePanel(statusMessage?: string) {
+    if (!snapshot) return;
+    try {
+      const [nextLink, nextClub] = await Promise.all([
+        linkClient.snapshot(),
+        session.refresh().catch(() => null),
+      ]);
+      if (destroyed) return;
+      linkSnapshot = nextLink;
+      if (nextClub) {
+        snapshot = nextClub;
+        renderHud();
+      }
+    } catch {
+      statusMessage ??= 'Could not refresh Link Cable right now.';
+    }
+    renderLinkPanel(statusMessage);
+  }
+  async function runLinkAction(
+    action: () => Promise<LinkCableSnapshot>,
+    onDone?: (next: LinkCableSnapshot) => void,
+  ) {
+    try {
+      linkSnapshot = await action();
+      onDone?.(linkSnapshot);
+      if (linkSnapshot.swap?.completed || linkSnapshot.relay?.completed) {
+        snapshot = await session.refresh();
+        renderHud();
+      }
+      renderLinkPanel();
+    } catch {
+      renderLinkPanel('That Link Cable action could not be completed yet. Refresh and try again.');
     }
   }
   async function fillPostcards() {
@@ -340,6 +579,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function closePanel(focusWorld = false) {
     learningActivity?.destroy();
     learningActivity = null;
+    relayQuestionControl?.destroy();
+    relayQuestionControl = null;
+    relayQuestionActivityId = null;
     if (panel.open) panel.close();
     world?.setPaused(false);
     highlightNav('explore');
@@ -371,13 +613,26 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           : isPractice
             ? 'Training complete'
             : 'Friendship';
+    if (effect.growth?.stageUp && grownFriend) {
+      displayPanel(
+        'evolution',
+        'Stage transformation!',
+        'crest',
+        renderTransformationModal(grownFriend, {
+          title: effect.title,
+          text: effect.text,
+          xp: effect.growth.xp,
+        }),
+      );
+      return;
+    }
     displayPanel(
       'result',
       badge,
       glyph,
       `<div class="result-body"><div class="result-art">${art}</div><h3>${htmlText(effect.title)}</h3><p>${htmlText(effect.text)}</p>
       ${effect.growth?.stageUp && grownFriend ? `<div class="stage-banner">${icon('crest')} ${htmlText(grownFriend.name)} grew into a ${htmlText(grownFriend.stage)}!</div>` : ''}
-      ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP</div>` : ''}
+      ${effect.growth?.xp ? `<div class="xp-reward">${icon('heart')} +${effect.growth.xp} friendship XP${effect.text.includes('1.5×') ? ` <span class="stab-reward-chip">${icon('spark')} 1.5× Shines Here</span>` : ''}</div>` : ''}
       <div class="result-buttons"><button class="button primary" data-action="back">Back to adventure ${icon('arrow')}</button></div></div>`,
     );
   }
@@ -393,7 +648,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (!navigation || panel.open || !world || !snapshot) return;
     const v = view();
     if (v.area.id !== navigation.area) {
-      const sign = firstTrail(v.area.id, navigation.area);
+      const sign = firstTrailWithShortcuts(v.area.id, navigation.area, v.unlockedShortcuts);
       if (!sign || !world.walkToEntity(sign)) navigation = null;
       return;
     }
@@ -405,11 +660,48 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (target) world.walkToEntity(target);
   }
 
+  function openEncounterPanel(noticeText?: string) {
+    if (!snapshot) return;
+    const v = view();
+    if (!v.activeEncounter) return;
+    const companion = CLUB.companions[v.activeEncounter.companionId];
+    const title = companion ? `Trust Encounter · ${companion.name}` : 'Trust Encounter';
+    displayPanel(
+      'encounter',
+      title,
+      'heart',
+      renderTrustEncounter(v, {
+        selectedTreatId: selectedEncounterTreat,
+        busy: session.busy,
+      }),
+    );
+    if (noticeText) toast(noticeText, 'heart');
+  }
+
+  const secretTracker = new SecretTracker();
+  let lastRegion = '';
+
+  function applySecretAction(action: SecretAction) {
+    if (action.kind === 'hint') {
+      if (action.sound) playSound(action.sound);
+      toast(action.text, 'spark');
+    } else if (action.kind === 'unlock') {
+      playSound(action.sound);
+      void command(clubCommands.recordSecret(action.scene, action.secretId));
+    }
+  }
   function handleEffect(effect: Effect | undefined) {
     if (!effect) return;
     if (effect.type === 'travel') {
+      secretTracker.onSceneChange();
       world?.setArea(effect.area, { from: effect.from });
-      playSound('travel');
+      const region = SCENES[effect.area]?.region ?? '';
+      if (region && region !== lastRegion) {
+        lastRegion = region;
+        playRegionMotif(region);
+      } else {
+        playSound('travel');
+      }
       toast(effect.title, 'pin');
     }
     renderHud();
@@ -417,19 +709,38 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       void beginLearning(effect);
       return;
     }
+    if (effect.type === 'encounter') {
+      playSound(effect.resolved ? 'encounterSuccess' : 'encounterStart');
+      if (snapshot?.club?.activeEncounter && !effect.resolved) {
+        openEncounterPanel();
+      } else {
+        if (panel.dataset.screen === 'encounter') closePanel(true);
+        renderMessage({
+          title: effect.title,
+          text: effect.text,
+          portrait: CLUB.companions[effect.companion_id]?.art ?? effect.companion_id,
+        });
+      }
+      return;
+    }
     $('#dialogue').hidden = true;
     if (effect.type === 'reward') {
-      playSound(effect.collected ? 'collect' : 'reward');
+      if (effect.growth?.stageUp) {
+        playSound('evolution');
+      } else {
+        playSound(effect.collected ? 'collect' : 'reward');
+      }
       if (effect.collected) {
         const v = view();
         const item = v.items.find((i) => i.id === effect.item);
-        const homeMatch = CLUB.companions[v.activeFriend.id]?.home === v.area.id;
+        const squadBoost = evaluateSquadBoost(v);
         toast(
-          homeMatch
-            ? `+1 ${item?.name ?? effect.item ?? 'item'} · ${v.activeFriend.name} used ${v.activeFriend.ability}!`
+          squadBoost
+            ? `+1 ${item?.name ?? effect.item ?? 'item'} · ${squadBoost.friendName} used ${squadBoost.ability} (1.5× XP, ${v.abilityCharges}/${v.maxAbilityCharges} charges)`
             : `+1 ${item?.name ?? effect.item ?? 'item'}`,
-          homeMatch ? 'spark' : 'bag',
+          squadBoost ? 'spark' : 'bag',
         );
+        if (effect.growth?.stageUp) showResult(effect);
       } else showResult(effect);
     } else if (effect.type === 'dialogue') {
       renderMessage(effect);
@@ -437,6 +748,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     } else if (effect.type === 'notice') {
       playSound('select');
       toast(effect.title);
+      if (panel.dataset.screen === 'encounter' && !snapshot?.club?.activeEncounter) {
+        closePanel(true);
+      }
     }
     if (effect.type === 'travel' && navigation) requestAnimationFrame(continueRoute);
   }
@@ -469,18 +783,35 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (completed) {
       const authored = MISSIONS[completed.id];
       const friendName = activeAfter?.name ?? 'Your friend';
+      const recruitId = authored?.reward.recruit;
+      const alreadyJoinedRecruit = Boolean(
+        recruitId && prevClub.friends.some((friend) => friend.id === recruitId),
+      );
+      const newlyJoined = nextClub.friends.find(
+        (friend) => !prevClub.friends.some((prev) => prev.id === friend.id),
+      );
       let text = (authored?.dialogue?.complete ?? completed.description).replaceAll(
         '{friend}',
         friendName,
       );
       if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
+      let title = authored?.dialogue?.completeTitle ?? `${completed.title} complete!`;
+      if (alreadyJoinedRecruit && recruitId) {
+        const recruitName =
+          nextClub.friends.find((friend) => friend.id === recruitId)?.name ??
+          CLUB.companions[recruitId]?.name ??
+          'your companion';
+        title = `Bond with ${recruitName} strengthened!`;
+        text = `${recruitName} pins a patch to your satchel — since ${recruitName} is already travelling with you, your bond grew even stronger!`;
+        if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
+      }
       return {
         type: 'reward',
         speaker: authored?.resident ?? completed.title,
-        title: authored?.dialogue?.completeTitle ?? `${completed.title} complete!`,
+        title,
         text,
         patch: completed.patch ?? undefined,
-        joined: authored?.reward.recruit,
+        joined: alreadyJoinedRecruit ? undefined : (newlyJoined?.id ?? recruitId),
         gift: authored?.reward.gift,
         item: authored?.reward.item,
         quest: completed.id,
@@ -554,16 +885,45 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function applySnapshot(next: ClubSnapshot) {
     snapshot = next;
     renderHud();
+    if (next.club && !linkGoalFetched) {
+      linkGoalFetched = true;
+      refreshCurriculumGoal();
+    }
+  }
+  function inspectSecret(scene: string, secretId: string) {
+    applySecretAction(secretTracker.onHotspotInspect(scene, secretId, view()));
   }
   function entityInteract(id: string) {
+    const v = view();
+    const secretAction = secretTracker.onEntityInteract(v.area.id, id, v);
     const point = world?.getPosition();
-    const position =
-      point && point.area === view().area.id ? { x: point.x, y: point.y } : undefined;
+    const position = point && point.area === v.area.id ? { x: point.x, y: point.y } : undefined;
+    const shortcutId = parseShortcutEntityId(id);
+    if (shortcutId) {
+      const shortcut = sceneShortcuts(v.area).find((sc) => sc.id === shortcutId);
+      if (!shortcut) return;
+      const outcome = inspectShortcut(v, shortcut);
+      if (outcome.kind === 'unlock') {
+        void command(clubCommands.unlockShortcut(outcome.scene, outcome.shortcutId));
+      } else if (outcome.kind === 'travel') {
+        void command(
+          position
+            ? { type: 'travel', to: outcome.to, position }
+            : { type: 'travel', to: outcome.to },
+        );
+      } else {
+        renderMessage({ type: 'dialogue', ...outcome });
+        playSound('talk');
+      }
+      return;
+    }
     void command(
       position
         ? { type: 'interact', entity_id: id, position }
         : { type: 'interact', entity_id: id },
-    );
+    ).then(() => {
+      if (secretAction.kind !== 'none') applySecretAction(secretAction);
+    });
   }
 
   let pendingLearningEffect: Extract<Effect, { type: 'learning' }> | null = null;
@@ -879,8 +1239,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             .refresh()
             .then((updated) => {
               applySnapshot(updated);
+              refreshCurriculumGoal();
               closePanel(true);
-              handleEffect(updated.effect ?? inferredLearningReward(before, updated));
+              const effect = updated.effect ?? inferredLearningReward(before, updated);
+              if (effect) handleEffect(effect);
+              else if (updated.club?.activeEncounter)
+                openEncounterPanel('Learning Spark complete!');
             })
             .catch(() => {
               closePanel(true);
@@ -916,18 +1280,56 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function updateFullscreen() {
     const isFull = Boolean(document.fullscreenElement) || expanded;
     const button = $('.expand-button');
-    button.innerHTML = icon(isFull ? 'shrink' : 'expand');
-    button.setAttribute('aria-label', isFull ? 'Exit fullscreen' : 'Enter fullscreen');
-    button.title = button.getAttribute('aria-label') ?? '';
+    const label = isFull ? 'Exit fullscreen' : 'Enter fullscreen';
+    button.innerHTML = `${icon(isFull ? 'shrink' : 'expand')}<span>${isFull ? 'Exit fullscreen' : 'Fullscreen'}</span>`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
     world?.focus();
   }
 
   on(document, 'fullscreenchange', updateFullscreen);
+  on(panel, 'keydown', (event) => {
+    if (!(event instanceof KeyboardEvent) || !(event.target instanceof Element)) return;
+    const starterBtn = event.target.closest<HTMLButtonElement>('button[data-pick-starter]');
+    if (!starterBtn) return;
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? -1
+          : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const currentIndex = STARTER_IDS.indexOf(selectedStarter);
+    const nextStarter =
+      STARTER_IDS[(Math.max(0, currentIndex) + step + STARTER_IDS.length) % STARTER_IDS.length]!;
+    selectedStarter = nextStarter;
+    const ageSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+    const savedAgeValue = ageSelect?.value ?? '';
+    showAdoptPanel();
+    if (savedAgeValue) {
+      const nextSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+      if (nextSelect) nextSelect.value = savedAgeValue;
+    }
+    panel.querySelector<HTMLButtonElement>(`button[data-pick-starter="${nextStarter}"]`)?.focus();
+  });
+  on(document, 'keydown', (event) => {
+    if (event instanceof KeyboardEvent && event.key === 'Escape' && headerMenuOpen) {
+      event.preventDefault();
+      setHeaderMenuOpen(false, true);
+    }
+  });
   on(document, 'click', (event) => {
     if (!(event.target instanceof Element)) return;
+    if (headerMenuOpen && !event.target.closest('.masthead')) {
+      setHeaderMenuOpen(false);
+    }
     const button = event.target.closest('button, a[data-panel]');
     if (!(button instanceof HTMLElement) || !root.contains(button)) return;
     const data = button.dataset;
+    if (headerMenuOpen && button.closest('#header-drawer')) {
+      setHeaderMenuOpen(false);
+    }
     if (data.panel) {
       event.preventDefault();
       openPanel(data.panel);
@@ -938,8 +1340,222 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       void command({ type: 'select_friend', friend_id: data.selectFriend });
       return;
     }
+    if (data.equipForm) {
+      const [friendId, formId] = data.equipForm.split(':');
+      if (friendId && formId) {
+        void command(clubCommands.equipForm(friendId, formId)).then(() => {
+          if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+        });
+      }
+      return;
+    }
+    if (data.toggleTrick) {
+      const [friendId, trickId] = data.toggleTrick.split(':');
+      if (friendId && trickId) {
+        const friend = view().friends.find((f) => f.id === friendId);
+        const current = friend?.equippedTricks ?? view().equippedTricks[friendId] ?? [];
+        const next = nextTrickLoadout(current, trickId);
+        void command(clubCommands.equipTricks(friendId, next)).then(() => {
+          if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+        });
+      }
+      return;
+    }
+    if (data.pickStarter && isStarterFriend(data.pickStarter)) {
+      selectedStarter = data.pickStarter;
+      const ageSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+      const savedAgeValue = ageSelect?.value ?? '';
+      showAdoptPanel();
+      if (savedAgeValue) {
+        const nextSelect = panel.querySelector<HTMLSelectElement>('#adopt-age-select');
+        if (nextSelect) nextSelect.value = savedAgeValue;
+      }
+      return;
+    }
+    if (data.startEncounter) {
+      selectedEncounterTreat = undefined;
+      void command(clubCommands.encounterAction(data.startEncounter, 'start'));
+      return;
+    }
+    if (data.selectTreat) {
+      selectedEncounterTreat = data.selectTreat;
+      openEncounterPanel();
+      return;
+    }
+    if (data.encounterAction) {
+      const active = snapshot?.club?.activeEncounter;
+      if (!active) return;
+      const action = data.encounterAction;
+      if (action === 'treat') {
+        const itemId = data.treatId ?? selectedEncounterTreat;
+        if (!itemId) return;
+        void command(clubCommands.encounterAction(active.companionId, 'treat', { itemId }));
+      } else if (action === 'ability') {
+        void command(
+          clubCommands.encounterAction(active.companionId, 'ability', {
+            abilityFriendId: view().activeFriend.id,
+          }),
+        );
+      } else {
+        void command(clubCommands.encounterAction(active.companionId, action));
+      }
+      return;
+    }
+    if (data.selectPartner !== undefined) {
+      const friendId = data.selectPartner || null;
+      void command({ type: 'select_partner', friend_id: friendId }).then(() => {
+        if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+      });
+      return;
+    }
     if (data.gift) {
       void command({ type: 'feed', item_id: data.gift });
+      return;
+    }
+    if (data.linkWave) {
+      presenceClient?.sendLinkWave(data.linkWave as LinkEmote);
+      toast('Wave sent to Honeybell Meadow!', 'spark');
+      return;
+    }
+    if (data.linkSwapStart) {
+      const partnerProfileId = data.linkSwapStart;
+      void runLinkAction(() => linkClient.swap({ type: 'start', partnerProfileId }));
+      return;
+    }
+    if (data.linkSwapOffer !== undefined) {
+      const select = panel.querySelector<HTMLSelectElement>('#link-swap-offer-select');
+      const value = select?.value ?? '';
+      const [kind, id] = value.split(':') as [PresenceSwapKind, string];
+      if (kind && id) {
+        void runLinkAction(
+          () => linkClient.swap({ type: 'offer', kind, id }),
+          () => presenceClient?.sendSwapSignal('offer', kind, id),
+        );
+      }
+      return;
+    }
+    if (data.linkSwapConfirm !== undefined) {
+      const expectedOffers = linkSnapshot?.swap?.offers ?? {};
+      void runLinkAction(
+        () => linkClient.swap({ type: 'confirm', expectedOffers }),
+        (next) => {
+          if (!next.swap?.completed) presenceClient?.sendSwapSignal('confirm');
+        },
+      );
+      return;
+    }
+    if (data.linkSwapCancel !== undefined) {
+      void runLinkAction(
+        () => linkClient.swap({ type: 'cancel' }),
+        () => presenceClient?.sendSwapSignal('cancel'),
+      );
+      return;
+    }
+    if (data.linkRelayCoop) {
+      const partnerProfileId = data.linkRelayCoop;
+      void runLinkAction(
+        () => linkClient.relay({ type: 'start_coop', partnerProfileId }),
+        () => presenceClient?.sendRelaySignal('invite'),
+      );
+      return;
+    }
+    if (data.linkRelaySolo !== undefined) {
+      void runLinkAction(() => linkClient.relay({ type: 'start_solo' }));
+      return;
+    }
+    if (data.linkRelayCancel !== undefined) {
+      void runLinkAction(
+        () => linkClient.relay({ type: 'cancel' }),
+        () => presenceClient?.sendRelaySignal('cancel'),
+      );
+      return;
+    }
+    if (data.linkRelayBegin !== undefined) {
+      void runLinkAction(
+        () => linkClient.relay({ type: 'begin_question' }),
+        () => presenceClient?.sendRelaySignal('ready'),
+      );
+      return;
+    }
+    if (data.linkRelayHint !== undefined) {
+      void runLinkAction(() => linkClient.relay({ type: 'request_hint' }));
+      return;
+    }
+    if (data.linkRelaySupported !== undefined) {
+      const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
+      void runLinkAction(
+        () => linkClient.relay({ type: 'continue_supported' }),
+        (next) => {
+          const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+          if (!next.relay?.completed && nextSteps > prevSteps) {
+            presenceClient?.sendRelaySignal('step_done');
+          }
+        },
+      );
+      return;
+    }
+    if (data.linkRelayChoice) {
+      const choiceId = data.linkRelayChoice;
+      const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
+      void runLinkAction(
+        () =>
+          linkClient.relay({
+            type: 'submit_answer',
+            answer: { kind: 'choice', choiceId },
+          }),
+        (next) => {
+          const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+          if (!next.relay?.completed && nextSteps > prevSteps) {
+            presenceClient?.sendRelaySignal('step_done');
+          }
+        },
+      );
+      return;
+    }
+    if (data.linkRelaySubmit !== undefined) {
+      const prevSteps = linkSnapshot?.relay?.completedSteps[profileId] ?? 0;
+      if (relayQuestionControl) {
+        const answer = relayQuestionControl.answer();
+        if (answer) {
+          void runLinkAction(
+            () =>
+              linkClient.relay({
+                type: 'submit_answer',
+                answer: answer as unknown as Record<string, unknown>,
+              }),
+            (next) => {
+              const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+              if (!next.relay?.completed && nextSteps > prevSteps) {
+                presenceClient?.sendRelaySignal('step_done');
+              }
+            },
+          );
+        }
+        return;
+      }
+      const input = panel.querySelector<HTMLInputElement>('#link-relay-answer-input');
+      const raw = input?.value.trim() ?? '';
+      if (raw) {
+        const submitted = { kind: 'text', value: raw };
+        void runLinkAction(
+          () => linkClient.relay({ type: 'submit_answer', answer: submitted }),
+          (next) => {
+            const nextSteps = next.relay?.completedSteps[next.selfProfileId] ?? 0;
+            if (!next.relay?.completed && nextSteps > prevSteps) {
+              presenceClient?.sendRelaySignal('step_done');
+            }
+          },
+        );
+      }
+      return;
+    }
+    if (data.linkEquipForm) {
+      const friendId = data.linkEquipForm;
+      void command({ type: 'equip_form', friend_id: friendId, form: COOP_FORM_ID }).then(() => {
+        if (panel.open && panel.dataset.screen === 'link') {
+          void openLinkCablePanel();
+        }
+      });
       return;
     }
     if (data.track) {
@@ -984,17 +1600,21 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (data.adopt !== undefined) {
+      const chosen = isStarterFriend(data.adopt) ? data.adopt : selectedStarter;
       void (async () => {
         if (panel.querySelector('#adopt-age-select')) {
           const saved = await saveClubAge('adopt-age-select', 'adopt-age-status');
           if (!saved) return;
         }
-        await command({ type: 'adopt' });
+        await command(clubCommands.adopt(chosen));
         if (panel.dataset.screen === 'adopt') closePanel(true);
       })();
       return;
     }
     switch (data.action) {
+      case 'toggle-menu':
+        setHeaderMenuOpen(!headerMenuOpen);
+        break;
       case 'sound':
         toggleSound();
         renderSound();
@@ -1013,6 +1633,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
         else toast('Look for a practice post to train together.', 'spark');
         break;
       }
+      case 'rest-camp':
+        playSound('select');
+        void command({ type: 'rest_at_camp' }).then(() => {
+          if (panel.open && panel.dataset.screen === 'friends') openPanel('friends');
+        });
+        break;
       case 'interact':
         if (nearby) {
           world?.focus();
@@ -1130,6 +1756,27 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     resolveReady = resolve;
   });
 
+  function showAdoptPanel() {
+    const hasAge = typeof learning.snapshot?.learnerAge === 'number';
+    const ageBlock = hasAge
+      ? `<p class="age-note">Starting curriculum around ${htmlText(ageLabel(learning.snapshot!.learnerAge!))} — adjusts automatically from answers.</p>`
+      : `<div class="age-field">
+          <label for="adopt-age-select">Player’s age</label>
+          <select id="adopt-age-select">
+            <option value="">Choose an age</option>
+            ${ageOptionsHtml()}
+          </select>
+          <p class="age-note">Sets the starting point in the curriculum, steps back if tasks are tricky, and progresses higher when ready.</p>
+          <p class="age-status" id="adopt-age-status" role="status"></p>
+        </div>`;
+    displayPanel(
+      'adopt',
+      'Wonderwilds Rescue Club',
+      'paw',
+      renderStarterAdoption(selectedStarter, ageBlock, hasAge),
+    );
+  }
+
   async function boot() {
     await session.refresh();
     if (session.hasPending) {
@@ -1141,27 +1788,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     const v = view();
     const hasAge = typeof learning.snapshot?.learnerAge === 'number';
     if (!snapshot!.adopted) {
-      const starter = CLUB.companions[CLUB.starterFriend]!;
-      const ageBlock = hasAge
-        ? `<p class="age-note">Starting curriculum around ${htmlText(ageLabel(learning.snapshot!.learnerAge!))} — adjusts automatically from answers.</p>`
-        : `<div class="age-field">
-            <label for="adopt-age-select">Player’s age</label>
-            <select id="adopt-age-select">
-              <option value="">Choose an age</option>
-              ${ageOptionsHtml()}
-            </select>
-            <p class="age-note">Sets the starting point in the curriculum, steps back if tasks are tricky, and progresses higher when ready.</p>
-            <p class="age-status" id="adopt-age-status" role="status"></p>
-          </div>`;
-      displayPanel(
-        'adopt',
-        'Wonderwilds Rescue Club',
-        'paw',
-        `<div class="result-body"><div class="result-art">${portrait({ id: CLUB.starterFriend, name: starter.name, art: starter.art })}</div>
-        <h3>A new friend is waiting</h3><p>${htmlText(starter.description)} Adopt ${htmlText(starter.name)} to open your rescue club.</p>
-        ${ageBlock}
-        <div class="result-buttons"><button class="button primary" data-adopt>${hasAge ? `Adopt ${htmlText(starter.name)}` : `Save age & adopt ${htmlText(starter.name)}`} ${icon('arrow')}</button></div></div>`,
-      );
+      showAdoptPanel();
     } else if (learning.snapshot && !hasAge) {
       await openAgePanel();
     }
@@ -1171,7 +1798,12 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       initial: { area: snapshot!.club?.scene ?? v.area.id, position },
       companion: v.activeFriend.id,
       stage: v.activeFriend.stage,
+      form: companionVisualForm(v.activeFriend),
+      speedMultiplier: hasTrailSprint(v) ? 1.2 : 1,
+      partner: v.partnerFriend?.id ?? null,
+      partnerStage: v.partnerFriend?.stage ?? null,
       collected: snapshot!.club?.harvested?.[v.area.id] ?? [],
+      unlockedShortcuts: v.unlockedShortcuts,
       objective: targetForQuest(v),
       onMove: (point) => {
         if (point.area === view().area.id) {
@@ -1188,10 +1820,14 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       onReady: () => {
         $('#world-loading').hidden = true;
         world?.setPaused(panel.open);
-        syncMeadowPresence(view().area.id);
+        const current = view();
+        lastRegion = current.area.region;
+        world?.setSecretHotspots(visibleSecretHotspots(current.area.id, current));
+        syncMeadowPresence(current.area.id);
         if (navigation) continueRoute();
       },
       onInteract: entityInteract,
+      onSecretInspect: inspectSecret,
     });
     syncMeadowPresence(v.area.id);
     resolveReady();

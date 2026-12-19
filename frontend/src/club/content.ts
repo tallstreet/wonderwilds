@@ -38,6 +38,21 @@ export interface ClubEntity {
   friend?: string;
   companion?: string;
 }
+export interface ClubShortcut {
+  id: string;
+  label: string;
+  requiredFriend?: string;
+  requiredType?: string;
+  to?: string;
+  hint?: string;
+  unlockedText?: string;
+  rewardItem?: string;
+  rewardXp?: number;
+  curio?: string;
+  obstacleKind?: 'vines' | 'sandstone' | 'mist' | 'runes' | 'wind' | 'frost';
+  x: number;
+  y: number;
+}
 export interface ClubScene {
   id: string;
   name: string;
@@ -58,6 +73,7 @@ export interface ClubScene {
   roads?: { width: number; points: [number, number][] }[];
   props?: { kind: string; x: number; y: number; variant?: number }[];
   entities: ClubEntity[];
+  shortcuts?: ClubShortcut[];
 }
 export interface ClubCompanion {
   id: string;
