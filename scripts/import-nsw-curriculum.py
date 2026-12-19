@@ -127,6 +127,8 @@ def _render_cube_cluster(positions, ox, oy, scale):
 
 def _angle_arc(cx, cy, r, start_deg, sweep_deg, stroke='#35684b', width='1.4'):
     f = clock_coordinate
+    if abs(sweep_deg) >= 359.5:
+        return f'<circle cx="{f(cx)}" cy="{f(cy)}" r="{f(r)}" fill="none" stroke="{stroke}" stroke-width="{width}"/>'
     a0 = math.radians(start_deg)
     a1 = math.radians(start_deg + sweep_deg)
     x0, y0 = cx + r * math.cos(a0), cy - r * math.sin(a0)
