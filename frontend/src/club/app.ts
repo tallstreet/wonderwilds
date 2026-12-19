@@ -107,6 +107,11 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     const current = idx >= 0 ? profiles[idx]! : { id: profileId, adopted: false };
     return childDisplayLabel(current, Math.max(0, idx));
   };
+  const playerButton = (compact: boolean) => {
+    if (!options.onSwitchProfile) return '';
+    const label = htmlText(activePlayerLabel());
+    return `<button type="button" class="player-button${compact ? ' player-button-compact' : ''}"${compact ? '' : ' id="player-switch-btn"'} data-panel="players" aria-haspopup="dialog" aria-label="Switch player (${label})" title="Switch or add player (${label})">${compact ? icon('players', 'player-button-icon') : label}</button>`;
+  };
   document.body.classList.add('club-page');
   root.classList.add('club');
   root.innerHTML = `
@@ -115,12 +120,13 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       <span class="brand-art"><img src="${import.meta.env.BASE_URL}assets/club/club-mark.svg" alt=""></span><span class="brand-type"><strong>Wonderwilds</strong><small>RESCUE CLUB</small></span>
     </a>
     <section id="companion" aria-label="Trail companion"></section>
+    ${playerButton(true)}
     <button type="button" class="menu-toggle" data-action="toggle-menu" aria-expanded="false" aria-controls="header-drawer" aria-label="Open menu" title="Menu">${icon('menu')}</button>
     <div class="masthead-menu" id="header-drawer">
       <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
       <div class="header-tools">
         ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
-        ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
+        ${playerButton(false)}
         <button class="sound-button" data-action="sound"></button>
         <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}<span>How to play</span></button>
         <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}<span>Fullscreen</span></button>
@@ -965,11 +971,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     );
   }
 
-  function syncPlayerButton() {
-    const btn = root.querySelector<HTMLElement>('#player-switch-btn');
-    if (btn) {
-      const label = activePlayerLabel();
-      btn.textContent = label;
+  function syncPlayerButtons() {
+    const label = activePlayerLabel();
+    for (const btn of root.querySelectorAll<HTMLButtonElement>('.player-button')) {
+      if (!btn.classList.contains('player-button-compact')) btn.textContent = label;
       btn.setAttribute('aria-label', `Switch player (${label})`);
       btn.setAttribute('title', `Switch or add player (${label})`);
     }
@@ -978,7 +983,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function updateProfiles(next: ChildProfile[]) {
     profiles = next;
     options.onProfilesChanged?.(next);
-    syncPlayerButton();
+    syncPlayerButtons();
   }
 
   let switchingProfile = false;
