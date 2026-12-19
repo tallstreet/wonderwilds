@@ -332,6 +332,7 @@ mod tests {
                 assert_eq!(joined, None);
                 assert!(title.contains("Bond with Mochi strengthened"), "{title}");
                 assert!(text.contains("already travelling with you"), "{text}");
+                assert!(!text.contains("joins the rescue club"), "{text}");
             }
             other => panic!("expected reward, got {other:?}"),
         }

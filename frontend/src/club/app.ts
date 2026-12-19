@@ -783,7 +783,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           CLUB.companions[recruitId]?.name ??
           'your companion';
         title = `Bond with ${recruitName} strengthened!`;
-        text += ` ${recruitName} is already travelling with you — your bond grew even stronger!`;
+        text = `${recruitName} pins a patch to your satchel — since ${recruitName} is already travelling with you, your bond grew even stronger!`;
+        if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
       }
       return {
         type: 'reward',

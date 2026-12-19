@@ -896,14 +896,25 @@ pub fn finish_mission(
             let _ = grow(def, state, share, &partner_id);
         }
     }
-    let mut text = substitute(
-        &mission.dialogue.complete,
-        current,
-        mission.nodes.len(),
-        def.companions
-            .get(&state.active_friend)
-            .map_or("your friend", |c| c.name.as_str()),
-    );
+    let mut text = if already_joined_recruit {
+        let recruit_name = reward
+            .recruit
+            .as_deref()
+            .and_then(|id| def.companions.get(id))
+            .map_or("Your friend", |c| c.name.as_str());
+        format!(
+            "{recruit_name} pins a patch to your satchel — since {recruit_name} is already travelling with you, your bond grew even stronger!"
+        )
+    } else {
+        substitute(
+            &mission.dialogue.complete,
+            current,
+            mission.nodes.len(),
+            def.companions
+                .get(&state.active_friend)
+                .map_or("your friend", |c| c.name.as_str()),
+        )
+    };
     if let Some(bonus) = squad_bonus {
         text.push(' ');
         text.push_str(&bonus.notice_suffix());
@@ -925,16 +936,6 @@ pub fn finish_mission(
     } else {
         mission.dialogue.complete_title.clone()
     };
-    if already_joined_recruit {
-        let recruit_name = reward
-            .recruit
-            .as_deref()
-            .and_then(|id| def.companions.get(id))
-            .map_or("Your friend", |c| c.name.as_str());
-        text.push_str(&format!(
-            " {recruit_name} is already travelling with you — your bond grew even stronger!"
-        ));
-    }
     Ok(ClubEffect::Reward {
         speaker: entity.display_name(),
         title: complete_title,
