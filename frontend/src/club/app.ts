@@ -515,7 +515,16 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   async function openLinkCablePanel(statusMessage?: string) {
     if (!snapshot) return;
     try {
-      linkSnapshot = await linkClient.snapshot();
+      const [nextLink, nextClub] = await Promise.all([
+        linkClient.snapshot(),
+        session.refresh().catch(() => null),
+      ]);
+      if (destroyed) return;
+      linkSnapshot = nextLink;
+      if (nextClub) {
+        snapshot = nextClub;
+        renderHud();
+      }
     } catch {
       statusMessage ??= 'Could not refresh Link Cable right now.';
     }
@@ -755,18 +764,34 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (completed) {
       const authored = MISSIONS[completed.id];
       const friendName = activeAfter?.name ?? 'Your friend';
+      const recruitId = authored?.reward.recruit;
+      const alreadyJoinedRecruit = Boolean(
+        recruitId && prevClub.friends.some((friend) => friend.id === recruitId),
+      );
+      const newlyJoined = nextClub.friends.find(
+        (friend) => !prevClub.friends.some((prev) => prev.id === friend.id),
+      );
       let text = (authored?.dialogue?.complete ?? completed.description).replaceAll(
         '{friend}',
         friendName,
       );
       if (growth?.levelUp) text += ` ${friendName} reached level ${growth.level}!`;
+      let title = authored?.dialogue?.completeTitle ?? `${completed.title} complete!`;
+      if (alreadyJoinedRecruit && recruitId) {
+        const recruitName =
+          nextClub.friends.find((friend) => friend.id === recruitId)?.name ??
+          CLUB.companions[recruitId]?.name ??
+          'your companion';
+        title = `Bond with ${recruitName} strengthened!`;
+        text += ` ${recruitName} is already travelling with you — your bond grew even stronger!`;
+      }
       return {
         type: 'reward',
         speaker: authored?.resident ?? completed.title,
-        title: authored?.dialogue?.completeTitle ?? `${completed.title} complete!`,
+        title,
         text,
         patch: completed.patch ?? undefined,
-        joined: authored?.reward.recruit,
+        joined: alreadyJoinedRecruit ? undefined : (newlyJoined?.id ?? recruitId),
         gift: authored?.reward.gift,
         item: authored?.reward.item,
         quest: completed.id,
