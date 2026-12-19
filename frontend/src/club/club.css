@@ -128,10 +128,11 @@ body.club-page {
 }
 .club .mast-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: clamp(14px, 3.8vw, 64px);
+  gap: 4px clamp(14px, 3.8vw, 64px);
   min-height: 57px;
-  padding: 0 max(env(safe-area-inset-right), clamp(12px, 2vw, 34px)) 0
+  padding: 4px max(env(safe-area-inset-right), clamp(12px, 2vw, 34px)) 4px
     max(env(safe-area-inset-left), clamp(12px, 2vw, 34px));
 }
 .club .brand {
@@ -212,10 +213,11 @@ body.club-page {
 }
 .club .header-tools {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  min-width: 0;
-  flex: 0 1 auto;
+  max-width: 100%;
+  flex: none;
 }
 .club .header-tools button {
   flex: none;
@@ -1533,7 +1535,7 @@ body.club-page {
 
 @media (max-width: 940px) {
   .club .mast-inner {
-    gap: 16px;
+    column-gap: 16px;
   }
   .club .nav-item {
     padding-inline: 8px;
@@ -1546,8 +1548,8 @@ body.club-page {
 @media (max-width: 890px) {
   .club .mast-inner {
     min-height: 48px;
-    gap: 11px;
-    padding-inline: 10px;
+    column-gap: 11px;
+    padding-inline: max(env(safe-area-inset-left), 10px) max(env(safe-area-inset-right), 10px);
   }
   .club .brand-art {
     width: 30px;
@@ -1658,8 +1660,8 @@ body.club-page {
 }
 @media (max-width: 540px) {
   .club .mast-inner {
-    gap: 5px;
-    padding-inline: 7px;
+    column-gap: 5px;
+    padding-inline: max(env(safe-area-inset-left), 7px) max(env(safe-area-inset-right), 7px);
   }
   .club .brand {
     gap: 4px;
@@ -1689,12 +1691,14 @@ body.club-page {
     gap: 4px;
   }
   .club .header-tools {
-    gap: 2px;
+    flex-basis: 100%;
+    justify-content: center;
+    gap: 3px;
   }
   .club .header-tools button {
-    width: 25px;
-    height: 26px;
-    border-color: transparent;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
   }
   .club .location-copy small {
     font-size: 7px;
@@ -1808,7 +1812,7 @@ body.club-page {
     display: none;
   }
   .club .mast-inner {
-    gap: 6px;
+    column-gap: 6px;
   }
 }
 .club .age-field {
@@ -1848,8 +1852,6 @@ body.club-page {
 }
 .club .header-tools .player-button {
   display: inline-block;
-  flex: 0 1 auto;
-  min-width: 0;
   width: auto;
   height: auto;
   padding: 6px 11px;
@@ -1872,8 +1874,6 @@ body.club-page {
 }
 .club .header-tools .save-progress-button {
   display: inline-block;
-  flex: 0 1 auto;
-  min-width: 0;
   width: auto;
   height: auto;
   padding: 6px 12px;
@@ -1967,13 +1967,11 @@ body.club-page {
 }
 @media (max-width: 380px) {
   .club .header-tools .player-button {
-    max-width: 56px;
+    max-width: 62px;
     padding: 4px 7px;
   }
-}
-@media (max-width: 320px) {
-  .club .header-tools .sound-button {
-    display: none;
+  .club .header-tools .save-progress-button {
+    padding-inline: 9px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
