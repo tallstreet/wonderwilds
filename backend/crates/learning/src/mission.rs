@@ -309,7 +309,20 @@ impl MissionActivity {
         if let AssessmentKey::Question(item) = &self.key {
             Some(match kind {
                 SupportKind::Hint => item.hints[index.min(item.hints.len() - 1)].clone(),
-                SupportKind::WorkedExample => item.explanation.clone(),
+                SupportKind::WorkedExample => item
+                    .worked_example
+                    .clone()
+                    .filter(|text| !text.is_empty())
+                    .or_else(|| support_content(&self.view.skill_id, kind, index))
+                    .unwrap_or_else(|| {
+                        format!(
+                            "Strategy: {}",
+                            item.hints
+                                .last()
+                                .map(String::as_str)
+                                .unwrap_or("Work through one small step at a time.")
+                        )
+                    }),
             })
         } else {
             support_content(&self.view.skill_id, kind, index)

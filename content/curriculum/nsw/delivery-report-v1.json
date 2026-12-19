@@ -2,363 +2,83 @@
   "sourceSha256": "839f316a66b3664b901e6199d04eacddb8ca75b5ddc94e5e037466fd1a072bce",
   "skills": 736,
   "items": 8125,
-  "automaticItems": 6439,
-  "supportedItems": 1686,
+  "automaticItems": 6726,
+  "supportedItems": 1399,
   "limitations": [
-    {
-      "skillId": "M-K-011",
-      "itemId": "M-K-011.P01",
-      "reason": "Renderer needed: labelled_groups"
-    },
-    {
-      "skillId": "M-K-011",
-      "itemId": "M-K-011.P03",
-      "reason": "Renderer needed: labelled_groups"
-    },
-    {
-      "skillId": "M-K-011",
-      "itemId": "M-K-011.P05",
-      "reason": "Renderer needed: labelled_groups"
-    },
-    {
-      "skillId": "M-K-011",
-      "itemId": "M-K-011.P07",
-      "reason": "Renderer needed: labelled_groups"
-    },
-    {
-      "skillId": "M-K-011",
-      "itemId": "M-K-011.P09",
-      "reason": "Renderer needed: labelled_groups"
-    },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P01",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P02",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P03",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P04",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P05",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P06",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P07",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P08",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P09",
-      "reason": "Renderer needed: queue"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-013",
       "itemId": "M-K-013.P10",
-      "reason": "Renderer needed: queue"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P01",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P02",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P03",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P04",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P05",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P06",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P07",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P08",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P09",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-014",
-      "itemId": "M-K-014.P10",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-021",
-      "itemId": "M-K-021.P02",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-021",
-      "itemId": "M-K-021.P04",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-021",
-      "itemId": "M-K-021.P06",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-021",
-      "itemId": "M-K-021.P08",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-021",
-      "itemId": "M-K-021.P10",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-026",
-      "itemId": "M-K-026.P02",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-026",
-      "itemId": "M-K-026.P04",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-026",
-      "itemId": "M-K-026.P06",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-026",
-      "itemId": "M-K-026.P08",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-026",
-      "itemId": "M-K-026.P10",
-      "reason": "Renderer needed: separate_groups"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P01",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P02",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P03",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P04",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P05",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P06",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P07",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P08",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P09",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-027",
-      "itemId": "M-K-027.P10",
-      "reason": "Renderer needed: position_scene"
-    },
-    {
-      "skillId": "M-K-028",
-      "itemId": "M-K-028.P01",
-      "reason": "Renderer needed: grid_map"
-    },
-    {
-      "skillId": "M-K-028",
-      "itemId": "M-K-028.P03",
-      "reason": "Renderer needed: grid_map"
-    },
-    {
-      "skillId": "M-K-028",
-      "itemId": "M-K-028.P05",
-      "reason": "Renderer needed: grid_map"
-    },
-    {
-      "skillId": "M-K-028",
-      "itemId": "M-K-028.P07",
-      "reason": "Renderer needed: grid_map"
-    },
-    {
-      "skillId": "M-K-028",
-      "itemId": "M-K-028.P09",
-      "reason": "Renderer needed: grid_map"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P01",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P02",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P03",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P04",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P05",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P06",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P07",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P08",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P09",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-029",
-      "itemId": "M-K-029.P10",
-      "reason": "Renderer needed: line_segments"
-    },
-    {
-      "skillId": "M-K-031",
-      "itemId": "M-K-031.P01",
-      "reason": "Renderer needed: strip_with_mark"
+      "reason": "More than 4 options needs expanded control"
     },
     {
       "skillId": "M-K-031",
       "itemId": "M-K-031.P02",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-K-031",
-      "itemId": "M-K-031.P03",
-      "reason": "Renderer needed: strip_with_mark"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-K-031",
       "itemId": "M-K-031.P04",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-K-031",
-      "itemId": "M-K-031.P05",
-      "reason": "Renderer needed: strip_with_mark"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-K-031",
       "itemId": "M-K-031.P06",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-K-031",
-      "itemId": "M-K-031.P07",
-      "reason": "Renderer needed: strip_with_mark"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-K-031",
       "itemId": "M-K-031.P08",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-K-031",
-      "itemId": "M-K-031.P09",
-      "reason": "Renderer needed: strip_with_mark"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-K-031",
       "itemId": "M-K-031.P10",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-K-034",
-      "itemId": "M-K-034.P01",
-      "reason": "Renderer needed: polygon_partition"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-K-034",
@@ -372,11 +92,6 @@
     },
     {
       "skillId": "M-K-034",
-      "itemId": "M-K-034.P04",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-K-034",
       "itemId": "M-K-034.P05",
       "reason": "Renderer needed: rectangle_tile_slots"
     },
@@ -384,11 +99,6 @@
       "skillId": "M-K-034",
       "itemId": "M-K-034.P06",
       "reason": "Renderer needed: trace_paths"
-    },
-    {
-      "skillId": "M-K-034",
-      "itemId": "M-K-034.P07",
-      "reason": "Renderer needed: polygon_partition"
     },
     {
       "skillId": "M-K-034",
@@ -402,11 +112,6 @@
     },
     {
       "skillId": "M-K-034",
-      "itemId": "M-K-034.P10",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-K-034",
       "itemId": "M-K-034.P11",
       "reason": "Renderer needed: rectangle_tile_slots"
     },
@@ -416,119 +121,9 @@
       "reason": "Renderer needed: trace_paths"
     },
     {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P01",
-      "reason": "Renderer needed: overlay_rectangles"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P02",
-      "reason": "Renderer needed: labelled_area_grids"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P03",
-      "reason": "Renderer needed: overlay_rectangles"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P04",
-      "reason": "Renderer needed: labelled_area_grids"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P05",
-      "reason": "Renderer needed: overlay_rectangles"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P06",
-      "reason": "Renderer needed: labelled_area_grids"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P07",
-      "reason": "Renderer needed: overlay_rectangles"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P08",
-      "reason": "Renderer needed: labelled_area_grids"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P09",
-      "reason": "Renderer needed: overlay_rectangles"
-    },
-    {
-      "skillId": "M-K-035",
-      "itemId": "M-K-035.P10",
-      "reason": "Renderer needed: labelled_area_grids"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P01",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P02",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P03",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P04",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P05",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P06",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P07",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P08",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P09",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-037",
-      "itemId": "M-K-037.P10",
-      "reason": "Renderer needed: solid_comparison"
-    },
-    {
-      "skillId": "M-K-038",
-      "itemId": "M-K-038.P01",
-      "reason": "Renderer needed: capacity_transfer"
-    },
-    {
       "skillId": "M-K-038",
       "itemId": "M-K-038.P03",
       "reason": "Matching control needs renderer"
-    },
-    {
-      "skillId": "M-K-038",
-      "itemId": "M-K-038.P04",
-      "reason": "Renderer needed: capacity_transfer"
     },
     {
       "skillId": "M-K-038",
@@ -537,48 +132,13 @@
     },
     {
       "skillId": "M-K-038",
-      "itemId": "M-K-038.P07",
-      "reason": "Renderer needed: capacity_transfer"
-    },
-    {
-      "skillId": "M-K-038",
       "itemId": "M-K-038.P09",
       "reason": "Matching control needs renderer"
     },
     {
       "skillId": "M-K-038",
-      "itemId": "M-K-038.P10",
-      "reason": "Renderer needed: capacity_transfer"
-    },
-    {
-      "skillId": "M-K-038",
       "itemId": "M-K-038.P12",
       "reason": "Matching control needs renderer"
-    },
-    {
-      "skillId": "M-K-039",
-      "itemId": "M-K-039.P01",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-K-039",
-      "itemId": "M-K-039.P03",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-K-039",
-      "itemId": "M-K-039.P05",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-K-039",
-      "itemId": "M-K-039.P07",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-K-039",
-      "itemId": "M-K-039.P09",
-      "reason": "Renderer needed: block_models"
     },
     {
       "skillId": "M-K-042",
@@ -604,81 +164,6 @@
       "skillId": "M-K-042",
       "itemId": "M-K-042.P10",
       "reason": "Media/control needed: timer_trace"
-    },
-    {
-      "skillId": "M-K-046",
-      "itemId": "M-K-046.P02",
-      "reason": "Renderer needed: labelled_counters"
-    },
-    {
-      "skillId": "M-K-046",
-      "itemId": "M-K-046.P04",
-      "reason": "Renderer needed: labelled_counters"
-    },
-    {
-      "skillId": "M-K-046",
-      "itemId": "M-K-046.P06",
-      "reason": "Renderer needed: labelled_counters"
-    },
-    {
-      "skillId": "M-K-046",
-      "itemId": "M-K-046.P08",
-      "reason": "Renderer needed: labelled_counters"
-    },
-    {
-      "skillId": "M-K-046",
-      "itemId": "M-K-046.P10",
-      "reason": "Renderer needed: labelled_counters"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P01",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P02",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P03",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P04",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P05",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P06",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P07",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P08",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P09",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-K-047",
-      "itemId": "M-K-047.P10",
-      "reason": "Renderer needed: object_graph"
     },
     {
       "skillId": "M-K-090",
@@ -731,31 +216,6 @@
       "reason": "Human observation required"
     },
     {
-      "skillId": "M-1-006",
-      "itemId": "M-1-006.P01",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-1-006",
-      "itemId": "M-1-006.P03",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-1-006",
-      "itemId": "M-1-006.P05",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-1-006",
-      "itemId": "M-1-006.P07",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-1-006",
-      "itemId": "M-1-006.P09",
-      "reason": "Renderer needed: number_line"
-    },
-    {
       "skillId": "M-1-028",
       "itemId": "M-1-028.P01",
       "reason": "Media/control needed: grid_size, map_orientation, start"
@@ -787,18 +247,8 @@
     },
     {
       "skillId": "M-1-029",
-      "itemId": "M-1-029.P02",
-      "reason": "Renderer needed: map"
-    },
-    {
-      "skillId": "M-1-029",
       "itemId": "M-1-029.P03",
       "reason": "Media/control needed: map_key"
-    },
-    {
-      "skillId": "M-1-029",
-      "itemId": "M-1-029.P04",
-      "reason": "Renderer needed: map"
     },
     {
       "skillId": "M-1-029",
@@ -807,128 +257,13 @@
     },
     {
       "skillId": "M-1-029",
-      "itemId": "M-1-029.P06",
-      "reason": "Renderer needed: map"
-    },
-    {
-      "skillId": "M-1-029",
       "itemId": "M-1-029.P07",
       "reason": "Media/control needed: map_key"
     },
     {
       "skillId": "M-1-029",
-      "itemId": "M-1-029.P08",
-      "reason": "Renderer needed: map"
-    },
-    {
-      "skillId": "M-1-029",
       "itemId": "M-1-029.P09",
       "reason": "Media/control needed: map_key"
-    },
-    {
-      "skillId": "M-1-029",
-      "itemId": "M-1-029.P10",
-      "reason": "Renderer needed: map"
-    },
-    {
-      "skillId": "M-1-035",
-      "itemId": "M-1-035.P01",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-1-035",
-      "itemId": "M-1-035.P03",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-1-035",
-      "itemId": "M-1-035.P05",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-1-035",
-      "itemId": "M-1-035.P07",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-1-035",
-      "itemId": "M-1-035.P09",
-      "reason": "Renderer needed: polygon_partition"
-    },
-    {
-      "skillId": "M-1-040",
-      "itemId": "M-1-040.P01",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-1-040",
-      "itemId": "M-1-040.P03",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-1-040",
-      "itemId": "M-1-040.P05",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-1-040",
-      "itemId": "M-1-040.P07",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-1-040",
-      "itemId": "M-1-040.P09",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-1-041",
-      "itemId": "M-1-041.P01",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-1-041",
-      "itemId": "M-1-041.P03",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-1-041",
-      "itemId": "M-1-041.P05",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-1-041",
-      "itemId": "M-1-041.P07",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-1-041",
-      "itemId": "M-1-041.P09",
-      "reason": "Renderer needed: block_models"
-    },
-    {
-      "skillId": "M-1-048",
-      "itemId": "M-1-048.P01",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-1-048",
-      "itemId": "M-1-048.P03",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-1-048",
-      "itemId": "M-1-048.P05",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-1-048",
-      "itemId": "M-1-048.P07",
-      "reason": "Renderer needed: object_graph"
-    },
-    {
-      "skillId": "M-1-048",
-      "itemId": "M-1-048.P09",
-      "reason": "Renderer needed: object_graph"
     },
     {
       "skillId": "M-2-023",
@@ -1004,106 +339,6 @@
       "skillId": "M-2-025",
       "itemId": "M-2-025.P09",
       "reason": "Media/control needed: coordinate_values_visible_to_learner, keyboard_controls, kind, movable_ruler, snap_increment_cm, strip_world_endpoints, world_unit"
-    },
-    {
-      "skillId": "M-2-030",
-      "itemId": "M-2-030.P01",
-      "reason": "Renderer needed: square_target"
-    },
-    {
-      "skillId": "M-2-030",
-      "itemId": "M-2-030.P03",
-      "reason": "Renderer needed: square_target"
-    },
-    {
-      "skillId": "M-2-030",
-      "itemId": "M-2-030.P05",
-      "reason": "Renderer needed: square_target"
-    },
-    {
-      "skillId": "M-2-030",
-      "itemId": "M-2-030.P07",
-      "reason": "Renderer needed: square_target"
-    },
-    {
-      "skillId": "M-2-030",
-      "itemId": "M-2-030.P09",
-      "reason": "Renderer needed: square_target"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P01",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P02",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P03",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P04",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P05",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P06",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P07",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P08",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P09",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-033",
-      "itemId": "M-2-033.P10",
-      "reason": "Renderer needed: wireframe_solid"
-    },
-    {
-      "skillId": "M-2-037",
-      "itemId": "M-2-037.P01",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-2-037",
-      "itemId": "M-2-037.P03",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-2-037",
-      "itemId": "M-2-037.P05",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-2-037",
-      "itemId": "M-2-037.P07",
-      "reason": "Renderer needed: packed_cuboid"
-    },
-    {
-      "skillId": "M-2-037",
-      "itemId": "M-2-037.P09",
-      "reason": "Renderer needed: packed_cuboid"
     },
     {
       "skillId": "M-2-042",
@@ -1233,27 +468,27 @@
     {
       "skillId": "M-3-029",
       "itemId": "M-3-029.P01",
-      "reason": "Renderer needed: number_line"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-3-029",
       "itemId": "M-3-029.P03",
-      "reason": "Renderer needed: number_line"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-3-029",
       "itemId": "M-3-029.P05",
-      "reason": "Renderer needed: number_line"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-3-029",
       "itemId": "M-3-029.P07",
-      "reason": "Renderer needed: number_line"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-3-029",
       "itemId": "M-3-029.P09",
-      "reason": "Renderer needed: number_line"
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-3-032",
@@ -1279,251 +514,6 @@
       "skillId": "M-3-032",
       "itemId": "M-3-032.P09",
       "reason": "Media/control needed: grid"
-    },
-    {
-      "skillId": "M-3-039",
-      "itemId": "M-3-039.P01",
-      "reason": "Renderer needed: square_tessellation"
-    },
-    {
-      "skillId": "M-3-039",
-      "itemId": "M-3-039.P03",
-      "reason": "Renderer needed: square_tessellation"
-    },
-    {
-      "skillId": "M-3-039",
-      "itemId": "M-3-039.P05",
-      "reason": "Renderer needed: square_tessellation"
-    },
-    {
-      "skillId": "M-3-039",
-      "itemId": "M-3-039.P07",
-      "reason": "Renderer needed: square_tessellation"
-    },
-    {
-      "skillId": "M-3-039",
-      "itemId": "M-3-039.P09",
-      "reason": "Renderer needed: square_tessellation"
-    },
-    {
-      "skillId": "M-3-049",
-      "itemId": "M-3-049.P01",
-      "reason": "Renderer needed: column_graph"
-    },
-    {
-      "skillId": "M-3-049",
-      "itemId": "M-3-049.P03",
-      "reason": "Renderer needed: column_graph"
-    },
-    {
-      "skillId": "M-3-049",
-      "itemId": "M-3-049.P05",
-      "reason": "Renderer needed: column_graph"
-    },
-    {
-      "skillId": "M-3-049",
-      "itemId": "M-3-049.P07",
-      "reason": "Renderer needed: column_graph"
-    },
-    {
-      "skillId": "M-3-049",
-      "itemId": "M-3-049.P09",
-      "reason": "Renderer needed: column_graph"
-    },
-    {
-      "skillId": "M-3-050",
-      "itemId": "M-3-050.P01",
-      "reason": "Renderer needed: dot_plot"
-    },
-    {
-      "skillId": "M-3-050",
-      "itemId": "M-3-050.P03",
-      "reason": "Renderer needed: dot_plot"
-    },
-    {
-      "skillId": "M-3-050",
-      "itemId": "M-3-050.P05",
-      "reason": "Renderer needed: dot_plot"
-    },
-    {
-      "skillId": "M-3-050",
-      "itemId": "M-3-050.P07",
-      "reason": "Renderer needed: dot_plot"
-    },
-    {
-      "skillId": "M-3-050",
-      "itemId": "M-3-050.P09",
-      "reason": "Renderer needed: dot_plot"
-    },
-    {
-      "skillId": "M-4-004",
-      "itemId": "M-4-004.P12",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P01",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P03",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P05",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P07",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P09",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P11",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P12",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-017",
-      "itemId": "M-4-017.P13",
-      "reason": "Renderer needed: partitioned_array"
-    },
-    {
-      "skillId": "M-4-026",
-      "itemId": "M-4-026.P01",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-4-026",
-      "itemId": "M-4-026.P03",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-4-026",
-      "itemId": "M-4-026.P05",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-4-026",
-      "itemId": "M-4-026.P07",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-4-026",
-      "itemId": "M-4-026.P09",
-      "reason": "Renderer needed: number_line"
-    },
-    {
-      "skillId": "M-4-027",
-      "itemId": "M-4-027.P01",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-4-027",
-      "itemId": "M-4-027.P03",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-4-027",
-      "itemId": "M-4-027.P05",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-4-027",
-      "itemId": "M-4-027.P07",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-4-027",
-      "itemId": "M-4-027.P09",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P01",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P02",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P03",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P04",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P05",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P06",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P07",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P08",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P09",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-030",
-      "itemId": "M-4-030.P10",
-      "reason": "Renderer needed: angle"
-    },
-    {
-      "skillId": "M-4-031",
-      "itemId": "M-4-031.P01",
-      "reason": "Renderer needed: angle_comparison"
-    },
-    {
-      "skillId": "M-4-031",
-      "itemId": "M-4-031.P03",
-      "reason": "Renderer needed: angle_comparison"
-    },
-    {
-      "skillId": "M-4-031",
-      "itemId": "M-4-031.P05",
-      "reason": "Renderer needed: angle_comparison"
-    },
-    {
-      "skillId": "M-4-031",
-      "itemId": "M-4-031.P07",
-      "reason": "Renderer needed: angle_comparison"
-    },
-    {
-      "skillId": "M-4-031",
-      "itemId": "M-4-031.P09",
-      "reason": "Renderer needed: angle_comparison"
     },
     {
       "skillId": "M-4-036",
@@ -1552,18 +542,8 @@
     },
     {
       "skillId": "M-4-037",
-      "itemId": "M-4-037.P01",
-      "reason": "Renderer needed: unit_cube_prism"
-    },
-    {
-      "skillId": "M-4-037",
       "itemId": "M-4-037.P03",
       "reason": "Renderer needed: isometric_drawing_canvas"
-    },
-    {
-      "skillId": "M-4-037",
-      "itemId": "M-4-037.P04",
-      "reason": "Renderer needed: unit_cube_prism"
     },
     {
       "skillId": "M-4-037",
@@ -1572,78 +552,13 @@
     },
     {
       "skillId": "M-4-037",
-      "itemId": "M-4-037.P07",
-      "reason": "Renderer needed: unit_cube_prism"
-    },
-    {
-      "skillId": "M-4-037",
       "itemId": "M-4-037.P09",
       "reason": "Renderer needed: isometric_drawing_canvas"
     },
     {
       "skillId": "M-4-037",
-      "itemId": "M-4-037.P10",
-      "reason": "Renderer needed: unit_cube_prism"
-    },
-    {
-      "skillId": "M-4-037",
       "itemId": "M-4-037.P12",
       "reason": "Renderer needed: isometric_drawing_canvas"
-    },
-    {
-      "skillId": "M-4-038",
-      "itemId": "M-4-038.P01",
-      "reason": "Renderer needed: graduated_jug"
-    },
-    {
-      "skillId": "M-4-038",
-      "itemId": "M-4-038.P03",
-      "reason": "Renderer needed: graduated_jug"
-    },
-    {
-      "skillId": "M-4-038",
-      "itemId": "M-4-038.P05",
-      "reason": "Renderer needed: graduated_jug"
-    },
-    {
-      "skillId": "M-4-038",
-      "itemId": "M-4-038.P07",
-      "reason": "Renderer needed: graduated_jug"
-    },
-    {
-      "skillId": "M-4-038",
-      "itemId": "M-4-038.P09",
-      "reason": "Renderer needed: graduated_jug"
-    },
-    {
-      "skillId": "M-4-040",
-      "itemId": "M-4-040.P01",
-      "reason": "Renderer needed: linear_mass_scale"
-    },
-    {
-      "skillId": "M-4-040",
-      "itemId": "M-4-040.P03",
-      "reason": "Renderer needed: linear_mass_scale"
-    },
-    {
-      "skillId": "M-4-040",
-      "itemId": "M-4-040.P05",
-      "reason": "Renderer needed: linear_mass_scale"
-    },
-    {
-      "skillId": "M-4-040",
-      "itemId": "M-4-040.P07",
-      "reason": "Renderer needed: linear_mass_scale"
-    },
-    {
-      "skillId": "M-4-040",
-      "itemId": "M-4-040.P09",
-      "reason": "Renderer needed: linear_mass_scale"
-    },
-    {
-      "skillId": "M-4-040",
-      "itemId": "M-4-040.P11",
-      "reason": "Renderer needed: digital_display"
     },
     {
       "skillId": "M-4-090",
@@ -1698,67 +613,42 @@
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P01",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P03",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P05",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P07",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P09",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P11",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P12",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-032",
       "itemId": "M-5-032.P13",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-5-035",
-      "itemId": "M-5-035.P02",
-      "reason": "Renderer needed: protractor"
-    },
-    {
-      "skillId": "M-5-035",
-      "itemId": "M-5-035.P04",
-      "reason": "Renderer needed: protractor"
-    },
-    {
-      "skillId": "M-5-035",
-      "itemId": "M-5-035.P06",
-      "reason": "Renderer needed: protractor"
-    },
-    {
-      "skillId": "M-5-035",
-      "itemId": "M-5-035.P08",
-      "reason": "Renderer needed: protractor"
-    },
-    {
-      "skillId": "M-5-035",
-      "itemId": "M-5-035.P10",
-      "reason": "Renderer needed: protractor"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-5-036",
@@ -1786,214 +676,39 @@
       "reason": "Renderer needed: interactive_angle_canvas"
     },
     {
-      "skillId": "M-5-054",
-      "itemId": "M-5-054.P01",
-      "reason": "Renderer needed: line_graph"
-    },
-    {
-      "skillId": "M-5-054",
-      "itemId": "M-5-054.P03",
-      "reason": "Renderer needed: line_graph"
-    },
-    {
-      "skillId": "M-5-054",
-      "itemId": "M-5-054.P05",
-      "reason": "Renderer needed: line_graph"
-    },
-    {
-      "skillId": "M-5-054",
-      "itemId": "M-5-054.P07",
-      "reason": "Renderer needed: line_graph"
-    },
-    {
-      "skillId": "M-5-054",
-      "itemId": "M-5-054.P09",
-      "reason": "Renderer needed: line_graph"
-    },
-    {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P01",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P03",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P05",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P07",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P09",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P11",
-      "reason": "Renderer needed: coordinate_grid"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-030",
       "itemId": "M-6-030.P13",
-      "reason": "Renderer needed: coordinate_grid"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P01",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P02",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P03",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P04",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P05",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P06",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P07",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P08",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P09",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-034",
-      "itemId": "M-6-034.P10",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P01",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P02",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P03",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P04",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P05",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P06",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P07",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P08",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P09",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-035",
-      "itemId": "M-6-035.P10",
-      "reason": "Renderer needed: angles_around_point"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P01",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P02",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P03",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P04",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P05",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P06",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P07",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P08",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P09",
-      "reason": "Renderer needed: intersecting_straight_lines"
-    },
-    {
-      "skillId": "M-6-036",
-      "itemId": "M-6-036.P10",
-      "reason": "Renderer needed: intersecting_straight_lines"
+      "reason": "Geometry interaction/assessor needed"
     },
     {
       "skillId": "M-6-037",
@@ -2039,106 +754,6 @@
       "skillId": "M-6-040",
       "itemId": "M-6-040.P12",
       "reason": "Renderer needed: polygon_translation"
-    },
-    {
-      "skillId": "M-6-041",
-      "itemId": "M-6-041.P01",
-      "reason": "Renderer needed: triangle_with_altitude"
-    },
-    {
-      "skillId": "M-6-041",
-      "itemId": "M-6-041.P03",
-      "reason": "Renderer needed: triangle_with_altitude"
-    },
-    {
-      "skillId": "M-6-041",
-      "itemId": "M-6-041.P05",
-      "reason": "Renderer needed: triangle_with_altitude"
-    },
-    {
-      "skillId": "M-6-041",
-      "itemId": "M-6-041.P07",
-      "reason": "Renderer needed: triangle_with_altitude"
-    },
-    {
-      "skillId": "M-6-041",
-      "itemId": "M-6-041.P09",
-      "reason": "Renderer needed: triangle_with_altitude"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P01",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P02",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P03",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P04",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P05",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P06",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P07",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P08",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P09",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-063",
-      "itemId": "M-6-063.P10",
-      "reason": "Renderer needed: adjacent_angles"
-    },
-    {
-      "skillId": "M-6-065",
-      "itemId": "M-6-065.P01",
-      "reason": "Renderer needed: grouped_column_graph"
-    },
-    {
-      "skillId": "M-6-065",
-      "itemId": "M-6-065.P03",
-      "reason": "Renderer needed: grouped_column_graph"
-    },
-    {
-      "skillId": "M-6-065",
-      "itemId": "M-6-065.P05",
-      "reason": "Renderer needed: grouped_column_graph"
-    },
-    {
-      "skillId": "M-6-065",
-      "itemId": "M-6-065.P07",
-      "reason": "Renderer needed: grouped_column_graph"
-    },
-    {
-      "skillId": "M-6-065",
-      "itemId": "M-6-065.P09",
-      "reason": "Renderer needed: grouped_column_graph"
     },
     {
       "skillId": "M-6-090",
@@ -7524,56 +6139,6 @@
       "skillId": "E-4-OLC-004",
       "itemId": "E-4-OLC-004.P10",
       "reason": "Human observation required"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P01",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P02",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P03",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P04",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P05",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P06",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P07",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P08",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P09",
-      "reason": "Structured table needs renderer"
-    },
-    {
-      "skillId": "E-4-RC-002",
-      "itemId": "E-4-RC-002.P10",
-      "reason": "Structured table needs renderer"
     },
     {
       "skillId": "E-4-SP-003",

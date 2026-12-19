@@ -91,5 +91,93 @@ class ReplacementTests(unittest.TestCase):
         self.assertEqual(compiler.clock_coordinate(50.00000000000001), '50')
         self.assertEqual(compiler.clock_coordinate(12.3456789), '12.345679')
 
+    def test_hints_and_worked_examples_are_specific_and_non_leaking(self):
+        old_boilerplate = {
+            'Read the question again. What information do you have?',
+            'Try a smaller example or explore the idea with a grown-up.',
+        }
+        for skill in self.bank['skills']:
+            for exercise in skill['exercises']:
+                for item in exercise['items']:
+                    self.assertGreaterEqual(len(item['hints']), 2)
+                    for hint in item['hints']:
+                        self.assertNotIn(hint, old_boilerplate)
+                        self.assertNotIn('Keep in mind:', hint)
+                        self.assertTrue(1 <= len(hint) <= 500)
+                    self.assertIn('question', item['hints'][0].lower())
+                    we = item.get('workedExample', '')
+                    self.assertTrue(1 <= len(we) <= 500, exercise['id'])
+                    self.assertNotEqual(we, item['explanation'], exercise['id'])
+                    self.assertNotIn('Similar example:', we, exercise['id'])
+                    self.assertNotIn('Keep in mind:', we, exercise['id'])
+                    self.assertNotIn('1 dots', item['explanation'])
+                    self.assertNotIn('1 groups', item['explanation'])
+
+    def test_workshop_fallbacks_preserve_safe_stimuli_without_leaking_audio_scripts(self):
+        by_skill = {s['skillId']: {e['id']: e for e in s['exercises']} for s in self.bank['skills']}
+        # Audio-only listening workshop gets grown-up guidance without leaking hidden script.
+        pa_item = by_skill['E-K-PA-001']['E-K-PA-001.P01']['items'][0]
+        self.assertTrue(pa_item['stimuli'])
+        self.assertNotIn('Birds fly.', json.dumps(pa_item['stimuli']))
+        # Context note duplicating a hidden audio script is stripped on workshop fallback.
+        olc_item = by_skill['E-K-OLC-006']['E-K-OLC-006.P01']['items'][0]
+        self.assertNotIn('sleeping baby', json.dumps(olc_item['stimuli']).lower())
+        # Verify no hidden audio script (len >= 8) leaks into any workshop's visible stimuli.
+        src_items = {it['id']: it for s in self.source['skills'] for it in s['practice_items']}
+        for skill in self.bank['skills']:
+            for ex in skill['exercises']:
+                if ex['assessmentMode'] != 'human_review':
+                    continue
+                hidden = compiler._hidden_audio_scripts(src_items[ex['id']].get('stimulus', {}))
+                visible = ' '.join(st.get('text', '') for st in ex['items'][0]['stimuli']).lower()
+                for sc in hidden:
+                    if len(sc) >= 8:
+                        self.assertNotIn(sc, visible, ex['id'])
+        # Option-audio workshop preserves the written target word.
+        ph_item = by_skill['E-K-PH-002']['E-K-PH-002.P01']['items'][0]
+        self.assertTrue(any(st.get('kind') == 'passage' and st.get('text') == 'bag' for st in ph_item['stimuli']))
+        # Queue 5-option workshop preserves the rendered queue diagram.
+        q_item = by_skill['M-K-013']['M-K-013.P01']['items'][0]
+        self.assertTrue(any(st.get('kind') == 'diagram' for st in q_item['stimuli']))
+        # Materials workshop preserves materials list.
+        mat_item = by_skill['M-4-090']['M-4-090.P01']['items'][0]
+        self.assertTrue(any('Squared paper' in st.get('text', '') for st in mat_item['stimuli']))
+        # Interactive number-line placement items stay workshops with their diagram preserved.
+        for sid, eid in [('M-K-031', 'M-K-031.P02'), ('M-3-029', 'M-3-029.P01')]:
+            nl_ex = by_skill[sid][eid]
+            self.assertEqual(nl_ex['assessmentMode'], 'human_review', eid)
+            self.assertTrue(any(st.get('kind') == 'diagram' for st in nl_ex['items'][0]['stimuli']), eid)
+
+    def test_new_svg_renderers_unblock_maths_items(self):
+        report = json.loads((compiler.PACK/'delivery-report-v1.json').read_text())
+        self.assertGreaterEqual(report['automaticItems'], 6700)
+        by_skill = {s['skillId']: {e['id']: e for e in s['exercises']} for s in self.bank['skills']}
+        for sid, eid in [
+            ('M-K-014', 'M-K-014.P01'),
+            ('M-K-027', 'M-K-027.P01'),
+            ('M-K-029', 'M-K-029.P01'),
+            ('M-K-037', 'M-K-037.P01'),
+            ('M-K-047', 'M-K-047.P01'),
+            ('M-1-006', 'M-1-006.P01'),
+            ('M-2-033', 'M-2-033.P01'),
+            ('M-4-027', 'M-4-027.P01'),
+            ('M-6-034', 'M-6-034.P01'),
+            ('E-4-RC-002', 'E-4-RC-002.P01'),
+        ]:
+            ex = by_skill[sid][eid]
+            self.assertEqual(ex['assessmentMode'], 'automatic', eid)
+            self.assertTrue(ex['items'][0]['stimuli'], eid)
+        # Subtraction object_set options with crossed_out_ids render distinct diagrams with crosses.
+        sub_opts = by_skill['M-K-021']['M-K-021.P02']['items'][0]['interaction']['options']
+        opt_assets = {o['id']: o['diagram'] for o in sub_opts}
+        self.assertNotEqual(opt_assets['a'], opt_assets['b'])
+        self.assertIn('<line ', (compiler.ASSETS / (opt_assets['a'] + '.svg')).read_text())
+        # Full-turn 360° angle draws a circle arc; rotated baseline uses a polyline right-angle marker.
+        full_svg = (compiler.ASSETS / (by_skill['M-4-030']['M-4-030.P10']['items'][0]['stimuli'][0]['assetId'] + '.svg')).read_text()
+        self.assertIn('<circle cx="50" cy="86" r="20"', full_svg)
+        rot_svg = (compiler.ASSETS / (by_skill['M-4-030']['M-4-030.P03']['items'][0]['stimuli'][0]['assetId'] + '.svg')).read_text()
+        self.assertIn('<polyline ', rot_svg)
+        self.assertNotIn('<rect ', rot_svg)
+
 
 if __name__ == '__main__': unittest.main()
