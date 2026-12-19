@@ -10,6 +10,7 @@ import {
   logoutSession,
   renameChildProfile,
   resolveActiveProfileId,
+  startAnonymousSession,
   validLearnerAge,
 } from './auth.ts';
 
@@ -39,6 +40,53 @@ void test('fetchSessionBootstrap returns WorkOS session when authenticated', asy
     voiceInput: false,
     characterGeneration: false,
   });
+});
+
+void test('fetchSessionBootstrap returns anonymous session with sanitized loginUrl', async () => {
+  const result = await fetchSessionBootstrap(async () =>
+    jsonResponse({
+      authenticated: true,
+      provider: 'anonymous',
+      anonymous: true,
+      workosEnabled: true,
+      loginUrl: 'https://evil.example/phish',
+      profileId: '10000000-0000-0000-0000-000000000009',
+      csrf: 'b'.repeat(64),
+    }),
+  );
+  assert.deepEqual(result, {
+    status: 'authenticated',
+    provider: 'anonymous',
+    profileId: '10000000-0000-0000-0000-000000000009',
+    csrf: 'b'.repeat(64),
+    voiceInput: false,
+    characterGeneration: false,
+    loginUrl: '/api/v1/auth/login',
+  });
+});
+
+void test('startAnonymousSession posts to /api/v1/auth/anonymous and validates optional age', async () => {
+  let seenMethod = '';
+  let seenBody = '';
+  const result = await startAnonymousSession(8, async (url, init) => {
+    assert.equal(url, '/api/v1/auth/anonymous');
+    seenMethod = init?.method ?? '';
+    seenBody = typeof init?.body === 'string' ? init.body : '';
+    return jsonResponse({
+      authenticated: true,
+      provider: 'anonymous',
+      anonymous: true,
+      workosEnabled: true,
+      loginUrl: '/api/v1/auth/login',
+      profileId: '10000000-0000-0000-0000-000000000010',
+      csrf: 'd'.repeat(64),
+    });
+  });
+  assert.equal(seenMethod, 'POST');
+  assert.equal(seenBody, JSON.stringify({ age: 8 }));
+  assert.equal(result.provider, 'anonymous');
+  assert.equal(result.loginUrl, '/api/v1/auth/login');
+  await assert.rejects(() => startAnonymousSession(2), /age between 4 and 12/);
 });
 
 void test('fetchSessionBootstrap returns login-required and sanitizes loginUrl when WorkOS is enabled', async () => {

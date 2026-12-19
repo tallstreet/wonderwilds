@@ -1870,6 +1870,27 @@ body.club-page {
 .club .header-tools .player-button:focus-visible {
   background: #f5ead4;
 }
+.club .header-tools .save-progress-button {
+  display: inline-block;
+  flex: 0 1 auto;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #255a3e;
+  background: #2f6f4e;
+  color: #fffaf0;
+  font:
+    800 12px/1.1 Nunito,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.club .header-tools .save-progress-button:hover,
+.club .header-tools .save-progress-button:focus-visible {
+  background: #255a3e;
+}
 .club .player-list {
   display: flex;
   flex-direction: column;

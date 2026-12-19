@@ -16,8 +16,10 @@ import {
   fetchSessionBootstrap,
   logoutSession,
   resolveActiveProfileId,
+  startAnonymousSession,
   validLearnerAge,
   type ChildProfile,
+  type SessionBootstrap,
 } from './api/auth.ts';
 import './style.css';
 import './redesign.css';
@@ -119,15 +121,58 @@ document.addEventListener('click', (event) => {
   if (button.id === 'fullscreen') return void toggleFullscreen();
   story?.handle(button);
 });
-function showSignInDialog(loginUrl: string) {
+const SIGNED_OUT_SESSION_KEY = 'wonderwilds.signed_out.v1';
+
+function wasExplicitlySignedOut(): boolean {
+  try {
+    return sessionStorage.getItem(SIGNED_OUT_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function setExplicitlySignedOut(signedOut: boolean) {
+  try {
+    if (signedOut) sessionStorage.setItem(SIGNED_OUT_SESSION_KEY, '1');
+    else sessionStorage.removeItem(SIGNED_OUT_SESSION_KEY);
+  } catch {
+    // Ignore blocked storage.
+  }
+}
+
+async function resolveSessionOrAnonymous(): Promise<SessionBootstrap> {
+  const bootstrap = await fetchSessionBootstrap();
+  if (bootstrap.status === 'authenticated') {
+    setExplicitlySignedOut(false);
+    return bootstrap;
+  }
+  if (!wasExplicitlySignedOut()) {
+    try {
+      return await startAnonymousSession();
+    } catch {
+      // Fall back to the sign-in dialog when anonymous bootstrap is unavailable.
+    }
+  }
+  return bootstrap;
+}
+
+function showSignInDialog(loginUrl: string, options: { mode?: 'sign-in' | 'save-progress' } = {}) {
+  const saveProgress = options.mode === 'save-progress';
   const gate = document.createElement('dialog');
   gate.className = 'auth-gate';
   const ageOptions = LEARNER_AGES.map(
     (value) => `<option value="${value}">${escape(ageLabel(value))}</option>`,
   ).join('');
   const signInUrl = buildAuthUrl(loginUrl, 'sign-in');
-  gate.innerHTML = `<h2 id="dialog-title">Welcome to Wonderwilds</h2>
-    <p>Create an account or sign in with WorkOS so companions, rescue patches, and trail progress stay saved.</p>
+  const title = saveProgress ? 'Save your progress' : 'Welcome to Wonderwilds';
+  const intro = saveProgress
+    ? 'Add an email with WorkOS to keep your companions, rescue patches, and trail progress across devices.'
+    : 'Play right away, or sign in with WorkOS so companions, rescue patches, and trail progress stay saved across devices.';
+  const submitLabel = saveProgress ? 'Save progress with email' : 'Sign up with WorkOS';
+  gate.innerHTML = `${saveProgress ? '<button type="button" class="close" aria-label="Close dialog">×</button>' : ''}
+    <h2 id="dialog-title">${escape(title)}</h2>
+    <p>${escape(intro)}</p>
+    ${saveProgress ? '' : '<p><button type="button" class="primary" id="play-anonymous">Play without an account</button></p><p class="auth-divider">Or save progress with email</p>'}
     <form id="signup-form" novalidate>
       <label for="signup-age">Player’s age (for new accounts)</label>
       <select id="signup-age" name="age" required>
@@ -136,12 +181,37 @@ function showSignInDialog(loginUrl: string) {
       </select>
       <p class="auth-note">Sets the starting point in the curriculum and automatically adjusts easier or harder from answers. We never store a date of birth.</p>
       <p class="auth-status" id="signup-status" role="status"></p>
-      <button type="submit" class="primary">Sign up with WorkOS</button>
+      <button type="submit" class="${saveProgress ? 'primary' : 'secondary'}">${escape(submitLabel)}</button>
     </form>
     <p class="auth-divider">Already have an account?</p>
     <p><a class="secondary" href="${escape(signInUrl)}">Sign in with WorkOS</a></p>`;
   document.body.append(gate);
-  gate.addEventListener('cancel', (event) => event.preventDefault());
+  const dismiss = () => {
+    gate.close();
+    gate.remove();
+  };
+  if (saveProgress) {
+    gate.querySelector('.close')?.addEventListener('click', dismiss);
+    gate.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dismiss();
+    });
+  } else {
+    gate.addEventListener('cancel', (event) => event.preventDefault());
+    gate.querySelector<HTMLButtonElement>('#play-anonymous')?.addEventListener('click', () => {
+      const button = gate.querySelector<HTMLButtonElement>('#play-anonymous');
+      const status = gate.querySelector<HTMLElement>('#signup-status');
+      if (button) button.disabled = true;
+      setExplicitlySignedOut(false);
+      void startAnonymousSession()
+        .then(() => location.reload())
+        .catch(() => {
+          if (button) button.disabled = false;
+          if (status)
+            status.textContent = 'Could not start a guest session right now. Please try again.';
+        });
+    });
+  }
   gate.querySelector<HTMLFormElement>('#signup-form')?.addEventListener('submit', (event) => {
     event.preventDefault();
     const select = gate.querySelector<HTMLSelectElement>('#signup-age');
@@ -152,6 +222,7 @@ function showSignInDialog(loginUrl: string) {
       select?.focus();
       return;
     }
+    setExplicitlySignedOut(false);
     location.assign(buildAuthUrl(loginUrl, 'sign-up', age));
   });
   gate.showModal();
@@ -165,7 +236,7 @@ async function boot() {
   try {
     $('#story-source-status').textContent = 'Checking story source…';
     const hooks = { open: openDialog, close: closeDialog, toast };
-    const bootstrap = await fetchSessionBootstrap();
+    const bootstrap = await resolveSessionOrAnonymous();
     if (bootstrap.status === 'login-required') {
       showSignInDialog(bootstrap.loginUrl);
       return;
@@ -260,7 +331,7 @@ async function boot() {
 }
 async function bootClub() {
   try {
-    const bootstrap = await fetchSessionBootstrap();
+    const bootstrap = await resolveSessionOrAnonymous();
     if (bootstrap.status === 'login-required') {
       showSignInDialog(bootstrap.loginUrl);
       return;
@@ -316,7 +387,14 @@ async function bootClub() {
         onSwitchProfile: (nextProfileId) => {
           mountProfile(nextProfileId);
         },
+        ...(bootstrap.provider === 'anonymous' && bootstrap.loginUrl
+          ? {
+              onSaveProgress: () =>
+                showSignInDialog(bootstrap.loginUrl!, { mode: 'save-progress' }),
+            }
+          : {}),
         onSignOut: async () => {
+          setExplicitlySignedOut(true);
           try {
             localStorage.removeItem(ACTIVE_PROFILE_STORAGE_KEY);
           } catch {
