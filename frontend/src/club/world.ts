@@ -16,7 +16,9 @@ import { clearStep, nearestWalkable, routeTo } from './world-walking.ts';
 import { SCENERY, FLOOR_PROPS, sceneryFor, harvestFor } from './world-scenery.ts';
 import { ART_BASE, CLUB, SCENES } from './content.ts';
 import type { ClubEntity } from './content.ts';
+import { IDLE_ANTIC_DELAY_MS, computeIdlePose } from './idle-antics.ts';
 import type { RemoteExplorer } from './presence.ts';
+import type { SecretHotspot } from './secrets.ts';
 
 const COMPANIONS = CLUB.companions;
 const companionArt = (id: string) => COMPANIONS[id]?.art || id;
@@ -81,6 +83,7 @@ export interface WorldOptions {
   onNear?(near: { id: string; label: string } | null): void;
   onReady?(): void;
   onInteract?(id: string): void;
+  onSecretInspect?(scene: string, secretId: string): void;
 }
 export interface ClubWorld {
   ready: Promise<void>;
@@ -88,6 +91,7 @@ export interface ClubWorld {
   setCompanion(id: string, growth?: string): void;
   setCollected(ids: string[] | undefined): void;
   setObjective(id: string | string[] | null): void;
+  setSecretHotspots(hotspots: SecretHotspot[]): void;
   setRemoteExplorers(explorers: RemoteExplorer[]): void;
   upsertRemoteExplorer(explorer: RemoteExplorer): void;
   removeRemoteExplorer(profileId: string): void;
@@ -287,9 +291,12 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     playerShadow: Phaser.GameObjects.Image | null = null,
     catShadow: Phaser.GameObjects.Image | null = null,
     badge: Phaser.GameObjects.Image | null = null,
+    idleBubble: Phaser.GameObjects.Text | null = null,
     waypoint: Phaser.GameObjects.Image | null = null;
   let residents: Resident[] = [],
     glints: { image: Phaser.GameObjects.Image; phase: number }[] = [],
+    secretHotspots: SecretHotspot[] = [],
+    secretMarkers: { image: Phaser.GameObjects.Image; spot: SecretHotspot }[] = [],
     ambient: {
       image: Phaser.GameObjects.Image;
       x: number;
@@ -303,7 +310,8 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     breadcrumbs: Point[] = [],
     facing = 'down',
     catFacing = 'down',
-    stepTime = 0;
+    stepTime = 0,
+    idleTime = 0;
   let lastReported: { area: string; x: number; y: number } | null = null,
     lastNear: string | null = null,
     wasMoving = false,
@@ -484,12 +492,33 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     }
     return best;
   }
+  function nearbySecret(): SecretHotspot | null {
+    let best: SecretHotspot | null = null,
+      bestDist = Infinity;
+    for (const spot of secretHotspots) {
+      if (spot.scene !== area.id) continue;
+      const dist = Math.hypot(foot.x - spot.x, foot.y - spot.y);
+      if (dist <= spot.radius && dist < bestDist) {
+        best = spot;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
   function reportNear() {
-    const e = nearby(),
-      next = e ? e.id + ' ' + label(e) : '';
+    const e = nearby();
+    if (e) {
+      const next = e.id + ' ' + label(e);
+      if (next === lastNear) return;
+      lastNear = next;
+      options.onNear?.({ id: e.id, label: label(e) });
+      return;
+    }
+    const spot = nearbySecret();
+    const next = spot ? `secret:${spot.secretId} ${spot.label}` : '';
     if (next === lastNear) return;
     lastNear = next;
-    options.onNear?.(e ? { id: e.id, label: label(e) } : null);
+    options.onNear?.(spot ? { id: `secret:${spot.secretId}`, label: spot.label } : null);
   }
   function sendInteract(e: Resident | null) {
     if (!e || paused || destroyed) return;
@@ -570,7 +599,28 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
   }
   function use() {
     if (paused || !scene || destroyed) return;
-    sendInteract(nearby());
+    const nearEntity = nearby();
+    if (nearEntity) {
+      sendInteract(nearEntity);
+      return;
+    }
+    const spot = nearbySecret();
+    if (spot) options.onSecretInspect?.(spot.scene, spot.secretId);
+  }
+  function renderSecretMarkers() {
+    secretMarkers.forEach(({ image }) => image.destroy());
+    secretMarkers = [];
+    if (!scene) return;
+    for (const spot of secretHotspots) {
+      if (spot.scene !== area.id) continue;
+      const image = scene.add
+        .image(spot.x, spot.y - 6, 'quest-glint')
+        .setDisplaySize(spot.kind === 'starlight' ? 11 : 7, spot.kind === 'starlight' ? 11 : 7)
+        .setAlpha(spot.kind === 'starlight' ? 0.85 : 0.45)
+        .setDepth(spot.y + 0.4);
+      if (spot.kind === 'starlight') image.setTint(0xd8c8ff);
+      secretMarkers.push({ image, spot });
+    }
   }
   function setObjectiveMarkers() {
     questMarkers.forEach((m) => m.image.destroy());
@@ -709,19 +759,47 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       .setPosition(foot.x, foot.y - jump)
       .setDepth(foot.y + 0.15);
     playerShadow!.setPosition(foot.x, foot.y).setDepth(foot.y - 0.35);
+    const idlePose = moving ? null : computeIdlePose(catId, idleTime, reducedMotion);
     const cy =
-      catFoot.y - (moving && !reducedMotion ? Math.abs(Math.sin(stepTime * 0.02 + 1.5)) * 0.55 : 0);
+      catFoot.y -
+      (moving && !reducedMotion ? Math.abs(Math.sin(stepTime * 0.02 + 1.5)) * 0.55 : 0) +
+      (idlePose?.active ? idlePose.dy : 0);
+    const cx = catFoot.x + (idlePose?.active ? idlePose.dx : 0);
     const companionKey = facingTexture(scene, companionArt(catId), catFacing);
     if (companion!.texture.key !== companionKey) companion!.setTexture(companionKey);
+    const catBaseHeight = STAGES.indexOf(stage) > 1 ? 18 : 16;
+    const catBaseWidth = (catBaseHeight * 24) / 28;
     companion!
-      .setPosition(catFoot.x, cy)
-      .setFlipX(catFacing === 'left')
+      .setDisplaySize(
+        catBaseWidth * (idlePose?.active ? idlePose.scaleX : 1),
+        catBaseHeight * (idlePose?.active ? idlePose.scaleY : 1),
+      )
+      .setRotation(idlePose?.active ? idlePose.rotation : 0)
+      .setPosition(cx, cy)
+      .setFlipX(
+        idlePose?.active && idlePose.flipOverride !== undefined
+          ? idlePose.flipOverride
+          : catFacing === 'left',
+      )
       .setDepth(catFoot.y + 0.12);
-    catShadow!.setPosition(catFoot.x, catFoot.y).setDepth(catFoot.y - 0.4);
+    catShadow!.setPosition(cx, catFoot.y).setDepth(catFoot.y - 0.4);
+    if (idleBubble) {
+      if (idlePose?.active && idlePose.bubble) {
+        idleBubble
+          .setText(idlePose.bubble.text)
+          .setColor(idlePose.bubble.color)
+          .setAlpha(idlePose.bubble.alpha)
+          .setPosition(cx + idlePose.bubble.dx, cy + idlePose.bubble.dy)
+          .setDepth(catFoot.y + 0.5)
+          .setVisible(true);
+      } else {
+        idleBubble.setVisible(false);
+      }
+    }
     if (badge)
       badge
         .setPosition(
-          catFoot.x + (catFacing === 'left' ? -5 : 5),
+          cx + (catFacing === 'left' ? -5 : 5),
           cy - (STAGES.indexOf(stage) > 1 ? 14 : 12),
         )
         .setDepth(catFoot.y + 0.2);
@@ -737,9 +815,12 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
     }
     residents = [];
     glints = [];
+    secretMarkers = [];
     ambient = [];
     questMarkers = [];
     badge = null;
+    idleBubble = null;
+    idleTime = 0;
     pressed.clear();
     path = [];
     target = null;
@@ -773,6 +854,18 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       .setDisplaySize(9.5, 3.3);
     player = scene.add.image(foot.x, foot.y, actorTexture(scene, PLAYER_ART));
     companion = scene.add.image(catFoot.x, catFoot.y, actorTexture(scene, companionArt(catId)));
+    idleBubble = scene.add
+      .text(catFoot.x, catFoot.y - 16, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '7px',
+        fontStyle: 'bold',
+        color: '#558357',
+        stroke: '#ffffff',
+        strokeThickness: 2,
+      })
+      .setOrigin(0.5, 1)
+      .setVisible(false);
+    renderSecretMarkers();
     waypoint = fx(scene, 0, 0, 'destination').setDepth(-2).setVisible(false);
     makeAmbient();
     updateCat();
@@ -830,6 +923,10 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       g.image.setAlpha(t < 0.55 ? Math.sin((t / 0.55) * Math.PI) * 0.95 : 0);
     }
     for (const m of questMarkers) m.image.setY(m.y + 0.55 * Math.sin(seconds * 3));
+    for (const [index, m] of secretMarkers.entries()) {
+      const pulse = 0.35 + 0.55 * Math.abs(Math.sin(seconds * 2.1 + index));
+      m.image.setAlpha(m.spot.kind === 'starlight' ? Math.max(0.5, pulse) : pulse * 0.7);
+    }
   }
   function tick(time: number, dt: number) {
     if (!player || destroyed) return;
@@ -924,6 +1021,14 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       reportPosition();
       reportWalkTarget(foot.x, foot.y, facing);
     }
+    if (moved) {
+      idleTime = 0;
+    } else {
+      idleTime += Math.min(dt, 80);
+      if (!reducedMotion && idleTime >= IDLE_ANTIC_DELAY_MS) {
+        sortActors(false);
+      }
+    }
     wasMoving = moved;
   }
   function keyDown(event: KeyboardEvent) {
@@ -995,7 +1100,19 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (paused || destroyed) return;
       canvas.focus({ preventScroll: true });
       const { x, y } = scene!.cameras.main.getWorldPoint(pointer.x, pointer.y);
-      walkTo(x, y, selectAt(x, y));
+      const picked = selectAt(x, y);
+      if (picked) {
+        walkTo(x, y, picked);
+        return;
+      }
+      const spot = secretHotspots.find(
+        (s) => s.scene === area.id && Math.hypot(s.x - x, s.y - y) <= 15,
+      );
+      if (spot && Math.hypot(spot.x - foot.x, spot.y - foot.y) <= spot.radius) {
+        options.onSecretInspect?.(spot.scene, spot.secretId);
+        return;
+      }
+      walkTo(spot ? spot.x : x, spot ? spot.y : y, null);
     });
     scene!.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
       const point = scene!.cameras.main.getWorldPoint(pointer.x, pointer.y);
@@ -1092,6 +1209,7 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (!Object.hasOwn(COMPANIONS, id) || destroyed || (catId === id && stage === growth)) return;
       catId = id;
       stage = growth;
+      idleTime = 0;
       updateCat();
       sortActors();
     },
@@ -1106,6 +1224,11 @@ export function createWorld(parent: string | HTMLElement, options: WorldOptions 
       if (JSON.stringify(next) === JSON.stringify(objective)) return;
       objective = next;
       if (scene) setObjectiveMarkers();
+    },
+    setSecretHotspots(hotspots) {
+      secretHotspots = hotspots.slice();
+      renderSecretMarkers();
+      reportNear();
     },
     setRemoteExplorers(explorers) {
       if (destroyed) return;

@@ -1,4 +1,5 @@
 import { CLUB, SCENES as AREAS } from './content.ts';
+import { CURIOS, MYTHIC_COMPANION_ID, fieldGuideSlotNumber } from './secrets.ts';
 import { htmlText, icon, itemImage, patchIcon, portrait, typeIcons } from './ui-art.ts';
 import type { ClubView, ClubFriend } from './view.ts';
 
@@ -68,9 +69,11 @@ function friendsPanel(view: ClubView) {
         const favorite = favoriteFor(f.id);
         const nextStage = nextStageFor(f.level);
         const shinesHere = f.joined && home === view.area.id;
+        const slotNum = fieldGuideSlotNumber(f.id, view.friends);
+        const mythic = f.id === MYTHIC_COMPANION_ID;
         return `<article class="friend-entry">
       ${portraitTile(f)}
-      <div class="friend-details"><div class="friend-name"><h3>${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}</div>
+      <div class="friend-details"><div class="friend-name"><h3>${mythic ? `#${slotNum} ` : ''}${htmlText(f.name)}</h3><span class="type-label ${htmlText(f.type.toLowerCase())}">${icon(typeIcons[f.type] ?? 'paw')} ${htmlText(f.type)}</span>${mythic ? `<span class="home-chip">${icon('star')} Mythic #${slotNum}</span>` : shinesHere ? `<span class="home-chip">${icon('spark')} Shines here</span>` : ''}</div>
         <p>${htmlText(f.joined ? f.description : f.hint)}</p>
         ${
           f.joined
@@ -100,7 +103,20 @@ function satchelPanel(view: ClubView) {
       </article>`;
       })
       .join('')}</div>
-    <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>`;
+    <button class="collection-link" data-panel="patches">${icon('crest')} Rescue patches <span>${view.patches} / ${view.patchTotal} ${icon('next')}</span></button>${
+      view.curios.length
+        ? `<div class="panel-summary">${icon('spark')} <span>${view.curios.length} secret ${view.curios.length === 1 ? 'curio' : 'curios'} discovered</span></div>
+    <div class="supply-list">${view.curios
+      .map((curioId) => {
+        const meta = CURIOS[curioId];
+        const name = meta?.name ?? curioId;
+        const description =
+          meta?.description ?? 'A hidden keepsake tucked into your field notebook.';
+        return `<article class="supply-entry"><div class="item-tile">${icon('spark')}</div><div class="supply-body"><h3>${htmlText(name)}</h3><p>${htmlText(description)}</p></div></article>`;
+      })
+      .join('')}</div>`
+        : ''
+    }`;
 }
 
 function journalPanel(view: ClubView) {
