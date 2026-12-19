@@ -5,7 +5,7 @@ import type {
 } from '../../../contracts/generated/contracts.ts';
 import { isRecord } from '../types.ts';
 
-export type FailureCode =
+type FailureCode =
   | 'INVALID_INPUT'
   | 'UNAUTHENTICATED'
   | 'FORBIDDEN'

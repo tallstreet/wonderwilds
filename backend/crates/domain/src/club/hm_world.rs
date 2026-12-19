@@ -52,15 +52,6 @@ pub fn matching_companion<'a>(
     candidates.into_iter().next()
 }
 
-/// Returns true when the player has a matching companion (active or partner) for `shortcut`.
-pub fn has_shortcut_companion(
-    def: &ClubDefinition,
-    state: &ClubState,
-    shortcut: &ShortcutDef,
-) -> bool {
-    matching_companion(def, state, shortcut).is_some()
-}
-
 /// Returns the curiosity hint shown when inspecting a locked shortcut without
 /// the required companion.
 pub fn curiosity_hint(def: &ClubDefinition, shortcut: &ShortcutDef) -> String {

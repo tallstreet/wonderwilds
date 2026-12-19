@@ -74,9 +74,9 @@ export function sampleGait(
   };
 }
 
-export const ROSIE_WALK_TEXTURE = 'rosie-walk-v1';
-export const ROSIE_WALK_URL = '/assets/rosie-walk-v1.png';
-export const ROSIE_WALK_FRAME_COUNT = 6;
+const ROSIE_WALK_TEXTURE = 'rosie-walk-v1';
+const ROSIE_WALK_URL = '/assets/rosie-walk-v1.png';
+const ROSIE_WALK_FRAME_COUNT = 6;
 
 /** Call during scene.preload. The original atlas remains the idle fallback. */
 export function preloadWalkCycle(scene: Phaser.Scene) {

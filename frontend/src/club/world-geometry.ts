@@ -3,7 +3,7 @@ import type { ClubEntity, ClubScene } from './content.ts';
 export const WORLD_WIDTH = 416;
 export const WORLD_HEIGHT = 240;
 
-export const FOOTPRINTS: Record<string, [number, number, number, number]> = {
+const FOOTPRINTS: Record<string, [number, number, number, number]> = {
   tree: [-5, -6, 10, 8],
   cottage: [-32, -29, 64, 29],
   market: [-29, -25, 58, 26],

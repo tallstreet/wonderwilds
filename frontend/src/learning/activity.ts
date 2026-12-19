@@ -5,19 +5,19 @@ import { pointerMoves } from './drag.ts';
 import { matchingChoice, spokenNumber } from './answer-text.ts';
 import type { AnswerRecorder } from './voice.ts';
 
-export type SupportKind = 'hint' | 'worked_example' | 'read_aloud';
-export type ActivityFeedback = {
+type SupportKind = 'hint' | 'worked_example' | 'read_aloud';
+type ActivityFeedback = {
   message: string;
   result?: 'correct' | 'incorrect' | 'not_assessed';
 };
-export type SupportFeedback = { message: string; narrationText?: string };
+type SupportFeedback = { message: string; narrationText?: string };
 export type ActivityPresentation = {
   /** Approved authored instructions, resolved from promptId/instructionId by the content adapter. */
   prompt: string;
   choiceMode?: 'single' | 'multiple' | 'ordered';
   narrationAvailable?: boolean;
 };
-export type ActivityCallbacks = {
+type ActivityCallbacks = {
   onAttempt(answer: Answer): Promise<ActivityFeedback>;
   /** Must record support authoritatively before resolving; rejection displays no hint/audio. */
   onSupport(kind: SupportKind): Promise<SupportFeedback>;

@@ -3,10 +3,10 @@ import { htmlText, icon, itemImage, portrait, typeIcons } from './ui-art.ts';
 import type { ClubEncounter, ClubView } from './view.ts';
 
 export const TRUST_GOAL = 80;
-export const MAX_TRUST = 100;
+const MAX_TRUST = 100;
 export const MAX_ENCOUNTER_TURNS = 5;
 
-export interface EncounterStatus {
+interface EncounterStatus {
   calm: boolean;
   calmTurns: number;
   inGoldenTurn: boolean;
@@ -17,7 +17,7 @@ export interface EncounterStatus {
   moodLabel: string;
 }
 
-export interface TreatCandidate {
+interface TreatCandidate {
   id: string;
   name: string;
   count: number;
@@ -27,7 +27,7 @@ export interface TreatCandidate {
   boostLabel: string;
 }
 
-export function isUpgradedTreat(view: ClubView, itemId: string): boolean {
+function isUpgradedTreat(view: ClubView, itemId: string): boolean {
   const lower = itemId.toLowerCase();
   return (
     lower.includes('super') ||

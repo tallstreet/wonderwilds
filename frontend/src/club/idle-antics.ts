@@ -1,6 +1,6 @@
 export const IDLE_ANTIC_DELAY_MS = 3000;
 
-export type IdleAnticKind =
+type IdleAnticKind =
   | 'tail-chase'
   | 'sleepy-float'
   | 'wave-bob'
@@ -13,7 +13,7 @@ export type IdleAnticKind =
   | 'mist-sway'
   | 'prism-orbit';
 
-export interface IdleBubble {
+interface IdleBubble {
   text: string;
   color: string;
   dx: number;
@@ -21,7 +21,7 @@ export interface IdleBubble {
   alpha: number;
 }
 
-export interface IdlePose {
+interface IdlePose {
   active: boolean;
   antic: IdleAnticKind;
   dx: number;

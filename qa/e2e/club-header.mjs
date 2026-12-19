@@ -69,7 +69,7 @@ try {
     }
 
     const save = drawer.getByRole('button', { name: 'Save progress with email', exact: true });
-    const player = drawer.getByRole('button', { name: 'Switch player (Player 1)', exact: true });
+    const player = header.getByRole('button', { name: 'Switch player (Player 1)', exact: true });
     const sound = drawer.getByRole('button', { name: /game sounds$/ });
     const help = drawer.getByRole('button', { name: 'How to play', exact: true });
     const fullscreen = drawer.getByRole('button', { name: 'Enter fullscreen', exact: true });
@@ -108,6 +108,9 @@ try {
       await page.keyboard.press('Escape');
       await drawer.waitFor({ state: 'hidden' });
       assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await player.evaluate(el => el === document.activeElement), true);
+      await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
       assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
       for (const button of await drawer.getByRole('button').all()) {
@@ -124,7 +127,6 @@ try {
       await helpPanel.getByRole('button', { name: 'Close panel' }).tap();
       await drawer.waitFor({ state: 'hidden' });
 
-      await openMenu();
       await player.tap();
       await page.getByRole('dialog', { name: 'Players' }).getByRole('button', { name: 'Close panel' }).tap();
 
