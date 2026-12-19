@@ -785,6 +785,39 @@
   border-radius: 15px;
   background: #fff2af;
 }
+#dialog[open]:has(> .campaign-map-panel) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+#dialog > .campaign-map-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+.campaign-map-panel > header {
+  padding: 1rem clamp(1rem, 4vw, 2rem) 0;
+}
+.campaign-map-panel .campaign-eyebrow {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 48px;
+}
+.campaign-map-panel .campaign-tabs {
+  margin-bottom: 0;
+}
+#dialog:has(> .campaign-map-panel) > .close {
+  top: 1rem;
+  width: 44px;
+  height: 44px;
+}
+.campaign-map-panel > .campaign-panel-body {
+  overflow: auto;
+  padding: 0.5rem clamp(1rem, 4vw, 2rem) 1rem;
+}
 .campaign-map {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
