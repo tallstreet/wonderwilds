@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ClubSnapshot } from '../../../contracts/generated/contracts.ts';
 import { ApiFailure } from '../api/client.ts';
-import { ClubClient, ClubSession, type PendingStore } from './client.ts';
-import { isClubSnapshot } from './validation.ts';
+import { ClubClient, ClubSession, clubCommands, type PendingStore } from './client.ts';
+import { isClubCommand, isClubSnapshot } from './validation.ts';
 
 const snapshot = (revision = 3): ClubSnapshot => ({
   schemaVersion: '1.0',
@@ -127,4 +127,30 @@ test('club client accepts snapshots above 64 KiB up to 256 KiB and rejects large
     oversized.snapshot(),
     (error: unknown) => error instanceof ApiFailure && error.code === 'UNAVAILABLE',
   );
+});
+
+test('clubCommands builders produce schema-valid payloads', () => {
+  const payloads = [
+    clubCommands.adopt('mochi'),
+    clubCommands.selectPartner('pip'),
+    clubCommands.selectPartner(null),
+    clubCommands.restAtCamp(),
+    clubCommands.equipTricks('pip', ['leaf_leap']),
+    clubCommands.equipForm('pip', 'default'),
+    clubCommands.encounterAction('mochi', 'offer_treat', { itemId: 'bellflower' }),
+    clubCommands.unlockShortcut('village', 'meadow_bridge'),
+    clubCommands.recordSecret('village', 'hollow_oak'),
+  ];
+  for (const payload of payloads) {
+    assert.equal(
+      isClubCommand({
+        schemaVersion: '1.0',
+        commandId: 'cmd-1',
+        expectedRevision: 1,
+        payload,
+      }),
+      true,
+      `expected ${payload.type} to validate`,
+    );
+  }
 });

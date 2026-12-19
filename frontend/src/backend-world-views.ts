@@ -5,6 +5,7 @@ import { heroes, heroPortrait } from './art.ts';
 import { companionDetails } from './companions.ts';
 import { trainingDetails } from './companion-training.ts';
 import { characterPortrait } from './character-art.ts';
+import { escapeHtml as escape } from './html.ts';
 import {
   friendName,
   meadowFriends,
@@ -13,12 +14,6 @@ import {
   worldQuests,
   trainingClearing,
 } from './backend-world-model.ts';
-
-const escape = (text: string) =>
-  text.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 
 export function trainingView(snapshot: GameSnapshot): string {
   const friends = meadowFriends.filter((q) => snapshot.ownedCreatures.includes(q.creatureId));

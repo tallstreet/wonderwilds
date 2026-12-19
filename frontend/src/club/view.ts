@@ -3,13 +3,15 @@ import { CLUB, SCENES, journalIcon, firstTrail, type ClubScene } from './content
 
 type ClubState = NonNullable<ClubSnapshot['club']>;
 export type ClubFriend = ClubState['friends'][number];
-export type ClubItem = ClubState['items'][number];
-export type ClubQuest = ClubState['journal'][number];
-export type JournalEntry = ClubQuest & { iconItem: string };
+type ClubItem = ClubState['items'][number];
+type ClubQuest = ClubState['journal'][number];
+export type ClubEncounter = NonNullable<ClubState['activeEncounter']>;
+type JournalEntry = ClubQuest & { iconItem: string };
 
 export interface ClubView {
   area: ClubScene;
   activeFriend: ClubFriend;
+  partnerFriend: ClubFriend | null;
   friends: ClubFriend[];
   items: (ClubItem & { area?: string })[];
   journal: JournalEntry[];
@@ -19,6 +21,17 @@ export interface ClubView {
   bagCount: number;
   harvested: Record<string, string[]>;
   adopted: boolean;
+  abilityCharges: number;
+  maxAbilityCharges: number;
+  equippedTricks: Record<string, string[]>;
+  unlockedForms: Record<string, string[]>;
+  equippedForms: Record<string, string>;
+  activeEncounter: ClubEncounter | null;
+  unlockedShortcuts: string[];
+  secretsFound: string[];
+  curios: string[];
+  tradedItems: Record<string, number>;
+  relayBadges: string[];
 }
 
 /** The wire projection minus rendering data the server intentionally omits. */
@@ -65,9 +78,14 @@ export function viewFor(snapshot: ClubSnapshot): ClubView {
         gathering: false,
         iconItem: CLUB.patchItem,
       };
+  const partnerFriend = club?.partnerFriend
+    ? (friends.find((friend) => friend.id === club.partnerFriend) ?? null)
+    : null;
+  const maxAbilityCharges = club?.maxAbilityCharges ?? 4;
   return {
     area: scene,
     activeFriend,
+    partnerFriend,
     friends,
     items,
     journal,
@@ -77,6 +95,17 @@ export function viewFor(snapshot: ClubSnapshot): ClubView {
     bagCount: items.reduce((total, item) => total + item.count, 0),
     harvested: club?.harvested ?? {},
     adopted: snapshot.adopted,
+    abilityCharges: club?.abilityCharges ?? maxAbilityCharges,
+    maxAbilityCharges,
+    equippedTricks: club?.equippedTricks ?? {},
+    unlockedForms: club?.unlockedForms ?? {},
+    equippedForms: club?.equippedForms ?? {},
+    activeEncounter: club?.activeEncounter ?? null,
+    unlockedShortcuts: club?.unlockedShortcuts ?? [],
+    secretsFound: club?.secretsFound ?? [],
+    curios: club?.curios ?? [],
+    tradedItems: club?.tradedItems ?? {},
+    relayBadges: club?.relayBadges ?? [],
   };
 }
 

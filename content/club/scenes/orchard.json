@@ -192,5 +192,20 @@
       "y": 196,
       "label": "Train together"
     }
+  ],
+  "shortcuts": [
+    {
+      "id": "sandstone-wall",
+      "label": "Cracked Sandstone Wall",
+      "requiredFriend": "pebble",
+      "obstacleKind": "sandstone",
+      "hint": "A hollow echo rings behind this cracked sandstone wall — a companion who knows Quake tap could open the alcove!",
+      "unlockedText": "Pebble’s Quake tap popped the loose sandstone blocks apart, uncovering an Amberfig & keepsake alcove!",
+      "rewardItem": "amberfig",
+      "rewardXp": 12,
+      "curio": "orchard-amberfig-keepsake",
+      "x": 118,
+      "y": 92
+    }
   ]
 }

@@ -79,6 +79,10 @@ class AudioGeneratorTests(unittest.TestCase):
             self.assertEqual(manifest_path.read_text(), before_dry)
             self.assertEqual(gen.main(['--manifest', str(manifest_path), '--sync-manifest-only']), 0)
 
+    def test_delay_arg_defaults_and_parses(self):
+        self.assertEqual(gen.parse_args([]).delay, 0.0)
+        self.assertEqual(gen.parse_args(['--workers', '1', '--delay', '1.5']).delay, 1.5)
+
 
 if __name__ == '__main__':
     unittest.main()

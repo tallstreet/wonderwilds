@@ -10,7 +10,32 @@ export interface RemoteExplorer {
   facing: string;
 }
 
-export type ServerPresenceMessage =
+export type LinkEmote = 'wave' | 'cheer' | 'want_swap' | 'want_relay';
+type PresenceSwapAction = 'offer' | 'confirm' | 'cancel' | 'completed';
+type PresenceRelayAction = 'invite' | 'ready' | 'step_done' | 'completed' | 'cancel';
+export type PresenceSwapKind = 'treat' | 'postcard';
+
+export interface LinkWaveEvent {
+  profileId: string;
+  name: string;
+  kind: LinkEmote;
+}
+
+export interface SwapSignalEvent {
+  profileId: string;
+  name: string;
+  action: PresenceSwapAction;
+  kind?: PresenceSwapKind;
+  id?: string;
+}
+
+export interface RelaySignalEvent {
+  profileId: string;
+  name: string;
+  action: PresenceRelayAction;
+}
+
+type ServerPresenceMessage =
   | {
       type: 'snapshot';
       room: string;
@@ -34,6 +59,29 @@ export type ServerPresenceMessage =
       name: string;
     }
   | {
+      type: 'linkWave';
+      room: string;
+      profileId: string;
+      name: string;
+      kind: LinkEmote;
+    }
+  | {
+      type: 'swapSignal';
+      room: string;
+      profileId: string;
+      name: string;
+      action: PresenceSwapAction;
+      kind?: PresenceSwapKind;
+      id?: string;
+    }
+  | {
+      type: 'relaySignal';
+      room: string;
+      profileId: string;
+      name: string;
+      action: PresenceRelayAction;
+    }
+  | {
       type: 'pong';
     };
 
@@ -45,7 +93,7 @@ export interface PresenceSocketLike {
   removeEventListener(type: string, listener: (event: unknown) => void): void;
 }
 
-export interface MeadowPresenceOptions {
+interface MeadowPresenceOptions {
   profileId: string;
   room?: string;
   getPosition?: () => { x: number; y: number } | null;
@@ -53,6 +101,9 @@ export interface MeadowPresenceOptions {
   onJoined: (explorer: RemoteExplorer) => void;
   onMoved: (explorer: RemoteExplorer) => void;
   onLeft: (profileId: string, name: string) => void;
+  onLinkWave?: (event: LinkWaveEvent) => void;
+  onSwapSignal?: (event: SwapSignalEvent) => void;
+  onRelaySignal?: (event: RelaySignalEvent) => void;
   createSocket?: (url: string) => PresenceSocketLike;
   baseUrl?: string;
   reconnectBaseMs?: number;
@@ -97,6 +148,15 @@ function parseExplorer(raw: unknown): RemoteExplorer | null {
     targetY: raw.targetY,
     facing,
   };
+}
+
+const LINK_EMOTES = new Set<string>(['wave', 'cheer', 'want_swap', 'want_relay']);
+const SWAP_ACTIONS = new Set<string>(['offer', 'confirm', 'cancel', 'completed']);
+const RELAY_ACTIONS = new Set<string>(['invite', 'ready', 'step_done', 'completed', 'cancel']);
+const STRUCTURED_ID_RE = /^[a-z0-9_-]{1,48}$/;
+
+function isValidStructuredId(value: unknown): value is string {
+  return typeof value === 'string' && STRUCTURED_ID_RE.test(value);
 }
 
 export function parseServerPresenceMessage(raw: string): ServerPresenceMessage | null {
@@ -149,6 +209,65 @@ export function parseServerPresenceMessage(raw: string): ServerPresenceMessage |
         room: parsed.room,
         profileId: parsed.profileId,
         name: parsed.name,
+      };
+    }
+    case 'linkWave': {
+      if (
+        typeof parsed.room !== 'string' ||
+        typeof parsed.profileId !== 'string' ||
+        typeof parsed.name !== 'string' ||
+        typeof parsed.kind !== 'string' ||
+        !LINK_EMOTES.has(parsed.kind)
+      ) {
+        return null;
+      }
+      return {
+        type: 'linkWave',
+        room: parsed.room,
+        profileId: parsed.profileId,
+        name: parsed.name,
+        kind: parsed.kind as LinkEmote,
+      };
+    }
+    case 'swapSignal': {
+      if (
+        typeof parsed.room !== 'string' ||
+        typeof parsed.profileId !== 'string' ||
+        typeof parsed.name !== 'string' ||
+        typeof parsed.action !== 'string' ||
+        !SWAP_ACTIONS.has(parsed.action)
+      ) {
+        return null;
+      }
+      const kind = parsed.kind === 'treat' || parsed.kind === 'postcard' ? parsed.kind : undefined;
+      if (parsed.kind !== undefined && !kind) return null;
+      if (parsed.id !== undefined && !isValidStructuredId(parsed.id)) return null;
+      return {
+        type: 'swapSignal',
+        room: parsed.room,
+        profileId: parsed.profileId,
+        name: parsed.name,
+        action: parsed.action as PresenceSwapAction,
+        ...(kind ? { kind } : {}),
+        ...(typeof parsed.id === 'string' ? { id: parsed.id } : {}),
+      };
+    }
+    case 'relaySignal': {
+      if (
+        typeof parsed.room !== 'string' ||
+        typeof parsed.profileId !== 'string' ||
+        typeof parsed.name !== 'string' ||
+        typeof parsed.action !== 'string' ||
+        !RELAY_ACTIONS.has(parsed.action)
+      ) {
+        return null;
+      }
+      return {
+        type: 'relaySignal',
+        room: parsed.room,
+        profileId: parsed.profileId,
+        name: parsed.name,
+        action: parsed.action as PresenceRelayAction,
       };
     }
     case 'pong':
@@ -225,6 +344,32 @@ export class MeadowPresenceClient {
     );
   }
 
+  sendLinkWave(kind: LinkEmote): void {
+    if (!this.socket || this.socket.readyState !== SOCKET_OPEN) return;
+    if (!LINK_EMOTES.has(kind)) return;
+    this.socket.send(JSON.stringify({ type: 'linkWave', kind }));
+  }
+
+  sendSwapSignal(action: PresenceSwapAction, kind?: PresenceSwapKind, id?: string): void {
+    if (!this.socket || this.socket.readyState !== SOCKET_OPEN) return;
+    if (!SWAP_ACTIONS.has(action)) return;
+    if (id !== undefined && !isValidStructuredId(id)) return;
+    this.socket.send(
+      JSON.stringify({
+        type: 'swapSignal',
+        action,
+        ...(kind ? { kind } : {}),
+        ...(id ? { id } : {}),
+      }),
+    );
+  }
+
+  sendRelaySignal(action: PresenceRelayAction): void {
+    if (!this.socket || this.socket.readyState !== SOCKET_OPEN) return;
+    if (!RELAY_ACTIONS.has(action)) return;
+    this.socket.send(JSON.stringify({ type: 'relaySignal', action }));
+  }
+
   disconnect(sendLeave = true): void {
     this.active = false;
     this.clearTimers();
@@ -287,6 +432,29 @@ export class MeadowPresenceClient {
           break;
         case 'left':
           this.options.onLeft(message.profileId, message.name);
+          break;
+        case 'linkWave':
+          this.options.onLinkWave?.({
+            profileId: message.profileId,
+            name: message.name,
+            kind: message.kind,
+          });
+          break;
+        case 'swapSignal':
+          this.options.onSwapSignal?.({
+            profileId: message.profileId,
+            name: message.name,
+            action: message.action,
+            kind: message.kind,
+            id: message.id,
+          });
+          break;
+        case 'relaySignal':
+          this.options.onRelaySignal?.({
+            profileId: message.profileId,
+            name: message.name,
+            action: message.action,
+          });
           break;
         case 'pong':
           break;

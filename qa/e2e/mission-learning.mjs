@@ -3,6 +3,7 @@ import { gotoLegacy } from './legacy-entry.mjs';
 // Run with WW_QA_BROWSER_TEST=qa/e2e/mission-learning.mjs via run-training-qa.mjs.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { signInWithMockWorkOs } from './auth.mjs';
 import { enterAnswer,fixtureAnswer } from './mission-question-answer.mjs';
 
 const origin = process.env.WW_DEMO_TEST_URL ?? 'http://127.0.0.1:5180';
@@ -18,9 +19,9 @@ await page.addInitScript((value) => {
 }, guestSave);
 
 try {
+  const bootstrap = await signInWithMockWorkOs(page, origin);
   await gotoLegacy(page, `${origin}/?story=1`);
   await page.locator('#game canvas').waitFor();
-  const bootstrap = await (await page.request.get(`${origin}/__demo/bootstrap`)).json();
   const profileHeaders = { 'X-Wonderwilds-Profile': bootstrap.profileId };
   const commandHeaders = {
     ...profileHeaders,
@@ -410,8 +411,8 @@ try {
   await page.locator('dialog').waitFor({state:'hidden'});
   const done=await learningSnapshot();
   assert.equal(done.skills.find(s=>s.skillId===firstSkill).activityCompleted,false);
-  assert.equal(done.skills.find(s=>s.skillId===firstSkill).eligibleChecks,2,'The original wrong first check remains an eligible unsuccessful check');
-  assert.equal(done.skills.find(s=>s.skillId===firstSkill).correctChecks,1,'A corrected answer must not add an independent correct check');
+  assert.equal(done.skills.find(s=>s.skillId===firstSkill).eligibleChecks,3,'Both the wrong first check and the fresh replacement variant count as eligible checks');
+  assert.equal(done.skills.find(s=>s.skillId===firstSkill).correctChecks,2,'The original wrong check remains unsuccessful while the fresh replacement variant counts as correct');
   assert.equal(done.frontierSkillId,firstSkill);
   currentStory=await storySnapshot();
   const home=currentStory.sceneInput.availableActions.find(a=>a.action.type==='travel' && a.action.destinationId==='bridge_bank');
@@ -434,8 +435,8 @@ try {
   await page.getByRole('button',{name:'Check answer',exact:true}).click();
   await page.locator('dialog').waitFor({state:'hidden'});
   assert.equal((await learningSnapshot()).skills.find(s=>s.skillId===third.skillId).activityCompleted,false);
-  assert.equal((await learningSnapshot()).skills.find(s=>s.skillId===third.skillId).eligibleChecks,3);
-  assert.equal((await learningSnapshot()).skills.find(s=>s.skillId===third.skillId).correctChecks,2);
+  assert.equal((await learningSnapshot()).skills.find(s=>s.skillId===third.skillId).eligibleChecks,4);
+  assert.equal((await learningSnapshot()).skills.find(s=>s.skillId===third.skillId).correctChecks,3);
   assert.equal((await storySnapshot()).revision,moved.revision+1);
   assert.equal(await page.locator('#game').getAttribute('data-story-bridge'),'repaired');
   await page.reload(); await page.locator('#game canvas').waitFor();

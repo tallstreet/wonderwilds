@@ -722,6 +722,12 @@ impl Repository for PostgresRepository {
                                 .ok_or(Error::InvalidInput)?
                                 .to_owned(),
                         },
+                        "encounter" => wonderwilds_domain::club::LearningTarget::Encounter {
+                            companion_id: payload["companionId"]
+                                .as_str()
+                                .ok_or(Error::InvalidInput)?
+                                .to_owned(),
+                        },
                         _ => return Err(Error::InvalidInput),
                     };
                     Some(crate::club::repository::club_learning_step(
@@ -752,6 +758,9 @@ impl Repository for PostgresRepository {
                         }
                         wonderwilds_domain::club::LearningTarget::Practice { .. } => {
                             "club:practice".to_owned()
+                        }
+                        wonderwilds_domain::club::LearningTarget::Encounter { companion_id } => {
+                            format!("club:encounter:{companion_id}")
                         }
                     },
                     location_id: s.scene.clone(),
@@ -923,11 +932,13 @@ impl Repository for PostgresRepository {
                         )?;
                     }
                     if let Some(step) = &active.club_step {
+                        let independent = !active.worked_example && active.hint_count == 0;
                         crate::club::repository::complete_club_learning(
                             &mut tx,
                             identity,
                             step,
                             request["commandId"].as_str().ok_or(Error::InvalidInput)?,
+                            independent,
                         )?;
                     }
                     state.active = None;
@@ -1092,6 +1103,7 @@ impl Repository for PostgresRepository {
                         identity,
                         step,
                         request["commandId"].as_str().ok_or(Error::InvalidInput)?,
+                        false,
                     )?;
                 }
                 let activity = if let Some(variant) = variant {
