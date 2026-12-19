@@ -76,6 +76,19 @@ fn bank() -> &'static Bank {
 pub fn available(skill: &str) -> bool {
     bank().skills.iter().any(|s| s.skill_id == skill)
 }
+pub fn automatic_item_count(skill: &str) -> usize {
+    bank()
+        .skills
+        .iter()
+        .find(|s| s.skill_id == skill)
+        .map_or(0, |s| {
+            s.exercises
+                .iter()
+                .flat_map(|e| &e.items)
+                .filter(|item| item.answer.is_some())
+                .count()
+        })
+}
 pub fn activity(skill: &str, seed: u64, id: &str) -> Result<MissionActivity, MissionError> {
     let entry = bank()
         .skills

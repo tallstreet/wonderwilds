@@ -1052,8 +1052,10 @@ pub fn replay(history: &[MissionObservation]) -> Result<MissionState, MissionErr
     let mut state = MissionState::default();
     let mut event_ids = BTreeSet::new();
     let mut sequences = BTreeSet::new();
-    let mut checked_encounters = BTreeSet::new();
-    let mut support_by_encounter: BTreeMap<&str, (u64, bool, bool)> = BTreeMap::new();
+    let mut checked_variants: BTreeSet<(&str, &str)> = BTreeSet::new();
+    let mut seen_encounter_variants: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut encounter_had_incorrect: BTreeSet<&str> = BTreeSet::new();
+    let mut support_by_variant: BTreeMap<(&str, &str), (u64, bool, bool)> = BTreeMap::new();
     let mut previous = None;
     for observation in history {
         if !valid_observation(observation) {
@@ -1070,24 +1072,35 @@ pub fn replay(history: &[MissionObservation]) -> Result<MissionState, MissionErr
         if e.provenance != Provenance::ServerVerified {
             continue;
         }
+        let variant_key = (e.encounter_id.as_str(), e.variant_id.as_str());
+        if let Some(&prev_variant) = seen_encounter_variants.get(e.encounter_id.as_str())
+            && prev_variant != e.variant_id.as_str()
+            && !encounter_had_incorrect.contains(e.encounter_id.as_str())
+        {
+            return Err(MissionError::InvalidState);
+        }
+        seen_encounter_variants.insert(e.encounter_id.as_str(), e.variant_id.as_str());
         let current = (
             e.support.hint_count,
             e.support.worked_example,
             e.support.read_aloud,
         );
-        if support_by_encounter
-            .get(e.encounter_id.as_str())
+        if support_by_variant
+            .get(&variant_key)
             .is_some_and(|old| current.0 < old.0 || old.1 && !current.1 || old.2 && !current.2)
             || (e.event_kind == EventKind::Hint && current.0 == 0 && !current.2)
             || (e.event_kind == EventKind::WorkedExample && !current.1)
         {
             return Err(MissionError::InvalidState);
         }
-        support_by_encounter.insert(&e.encounter_id, current);
+        support_by_variant.insert(variant_key, current);
         if e.event_kind == EventKind::AnswerCheck {
-            let first = checked_encounters.insert(e.encounter_id.as_str());
+            let first = checked_variants.insert(variant_key);
             if first != e.first_check {
                 return Err(MissionError::InvalidState);
+            }
+            if e.result == ResultKind::Incorrect {
+                encounter_had_incorrect.insert(e.encounter_id.as_str());
             }
         }
         if supported_skill(&e.skill_id) {
@@ -1776,6 +1789,27 @@ mod tests {
         regressed.evidence.encounter_id = hint.evidence.encounter_id.clone();
         regressed.evidence.support.hint_count = 0;
         assert_eq!(replay(&[hint, regressed]), Err(MissionError::InvalidState));
+
+        // After an incorrect first check, a replacement variant on the same encounter
+        // may record its own first check with reset support, while retrying the same
+        // variant with first_check=true is still rejected.
+        let mut wrong_first = observation("M-K-001", 0, false);
+        wrong_first.evidence.server_sequence = 1;
+        wrong_first.evidence.event_id = "e-wrong-1".into();
+        let mut wrong_second = observation("M-K-001", 1, false);
+        wrong_second.evidence.server_sequence = 2;
+        wrong_second.evidence.event_id = "e-wrong-2".into();
+        wrong_second.evidence.encounter_id = wrong_first.evidence.encounter_id.clone();
+        let replayed = replay(&[wrong_first.clone(), wrong_second]).unwrap();
+        assert_eq!(replayed.practice["M-K-001"].struggles, 2);
+
+        let mut dup_same_variant = wrong_first.clone();
+        dup_same_variant.evidence.server_sequence = 2;
+        dup_same_variant.evidence.event_id = "e-dup".into();
+        assert_eq!(
+            replay(&[wrong_first, dup_same_variant]),
+            Err(MissionError::InvalidState)
+        );
     }
 
     #[test]
