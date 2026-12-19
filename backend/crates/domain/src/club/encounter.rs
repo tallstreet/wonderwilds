@@ -398,7 +398,9 @@ pub fn encounter_action(
                 (false, true) => FAVORITE_TREAT_TRUST,
                 (false, false) => BASE_TREAT_TRUST,
             };
-            let gain = base + if was_calm { CALM_BONUS_TRUST } else { 0 };
+            let raw_gain = base + if was_calm { CALM_BONUS_TRUST } else { 0 };
+            let (gain, _) =
+                super::affinity::boosted_trust_for_encounter(def, state, &companion_id, raw_gain);
             let enc = state.active_encounter.as_mut().unwrap();
             enc.trust = enc.trust.saturating_add(gain).min(MAX_TRUST);
             let flavor = if upgraded && favorite {
@@ -590,7 +592,11 @@ pub fn complete_learning_with_support(
     } else {
         SPARK_SUPPORTED_TRUST
     };
-    let gain = base + if was_calm { CALM_BONUS_TRUST } else { 0 };
+    let raw_gain = base + if was_calm { CALM_BONUS_TRUST } else { 0 };
+    let (gain, _) = super::affinity::boosted_trust_for_encounter(def, state, companion_id, raw_gain);
+    let Some(encounter) = state.active_encounter.as_mut() else {
+        return Ok(None);
+    };
     encounter.learning_completed = true;
     encounter.trust = encounter.trust.saturating_add(gain).min(MAX_TRUST);
     let trust = encounter.trust;
@@ -732,7 +738,7 @@ mod tests {
 
         state = apply(&def, &state, &cmd("mochi", "start")).unwrap().state;
 
-        // Regular treat -> +15 trust
+        // Regular treat -> +15 base trust (+23 with Clover Valley 1.5x STAB)
         let out = apply(
             &def,
             &state,
@@ -745,7 +751,7 @@ mod tests {
         )
         .unwrap();
         state = out.state;
-        assert_eq!(state.active_encounter.as_ref().unwrap().trust, 15);
+        assert_eq!(state.active_encounter.as_ref().unwrap().trust, 23);
         assert_eq!(state.gifts["sunberry"], 0);
 
         // Empty treat -> Notice, no turn consumed
@@ -767,7 +773,7 @@ mod tests {
             step_before
         );
 
-        // Regional favorite treat -> +30 trust (total 45)
+        // Regional favorite treat -> +30 base (+45 with STAB, total 68)
         state = apply(
             &def,
             &state,
@@ -780,9 +786,9 @@ mod tests {
         )
         .unwrap()
         .state;
-        assert_eq!(state.active_encounter.as_ref().unwrap().trust, 45);
+        assert_eq!(state.active_encounter.as_ref().unwrap().trust, 68);
 
-        // Upgraded/crafted treat -> +45 trust (total 90, ready to befriend!)
+        // Upgraded/crafted treat -> +45 base (+68 with STAB, capped at 100, ready to befriend!)
         state = apply(
             &def,
             &state,
@@ -796,7 +802,7 @@ mod tests {
         .unwrap()
         .state;
         let enc = state.active_encounter.as_ref().unwrap();
-        assert_eq!(enc.trust, 90);
+        assert_eq!(enc.trust, MAX_TRUST);
         assert!(enc.ready_to_befriend());
         assert!(enc.golden_bonus_available());
     }
@@ -821,7 +827,7 @@ mod tests {
         assert_eq!(enc.calm_turns(), 2);
         assert_eq!(enc.turns_left(), MAX_ENCOUNTER_TURNS);
 
-        // Regular treat while calm -> +15 + 10 calm bonus = +25 (total 45), calm drops to 1
+        // Regular treat while calm -> (15 + 10) * 1.5 STAB = +38 (total 58), calm drops to 1
         state = apply(
             &def,
             &state,
@@ -835,7 +841,7 @@ mod tests {
         .unwrap()
         .state;
         let enc = state.active_encounter.as_ref().unwrap();
-        assert_eq!(enc.trust, 45);
+        assert_eq!(enc.trust, 58);
         assert_eq!(enc.calm_turns(), 1);
 
         // Depleted charges -> Notice without consuming a turn
@@ -874,14 +880,14 @@ mod tests {
         )
         .expect("legal learning step");
 
-        // Independent completion -> +40 trust
+        // Independent completion -> +40 base trust (+60 with Clover Valley 1.5x STAB)
         let mut independent_state = state.clone();
         complete_learning_with_support(&def, &mut independent_state, &step, true)
             .unwrap()
             .expect("applied");
         assert_eq!(
             independent_state.active_encounter.as_ref().unwrap().trust,
-            SPARK_INDEPENDENT_TRUST
+            crate::club::affinity::apply_stab_multiplier(SPARK_INDEPENDENT_TRUST)
         );
         assert!(
             independent_state
@@ -891,14 +897,14 @@ mod tests {
                 .learning_completed
         );
 
-        // Supported completion -> +25 safe trust
+        // Supported completion -> +25 base trust (+38 with Clover Valley 1.5x STAB)
         let mut supported_state = state;
         complete_learning_with_support(&def, &mut supported_state, &step, false)
             .unwrap()
             .expect("applied");
         assert_eq!(
             supported_state.active_encounter.as_ref().unwrap().trust,
-            SPARK_SUPPORTED_TRUST
+            crate::club::affinity::apply_stab_multiplier(SPARK_SUPPORTED_TRUST)
         );
         assert!(
             supported_state
@@ -923,10 +929,10 @@ mod tests {
             1,
         )
         .unwrap();
-        // Two independent sparks -> 80 trust
+        // Two independent sparks with STAB -> capped at MAX_TRUST (>= 80)
         complete_learning_with_support(&def, &mut state, &step, true).unwrap();
         complete_learning_with_support(&def, &mut state, &step, true).unwrap();
-        assert_eq!(state.active_encounter.as_ref().unwrap().trust, 80);
+        assert_eq!(state.active_encounter.as_ref().unwrap().trust, MAX_TRUST);
 
         let rec = apply(&def, &state, &cmd("mochi", "befriend")).expect("befriend");
         assert!(rec.state.friends.contains_key("mochi"));
