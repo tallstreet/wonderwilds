@@ -2,8 +2,8 @@
   "sourceSha256": "839f316a66b3664b901e6199d04eacddb8ca75b5ddc94e5e037466fd1a072bce",
   "skills": 736,
   "items": 8125,
-  "automaticItems": 6736,
-  "supportedItems": 1389,
+  "automaticItems": 6726,
+  "supportedItems": 1399,
   "limitations": [
     {
       "skillId": "M-K-013",
@@ -54,6 +54,31 @@
       "skillId": "M-K-013",
       "itemId": "M-K-013.P10",
       "reason": "More than 4 options needs expanded control"
+    },
+    {
+      "skillId": "M-K-031",
+      "itemId": "M-K-031.P02",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-K-031",
+      "itemId": "M-K-031.P04",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-K-031",
+      "itemId": "M-K-031.P06",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-K-031",
+      "itemId": "M-K-031.P08",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-K-031",
+      "itemId": "M-K-031.P10",
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-K-034",
@@ -439,6 +464,31 @@
       "skillId": "M-2-090",
       "itemId": "M-2-090.P10",
       "reason": "Human observation required"
+    },
+    {
+      "skillId": "M-3-029",
+      "itemId": "M-3-029.P01",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-3-029",
+      "itemId": "M-3-029.P03",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-3-029",
+      "itemId": "M-3-029.P05",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-3-029",
+      "itemId": "M-3-029.P07",
+      "reason": "Interactive number-line placement needs tap control"
+    },
+    {
+      "skillId": "M-3-029",
+      "itemId": "M-3-029.P09",
+      "reason": "Interactive number-line placement needs tap control"
     },
     {
       "skillId": "M-3-032",

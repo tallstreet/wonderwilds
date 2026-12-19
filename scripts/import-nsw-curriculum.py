@@ -1125,11 +1125,26 @@ def build_worked_example(skill, item, all_items, interaction_kind, stimuli):
     return _truncate(guide, 500)
 
 
+def _hidden_audio_scripts(source):
+    scripts = []
+    aud = source.get('audio')
+    if isinstance(aud, dict) and aud.get('hide_transcript') and isinstance(aud.get('script'), str) and aud['script'].strip():
+        scripts.append(aud['script'].strip().lower())
+    for variant in source.get('audio_variants') or []:
+        if isinstance(variant, dict) and variant.get('hide_transcript') and isinstance(variant.get('script'), str) and variant['script'].strip():
+            scripts.append(variant['script'].strip().lower())
+    return scripts
+
+
 def workshop_stimuli(source, reason):
     stimuli = []
+    hidden_scripts = _hidden_audio_scripts(source)
     for key in ['text', 'context_note', 'materials_note']:
         val = source.get(key)
         if isinstance(val, str) and val.strip():
+            low = val.strip().lower()
+            if any(sc == low or (len(sc) >= 8 and sc in low) for sc in hidden_scripts):
+                continue
             stimuli.append({'kind': 'passage' if key == 'text' else 'text', 'text': val.strip()[:12000]})
     if isinstance(source.get('materials'), list) and source['materials']:
         mats = ', '.join(str(m) for m in source['materials'] if str(m).strip())
