@@ -10,6 +10,10 @@
   color: #667a61;
   font-weight: 900;
 }
+.campaign-panel:has(> #mission-practice) > .campaign-eyebrow {
+  display: block;
+  margin-inline-end: 3rem;
+}
 .campaign-panel h2 {
   font-size: clamp(1.65rem, 5vw, 2.5rem);
   line-height: 1.15;
