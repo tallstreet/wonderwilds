@@ -12,7 +12,7 @@ use postgres::NoTls;
 use postgres::{Client, Transaction};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use wonderwilds_contracts::{
     LearningEvidence, LearningEvidenceEventKind as EventKind,
     LearningEvidenceProvenance as Provenance, LearningEvidenceResult as ResultKind,
@@ -63,6 +63,10 @@ struct ActiveActivity {
     location_id: String,
     story_revision: u64,
     checks: u32,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    checked_variants: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    variant_support: BTreeMap<String, (u8, bool, bool)>,
     hint_count: u8,
     worked_example: bool,
     read_aloud: bool,
@@ -798,6 +802,8 @@ impl Repository for PostgresRepository {
                     location_id: context.location_id.clone(),
                     story_revision: context.story_revision,
                     checks: 0,
+                    checked_variants: BTreeSet::new(),
+                    variant_support: BTreeMap::new(),
                     hint_count: 0,
                     worked_example: false,
                     read_aloud: false,
@@ -811,36 +817,71 @@ impl Repository for PostgresRepository {
                 if payload["encounterId"].as_str() != Some(active.id.as_str()) {
                     return Err(Error::NotFound);
                 }
+                let current_activity = Self::active_activity(active)?.0;
                 let activity = if let Some(variant) = variant {
                     Self::issued_question(&mut tx, &identity.profile_id, active, variant)?
                 } else {
-                    Self::active_activity(active)?.0
+                    current_activity.clone()
                 };
                 let answer: MissionAnswer = serde_json::from_value(payload["answer"].clone())
                     .map_err(|_| Error::InvalidInput)?;
-                let support = Support {
-                    hint_count: active.hint_count,
-                    worked_example: active.worked_example,
-                    read_aloud: active.read_aloud,
+                let is_current = activity.view.variant_id == current_activity.view.variant_id;
+                let prior = active
+                    .variant_support
+                    .get(&activity.view.variant_id)
+                    .copied()
+                    .unwrap_or((0, false, false));
+                let support = if is_current {
+                    Support {
+                        hint_count: active.hint_count.max(prior.0),
+                        worked_example: active.worked_example || prior.1,
+                        read_aloud: active.read_aloud || prior.2,
+                    }
+                } else {
+                    Support {
+                        hint_count: prior.0,
+                        worked_example: prior.1,
+                        read_aloud: prior.2,
+                    }
                 };
+                active.variant_support.insert(
+                    activity.view.variant_id.clone(),
+                    (
+                        support.hint_count,
+                        support.worked_example,
+                        support.read_aloud,
+                    ),
+                );
                 let outcome = activity
                     .assess(&answer, support)
                     .map_err(|_| Error::InvalidInput)?;
-                let first_check = active.checks == 0;
+                let first_check = if active.checked_variants.is_empty() && active.checks > 0 {
+                    active
+                        .checked_variants
+                        .insert(activity.view.variant_id.clone());
+                    false
+                } else {
+                    active
+                        .checked_variants
+                        .insert(activity.view.variant_id.clone())
+                };
                 active.checks = active.checks.saturating_add(1);
                 let sequence = state.policy.last_sequence.saturating_add(1);
                 let evidence = Self::evidence(
                     identity,
                     active,
                     &activity.view,
+                    support,
                     sequence,
-                    EventKind::AnswerCheck,
-                    if outcome.correct {
-                        ResultKind::Correct
-                    } else {
-                        ResultKind::Incorrect
-                    },
-                    first_check,
+                    (
+                        EventKind::AnswerCheck,
+                        if outcome.correct {
+                            ResultKind::Correct
+                        } else {
+                            ResultKind::Incorrect
+                        },
+                        first_check,
+                    ),
                 );
                 let observation = MissionObservation {
                     activity_completed: outcome.correct,
@@ -857,8 +898,12 @@ impl Repository for PostgresRepository {
                 });
                 let event_id = observation.evidence.event_id.clone();
                 event = Some((sequence, event_id, record));
+                let answered_exercise_id = match &activity.view.task {
+                    mission::PublicTask::Question { exercise_id, .. } => exercise_id.as_str(),
+                    _ => active.exercise_id.as_str(),
+                };
                 state.last_feedback = Some(
-                    json!({"result":if outcome.correct {"correct"} else {"incorrect"},"message":if outcome.correct {"Nice work!"} else {"Let’s look at that together."},"completed":outcome.correct,"exerciseId":active.exercise_id,"variantId":activity.view.variant_id,"explanation":activity.explanation()}),
+                    json!({"result":if outcome.correct {"correct"} else {"incorrect"},"message":if outcome.correct {"Nice work!"} else {"Let’s look at that together."},"completed":outcome.correct,"exerciseId":answered_exercise_id,"variantId":activity.view.variant_id,"explanation":activity.explanation()}),
                 );
                 if outcome.correct {
                     if let Some(step) = &active.inline_step {
@@ -887,6 +932,31 @@ impl Repository for PostgresRepository {
                     }
                     state.active = None;
                 } else {
+                    if state
+                        .policy
+                        .practice
+                        .get(&active.skill_id)
+                        .is_some_and(|p| p.struggles >= 2)
+                    {
+                        let current_subject = if active.skill_id.starts_with("E-") {
+                            Some("english")
+                        } else if active.skill_id.starts_with("M-") {
+                            Some("maths")
+                        } else {
+                            None
+                        };
+                        if let Some(next_skill) = mission::select_for_age(
+                            &state.policy,
+                            state.learner_age,
+                            current_subject,
+                            state.revision.saturating_add(1),
+                        )
+                        .map_err(|_| Error::Unavailable)?
+                            && next_skill.skill_id != active.skill_id
+                        {
+                            active.skill_id = next_skill.skill_id;
+                        }
+                    }
                     let previous = activity.canonical_fingerprint();
                     let issued = state
                         .issued_by_skill
@@ -913,6 +983,9 @@ impl Repository for PostgresRepository {
                         return Err(Error::Unavailable);
                     };
                     active.exercise_id = exercise_id;
+                    active.hint_count = 0;
+                    active.worked_example = false;
+                    active.read_aloud = false;
                     active.revealed_kind = None;
                     active.revealed_text = None;
                 }
@@ -947,15 +1020,27 @@ impl Repository for PostgresRepository {
                 let text = text.ok_or(Error::InvalidInput)?;
                 active.revealed_kind = Some(kind.to_owned());
                 active.revealed_text = Some(text);
+                let support = Support {
+                    hint_count: active.hint_count,
+                    worked_example: active.worked_example,
+                    read_aloud: active.read_aloud,
+                };
+                active.variant_support.insert(
+                    activity.view.variant_id.clone(),
+                    (
+                        support.hint_count,
+                        support.worked_example,
+                        support.read_aloud,
+                    ),
+                );
                 let sequence = state.policy.last_sequence.saturating_add(1);
                 let evidence = Self::evidence(
                     identity,
                     active,
                     &activity.view,
+                    support,
                     sequence,
-                    event_kind,
-                    ResultKind::NotAssessed,
-                    false,
+                    (event_kind, ResultKind::NotAssessed, false),
                 );
                 let observation = MissionObservation {
                     activity_completed: false,
@@ -1014,19 +1099,32 @@ impl Repository for PostgresRepository {
                 } else {
                     Self::active_activity(&active)?.0
                 };
+                let prior = active
+                    .variant_support
+                    .get(&activity.view.variant_id)
+                    .copied()
+                    .unwrap_or((0, false, false));
+                let support = Support {
+                    hint_count: active.hint_count.max(prior.0),
+                    worked_example: active.worked_example || prior.1,
+                    read_aloud: active.read_aloud || prior.2,
+                };
                 let sequence = state.policy.last_sequence.saturating_add(1);
                 let evidence = Self::evidence(
                     identity,
                     &active,
                     &activity.view,
+                    support,
                     sequence,
-                    if together {
-                        EventKind::WorkedExample
-                    } else {
-                        EventKind::Abandonment
-                    },
-                    ResultKind::NotAssessed,
-                    !together && active.checks == 0,
+                    (
+                        if together {
+                            EventKind::WorkedExample
+                        } else {
+                            EventKind::Abandonment
+                        },
+                        ResultKind::NotAssessed,
+                        !together && active.checks == 0,
+                    ),
                 );
                 let observation = MissionObservation {
                     activity_completed: together,
@@ -1101,10 +1199,9 @@ impl PostgresRepository {
         identity: &Identity,
         active: &ActiveActivity,
         view: &mission::MissionActivityView,
+        support: Support,
         sequence: u64,
-        event_kind: EventKind,
-        result: ResultKind,
-        first_check: bool,
+        (event_kind, result, first_check): (EventKind, ResultKind, bool),
     ) -> LearningEvidence {
         let event_id = format!(
             "mission-event-{sequence}-{}",
@@ -1124,9 +1221,9 @@ impl PostgresRepository {
             event_kind,
             first_check,
             support: WireSupport {
-                hint_count: u64::from(active.hint_count),
-                worked_example: active.worked_example,
-                read_aloud: active.read_aloud,
+                hint_count: u64::from(support.hint_count),
+                worked_example: support.worked_example,
+                read_aloud: support.read_aloud,
             },
             session_id: identity.session_id.clone(),
             server_sequence: sequence,

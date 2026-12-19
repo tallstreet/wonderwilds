@@ -8,6 +8,7 @@ use serde::Deserialize;
 pub struct SkillNode {
     pub id: String,
     pub subject: String,
+    pub strand: String,
     pub objective: String,
     pub band: String,
     pub prerequisites: Vec<String>,
@@ -39,6 +40,8 @@ struct Pack {
 struct RawNode {
     id: String,
     subject: String,
+    #[serde(default)]
+    strand: Option<String>,
     objective: String,
     band: String,
     prerequisites: Vec<String>,
@@ -46,6 +49,45 @@ struct RawNode {
     review_status: String,
     #[serde(default)]
     learning_resources: Vec<wonderwilds_contracts::LearningResource>,
+}
+
+fn default_strand(id: &str, subject: &str) -> &'static str {
+    let mut parts = id.split('-');
+    let prefix = parts.next().unwrap_or("");
+    let year = parts.next().unwrap_or("");
+    let third = parts.next().unwrap_or("");
+    if subject == "english" && prefix == "E" {
+        return match third {
+            "OLC" => "Oral language",
+            "DT" | "FL" | "HW" | "PA" | "PH" | "PR" | "SP" => "Foundational literacy",
+            "LIT" | "RC" | "VOC" => "Understanding texts",
+            "CW" => "Creating texts",
+            _ => "General",
+        };
+    }
+    if subject == "maths"
+        && prefix == "M"
+        && let Ok(num) = third.parse::<u16>()
+    {
+        return match (year, num) {
+            ("K", 13) | ("K", 27..=44) | ("K", 90) => "Measurement and space",
+            ("K", 45..=48) => "Statistics and probability",
+            ("1", 26..=46) | ("1", 52) => "Measurement and space",
+            ("1", 47..=50) => "Statistics and probability",
+            ("2", 21..=42) | ("2", 53..=90) => "Measurement and space",
+            ("2", 43..=49) => "Statistics and probability",
+            ("3", 32..=47) => "Measurement and space",
+            ("3", 48..=53) => "Statistics and probability",
+            ("4", 27..=44) | ("4", 90) => "Measurement and space",
+            ("4", 45..=51) => "Statistics and probability",
+            ("5", 32..=51) => "Measurement and space",
+            ("5", 52..=59) => "Statistics and probability",
+            ("6", 30..=50) | ("6", 62..=64) | ("6", 90) => "Measurement and space",
+            ("6", 51..=61) | ("6", 65) => "Statistics and probability",
+            _ => "Number and algebra",
+        };
+    }
+    "General"
 }
 
 impl CurriculumGraph {
@@ -81,9 +123,14 @@ impl CurriculumGraph {
     fn from_nodes(raw_nodes: impl IntoIterator<Item = RawNode>) -> Result<Self, GraphError> {
         let mut nodes = BTreeMap::new();
         for raw in raw_nodes {
+            let strand = raw
+                .strand
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| default_strand(&raw.id, &raw.subject).to_owned());
             let node = SkillNode {
                 id: raw.id,
                 subject: raw.subject,
+                strand,
                 objective: raw.objective,
                 band: raw.band,
                 prerequisites: raw.prerequisites,
@@ -166,5 +213,56 @@ mod tests {
         assert_eq!(graph.topological_order().unwrap().len(), 120);
         assert_eq!(graph.get("M01").unwrap().review_status, "pending");
         assert_eq!(graph.get("MY101").unwrap().prerequisites, ["M05"]);
+    }
+
+    #[test]
+    fn active_nsw_graph_assigns_strands_to_every_skill() {
+        let graph = CurriculumGraph::active().unwrap();
+        let maths_strands: BTreeSet<&str> = graph
+            .nodes()
+            .filter(|n| n.subject == "maths")
+            .map(|n| n.strand.as_str())
+            .collect();
+        let english_strands: BTreeSet<&str> = graph
+            .nodes()
+            .filter(|n| n.subject == "english")
+            .map(|n| n.strand.as_str())
+            .collect();
+        assert_eq!(
+            maths_strands,
+            BTreeSet::from([
+                "Measurement and space",
+                "Number and algebra",
+                "Statistics and probability",
+            ])
+        );
+        assert_eq!(
+            english_strands,
+            BTreeSet::from([
+                "Creating texts",
+                "Foundational literacy",
+                "Oral language",
+                "Understanding texts",
+            ])
+        );
+        assert_eq!(graph.get("M-K-001").unwrap().strand, "Number and algebra");
+        assert_eq!(
+            graph.get("M-K-032").unwrap().strand,
+            "Measurement and space"
+        );
+        assert_eq!(
+            graph.get("M-K-045").unwrap().strand,
+            "Statistics and probability"
+        );
+        assert_eq!(graph.get("E-K-OLC-001").unwrap().strand, "Oral language");
+        assert_eq!(
+            graph.get("E-K-PR-001").unwrap().strand,
+            "Foundational literacy"
+        );
+        assert_eq!(
+            graph.get("E-K-VOC-001").unwrap().strand,
+            "Understanding texts"
+        );
+        assert_eq!(graph.get("E-K-CW-001").unwrap().strand, "Creating texts");
     }
 }

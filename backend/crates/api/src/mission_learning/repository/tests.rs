@@ -678,6 +678,7 @@ fn postgres_mission_learning_atomicity_retry_ownership_export_and_delete() {
     assert_eq!(repo.execute(&identity_a, &begin_request).unwrap(), begun);
 
     exercise_age_setup(&mut admin, &restricted, parent, other_parent);
+    exercise_wrong_answer_struggle_review(&mut admin, &restricted, parent);
     exercise_inline_steps(&mut admin, &restricted, parent);
     exercise_project_steps(&mut admin, &restricted, parent);
 
@@ -1192,4 +1193,96 @@ fn exercise_age_setup(admin: &mut Client, restricted: &str, parent: &str, other_
     );
     lifecycle.delete_profile(&verified, 11).unwrap();
     assert_eq!(row_count(admin, "mission_learning_progress", profile), 0);
+}
+
+fn exercise_wrong_answer_struggle_review(admin: &mut Client, restricted: &str, parent: &str) {
+    let profile = "72000000-0000-0000-0000-000000000010";
+    admin.execute("INSERT INTO wonderwilds.profiles(id,parent_id,ability_band) VALUES($1::text::uuid,$2::text::uuid,'beginning')", &[&profile,&parent]).unwrap();
+    let identity = Identity {
+        parent_id: parent.into(),
+        profile_id: profile.into(),
+        session_id: "struggle-review-session".into(),
+    };
+    let repo = PostgresRepository::new(restricted.into());
+    let story = StoryRepository::new(restricted.into());
+    let initial_story = story.read(&identity).unwrap();
+    story
+        .execute(
+            &identity,
+            &story_action(&initial_story, "accept_mission", None),
+        )
+        .unwrap();
+
+    let set_age = repo
+        .execute(
+            &identity,
+            &command("struggle-set-age", 0, json!({"type":"set_age","age":8})),
+        )
+        .unwrap();
+    let (_, begun) = begin(&repo, &identity, &set_age, "struggle-begin");
+    let first_activity = begun["activeActivity"].clone();
+    let original_skill = first_activity["skillId"].as_str().unwrap().to_owned();
+    assert!(original_skill.starts_with("M-3-"), "got {original_skill}");
+
+    // First wrong answer on item 1 records first_check=true (struggles=1) and swaps to item 2.
+    let wrong1 = wrong_answer_for(&first_activity);
+    let after_first = submit(&repo, &identity, &begun, "struggle-wrong-1", wrong1);
+    assert_eq!(after_first["lastFeedback"]["result"], "incorrect");
+    assert_eq!(
+        after_first["lastFeedback"]["variantId"],
+        first_activity["variantId"]
+    );
+    let second_activity = after_first["activeActivity"].clone();
+    assert_eq!(second_activity["skillId"], original_skill);
+    assert_ne!(second_activity["variantId"], first_activity["variantId"]);
+
+    // Second wrong answer on the newly issued item 2 must also be a first check,
+    // reaching struggles=2 and immediately switching active practice to a prerequisite.
+    let wrong2 = wrong_answer_for(&second_activity);
+    let after_second = submit(&repo, &identity, &after_first, "struggle-wrong-2", wrong2);
+    assert_eq!(after_second["lastFeedback"]["result"], "incorrect");
+    assert_eq!(
+        after_second["lastFeedback"]["variantId"],
+        second_activity["variantId"]
+    );
+    let original_summary = after_second["skills"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["skillId"] == original_skill)
+        .unwrap();
+    assert_eq!(original_summary["eligibleChecks"], 2);
+    assert_eq!(original_summary["correctChecks"], 0);
+    assert!(
+        original_summary["nextStep"]
+            .as_str()
+            .unwrap()
+            .contains("prerequisite"),
+        "expected prerequisite review nextStep, got {}",
+        original_summary["nextStep"]
+    );
+    let prereq_activity = after_second["activeActivity"].clone();
+    assert_ne!(
+        prereq_activity["skillId"].as_str().unwrap(),
+        original_skill,
+        "2 struggles on a skill with prerequisites must switch to prerequisite review"
+    );
+
+    // Solving the prerequisite item completes cleanly and replays validly from the event journal.
+    let solved = submit(
+        &repo,
+        &identity,
+        &after_second,
+        "struggle-prereq-ok",
+        answer_for(&prereq_activity),
+    );
+    assert_eq!(solved["lastFeedback"]["result"], "correct");
+    assert!(solved["activeActivity"].is_null());
+
+    let mut client = Client::connect(restricted, NoTls).unwrap();
+    let mut tx = client.transaction().unwrap();
+    PostgresRepository::own_profile(&mut tx, &identity).unwrap();
+    let loaded = PostgresRepository::load(&mut tx, profile).unwrap();
+    PostgresRepository::verify_history(&mut tx, profile, &loaded).unwrap();
+    tx.commit().unwrap();
 }
