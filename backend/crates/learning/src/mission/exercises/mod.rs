@@ -15,6 +15,8 @@ pub struct Item {
     pub interaction: Value,
     pub answer: Option<Value>,
     pub hints: Vec<String>,
+    #[serde(default)]
+    pub worked_example: Option<String>,
     pub explanation: String,
     pub semantic_id: String,
 }

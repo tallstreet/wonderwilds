@@ -73,6 +73,7 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
         interaction: json!({"kind":"number_entry","fields":[{"id":"a","label":"A","format":"fraction"}]}),
         answer: Some(json!({"kind":"numbers","values":[{"fieldId":"a","value":"1/2"}]})),
         hints: vec!["Hint".into()],
+        worked_example: None,
         explanation: "Half".into(),
         semantic_id: "half".into(),
     };
@@ -114,6 +115,7 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
         interaction: json!({"kind":"number_entry","fields":[{"id":"a","label":"A","format":"integer"}]}),
         answer: Some(json!({"kind":"numbers","values":[{"fieldId":"a","value":"12500"}]})),
         hints: vec!["Hint".into()],
+        worked_example: None,
         explanation: "12500".into(),
         semantic_id: "thousands".into(),
     };
@@ -139,6 +141,7 @@ fn numeric_equivalence_is_exact_and_malformed_answers_are_rejected() {
         interaction: json!({"kind":"number_entry","fields":[{"id":"a","label":"A","format":"decimal"}]}),
         answer: Some(json!({"kind":"numbers","values":[{"fieldId":"a","value":"-1234.5"}]})),
         hints: vec!["Hint".into()],
+        worked_example: None,
         explanation: "-1234.5".into(),
         semantic_id: "decimal".into(),
     };
@@ -293,4 +296,40 @@ fn replacement_text_and_money_preserve_declared_notation() {
         assess(money, &answer("1/2".into())),
         Err(MissionError::InvalidAnswer)
     );
+}
+
+#[test]
+fn worked_example_and_hints_never_leak_current_item_explanation_or_use_boilerplate() {
+    let old_boilerplate = [
+        "Read the question again. What information do you have?",
+        "Try a smaller example or explore the idea with a grown-up.",
+    ];
+    for skill in bank().skills.iter().filter(|s| s.skill_id.contains('-')) {
+        let act = activity(&skill.skill_id, 0, "support-check").unwrap();
+        let explanation = act.explanation();
+        let worked = act.help(SupportKind::WorkedExample, 0).unwrap();
+        assert!(
+            !worked.is_empty() && worked.len() <= 500,
+            "{}: worked example length out of bounds",
+            skill.skill_id
+        );
+        assert_ne!(
+            worked, explanation,
+            "{}: worked example leaked item explanation",
+            skill.skill_id
+        );
+        for idx in 0..2 {
+            let hint = act.help(SupportKind::Hint, idx).unwrap();
+            assert!(
+                !hint.is_empty() && hint.len() <= 500,
+                "{}: hint {idx} length out of bounds",
+                skill.skill_id
+            );
+            assert!(
+                !old_boilerplate.contains(&hint.as_str()),
+                "{}: hint {idx} used old boilerplate",
+                skill.skill_id
+            );
+        }
+    }
 }
