@@ -5,3 +5,7 @@ __pycache__/
 .local-demo/
 .local-dev/
 qa/story-eval/experiments/
+.DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*

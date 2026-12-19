@@ -2,7 +2,7 @@ import { isMapId, type MapId } from './maps.ts';
 import type { WorldEncounter } from './types.ts';
 
 type Placement = { region: MapId; x: number; y: number };
-export type WorldPlacements = Readonly<Record<string, Placement>>;
+type WorldPlacements = Readonly<Record<string, Placement>>;
 
 /** Browser scenery positions only; these do not establish server eligibility. */
 export const meadowPlacements: WorldPlacements = {
