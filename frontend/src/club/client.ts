@@ -3,7 +3,7 @@ import { ApiFailure } from '../api/client.ts';
 import { isRecord } from '../types.ts';
 import { isClubCommand, isClubSnapshot } from './validation.ts';
 
-const maximumResponseBytes = 64 * 1024;
+const maximumResponseBytes = 256 * 1024;
 const maximumCommandBytes = 4096;
 
 /** One selected profile's club transport. Destroy before leaving/switching. */
