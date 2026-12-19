@@ -1346,8 +1346,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (data.linkRelaySupported !== undefined) {
       void runLinkAction(
         () => linkClient.relay({ type: 'continue_supported' }),
-        (next) =>
-          presenceClient?.sendRelaySignal(next.relay?.completed ? 'completed' : 'step_done'),
+        (next) => {
+          if (!next.relay?.completed) presenceClient?.sendRelaySignal('step_done');
+        },
       );
       return;
     }
@@ -1359,23 +1360,53 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
             type: 'submit_answer',
             answer: { kind: 'choice', choiceId },
           }),
-        (next) =>
-          presenceClient?.sendRelaySignal(next.relay?.completed ? 'completed' : 'step_done'),
+        (next) => {
+          if (!next.relay?.completed) presenceClient?.sendRelaySignal('step_done');
+        },
       );
       return;
     }
     if (data.linkRelaySubmit !== undefined) {
-      const input = panel.querySelector<HTMLInputElement>('#link-relay-answer-input');
-      const raw = input?.value.trim() ?? '';
-      if (raw) {
-        const numeric = Number(raw);
-        const answer = Number.isFinite(numeric)
-          ? { kind: 'number', value: numeric }
-          : { kind: 'text', value: raw };
+      const submitKind = data.linkRelaySubmit;
+      let answer: Record<string, unknown> | null = null;
+      if (submitKind === 'choices') {
+        const choiceIds = Array.from(
+          panel.querySelectorAll<HTMLInputElement>('input[data-relay-multi-choice]:checked'),
+        )
+          .map((el) => el.dataset.relayMultiChoice ?? '')
+          .filter(Boolean);
+        if (choiceIds.length > 0) {
+          answer = { kind: 'choices', choiceIds };
+        }
+      } else if (submitKind === 'numbers') {
+        const fieldInputs = Array.from(
+          panel.querySelectorAll<HTMLInputElement>('input[data-relay-number-field]'),
+        );
+        const values = fieldInputs
+          .map((el) => ({
+            fieldId: el.dataset.relayNumberField ?? '',
+            value: el.value.trim(),
+          }))
+          .filter((entry) => entry.fieldId && entry.value.length > 0);
+        if (values.length === fieldInputs.length && values.length > 0) {
+          answer = { kind: 'numbers', values };
+        }
+      } else {
+        const input = panel.querySelector<HTMLInputElement>(
+          'input[data-relay-text-input], #link-relay-answer-input',
+        );
+        const raw = input?.value.trim() ?? '';
+        if (raw) {
+          answer = { kind: 'text', value: raw };
+        }
+      }
+      if (answer) {
+        const submitted = answer;
         void runLinkAction(
-          () => linkClient.relay({ type: 'submit_answer', answer }),
-          (next) =>
-            presenceClient?.sendRelaySignal(next.relay?.completed ? 'completed' : 'step_done'),
+          () => linkClient.relay({ type: 'submit_answer', answer: submitted }),
+          (next) => {
+            if (!next.relay?.completed) presenceClient?.sendRelaySignal('step_done');
+          },
         );
       }
       return;
