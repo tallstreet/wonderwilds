@@ -993,6 +993,17 @@ pub fn complete_learning(
     state: &mut ClubState,
     step: &ClubLearningStep,
 ) -> Result<Option<ClubEffect>, ClubError> {
+    complete_learning_with_support(def, state, step, true)
+}
+
+/// Apply a verified learning completion to club state, preserving whether the
+/// learner completed the step independently or with learning supports.
+pub fn complete_learning_with_support(
+    def: &ClubDefinition,
+    state: &mut ClubState,
+    step: &ClubLearningStep,
+    independent: bool,
+) -> Result<Option<ClubEffect>, ClubError> {
     if step.content_version != def.version || step.rules_version != RULES_VERSION {
         return Err(ClubError::VersionMismatch);
     }
@@ -1022,7 +1033,7 @@ pub fn complete_learning(
             Ok(Some(finish_practice(def, state)?))
         }
         LearningTarget::Encounter { companion_id } => {
-            encounter::complete_learning(def, state, companion_id)
+            encounter::complete_learning_with_support(def, state, companion_id, independent)
         }
     }
 }
@@ -1529,6 +1540,7 @@ pub fn apply(
                 s.scene = to.clone();
                 s.arrival_from = Some(from.clone());
                 s.position = None;
+                s.active_encounter = None;
                 ClubEffect::Travel {
                     area: to.clone(),
                     from,
@@ -1596,6 +1608,13 @@ pub fn apply(
                             portrait: entity.sprite.clone(),
                         }
                     }
+                } else if entity.kind == "wild_companion" {
+                    let companion_id = entity
+                        .sprite
+                        .as_deref()
+                        .filter(|id| def.companions.contains_key(*id))
+                        .unwrap_or(entity.id.as_str());
+                    encounter::start_encounter(def, &mut s, companion_id)?
                 } else {
                     return Err(ClubError::IllegalAction);
                 }

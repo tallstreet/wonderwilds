@@ -79,7 +79,7 @@ function friendsPanel(view: ClubView) {
             : `<span class="unmet">${icon('pin')}${htmlText(AREAS[home]?.name ?? '')}</span>`
         }
       </div>
-      <div class="entry-action">${f.active ? `<span class="active-label">${icon('check')} With you</span>` : f.joined ? `<button class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>` : `<span class="unmet compact">${icon('lock')} Unmet</span>`}</div>
+      <div class="entry-action">${f.active ? `<span class="active-label">${icon('check')} With you</span>` : f.joined ? `<button class="button small" data-select-friend="${htmlText(f.id)}">Travel together</button>` : `<button class="button small primary" data-start-encounter="${htmlText(f.id)}" aria-label="Befriend ${htmlText(f.name)}">${icon('heart')} Befriend</button>`}</div>
     </article>`;
       })
       .join('')}</div>`;
