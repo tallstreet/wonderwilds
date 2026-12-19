@@ -2,9 +2,9 @@ import type Phaser from 'phaser';
 import type { Rect, Facing } from './types.ts';
 import { heroFrames, frameRect } from './sprites.ts';
 
-export const SIDE_ATLAS = '/assets/hero-side-atlas-v3.png';
-export const BACK_ATLAS = '/assets/hero-back-atlas-v3.png';
-export const facingDirections = ['down', 'right', 'up', 'left'];
+const SIDE_ATLAS = '/assets/hero-side-atlas-v3.png';
+const BACK_ATLAS = '/assets/hero-back-atlas-v3.png';
+const facingDirections = ['down', 'right', 'up', 'left'];
 
 // Inspected source rectangles: the generated sheets are not a perfect grid.
 // Rosie reaches below row 1, and rear Wren's wing crosses column 1.

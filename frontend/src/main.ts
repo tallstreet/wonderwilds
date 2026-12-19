@@ -21,6 +21,7 @@ import {
   type ChildProfile,
   type SessionBootstrap,
 } from './api/auth.ts';
+import { escapeHtml as escape } from './html.ts';
 import './style.css';
 import './redesign.css';
 import './fullscreen.css';
@@ -31,11 +32,6 @@ function $<T extends HTMLElement = HTMLElement>(selector: string): T {
   if (!element) throw new Error(`Missing required element: ${selector}`);
   return element;
 }
-const escape = (s: string) =>
-  String(s).replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
-  );
 let game: Phaser.Game;
 let story: StoryWorld | CampaignWorld | undefined;
 let returnFocus: HTMLElement | null = null;

@@ -17,6 +17,7 @@ import { MissionLearningClient, MissionLearningSession } from '../mission-learni
 import { mountMissionActivity } from '../mission-learning/activity.ts';
 import '../mission-learning/world.css';
 import { createRecorder, type AnswerRecorder } from '../learning/voice.ts';
+import { escapeHtml as escape } from '../html.ts';
 import {
   storyPlaces,
   missionTracker,
@@ -37,11 +38,6 @@ import {
   walkingStoryExit,
   neighbours,
 } from './world-model.ts';
-const escape = (value: string) =>
-  value.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
 type Hooks = { open(html: string): void; close(): void; toast(text: string): void };
 export class StoryWorld {
   private state = freshState();

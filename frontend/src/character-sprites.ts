@@ -3,7 +3,7 @@ import roster from '../../content/creatures/friends.v1.json';
 import type { Rect } from './types.ts';
 import { characterSheetColumnSplit, characterSheetRowSplit } from './character-art.ts';
 
-export const characterSheets = ['meadow', 'orchard', 'cove'] as const;
+const characterSheets = ['meadow', 'orchard', 'cove'] as const;
 const campaignSheets: {
   name: string;
   ids: string[];

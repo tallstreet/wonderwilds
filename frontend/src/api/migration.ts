@@ -3,7 +3,7 @@ import { isRecord } from '../types.ts';
 import type { Progress } from '../types.ts';
 
 type MigrationStorage = Pick<Storage, 'getItem' | 'setItem'>;
-export interface LegacyImport {
+interface LegacyImport {
   sourceKey: typeof SAVE_KEY;
   sourceVersion: 1;
   digest: string;
@@ -12,20 +12,17 @@ export interface LegacyImport {
   evidenceProvenance: 'legacy_unverified';
   skillMapping: Readonly<Record<string, string>>;
 }
-export type MigrationInspection =
+type MigrationInspection =
   | { status: 'absent' | 'storage_unavailable' }
   | { status: 'corrupt'; original: string }
   | { status: 'available'; data: LegacyImport };
-export interface ImportAcknowledgement {
+interface ImportAcknowledgement {
   receiptId: string;
   profileId: string;
   sourceDigest: string;
   evidenceProvenance: 'legacy_unverified';
 }
-export type ImportTransport = (
-  data: LegacyImport,
-  profileId: string,
-) => Promise<ImportAcknowledgement>;
+type ImportTransport = (data: LegacyImport, profileId: string) => Promise<ImportAcknowledgement>;
 const receiptKey = (profileId: string) => `wonderwilds.import.v1.${encodeURIComponent(profileId)}`;
 
 /** Read only. Even malformed saves remain intact and downloadable. */

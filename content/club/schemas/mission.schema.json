@@ -32,7 +32,7 @@
     },
     "requiredFriend": {"$ref": "#/definitions/id"},
     "wrongFriend": {"$ref": "#/definitions/text"},
-    "requires": {"$ref": "#/definitions/idList"}, "trainingSessions": {"type": "integer", "minimum": 0},
+    "requires": {"$ref": "#/definitions/idList"}, "requiresAny": {"$ref": "#/definitions/idList"}, "trainingSessions": {"type": "integer", "minimum": 0},
     "steps": {
       "description": "The three journal objectives for starting, progressing and completing this mission.",
       "type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/definitions/text"}
