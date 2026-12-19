@@ -1,5 +1,5 @@
 import { evaluateSquadBoost, renderChargePips } from './affinity.ts';
-import { CLUB, SCENES as AREAS } from './content.ts';
+import { SCENES as AREAS } from './content.ts';
 import { renderFieldGuidePanel } from './field-guide.ts';
 import { mapAreaBadges, mapHubSummary } from './hm-world.ts';
 import { giftXpFor, renderTradedBadge, tradedCountFor } from './link-cable.ts';

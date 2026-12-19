@@ -88,15 +88,17 @@ function makeView(
 
 test('all 10 companion types map into 5 balanced affinity groups', () => {
   assert.equal(AFFINITY_GROUPS.length, 5);
-  const counts = new Map<string, number>();
+  const typesByGroup = new Map<string, Set<string>>();
   for (const companion of Object.values(CLUB.companions)) {
     const group = affinityGroupForType(companion.type);
     assert.ok(group, `missing affinity group for ${companion.id} (${companion.type})`);
-    counts.set(group.id, (counts.get(group.id) ?? 0) + 1);
+    const types = typesByGroup.get(group.id) ?? new Set<string>();
+    types.add(companion.type);
+    typesByGroup.set(group.id, types);
   }
-  assert.equal(counts.size, 5);
-  for (const [id, count] of counts) {
-    assert.equal(count, 2, `group ${id} should have 2 companion types`);
+  assert.equal(typesByGroup.size, 5);
+  for (const [id, types] of typesByGroup) {
+    assert.equal(types.size, 2, `group ${id} should have 2 companion types`);
   }
 });
 

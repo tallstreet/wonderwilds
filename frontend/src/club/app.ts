@@ -632,7 +632,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     if (effect.type === 'encounter') {
-      playSound(effect.resolved ? 'select' : 'reward');
+      playSound(effect.resolved ? 'encounterSuccess' : 'encounterStart');
       if (snapshot?.club?.activeEncounter && !effect.resolved) {
         openEncounterPanel();
       } else {
@@ -667,9 +667,6 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     } else if (effect.type === 'dialogue') {
       renderMessage(effect);
       playSound('talk');
-    } else if (effect.type === 'encounter') {
-      playSound(effect.resolved ? 'encounterSuccess' : 'encounterStart');
-      toast(effect.title, 'spark');
     } else if (effect.type === 'notice') {
       playSound('select');
       toast(effect.title);
