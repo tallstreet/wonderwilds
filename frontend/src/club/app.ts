@@ -114,15 +114,18 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     <a class="brand" href="#" data-panel="explore" aria-label="Wonderwilds Rescue Club, explore">
       <span class="brand-art"><img src="${import.meta.env.BASE_URL}assets/club/club-mark.svg" alt=""></span><span class="brand-type"><strong>Wonderwilds</strong><small>RESCUE CLUB</small></span>
     </a>
-    <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
     <section id="companion" aria-label="Trail companion"></section>
-    <div class="header-tools">
-      ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
-      ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
-      <button class="sound-button" data-action="sound"></button>
-      <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}</button>
-      <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}</button>
-      ${options.onSignOut ? `<button class="signout-button" data-action="signout" aria-label="Sign out" title="Sign out">${icon('signout')}</button>` : ''}
+    <button type="button" class="menu-toggle" data-action="toggle-menu" aria-expanded="false" aria-controls="header-drawer" aria-label="Open menu" title="Menu">${icon('menu')}</button>
+    <div class="masthead-menu" id="header-drawer">
+      <nav class="main-nav" aria-label="Game navigation">${menu()}</nav>
+      <div class="header-tools">
+        ${options.onSaveProgress ? `<button class="save-progress-button" data-action="save-progress" aria-label="Save progress with email" title="Save your progress with an email account">Save progress</button>` : ''}
+        ${options.onSwitchProfile ? `<button class="player-button" id="player-switch-btn" data-panel="players" aria-label="Switch player (${htmlText(activePlayerLabel())})" title="Switch or add player (${htmlText(activePlayerLabel())})">${htmlText(activePlayerLabel())}</button>` : ''}
+        <button class="sound-button" data-action="sound"></button>
+        <button class="help-button" data-panel="help" aria-label="How to play" title="How to play">${icon('help')}<span>How to play</span></button>
+        <button class="expand-button" data-action="expand" aria-label="Enter fullscreen" title="Enter fullscreen">${icon('expand')}<span>Fullscreen</span></button>
+        ${options.onSignOut ? `<button class="signout-button" data-action="signout" aria-label="Sign out" title="Sign out">${icon('signout')}<span>Sign out</span></button>` : ''}
+      </div>
     </div>
   </div></header>
   <main class="playfield" aria-label="Game world">
@@ -413,7 +416,23 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       else btn.removeAttribute('aria-current');
     }
   }
+  let headerMenuOpen = false;
+  function setHeaderMenuOpen(open: boolean, returnFocusToToggle = false) {
+    if (headerMenuOpen === open) return;
+    headerMenuOpen = open;
+    const drawer = root.querySelector<HTMLElement>('#header-drawer');
+    const toggle = root.querySelector<HTMLButtonElement>('.menu-toggle');
+    drawer?.classList.toggle('open', open);
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      toggle.title = open ? 'Close menu' : 'Menu';
+      toggle.innerHTML = icon(open ? 'cross' : 'menu');
+      if (!open && returnFocusToToggle) toggle.focus({ preventScroll: true });
+    }
+  }
   function displayPanel(name: string, title: string, glyph: string, html: string) {
+    setHeaderMenuOpen(false);
     navigation = null;
     world?.setPaused(true);
     if (!panel.open) returnFocus = document.activeElement;
@@ -1261,9 +1280,10 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function updateFullscreen() {
     const isFull = Boolean(document.fullscreenElement) || expanded;
     const button = $('.expand-button');
-    button.innerHTML = icon(isFull ? 'shrink' : 'expand');
-    button.setAttribute('aria-label', isFull ? 'Exit fullscreen' : 'Enter fullscreen');
-    button.title = button.getAttribute('aria-label') ?? '';
+    const label = isFull ? 'Exit fullscreen' : 'Enter fullscreen';
+    button.innerHTML = `${icon(isFull ? 'shrink' : 'expand')}<span>${isFull ? 'Exit fullscreen' : 'Fullscreen'}</span>`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
     world?.focus();
   }
 
@@ -1293,11 +1313,23 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     }
     panel.querySelector<HTMLButtonElement>(`button[data-pick-starter="${nextStarter}"]`)?.focus();
   });
+  on(document, 'keydown', (event) => {
+    if (event instanceof KeyboardEvent && event.key === 'Escape' && headerMenuOpen) {
+      event.preventDefault();
+      setHeaderMenuOpen(false, true);
+    }
+  });
   on(document, 'click', (event) => {
     if (!(event.target instanceof Element)) return;
+    if (headerMenuOpen && !event.target.closest('.masthead')) {
+      setHeaderMenuOpen(false);
+    }
     const button = event.target.closest('button, a[data-panel]');
     if (!(button instanceof HTMLElement) || !root.contains(button)) return;
     const data = button.dataset;
+    if (headerMenuOpen && button.closest('#header-drawer')) {
+      setHeaderMenuOpen(false);
+    }
     if (data.panel) {
       event.preventDefault();
       openPanel(data.panel);
@@ -1580,6 +1612,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       return;
     }
     switch (data.action) {
+      case 'toggle-menu':
+        setHeaderMenuOpen(!headerMenuOpen);
+        break;
       case 'sound':
         toggleSound();
         renderSound();
