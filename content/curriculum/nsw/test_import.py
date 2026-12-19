@@ -209,6 +209,10 @@ class ReplacementTests(unittest.TestCase):
         self.assertTrue(all(compiler.AUDIO_ID_RE.match(r['assetId']) for r in plan['recordings']))
         tiers = [r['priorityTier'] for r in plan['recordings']]
         self.assertEqual(tiers, sorted(tiers))
+        # Contrasting tone variants in E-3-OLC-003 keep distinct assetIds and delivery notes.
+        tone_recs = [r for r in plan['recordings'] if 'E-3-OLC-003' in r['skills']]
+        self.assertEqual(len(tone_recs), 15)
+        self.assertTrue(all(r['productionNote'] for r in tone_recs))
 
 
 if __name__ == '__main__': unittest.main()

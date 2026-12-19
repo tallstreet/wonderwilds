@@ -37,7 +37,8 @@ def audio_asset_id(audio_spec):
         return None
     locale = str(audio_spec.get('locale') or 'en-AU').strip()
     note = str(audio_spec.get('production_note') or '').strip()
-    payload = f'{locale}\n{script.strip()}\n{note}'.encode()
+    delivery = str(audio_spec.get('producer_delivery') or '').strip()
+    payload = f'{locale}\n{script.strip()}\n{note}\n{delivery}'.encode() if delivery else f'{locale}\n{script.strip()}\n{note}'.encode()
     return 'ww-audio-nsw-' + hashlib.sha256(payload).hexdigest()[:16]
 
 
@@ -1312,13 +1313,16 @@ def build_audio_recording_plan(data, approved_audio):
         yr = skill['year']
         rec = records.get(aid)
         if rec is None:
+            delivery = str(spec.get('producer_delivery') or '').strip()
+            note = str(spec.get('production_note') or '').strip()
+            combined_note = f'{note}; {delivery}'.strip('; ') if delivery else note
             records[aid] = {
                 'assetId': aid,
                 'suggestedPath': f'/assets/learning/audio/{aid}.mp3',
                 'kind': kind,
                 'locale': str(spec.get('locale') or 'en-AU').strip(),
                 'script': spec['script'].strip(),
-                'productionNote': str(spec.get('production_note') or '').strip(),
+                'productionNote': combined_note,
                 'priorityTier': tier_for(yr),
                 'earliestYear': yr,
                 'skills': [skill['id']],

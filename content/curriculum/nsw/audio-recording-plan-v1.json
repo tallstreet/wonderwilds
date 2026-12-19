@@ -3,12 +3,12 @@
   "reviewStatus": "pending",
   "releaseEnabled": false,
   "totalAudioItems": 1079,
-  "uniqueRecordings": 1228,
+  "uniqueRecordings": 1238,
   "reviewedRecordings": 0,
   "byPriorityTier": {
     "tier1Kindergarten": 597,
     "tier2Years1To2": 434,
-    "tier3Years3To6": 197
+    "tier3Years3To6": 207
   },
   "recordings": [
     {
@@ -15906,78 +15906,228 @@
       "reviewed": false
     },
     {
-      "assetId": "ww-audio-nsw-05c354ca8a2c7416",
-      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-05c354ca8a2c7416.mp3",
-      "kind": "stimulus",
-      "locale": "en-AU",
-      "script": "You finished the whole model!",
-      "productionNote": "",
-      "priorityTier": 3,
-      "earliestYear": "3",
-      "skills": [
-        "E-3-OLC-003"
-      ],
-      "itemCount": 3,
-      "reviewed": false
-    },
-    {
-      "assetId": "ww-audio-nsw-71354457cfa8af2e",
-      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-71354457cfa8af2e.mp3",
-      "kind": "stimulus",
-      "locale": "en-AU",
-      "script": "We need to leave now.",
-      "productionNote": "",
-      "priorityTier": 3,
-      "earliestYear": "3",
-      "skills": [
-        "E-3-OLC-003"
-      ],
-      "itemCount": 3,
-      "reviewed": false
-    },
-    {
-      "assetId": "ww-audio-nsw-9d63fca367ea11ee",
-      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-9d63fca367ea11ee.mp3",
-      "kind": "stimulus",
-      "locale": "en-AU",
-      "script": "Please tell me what happened.",
-      "productionNote": "",
-      "priorityTier": 3,
-      "earliestYear": "3",
-      "skills": [
-        "E-3-OLC-003"
-      ],
-      "itemCount": 3,
-      "reviewed": false
-    },
-    {
-      "assetId": "ww-audio-nsw-a1fa941eeb3219ff",
-      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-a1fa941eeb3219ff.mp3",
+      "assetId": "ww-audio-nsw-00b2c7495dfe52c5",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-00b2c7495dfe52c5.mp3",
       "kind": "stimulus",
       "locale": "en-AU",
       "script": "That was a clever solution.",
-      "productionNote": "",
+      "productionNote": "warm and sincere",
       "priorityTier": 3,
       "earliestYear": "3",
       "skills": [
         "E-3-OLC-003"
       ],
-      "itemCount": 3,
+      "itemCount": 1,
       "reviewed": false
     },
     {
-      "assetId": "ww-audio-nsw-f52b8292a5eb41fd",
-      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-f52b8292a5eb41fd.mp3",
+      "assetId": "ww-audio-nsw-0a92b2af94967fcf",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-0a92b2af94967fcf.mp3",
       "kind": "stimulus",
       "locale": "en-AU",
-      "script": "I think this path is right.",
-      "productionNote": "",
+      "script": "Please tell me what happened.",
+      "productionNote": "mocking amusement",
       "priorityTier": 3,
       "earliestYear": "3",
       "skills": [
         "E-3-OLC-003"
       ],
-      "itemCount": 3,
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-1089174bb7bec29a",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-1089174bb7bec29a.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "I think this path is right.",
+      "productionNote": "hesitant and uncertain",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-2e2b279f2693b172",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-2e2b279f2693b172.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "You finished the whole model!",
+      "productionNote": "delighted surprise",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-34f51919c9866e6a",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-34f51919c9866e6a.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "We need to leave now.",
+      "productionNote": "playful disbelief",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-35502bb55e2ce781",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-35502bb55e2ce781.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "You finished the whole model!",
+      "productionNote": "flat boredom",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-4cca105c63e8da97",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-4cca105c63e8da97.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "Please tell me what happened.",
+      "productionNote": "gentle, patient interest",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-529a8e7654f780b8",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-529a8e7654f780b8.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "I think this path is right.",
+      "productionNote": "fully confident",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-6daad467023d08fe",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-6daad467023d08fe.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "I think this path is right.",
+      "productionNote": "angry and blaming",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-70576a23a5deee82",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-70576a23a5deee82.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "We need to leave now.",
+      "productionNote": "calm, firm urgency",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-7a5cc06b38f1390a",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-7a5cc06b38f1390a.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "That was a clever solution.",
+      "productionNote": "uncertain and doubtful",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-840e3351f485f337",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-840e3351f485f337.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "That was a clever solution.",
+      "productionNote": "mocking and insincere",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-8776dd00b20cd01b",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-8776dd00b20cd01b.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "Please tell me what happened.",
+      "productionNote": "impatient irritation",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-c9397a6d786c04e9",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-c9397a6d786c04e9.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "You finished the whole model!",
+      "productionNote": "disappointed criticism",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
+      "reviewed": false
+    },
+    {
+      "assetId": "ww-audio-nsw-db00a2d0a38193cc",
+      "suggestedPath": "/assets/learning/audio/ww-audio-nsw-db00a2d0a38193cc.mp3",
+      "kind": "stimulus",
+      "locale": "en-AU",
+      "script": "We need to leave now.",
+      "productionNote": "bored and unconcerned",
+      "priorityTier": 3,
+      "earliestYear": "3",
+      "skills": [
+        "E-3-OLC-003"
+      ],
+      "itemCount": 1,
       "reviewed": false
     },
     {
