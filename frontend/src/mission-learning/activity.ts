@@ -38,6 +38,7 @@ export function mountMissionActivity(
   activity: MissionActivity,
   initialSnapshot: MissionLearningSnapshot,
   callbacks: MissionLearningActivityCallbacks,
+  hostHeading?: HTMLHeadingElement,
 ): { destroy(): void; focus(): void } {
   const document = container.ownerDocument;
   const root = document.createElement('section');
@@ -45,8 +46,8 @@ export function mountMissionActivity(
   const modern = activity.task.kind === 'question';
   if (modern) root.classList.add('ww-question-shell');
   root.dataset.activityVariant = activity.variantId;
-  const heading = document.createElement('h2');
-  heading.id = container.closest('dialog')
+  const heading = hostHeading ?? document.createElement('h2');
+  heading.id ||= container.closest('dialog')
     ? 'dialog-title'
     : `ww-mission-heading-${crypto.randomUUID()}`;
   heading.tabIndex = -1;
@@ -73,8 +74,10 @@ export function mountMissionActivity(
     tip.className = 'ww-mission-warmup';
     const badge = document.createElement('strong');
     badge.className = 'ww-mission-warmup-label';
-    badge.textContent = `${warmup.label}: `;
-    tip.append(activityIcon('sparkles'), badge, document.createTextNode(warmup.text));
+    badge.textContent = `${warmup.label}:`;
+    const instructions = document.createElement('span');
+    instructions.append(badge, ` ${warmup.text}`);
+    tip.append(activityIcon('sparkles'), instructions);
     intro.append(tip);
   }
 
@@ -177,17 +180,20 @@ export function mountMissionActivity(
     together.prepend(activityIcon('together'));
   }
   actions.append(check, hint, example, together, abandon);
-  const welcome = document.createElement('header');
-  welcome.className = 'ww-mission-welcome';
-  if (modern) {
-    const titles = document.createElement('div');
-    const eyebrow = document.createElement('p');
-    eyebrow.className = 'ww-question-eyebrow';
-    eyebrow.textContent = activity.skillId;
-    titles.append(eyebrow, heading);
-    welcome.append(art(document, 'pip', 'hero'), titles);
-  } else welcome.append(art(document, 'pip', 'hero'), heading);
-  root.append(welcome, intro, promptRow, readAloudStatus, form, status, help, actions);
+  if (!hostHeading) {
+    const welcome = document.createElement('header');
+    welcome.className = 'ww-mission-welcome';
+    if (modern) {
+      const titles = document.createElement('div');
+      const eyebrow = document.createElement('p');
+      eyebrow.className = 'ww-question-eyebrow';
+      eyebrow.textContent = activity.skillId;
+      titles.append(eyebrow, heading);
+      welcome.append(art(document, 'pip', 'hero'), titles);
+    } else welcome.append(art(document, 'pip', 'hero'), heading);
+    root.append(welcome);
+  }
+  root.append(intro, promptRow, readAloudStatus, form, status, help, actions);
   container.replaceChildren(root);
 
   let questionControl: ReturnType<typeof mountQuestionControl> | undefined;

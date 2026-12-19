@@ -607,6 +607,7 @@
 
 .ww-mission-warmup-label {
   color: #2f5136;
+  white-space: nowrap;
 }
 
 .ww-mission-prompt-row {

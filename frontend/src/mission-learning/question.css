@@ -563,6 +563,11 @@
   cursor: default;
 }
 
+.ww-number-entry {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
 .ww-number-pad {
   display: grid;
   gap: 10px;
