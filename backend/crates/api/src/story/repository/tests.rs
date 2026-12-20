@@ -455,9 +455,11 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
     assert!(admin.query_one("SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='wonderwilds.household_command_windows'::regclass", &[]).unwrap().get::<_,bool>(0));
     renew_budget(&mut admin, other_profile);
     legacy_series_upgrade(&mut admin, &repo, &other);
+    renew_budget(&mut admin, other_profile);
     v2_series_upgrade(&mut admin, &repo, &other);
+    renew_budget(&mut admin, other_profile);
     exhausted_upgrade(&mut admin, &repo, &other);
-    generated_neighbourhood_replay(&repo, &other);
+    generated_neighbourhood_replay(&mut admin, &repo, &other);
 
     let mut lifecycle = PostgresIdentity::new(Client::connect(&restricted, NoTls).unwrap());
     let verified = VerifiedContext {
@@ -840,10 +842,20 @@ fn exhausted_upgrade(admin: &mut Client, repo: &PostgresRepository, identity: &I
     let next = choose(&resumed, "beyond-old-cap", "travel", None);
     let current = repo.execute(identity, &next).unwrap();
     assert_eq!(current["revision"], 257);
+    // Legacy receipts inside the retry window survive the first compaction check.
+    assert_eq!(repo.execute(identity, &request).unwrap(), terminal);
+    assert_eq!(
+        count(admin, "story_command_receipts", &identity.profile_id),
+        257
+    );
     assert_eq!(repo.verify_history(identity).unwrap(), current);
 }
 
-fn generated_neighbourhood_replay(repo: &PostgresRepository, identity: &Identity) {
+fn generated_neighbourhood_replay(
+    admin: &mut Client,
+    repo: &PostgresRepository,
+    identity: &Identity,
+) {
     let mut current = repo.read(identity).unwrap();
     if current["locationId"] == "far_bank" {
         current = repo
@@ -862,6 +874,7 @@ fn generated_neighbourhood_replay(repo: &PostgresRepository, identity: &Identity
             .unwrap();
     }
     for cycle in 0..8 {
+        renew_budget(admin, &identity.profile_id);
         let travel = choose(
             &current,
             &format!("gen-travel-{cycle}"),
