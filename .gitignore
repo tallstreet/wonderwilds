@@ -9,3 +9,6 @@ qa/story-eval/experiments/
 .terraform/
 *.tfstate
 *.tfstate.*
+.env
+.env.*
+.model.env
