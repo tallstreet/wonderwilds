@@ -9,7 +9,7 @@ buckets (with lifecycle policies), ECR repositories (with lifecycle policies),
 CloudFront distribution, optional WAFv2 web ACL (created only when
 `staging_ipv4_cidrs` is non-empty), ACM viewer certificate, Route 53 hosted
 zone, and GitHub OIDC deployment role. The release script builds ARM64 images,
-runs the numbered migrations on the EC2 host via SSM, rolls out the API
+runs the numbered migrations as a one-off ECS Fargate task, rolls out the API
 container, updates the daily deletion worker image, and publishes the frontend.
 
 A rebuild starts with an empty database. To recover progress after losing an
@@ -100,6 +100,16 @@ The EC2 instance uses its public IPv4 address for outbound HTTPS (ECR, SSM,
 Secrets Manager, CloudWatch Logs, SNS, WorkOS). Aurora remains in private
 subnets and requires verified PostgreSQL TLS.
 
+Containers never receive the EC2 instance role: the instance metadata hop
+limit is 1, so only host processes can reach IMDS. A host-only service
+(`wonderwilds-credential-endpoint`, on `169.254.170.2`) gives each container a
+bearer token and short-lived credentials for its own role through the AWS SDK
+container credentials provider. The API container can only publish to the
+presence SNS topic. The deletion worker can only read its database parameter
+and delete export objects. The instance role cannot read the Aurora master
+secret or the deletion-worker parameter. Only the ECS execution role of the
+one-off migration task can read the master secret.
+
 ### Bootstrap Aurora on the AWS Free plan
 
 The Free plan requires Aurora Express. The pinned AWS Terraform provider does
@@ -187,8 +197,9 @@ bash infra/aws/release.sh
 
 The script builds Linux ARM64 images and pushes them to separate ECR
 repositories (each with a lifecycle policy keeping the 5 most recent images).
-It runs the migration container on the EC2 instance via SSM (`AWS-RunShellScript`)
-and stops if migrations fail. Migrations create the restricted PostgreSQL
+It runs the migration container as a one-off Fargate task in the app subnets
+and stops if migrations fail. ECS injects the master secret into that task, so
+the master password is never on the EC2 instance. Migrations create the restricted PostgreSQL
 runtime and deletion-worker users, apply the numbered migrations, grant schema
 permissions, and verify TLS connections.
 
@@ -200,6 +211,12 @@ and checks the homepage and unauthenticated story API. If you configured an IP
 allowlist, run it from an allowed network. Use the `/wonderwilds/api`,
 `/wonderwilds/migration`, and `/wonderwilds/deletion-worker` CloudWatch log
 groups (14-day retention) to diagnose a failed release.
+
+Stacks whose EC2 instance predates the container credential endpoint must
+replace the instance after applying, because user data only runs at first
+boot: `terraform -chdir=infra/aws apply -replace=aws_instance.api`, then run
+`bash infra/aws/release.sh` to restore the API container and deletion-worker
+image tag.
 
 ## 5. Reconnect GitHub Actions and hosted sign-in
 
@@ -217,7 +234,7 @@ terraform -chdir=infra/aws output -json github_actions_variables
 The existing GitHub workflow publishes the frontend and pushes the ARM64 API
 image. Use the release script from the desired commit to apply migrations and
 restart the API container on EC2. GitHub's publishing role cannot push the
-migration image or run SSM commands on EC2.
+migration image, run ECS tasks, or run SSM commands on EC2.
 
 For hosted sign-in, store the WorkOS API key in a Sydney SSM Parameter Store
 `SecureString` parameter (no monthly fee) and set `workos_client_id` and

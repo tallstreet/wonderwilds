@@ -38,6 +38,16 @@ migration_repository=$(read_output '.migration_repository')
 deletion_worker_repository=$(read_output '.deletion_worker_repository')
 registry=${repository%%/*}
 instance_id=$(read_output '.ec2_instance_id')
+ecs_cluster=$(read_output '.ecs_cluster')
+migration_task_definition=$(read_output '.migration_task_definition')
+migration_log_group=$(read_output '.migration_log_group')
+read_output '.migration_security_group' > /dev/null
+read_output '.migration_subnets[0]' > /dev/null
+migration_network=$(jq -c '{awsvpcConfiguration: {
+  subnets: .migration_subnets,
+  securityGroups: [.migration_security_group],
+  assignPublicIp: "ENABLED"
+}}' <<< "$outputs")
 bucket=$(read_output '.bucket')
 distribution=$(read_output '.distribution_id')
 site_url=$(tf output -raw site_url)
@@ -87,7 +97,45 @@ run_ssm_step() {
   done
 }
 
-run_ssm_step "database migrations" "/usr/local/bin/wonderwilds-run-migrations"
+# Migrations run as a one-off Fargate task so only ECS, not the EC2 host, can
+# read the Aurora master secret.
+run_migration_task() {
+  local started task_arn task exit_code
+
+  started=$(aws ecs run-task \
+    --cluster "$ecs_cluster" \
+    --task-definition "$migration_task_definition" \
+    --launch-type FARGATE \
+    --network-configuration "$migration_network" \
+    --started-by wonderwilds-release \
+    --output json)
+  task_arn=$(jq -r '.tasks[0].taskArn // empty' <<< "$started")
+  if [[ -z "$task_arn" ]]; then
+    echo "Could not start the database migration task." >&2
+    jq -r '.failures' <<< "$started" >&2
+    return 1
+  fi
+
+  printf 'Waiting for database migrations (ECS task %s)\n' "$task_arn"
+  while true; do
+    task=$(aws ecs describe-tasks --cluster "$ecs_cluster" --tasks "$task_arn" \
+      --query 'tasks[0]' --output json)
+    if [[ "$(jq -r '.lastStatus' <<< "$task")" == STOPPED ]]; then
+      break
+    fi
+    sleep 5
+  done
+
+  exit_code=$(jq -r '.containers[0].exitCode // empty' <<< "$task")
+  if [[ "$exit_code" != 0 ]]; then
+    printf 'Database migrations failed (exit code %s, reason: %s). See the %s log group.\n' \
+      "${exit_code:-none}" "$(jq -r '.stoppedReason // "unknown"' <<< "$task")" \
+      "$migration_log_group" >&2
+    return 1
+  fi
+}
+
+run_migration_task
 run_ssm_step "API rollout ($commit)" "/usr/local/bin/wonderwilds-run-api $commit"
 run_ssm_step "deletion worker image update ($commit)" "/usr/local/bin/wonderwilds-run-deletion-worker --configure-only $commit"
 

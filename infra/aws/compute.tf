@@ -59,6 +59,52 @@ resource "aws_cloudwatch_log_group" "tasks" {
   retention_in_days = local.log_retention_days
 }
 
+resource "aws_ecs_cluster" "main" {
+  name = var.name
+}
+
+# Migrations run as a one-off Fargate task so the Aurora master secret is never
+# readable from the long-running EC2 instance or its containers.
+resource "aws_ecs_task_definition" "migration" {
+  family                   = "${var.name}-migration"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = 256
+  memory                   = 512
+  execution_role_arn       = aws_iam_role.migration_execution.arn
+
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "ARM64"
+  }
+
+  container_definitions = jsonencode([{
+    name      = "migration"
+    image     = "${aws_ecr_repository.migration.repository_url}:bootstrap"
+    essential = true
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.tasks["migration"].name
+        awslogs-region        = local.region
+        awslogs-stream-prefix = "migration"
+      }
+    }
+    environment = [
+      { name = "DB_NAME", value = local.database_name },
+      { name = "DB_HOST", value = aws_rds_cluster.main.endpoint },
+      { name = "DB_CREATE_IF_MISSING", value = tostring(var.aurora_express_bootstrap) },
+    ]
+    secrets = [
+      { name = "DB_MASTER", valueFrom = aws_rds_cluster.main.master_user_secret[0].secret_arn },
+      { name = "DB_RUNTIME", valueFrom = aws_ssm_parameter.runtime.arn },
+      { name = "DB_DELETION_WORKER", valueFrom = aws_ssm_parameter.deletion_worker.arn },
+    ]
+  }])
+
+  depends_on = [aws_iam_role_policy.migration_execution]
+}
+
 data "aws_ssm_parameter" "al2023_arm64" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
 }
@@ -75,7 +121,7 @@ resource "aws_instance" "api" {
   metadata_options {
     http_endpoint               = "enabled"
     http_tokens                 = "required"
-    http_put_response_hop_limit = 2
+    http_put_response_hop_limit = 1
   }
 
   root_block_device {
@@ -92,14 +138,14 @@ resource "aws_instance" "api" {
     db_name                   = local.database_name
     db_create_if_missing      = tostring(var.aurora_express_bootstrap)
     api_repo                  = aws_ecr_repository.api.repository_url
-    migration_repo            = aws_ecr_repository.migration.repository_url
     deletion_worker_repo      = aws_ecr_repository.deletion_worker.repository_url
     api_log_group             = aws_cloudwatch_log_group.tasks["api"].name
-    migration_log_group       = aws_cloudwatch_log_group.tasks["migration"].name
     deletion_worker_log_group = aws_cloudwatch_log_group.deletion_worker.name
     runtime_ssm_param         = aws_ssm_parameter.runtime.name
     deletion_worker_ssm_param = aws_ssm_parameter.deletion_worker.name
-    master_secret_arn         = aws_rds_cluster.main.master_user_secret[0].secret_arn
+    api_role_arn              = aws_iam_role.api_container.arn
+    deletion_worker_role_arn  = aws_iam_role.deletion_worker_container.arn
+    credential_endpoint_py    = file("${path.module}/credential_endpoint.py")
     presence_sns_topic_arn    = aws_sns_topic.presence.arn
     exports_bucket            = aws_s3_bucket.exports.id
     workos_client_id          = var.workos_client_id != null ? var.workos_client_id : ""
@@ -119,6 +165,8 @@ resource "aws_instance" "api" {
   depends_on = [
     aws_iam_role_policy.ec2,
     aws_iam_role_policy_attachment.ec2_ssm,
+    aws_iam_role_policy.api_container,
+    aws_iam_role_policy.deletion_worker_container,
     aws_ssm_parameter.runtime,
     aws_ssm_parameter.deletion_worker,
     aws_vpc_endpoint.s3,

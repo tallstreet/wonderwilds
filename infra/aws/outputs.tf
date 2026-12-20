@@ -26,6 +26,10 @@ output "release" {
     migration_repository          = aws_ecr_repository.migration.repository_url
     deletion_worker_repository    = aws_ecr_repository.deletion_worker.repository_url
     ec2_instance_id               = aws_instance.api.id
+    ecs_cluster                   = aws_ecs_cluster.main.name
+    migration_task_definition     = aws_ecs_task_definition.migration.family
+    migration_subnets             = local.app_subnets
+    migration_security_group      = aws_security_group.tier["app"].id
     api_log_group                 = aws_cloudwatch_log_group.tasks["api"].name
     migration_log_group           = aws_cloudwatch_log_group.tasks["migration"].name
     deletion_worker_log_group     = aws_cloudwatch_log_group.deletion_worker.name

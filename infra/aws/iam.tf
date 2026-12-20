@@ -1,17 +1,21 @@
 locals {
   ec2_ssm_parameters = concat(
-    [
-      aws_ssm_parameter.runtime.arn,
-      aws_ssm_parameter.deletion_worker.arn,
-    ],
+    [aws_ssm_parameter.runtime.arn],
     var.workos_api_key_ssm_parameter_name != null ? [
       "arn:aws:ssm:${local.region}:${var.account_id}:parameter/${trimprefix(var.workos_api_key_ssm_parameter_name, "/")}"
     ] : []
   )
-  ec2_secretsmanager_arns = concat(
-    [aws_rds_cluster.main.master_user_secret[0].secret_arn],
-    var.workos_api_key_secret_arn != null ? [var.workos_api_key_secret_arn] : []
-  )
+  ec2_secretsmanager_arns = var.workos_api_key_secret_arn != null ? [var.workos_api_key_secret_arn] : []
+  ec2_ssm_kms_statement = {
+    Effect   = "Allow"
+    Action   = "kms:Decrypt"
+    Resource = "*"
+    Condition = {
+      StringEquals = {
+        "kms:ViaService" = "ssm.${local.region}.amazonaws.com"
+      }
+    }
+  }
 }
 
 resource "aws_iam_role" "ec2" {
@@ -31,8 +35,146 @@ resource "aws_iam_role_policy_attachment" "ec2_ssm" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
+# The host only pulls images, ships logs and reads the API's runtime secrets.
+# Containers cannot reach IMDS (hop limit 1); they receive narrow
+# assumed-role credentials from the host credential endpoint instead.
 resource "aws_iam_role_policy" "ec2" {
   role = aws_iam_role.ec2.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = concat([
+      {
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*"
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer",
+        ]
+        Resource = [
+          aws_ecr_repository.api.arn,
+          aws_ecr_repository.deletion_worker.arn,
+        ]
+      },
+      {
+        Effect = "Allow"
+        Action = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = [
+          "${aws_cloudwatch_log_group.tasks["api"].arn}:*",
+          "${aws_cloudwatch_log_group.deletion_worker.arn}:*",
+        ]
+      },
+      {
+        Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = local.ec2_ssm_parameters
+      },
+      local.ec2_ssm_kms_statement,
+      {
+        Effect = "Allow"
+        Action = "sts:AssumeRole"
+        Resource = [
+          aws_iam_role.api_container.arn,
+          aws_iam_role.deletion_worker_container.arn,
+        ]
+      },
+      # AmazonSSMManagedInstanceCore allows ssm:GetParameter on every parameter.
+      {
+        Effect   = "Deny"
+        Action   = ["ssm:GetParameter", "ssm:GetParameters"]
+        Resource = aws_ssm_parameter.deletion_worker.arn
+      },
+      {
+        Effect   = "Deny"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = aws_rds_cluster.main.master_user_secret[0].secret_arn
+      },
+      ], length(local.ec2_secretsmanager_arns) > 0 ? [
+      {
+        Effect   = "Allow"
+        Action   = "secretsmanager:GetSecretValue"
+        Resource = local.ec2_secretsmanager_arns
+      },
+    ] : [])
+  })
+}
+
+locals {
+  ec2_role_trust_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { AWS = aws_iam_role.ec2.arn }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role" "api_container" {
+  name               = "${var.name}-api-container"
+  assume_role_policy = local.ec2_role_trust_policy
+}
+
+resource "aws_iam_role_policy" "api_container" {
+  role = aws_iam_role.api_container.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = "sns:Publish"
+      Resource = aws_sns_topic.presence.arn
+    }]
+  })
+}
+
+resource "aws_iam_role" "deletion_worker_container" {
+  name               = "${var.name}-deletion-worker-container"
+  assume_role_policy = local.ec2_role_trust_policy
+}
+
+resource "aws_iam_role_policy" "deletion_worker_container" {
+  role = aws_iam_role.deletion_worker_container.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = aws_ssm_parameter.deletion_worker.arn
+      },
+      local.ec2_ssm_kms_statement,
+      {
+        Effect   = "Allow"
+        Action   = "s3:DeleteObject"
+        Resource = "${aws_s3_bucket.exports.arn}/*"
+      },
+    ]
+  })
+}
+
+# Only ECS uses this role to inject migration secrets into the one-off
+# Fargate task; neither the EC2 host nor any container can assume it.
+resource "aws_iam_role" "migration_execution" {
+  name = "${var.name}-migration-execution"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ecs-tasks.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = {
+        StringEquals = { "aws:SourceAccount" = var.account_id }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "migration_execution" {
+  role = aws_iam_role.migration_execution.name
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -48,51 +190,27 @@ resource "aws_iam_role_policy" "ec2" {
           "ecr:BatchGetImage",
           "ecr:GetDownloadUrlForLayer",
         ]
-        Resource = [
-          aws_ecr_repository.api.arn,
-          aws_ecr_repository.migration.arn,
-          aws_ecr_repository.deletion_worker.arn,
-        ]
-      },
-      {
-        Effect = "Allow"
-        Action = ["logs:CreateLogStream", "logs:PutLogEvents"]
-        Resource = [
-          "${aws_cloudwatch_log_group.tasks["api"].arn}:*",
-          "${aws_cloudwatch_log_group.tasks["migration"].arn}:*",
-          "${aws_cloudwatch_log_group.deletion_worker.arn}:*",
-        ]
+        Resource = aws_ecr_repository.migration.arn
       },
       {
         Effect   = "Allow"
-        Action   = "ssm:GetParameter"
-        Resource = local.ec2_ssm_parameters
-      },
-      {
-        Effect   = "Allow"
-        Action   = "kms:Decrypt"
-        Resource = "*"
-        Condition = {
-          StringEquals = {
-            "kms:ViaService" = "ssm.${local.region}.amazonaws.com"
-          }
-        }
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "${aws_cloudwatch_log_group.tasks["migration"].arn}:*"
       },
       {
         Effect   = "Allow"
         Action   = "secretsmanager:GetSecretValue"
-        Resource = local.ec2_secretsmanager_arns
+        Resource = aws_rds_cluster.main.master_user_secret[0].secret_arn
       },
       {
-        Effect   = "Allow"
-        Action   = "sns:Publish"
-        Resource = aws_sns_topic.presence.arn
+        Effect = "Allow"
+        Action = "ssm:GetParameters"
+        Resource = [
+          aws_ssm_parameter.runtime.arn,
+          aws_ssm_parameter.deletion_worker.arn,
+        ]
       },
-      {
-        Effect   = "Allow"
-        Action   = "s3:DeleteObject"
-        Resource = "${aws_s3_bucket.exports.arn}/*"
-      },
+      local.ec2_ssm_kms_statement,
     ]
   })
 }
