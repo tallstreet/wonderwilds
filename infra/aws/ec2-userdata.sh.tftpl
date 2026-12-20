@@ -98,6 +98,7 @@ db_runtime=$(aws ssm get-parameter --region "$AWS_REGION" --name "$RUNTIME_SSM_P
   printf 'WONDERWILDS_BIND_ADDR=0.0.0.0\n'
   printf 'WONDERWILDS_PORT=%s\n' "$API_PORT"
   printf 'WONDERWILDS_ORIGIN=%s\n' "$SITE_URL"
+  printf 'WONDERWILDS_CLIENT_ADDRESS_SOURCE=x-forwarded-for\n'
   printf 'WONDERWILDS_PG_CA_CERT=/etc/ssl/certs/rds-global-bundle.pem\n'
   printf 'AWS_REGION=%s\n' "$AWS_REGION"
   printf 'WONDERWILDS_PRESENCE_SNS_TOPIC_ARN=%s\n' "$PRESENCE_SNS_TOPIC_ARN"

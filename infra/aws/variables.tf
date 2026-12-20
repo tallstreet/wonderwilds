@@ -53,6 +53,17 @@ variable "staging_ipv4_cidrs" {
   }
 }
 
+variable "guest_signup_rate_limit" {
+  description = "Maximum POST /api/v1/auth/anonymous requests per viewer IP in any 5-minute window before CloudFront WAF returns HTTP 429."
+  type        = number
+  default     = 30
+
+  validation {
+    condition     = var.guest_signup_rate_limit >= 10 && var.guest_signup_rate_limit <= 2000000000
+    error_message = "guest_signup_rate_limit must be between 10 and 2,000,000,000 (AWS WAF rate-based rule bounds)."
+  }
+}
+
 variable "ec2_instance_type" {
   description = "ARM64 EC2 instance type for the API, migration runner, and daily deletion worker."
   type        = string

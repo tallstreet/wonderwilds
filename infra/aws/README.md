@@ -6,8 +6,8 @@ Docker and a daily systemd timer for `wonderwilds.deletion_outbox`), CloudFront
 VPC Origin, Aurora PostgreSQL Serverless v2 (with auto-pause to 0 ACU), SSM
 Parameter Store `SecureString` credentials, frontend and private exports
 buckets (with lifecycle policies), ECR repositories (with lifecycle policies),
-CloudFront distribution, optional WAFv2 web ACL (created only when
-`staging_ipv4_cidrs` is non-empty), ACM viewer certificate, Route 53 hosted
+CloudFront distribution, WAFv2 web ACL (per-IP rate limit on guest sign-up,
+plus an IP allowlist when `staging_ipv4_cidrs` is non-empty), ACM viewer certificate, Route 53 hosted
 zone, and GitHub OIDC deployment role. The release script builds ARM64 images,
 runs the numbered migrations on the EC2 host via SSM, rolls out the API
 container, updates the daily deletion worker image, and publishes the frontend.
@@ -31,7 +31,9 @@ cp infra/aws/example.tfvars.example infra/aws/terraform.tfvars
 ```
 
 Edit `infra/aws/terraform.tfvars`. Set the new account ID and the desired site
-hostname. Viewer access is public by default (no WAFv2 Web ACL is created). If
+hostname. Viewer access is public by default; the WAFv2 Web ACL only rate
+limits `POST /api/v1/auth/anonymous` per viewer IP (`guest_signup_rate_limit`
+per 5 minutes). If
 you need an IP allowlist, set `staging_ipv4_cidrs` to specific IPv4 CIDRs such
 as tester IPs with `/32`. The stack runs a single `t4g.micro` ARM64 EC2 host
 and one Aurora Serverless v2 writer that auto-pauses to 0 ACU after 5 minutes
