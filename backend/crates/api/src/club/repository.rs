@@ -50,6 +50,9 @@ impl Repository {
             tx.commit().map_err(|_|Error::Unavailable)?;
             return Ok(response)
         }
+        if request.is_some() {
+            crate::persistence::take_budget(&mut tx, &identity.profile_id, "club")?;
+        }
         let (mut revision, mut state) = load(&mut tx, identity)?;
         let def = definition()?;
         let mut effect = None;

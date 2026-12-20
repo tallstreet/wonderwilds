@@ -397,6 +397,7 @@ pub fn run_swap_command(
         lock_set.insert(partner_profile_id.clone());
     }
     lock_profiles_ordered(&mut tx, &identity.parent_id, &lock_set)?;
+    crate::persistence::take_budget(&mut tx, &identity.profile_id, "link_cable")?;
 
     let (_, actor_club_opt) =
         load_profile_state(&mut tx, &identity.parent_id, &identity.profile_id)?;
@@ -543,6 +544,7 @@ pub fn run_relay_command(
         lock_set.insert(partner_profile_id.clone());
     }
     lock_profiles_ordered(&mut tx, &identity.parent_id, &lock_set)?;
+    crate::persistence::take_budget(&mut tx, &identity.profile_id, "link_cable")?;
 
     let mut relay_completed = false;
     match req {
@@ -975,6 +977,58 @@ mod tests {
             )
             .unwrap();
         }
+        // Club and Link Cable commands share the renewable per-profile minute
+        // budget; exact Club receipt replays remain free.
+        for kind in ["club", "link_cable"] {
+            client
+                .execute(
+                    "INSERT INTO wonderwilds.command_windows(profile_id,kind,window_minute,commands) \
+                     VALUES($1::text::uuid,$2,floor(extract(epoch FROM clock_timestamp())/60)::bigint,4096) \
+                     ON CONFLICT(profile_id,kind) DO UPDATE SET window_minute=EXCLUDED.window_minute,commands=4096",
+                    &[&prof_a1, &kind],
+                )
+                .unwrap();
+        }
+        let adopted_a1 = club_repo.run(&id_a1, Some(&adopt_req("adopt-a1"))).unwrap();
+        assert_eq!(adopted_a1["revision"], 1);
+        let rowan_rev = club_repo.run(&id_a1, None).unwrap()["revision"].clone();
+        assert_eq!(
+            club_repo.run(
+                &id_a1,
+                Some(&json!({
+                    "schemaVersion":"1.0",
+                    "commandId":"club-over-budget",
+                    "expectedRevision":rowan_rev,
+                    "payload":{"type":"feed","item_id":"sunberry","friend_id":"pip"}
+                })),
+            ),
+            Err(Error::RateLimited)
+        );
+        assert_eq!(
+            run_swap_command(
+                &url,
+                &id_a1,
+                &json!({"commandId":"swap-over-budget","payload":{"type":"start","partnerProfileId":prof_a2}}),
+                None,
+            ),
+            Err(Error::RateLimited)
+        );
+        assert_eq!(
+            run_relay_command(
+                &url,
+                &id_a1,
+                &json!({"commandId":"relay-over-budget","payload":{"type":"start_solo"}}),
+                None,
+            ),
+            Err(Error::RateLimited)
+        );
+        client
+            .execute(
+                "UPDATE wonderwilds.command_windows SET window_minute=window_minute-1 WHERE profile_id=$1::text::uuid",
+                &[&prof_a1],
+            )
+            .unwrap();
+
         let rowan_club = club_repo.run(&id_a1, None).unwrap();
         assert!(
             rowan_club["club"]["relayBadges"]
