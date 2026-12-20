@@ -706,11 +706,8 @@ pub(crate) async fn websocket(
         profile_header,
     );
 
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    state.auth.precheck(&auth_headers, false)?;
+    let permit = state.permits.acquire().await?;
     let auth_state = state.clone();
     let check_headers = auth_headers.clone();
     let (identity, explorer_name) = tokio::task::spawn_blocking(move || {
@@ -939,19 +936,24 @@ async fn handle_socket(
     }
 }
 
+/// Fails closed: a recheck that cannot get a reserved permit in time, or that
+/// does not finish before the next recheck is due, counts as a failed recheck
+/// and the socket is closed.
 async fn recheck_session(state: &AppState, auth_headers: &HeaderMap) -> bool {
-    let Ok(permit) = state.permits.clone().try_acquire_owned() else {
-        return true;
+    let Some(permit) = state.permits.acquire_presence_recheck().await else {
+        return false;
     };
     let auth_state = state.clone();
     let headers = auth_headers.clone();
-    tokio::task::spawn_blocking(move || {
+    let check = tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = unix_now_seconds();
         auth_state.auth.authenticate(&headers, false, now).is_ok()
-    })
-    .await
-    .unwrap_or(false)
+    });
+    matches!(
+        tokio::time::timeout(HEARTBEAT_INTERVAL, check).await,
+        Ok(Ok(true))
+    )
 }
 
 fn clamp_point(x: f64, y: f64) -> (f64, f64) {
@@ -1482,6 +1484,45 @@ mod tests {
             received += 1;
         }
         assert_eq!(received, MAX_OUTBOUND_QUEUE);
+    }
+
+    #[tokio::test]
+    async fn session_recheck_fails_closed_when_reserved_permits_are_busy() {
+        use crate::admission::{Admission, Limits};
+        use crate::game::{Identity, http::Authenticator};
+
+        struct AllowAll;
+        impl Authenticator for AllowAll {
+            fn authenticate(&self, _: &HeaderMap, _: bool, _: u64) -> Result<Identity, Error> {
+                Ok(Identity {
+                    parent_id: "household-recheck".into(),
+                    profile_id: "profile-a".into(),
+                    session_id: "session-recheck".into(),
+                })
+            }
+        }
+
+        let mut state = AppState::development(None, "http://127.0.0.1:5173".into()).unwrap();
+        state.auth = Arc::new(AllowAll);
+        state.permits = Admission::new(
+            Limits {
+                general: 1,
+                presence_recheck: 1,
+                permit_wait: Duration::from_millis(20),
+                recheck_wait: Duration::from_millis(20),
+                ..Limits::default()
+            },
+            false,
+        );
+        let headers = HeaderMap::new();
+
+        // A flood of ordinary requests cannot starve the reserved recheck pool.
+        let _flood = state.permits.acquire().await.unwrap();
+        assert!(recheck_session(&state, &headers).await);
+
+        // When no recheck permit frees up in time, the recheck fails closed.
+        let _busy = state.permits.acquire_presence_recheck().await.unwrap();
+        assert!(!recheck_session(&state, &headers).await);
     }
 
     #[tokio::test]

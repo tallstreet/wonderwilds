@@ -82,6 +82,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|_| "Invalid authored API development configuration")?
         .with_modal_story()?
         .with_workos_from_env()?
+        .with_admission_from_env()?
         .with_presence_sns_from_env()
         .await?;
     let addr = bind_addr(
@@ -96,11 +97,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             "Wonderwilds authored development API listening on {addr}; parent identity provider remains unconfigured"
         );
     }
-    axum::serve(listener, router(state))
-        .with_graceful_shutdown(async {
-            let _ = tokio::signal::ctrl_c().await;
-        })
-        .await?;
+    axum::serve(
+        listener,
+        router(state).into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(async {
+        let _ = tokio::signal::ctrl_c().await;
+    })
+    .await?;
     Ok(())
 }
 

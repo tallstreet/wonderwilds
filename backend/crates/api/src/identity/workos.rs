@@ -488,11 +488,7 @@ pub(crate) async fn login(
         Some(_) => return Err(Error::InvalidInput),
         None => None,
     };
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
@@ -558,13 +554,10 @@ pub(crate) async fn callback(
         .filter(|v| (32..=256).contains(&v.len()))
         .map(str::to_string);
 
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     let mission_learning = state.mission_learning_repository.clone();
+    let presence = state.presence.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = now_seconds()?;
@@ -589,6 +582,9 @@ pub(crate) async fn callback(
             now + SESSION_TTL_SECONDS,
             now,
         )?;
+        if let Some(previous) = previous_digest.as_ref() {
+            presence.revoke_session(previous);
+        }
         if let Some(age) = pending_age {
             let identity = crate::game::Identity {
                 parent_id,
@@ -629,11 +625,7 @@ pub(crate) async fn session(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Response, Error> {
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     let raw_session = extract_cookie(&headers, SESSION_COOKIE).map(str::to_string);
     let raw_csrf = extract_cookie(&headers, CSRF_COOKIE).map(str::to_string);
@@ -713,13 +705,10 @@ pub(crate) async fn anonymous(
     let previous_session = extract_cookie(&headers, SESSION_COOKIE)
         .filter(|v| (32..=256).contains(&v.len()))
         .map(str::to_string);
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     let mission_learning = state.mission_learning_repository.clone();
+    let presence = state.presence.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         if !allowed_configured_origin(&auth_service.origin)
@@ -753,7 +742,9 @@ pub(crate) async fn anonymous(
             }
         }
         if let Some(prev) = previous_session {
-            let _ = auth_service.store.revoke_session(&sha256_bytes(&prev));
+            let previous = sha256_bytes(&prev);
+            let _ = auth_service.store.revoke_session(&previous);
+            presence.revoke_session(&previous);
         }
         let secure = auth_service.secure_cookies();
         let cookies = [
@@ -800,11 +791,7 @@ pub(crate) async fn logout(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Response, Error> {
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     let presence = state.presence.clone();
     let raw_session = extract_cookie(&headers, SESSION_COOKIE).map(str::to_string);
@@ -872,12 +859,12 @@ pub(crate) struct RenameProfileRequest {
     display_name: String,
 }
 
-fn require_authenticated_session(
+/// Storage-free checks run before a request takes a shared permit.
+fn precheck_session(
     auth_service: &AuthService,
     headers: &HeaderMap,
     write: bool,
-    now: u64,
-) -> Result<SessionSummary, Error> {
+) -> Result<[u8; 32], Error> {
     if write {
         let origin = headers.get("origin").and_then(|v| v.to_str().ok());
         if !allowed_configured_origin(&auth_service.origin)
@@ -886,10 +873,16 @@ fn require_authenticated_session(
             return Err(Error::Forbidden);
         }
     }
-    let session_token = extract_cookie(headers, SESSION_COOKIE)
-        .filter(|v| (32..=256).contains(&v.len()))
-        .ok_or(Error::Unauthenticated)?;
-    let token_digest = sha256_bytes(session_token);
+    session_token_digest(headers).ok_or(Error::Unauthenticated)
+}
+
+fn require_authenticated_session(
+    auth_service: &AuthService,
+    headers: &HeaderMap,
+    write: bool,
+    now: u64,
+) -> Result<SessionSummary, Error> {
+    let token_digest = precheck_session(auth_service, headers, write)?;
     let summary = auth_service
         .store
         .lookup_session_context(&token_digest, now)?
@@ -911,11 +904,8 @@ pub(crate) async fn list_profiles(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> Result<Response, Error> {
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    precheck_session(&state.auth_service, &headers, false)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
@@ -943,11 +933,8 @@ pub(crate) async fn create_profile(
     let clean_name =
         validate_display_name(&payload.display_name).map_err(|_| Error::InvalidInput)?;
     let age = payload.age as u8;
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    precheck_session(&state.auth_service, &headers, true)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     let mission_learning = state.mission_learning_repository.clone();
     tokio::task::spawn_blocking(move || {
@@ -996,11 +983,8 @@ pub(crate) async fn rename_profile(
     }
     let clean_name =
         validate_display_name(&payload.display_name).map_err(|_| Error::InvalidInput)?;
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    precheck_session(&state.auth_service, &headers, true)?;
+    let permit = state.permits.acquire().await?;
     let auth_service = state.auth_service.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
@@ -1968,6 +1952,60 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn replacing_an_anonymous_session_evicts_its_meadow_sockets() {
+        let origin = "http://127.0.0.1:5173".to_string();
+        let mut state = AppState::development(None, origin.clone()).unwrap();
+        state.auth_service = AuthService {
+            workos: None,
+            store: Arc::new(MemoryAuthStore::default()),
+            origin: origin.clone(),
+        };
+        let hub = state.presence.clone();
+        let app = crate::game::http::router(state);
+        let create = |cookie: Option<String>| {
+            let mut builder = Request::builder()
+                .method("POST")
+                .uri("/api/v1/auth/anonymous")
+                .header("origin", &origin);
+            if let Some(cookie) = cookie {
+                builder = builder.header(header::COOKIE, cookie);
+            }
+            builder.body(Body::empty()).unwrap()
+        };
+
+        let res = app.clone().oneshot(create(None)).await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        let session = res
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .find_map(|v| {
+                v.to_str()
+                    .unwrap()
+                    .strip_prefix("wonderwilds_session=")
+                    .map(|rest| rest.split(';').next().unwrap().to_string())
+            })
+            .unwrap();
+        let mut socket = hub
+            .join_with_session(
+                "household-anon",
+                crate::club::presence::MEADOW_ROOM,
+                "profile-anon",
+                "Rowan",
+                None,
+                Some(sha256_bytes(&session)),
+            )
+            .unwrap();
+
+        let res = app
+            .oneshot(create(Some(format!("{SESSION_COOKIE}={session}"))))
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
+        assert!(socket.receiver.recv().await.is_none());
+    }
+
+    #[tokio::test]
     async fn anonymous_session_creation_enforces_origin_and_age_and_upgrades_in_place() {
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let mock_addr = listener.local_addr().unwrap();
@@ -2007,6 +2045,7 @@ mod tests {
             store: Arc::new(MemoryAuthStore::default()),
             origin: origin.clone(),
         };
+        let hub = state.presence.clone();
         let app = crate::game::http::router(state);
 
         // 1. Missing or cross-site Origin is rejected
@@ -2116,6 +2155,16 @@ mod tests {
         assert_eq!(session_body["loginUrl"], "/api/v1/auth/login");
 
         // 5. Completing WorkOS callback while holding the anonymous session upgrades in place
+        let mut anon_socket = hub
+            .join_with_session(
+                "household-upgrade",
+                crate::club::presence::MEADOW_ROOM,
+                "profile-upgrade",
+                "Rowan",
+                None,
+                Some(sha256_bytes(&anon_session)),
+            )
+            .unwrap();
         let res = app
             .clone()
             .oneshot(
@@ -2161,6 +2210,8 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(res.status(), StatusCode::FOUND);
+        // The replaced anonymous session's Meadow socket is evicted at once.
+        assert!(anon_socket.receiver.recv().await.is_none());
         let upgraded_cookies: Vec<String> = res
             .headers()
             .get_all(header::SET_COOKIE)

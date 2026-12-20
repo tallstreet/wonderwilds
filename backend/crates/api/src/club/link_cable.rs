@@ -752,11 +752,8 @@ async fn run_http<F>(
 where
     F: FnOnce(&str, &Identity, &PresenceHub) -> Result<Value, Error> + Send + 'static,
 {
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    state.auth.precheck(&headers, is_mutation)?;
+    let permit = state.permits.acquire().await?;
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = std::time::SystemTime::now()

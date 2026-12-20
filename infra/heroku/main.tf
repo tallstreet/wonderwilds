@@ -5,7 +5,8 @@ locals {
 
   base_config_vars = merge(
     {
-      WONDERWILDS_ORIGIN = local.origin
+      WONDERWILDS_ORIGIN              = local.origin
+      WONDERWILDS_TRUST_FORWARDED_FOR = "1"
     },
     var.pg_ca_cert_path != null ? {
       WONDERWILDS_PG_CA_CERT = var.pg_ca_cert_path
