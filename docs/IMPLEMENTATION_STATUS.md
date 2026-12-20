@@ -925,6 +925,8 @@ from retained evidence. The incremental projection is restricted to the current
 no-transfer authored policy, with golden comparisons across support and sessions.
 New records participate in forced RLS, export and deletion. A renewable committed
 command budget and 64 KiB current-snapshot bound replace lifetime play budgets.
+Campaign, Rescue Club and Link Cable commands take the same per-profile budget
+(migration `0019_command_budget_campaign_club.sql`).
 
 Verification: `bash scripts/check.sh` passed, including 123 shared contract
 fixtures, frontend build/tests and legacy guest-save checks. Final API regression

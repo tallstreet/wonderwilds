@@ -48,6 +48,9 @@ impl Repository {
             tx.commit().map_err(|_|Error::Unavailable)?;
             return Ok(response)
         }
+        if request.is_some() {
+            crate::persistence::take_budget(&mut tx, &identity.profile_id, "campaign")?;
+        }
         let (mut revision, mut state) = load(&mut tx, identity)?;
         let def = match &state {
             Some(s) => definition_version(&s.content_version)?,
@@ -781,6 +784,23 @@ mod tests {
         );
         assert!(game.verify_history(&identity).is_ok());
         assert_eq!(repo.run(&identity, Some(&adopt)).unwrap(), first);
+        // New campaign commands share the renewable per-profile minute budget;
+        // exact receipt replays remain free.
+        assert_eq!(admin.execute("UPDATE wonderwilds.command_windows SET window_minute=floor(extract(epoch FROM clock_timestamp())/60)::bigint,commands=4096 WHERE profile_id=$1::text::uuid AND kind='campaign'",&[&profile]).unwrap(), 1);
+        assert_eq!(
+            repo.run(
+                &identity,
+                Some(&cmd(
+                    "over-budget",
+                    2,
+                    json!({"type":"set_team","companion_ids":["pip"]})
+                ))
+            ),
+            Err(Error::RateLimited)
+        );
+        assert_eq!(repo.run(&identity, Some(&adopt)).unwrap(), first);
+        assert_eq!(repo.run(&identity, None).unwrap(), chosen);
+        assert_eq!(admin.execute("UPDATE wonderwilds.command_windows SET window_minute=window_minute-1 WHERE profile_id=$1::text::uuid AND kind='campaign'",&[&profile]).unwrap(), 1);
         let mut other = identity.clone();
         other.parent_id = "81000000-0000-0000-0000-000000000099".into();
         assert_eq!(repo.run(&other, None), Err(Error::Forbidden));
