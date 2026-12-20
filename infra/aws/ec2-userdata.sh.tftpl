@@ -13,14 +13,13 @@ DB_HOST=${db_host}
 DB_NAME=${db_name}
 DB_CREATE_IF_MISSING=${db_create_if_missing}
 API_REPO=${api_repo}
-MIGRATION_REPO=${migration_repo}
 DELETION_WORKER_REPO=${deletion_worker_repo}
 API_LOG_GROUP=${api_log_group}
-MIGRATION_LOG_GROUP=${migration_log_group}
 DELETION_WORKER_LOG_GROUP=${deletion_worker_log_group}
 RUNTIME_SSM_PARAM=${runtime_ssm_param}
 DELETION_WORKER_SSM_PARAM=${deletion_worker_ssm_param}
-MASTER_SECRET_ARN=${master_secret_arn}
+API_ROLE_ARN=${api_role_arn}
+DELETION_WORKER_ROLE_ARN=${deletion_worker_role_arn}
 PRESENCE_SNS_TOPIC_ARN=${presence_sns_topic_arn}
 EXPORTS_BUCKET=${exports_bucket}
 WORKOS_CLIENT_ID='${replace(workos_client_id, "'", "'\"'\"'")}'
@@ -30,43 +29,53 @@ WORKOS_SECRET_JSON_KEY='${replace(workos_secret_json_key, "'", "'\"'\"'")}'
 EOF
 chmod 0644 /etc/wonderwilds/config.env
 
-cat > /usr/local/bin/wonderwilds-run-migrations <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-umask 077
-# shellcheck source=/dev/null
-source /etc/wonderwilds/config.env
+# Containers cannot reach IMDS (hop limit 1). This host-only endpoint gives the
+# long-running API container narrow assumed-role credentials through the AWS SDK
+# container credentials provider, gated by a token. This script is idempotent:
+# release.sh re-runs it so existing instances pick up changes.
+rm -f /usr/local/bin/wonderwilds-run-migrations
+install -d -m 0755 /usr/local/lib/wonderwilds
+cat > /usr/local/lib/wonderwilds/credential_endpoint.py <<'WW_CREDENTIAL_ENDPOINT_PY'
+${credential_endpoint_py}
+WW_CREDENTIAL_ENDPOINT_PY
+chmod 0644 /usr/local/lib/wonderwilds/credential_endpoint.py
 
-registry="$${MIGRATION_REPO%%/*}"
-aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
-docker pull "$MIGRATION_REPO:bootstrap"
+cat > /etc/systemd/system/wonderwilds-credential-endpoint.service <<'EOF'
+[Unit]
+Description=Wonderwilds container credentials endpoint
+After=network-online.target
+Wants=network-online.target
 
-env_file=$(mktemp /run/wonderwilds-migration.XXXXXX)
-trap 'rm -f "$env_file"' EXIT
+[Service]
+EnvironmentFile=/etc/wonderwilds/config.env
+ExecStartPre=/bin/sh -c 'ip link show ww-creds >/dev/null 2>&1 || ip link add ww-creds type dummy'
+ExecStartPre=/usr/sbin/ip addr replace 169.254.170.2/32 dev ww-creds
+ExecStartPre=/usr/sbin/ip link set ww-creds up
+ExecStart=/usr/bin/python3 /usr/local/lib/wonderwilds/credential_endpoint.py
+Restart=always
+RestartSec=2
 
-db_master=$(aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "$MASTER_SECRET_ARN" --query SecretString --output text)
-db_runtime=$(aws ssm get-parameter --region "$AWS_REGION" --name "$RUNTIME_SSM_PARAM" --with-decryption --query Parameter.Value --output text)
-db_deletion=$(aws ssm get-parameter --region "$AWS_REGION" --name "$DELETION_WORKER_SSM_PARAM" --with-decryption --query Parameter.Value --output text)
-
-{
-  printf 'DB_NAME=%s\n' "$DB_NAME"
-  printf 'DB_HOST=%s\n' "$DB_HOST"
-  printf 'DB_CREATE_IF_MISSING=%s\n' "$DB_CREATE_IF_MISSING"
-  printf 'DB_MASTER=%s\n' "$db_master"
-  printf 'DB_RUNTIME=%s\n' "$db_runtime"
-  printf 'DB_DELETION_WORKER=%s\n' "$db_deletion"
-} > "$env_file"
-
-stream="migration-$(date -u +%Y%m%dT%H%M%SZ)"
-docker run --rm --name wonderwilds-migration \
-  --env-file "$env_file" \
-  --log-driver=awslogs \
-  --log-opt "awslogs-region=$AWS_REGION" \
-  --log-opt "awslogs-group=$MIGRATION_LOG_GROUP" \
-  --log-opt "awslogs-stream=$stream" \
-  "$MIGRATION_REPO:bootstrap"
+[Install]
+WantedBy=multi-user.target
 EOF
-chmod 0755 /usr/local/bin/wonderwilds-run-migrations
+
+cat > /usr/local/bin/wonderwilds-container-credentials <<'EOF'
+#!/usr/bin/env bash
+# Print container credential settings for one client of the credential endpoint.
+set -euo pipefail
+token_file="/etc/wonderwilds/credential-tokens/$1"
+for attempt in $(seq 1 30); do
+  if systemctl is-active --quiet wonderwilds-credential-endpoint && [[ -s "$token_file" ]]; then
+    printf 'AWS_CONTAINER_CREDENTIALS_FULL_URI=http://169.254.170.2/v1/credentials\n'
+    printf 'AWS_CONTAINER_AUTHORIZATION_TOKEN=%s\n' "$(cat "$token_file")"
+    exit 0
+  fi
+  sleep 1
+done
+echo "wonderwilds-credential-endpoint is not ready." >&2
+exit 1
+EOF
+chmod 0755 /usr/local/bin/wonderwilds-container-credentials
 
 cat > /usr/local/bin/wonderwilds-run-api <<'EOF'
 #!/usr/bin/env bash
@@ -103,6 +112,7 @@ db_runtime=$(aws ssm get-parameter --region "$AWS_REGION" --name "$RUNTIME_SSM_P
   printf 'AWS_REGION=%s\n' "$AWS_REGION"
   printf 'WONDERWILDS_PRESENCE_SNS_TOPIC_ARN=%s\n' "$PRESENCE_SNS_TOPIC_ARN"
   printf 'WONDERWILDS_DATABASE_SECRET=%s\n' "$db_runtime"
+  /usr/local/bin/wonderwilds-container-credentials api
 } > "$env_file"
 
 if [[ -n "$WORKOS_CLIENT_ID" ]]; then
@@ -180,14 +190,29 @@ if [[ "$configure_only" == true ]]; then
   exit 0
 fi
 
+env_file=$(mktemp /run/wonderwilds-deletion-worker.XXXXXX)
+trap 'rm -f "$env_file"' EXIT
+{
+  printf 'AWS_REGION=%s\n' "$AWS_REGION"
+  printf 'DELETION_DB_SSM_PARAMETER=%s\n' "$DELETION_WORKER_SSM_PARAM"
+  printf 'EXPORTS_BUCKET=%s\n' "$EXPORTS_BUCKET"
+  printf 'PGSSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem\n'
+  printf 'BATCH_SIZE=100\n'
+  printf 'TIME_BUDGET_SECONDS=120\n'
+  # The worker runs for minutes, so it gets a one-hour session for its own role
+  # rather than access to the API container's credential endpoint.
+  aws sts assume-role --region "$AWS_REGION" \
+    --role-arn "$DELETION_WORKER_ROLE_ARN" \
+    --role-session-name wonderwilds-deletion-worker \
+    --duration-seconds 3600 --query Credentials --output json \
+    | jq -er '"AWS_ACCESS_KEY_ID=\(.AccessKeyId)",
+              "AWS_SECRET_ACCESS_KEY=\(.SecretAccessKey)",
+              "AWS_SESSION_TOKEN=\(.SessionToken)"'
+} > "$env_file"
+
 stream="deletion-worker-$(date -u +%Y%m%dT%H%M%SZ)"
 docker run --rm --name wonderwilds-deletion-worker \
-  -e "AWS_REGION=$AWS_REGION" \
-  -e "DELETION_DB_SSM_PARAMETER=$DELETION_WORKER_SSM_PARAM" \
-  -e "EXPORTS_BUCKET=$EXPORTS_BUCKET" \
-  -e "PGSSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem" \
-  -e "BATCH_SIZE=100" \
-  -e "TIME_BUDGET_SECONDS=120" \
+  --env-file "$env_file" \
   --log-driver=awslogs \
   --log-opt "awslogs-region=$AWS_REGION" \
   --log-opt "awslogs-group=$DELETION_WORKER_LOG_GROUP" \
@@ -221,4 +246,6 @@ WantedBy=timers.target
 EOF
 
 systemctl daemon-reload
+systemctl enable wonderwilds-credential-endpoint.service
+systemctl restart wonderwilds-credential-endpoint.service
 systemctl enable --now wonderwilds-deletion-worker.timer
