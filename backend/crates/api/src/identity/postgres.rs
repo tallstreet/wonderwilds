@@ -504,6 +504,27 @@ impl PostgresIdentity {
         )?;
         Ok(())
     }
+
+    pub fn purge_expired_auth(
+        &mut self,
+        retention_seconds: u64,
+        batch_size: u32,
+    ) -> Result<super::workos::AuthRetentionPurge, RepositoryError> {
+        let retention = i64::try_from(retention_seconds)
+            .map_err(|_| RepositoryError::Access(Error::InvalidInput))?;
+        let batch =
+            i32::try_from(batch_size).map_err(|_| RepositoryError::Access(Error::InvalidInput))?;
+        let row = self.client.query_one(
+            "SELECT sessions_deleted, guest_parents_deleted, auth_states_deleted FROM wonderwilds.purge_expired_auth($1, $2)",
+            &[&retention, &batch],
+        )?;
+        let count = |index: usize| u64::try_from(row.get::<_, i64>(index)).unwrap_or(0);
+        Ok(super::workos::AuthRetentionPurge {
+            sessions: count(0),
+            guest_parents: count(1),
+            auth_states: count(2),
+        })
+    }
 }
 
 #[cfg(test)]
@@ -850,5 +871,131 @@ mod tests {
         repository.delete_profile(&anon2_ctx, now_ts + 3).unwrap();
 
         operator.batch_execute("DELETE FROM wonderwilds.parents WHERE identity_issuer IN ('synthetic-adapter','workos','anonymous'); DROP OWNED BY ww_identity_adapter_test; DROP ROLE ww_identity_adapter_test;").unwrap();
+    }
+
+    #[test]
+    #[ignore = "requires a dedicated migrated synthetic PostgreSQL database in WW_IDENTITY_TEST_DATABASE_URL"]
+    fn postgres_auth_retention_purges_expired_sessions_and_abandoned_guests() {
+        let url = std::env::var("WW_IDENTITY_TEST_DATABASE_URL")
+            .expect("dedicated synthetic database required");
+        let mut operator = Client::connect(&url, NoTls).unwrap();
+        operator.batch_execute("CREATE ROLE ww_auth_retention_test NOLOGIN NOSUPERUSER NOBYPASSRLS;
+            GRANT USAGE ON SCHEMA wonderwilds TO ww_auth_retention_test;
+            GRANT EXECUTE ON FUNCTION wonderwilds.purge_expired_auth(bigint, integer) TO ww_auth_retention_test;
+            INSERT INTO wonderwilds.parents(id,identity_issuer,identity_subject) VALUES
+            ('40000000-0000-0000-0000-000000000001','anonymous','retention-abandoned'),
+            ('40000000-0000-0000-0000-000000000002','anonymous','retention-active'),
+            ('40000000-0000-0000-0000-000000000003','workos','retention-verified'),
+            ('40000000-0000-0000-0000-000000000004','anonymous','retention-recently-revoked');
+            INSERT INTO wonderwilds.identity_bindings(identity_issuer,identity_subject,parent_id)
+            SELECT identity_issuer, identity_subject, id FROM wonderwilds.parents WHERE identity_subject LIKE 'retention-%';
+            INSERT INTO wonderwilds.profiles(id,parent_id,ability_band) VALUES
+            ('41000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001','growing'),
+            ('41000000-0000-0000-0000-000000000002','40000000-0000-0000-0000-000000000002','growing'),
+            ('41000000-0000-0000-0000-000000000003','40000000-0000-0000-0000-000000000003','growing'),
+            ('41000000-0000-0000-0000-000000000004','40000000-0000-0000-0000-000000000004','growing');
+            INSERT INTO wonderwilds.export_jobs(profile_id,status,expires_at,object_key) VALUES
+            ('41000000-0000-0000-0000-000000000001','ready',now(),'retention-export');
+            INSERT INTO wonderwilds.sessions(token_digest,csrf_digest,parent_id,expires_at,reauthenticated_at,revoked_at) VALUES
+            (decode(repeat('a1',32),'hex'),decode(repeat('b1',32),'hex'),'40000000-0000-0000-0000-000000000001',now()-interval '8 days',now()-interval '9 days',NULL),
+            (decode(repeat('a2',32),'hex'),decode(repeat('b2',32),'hex'),'40000000-0000-0000-0000-000000000002',now()+interval '1 day',now(),NULL),
+            (decode(repeat('a3',32),'hex'),decode(repeat('b3',32),'hex'),'40000000-0000-0000-0000-000000000003',now()-interval '8 days',now()-interval '9 days',NULL),
+            (decode(repeat('a4',32),'hex'),decode(repeat('b4',32),'hex'),'40000000-0000-0000-0000-000000000004',now()+interval '1 day',now()-interval '1 hour',now());
+            INSERT INTO wonderwilds.auth_states(state_digest,expires_at) VALUES
+            (decode(repeat('c1',32),'hex'),now()-interval '8 days'),
+            (decode(repeat('c2',32),'hex'),now()+interval '5 minutes');").unwrap();
+
+        let mut runtime = Client::connect(&url, NoTls).unwrap();
+        runtime
+            .batch_execute("SET ROLE ww_auth_retention_test")
+            .unwrap();
+        let mut repository = PostgresIdentity::new(runtime);
+        assert!(repository.purge_expired_auth(60, 100).is_err());
+        assert!(repository.purge_expired_auth(7 * 24 * 3600, 0).is_err());
+        let purged = repository.purge_expired_auth(7 * 24 * 3600, 100).unwrap();
+        assert!(purged.guest_parents >= 1);
+        assert!(purged.sessions >= 1);
+        assert!(purged.auth_states >= 1);
+
+        let count = |operator: &mut Client, sql: &str| -> i64 {
+            operator.query_one(sql, &[]).unwrap().get(0)
+        };
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.parents WHERE identity_subject LIKE 'retention-%'"
+            ),
+            3
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.parents WHERE id='40000000-0000-0000-0000-000000000001'"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.identity_bindings WHERE identity_subject='retention-abandoned'"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.profiles WHERE id::text LIKE '41000000-%'"
+            ),
+            3
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.deletion_tombstones WHERE profile_id='41000000-0000-0000-0000-000000000001'"
+            ),
+            1
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.deletion_outbox WHERE profile_id='41000000-0000-0000-0000-000000000001' AND object_key='retention-export' AND completed_at IS NULL"
+            ),
+            1
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.sessions WHERE token_digest IN (decode(repeat('a1',32),'hex'),decode(repeat('a3',32),'hex'))"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.sessions WHERE token_digest IN (decode(repeat('a2',32),'hex'),decode(repeat('a4',32),'hex'))"
+            ),
+            2
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.auth_states WHERE state_digest=decode(repeat('c1',32),'hex')"
+            ),
+            0
+        );
+        assert_eq!(
+            count(
+                &mut operator,
+                "SELECT count(*) FROM wonderwilds.auth_states WHERE state_digest=decode(repeat('c2',32),'hex')"
+            ),
+            1
+        );
+
+        operator.batch_execute("DELETE FROM wonderwilds.profiles WHERE id::text LIKE '41000000-%';
+            DELETE FROM wonderwilds.parents WHERE identity_subject LIKE 'retention-%';
+            DELETE FROM wonderwilds.auth_states WHERE state_digest=decode(repeat('c2',32),'hex');
+            DELETE FROM wonderwilds.deletion_outbox WHERE object_key='retention-export';
+            DELETE FROM wonderwilds.deletion_tombstones WHERE profile_id='41000000-0000-0000-0000-000000000001';
+            DROP OWNED BY ww_auth_retention_test; DROP ROLE ww_auth_retention_test;").unwrap();
     }
 }

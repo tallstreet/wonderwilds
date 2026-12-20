@@ -90,6 +90,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::env::var("WONDERWILDS_PORT").ok().as_deref(),
     )?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
+    state.spawn_auth_retention();
     if state.workos_enabled() {
         eprintln!("Wonderwilds API listening on {addr} (WorkOS AuthKit enabled)");
     } else {

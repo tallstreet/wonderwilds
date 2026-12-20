@@ -154,6 +154,9 @@ pub struct AppState {
         Arc<dyn crate::mission_learning::repository::Repository>,
     content: Content,
     pub(crate) permits: crate::admission::Admission,
+    /// Separate pool so unauthenticated guest sign-up cannot starve game routes.
+    pub(crate) auth_permits: Arc<tokio::sync::Semaphore>,
+    pub(crate) guest_signup_limiter: Arc<crate::identity::rate_limit::GuestSignupLimiter>,
     configured: bool,
 }
 impl AppState {
@@ -205,6 +208,33 @@ impl AppState {
             eprintln!("WorkOS AuthKit authentication enabled");
         }
         Ok(self)
+    }
+
+    /// Periodically deletes expired sessions and abandoned guest households.
+    pub fn spawn_auth_retention(&self) {
+        if !self.configured {
+            return;
+        }
+        let store = self.auth_service.store.clone();
+        tokio::spawn(async move {
+            let mut interval =
+                tokio::time::interval(crate::identity::workos::AUTH_RETENTION_INTERVAL);
+            interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+            loop {
+                interval.tick().await;
+                let store = store.clone();
+                let result = tokio::task::spawn_blocking(move || {
+                    crate::identity::workos::run_auth_retention(store.as_ref())
+                })
+                .await;
+                match result {
+                    Ok(Ok(purged)) if purged.is_empty() => {}
+                    Ok(Ok(purged)) => eprintln!("Auth retention purged {purged}"),
+                    Ok(Err(error)) => eprintln!("Auth retention failed: {error:?}"),
+                    Err(_) => eprintln!("Auth retention task panicked"),
+                }
+            }
+        });
     }
 
     pub fn workos_enabled(&self) -> bool {
@@ -315,6 +345,8 @@ impl AppState {
             story_explorer: None,
             content,
             permits: crate::admission::Admission::default(),
+            auth_permits: Arc::new(tokio::sync::Semaphore::new(4)),
+            guest_signup_limiter: Arc::default(),
             configured,
         })
     }

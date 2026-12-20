@@ -2142,3 +2142,22 @@ work, return destinations, reload, focus/scroll and no writes. Standard browser
 smoke checks passed and the phone screenshot was inspected. `git diff --check`
 passed. Node 26 was used; the existing bundle-size warning remains. No backend,
 database or provider behavior changed; persistent demo progress was not modified.
+
+
+### Guest sign-up limits and auth retention — 20 December 2026
+
+`POST /api/v1/auth/anonymous` now draws from a separate four-permit auth pool
+and a per-client token bucket (burst 10, one new guest per minute) before any
+household is created; excess requests return `RATE_LIMITED`. The client key is
+the admission client address (non-loopback TCP peer, or the right-most
+`X-Forwarded-For` entry when `WONDERWILDS_TRUST_FORWARDED_FOR=1`; IPv6 grouped
+by /64). CloudFront WAF also
+rate limits the route per viewer IP (`guest_signup_rate_limit` per 5 minutes).
+Migration `0020_auth_retention.sql` adds `wonderwilds.purge_expired_auth`, which
+the API runs daily: sessions and sign-in states that ended more than seven days
+ago are deleted, and guest households with no session active within that window
+are deleted through `delete_profile`, keeping tombstones and export deletion.
+
+Validation: Rust formatting/Clippy, API unit tests (limiter, forwarded-address
+parsing and configuration) and the full disposable PostgreSQL suite including a
+new retention integration test. Terraform was not planned or applied here.

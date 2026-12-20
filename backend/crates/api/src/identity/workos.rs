@@ -35,6 +35,12 @@ pub const CSRF_COOKIE: &str = "wonderwilds_csrf";
 pub const AUTH_STATE_COOKIE: &str = "wonderwilds_auth_state";
 const AUTH_STATE_TTL_SECONDS: u64 = 600;
 const SESSION_TTL_SECONDS: u64 = 24 * 60 * 60;
+/// Expired sessions and unreachable guest households are kept this long.
+pub const AUTH_RETENTION_SECONDS: u64 = 7 * 24 * 60 * 60;
+/// Daily, like the deletion worker, so an idle Aurora cluster can stay paused.
+pub const AUTH_RETENTION_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
+const AUTH_RETENTION_BATCH: u32 = 500;
+const AUTH_RETENTION_MAX_BATCHES: u32 = 200;
 const DEFAULT_WORKOS_API_BASE: &str = "https://api.workos.com";
 const DEFAULT_WORKOS_PROVIDER: &str = "authkit";
 
@@ -251,6 +257,54 @@ pub trait AuthStore: Send + Sync {
     fn rollback_child_profile(&self, _parent_id: &str, _profile_id: &str) -> Result<(), Error> {
         Ok(())
     }
+    /// Deletes one batch of expired sessions, auth states, and guest parents
+    /// whose sessions all ended more than `retention_seconds` ago.
+    fn purge_expired_auth(
+        &self,
+        _retention_seconds: u64,
+        _batch_size: u32,
+    ) -> Result<AuthRetentionPurge, Error> {
+        Ok(AuthRetentionPurge::default())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct AuthRetentionPurge {
+    pub sessions: u64,
+    pub guest_parents: u64,
+    pub auth_states: u64,
+}
+
+impl AuthRetentionPurge {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+impl fmt::Display for AuthRetentionPurge {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "{} sessions, {} guest parents, {} auth states",
+            self.sessions, self.guest_parents, self.auth_states
+        )
+    }
+}
+
+/// Drains expired auth data in bounded batches; run from a blocking executor.
+pub fn run_auth_retention(store: &dyn AuthStore) -> Result<AuthRetentionPurge, Error> {
+    let mut total = AuthRetentionPurge::default();
+    for _ in 0..AUTH_RETENTION_MAX_BATCHES {
+        let batch = store.purge_expired_auth(AUTH_RETENTION_SECONDS, AUTH_RETENTION_BATCH)?;
+        total.sessions += batch.sessions;
+        total.guest_parents += batch.guest_parents;
+        total.auth_states += batch.auth_states;
+        let limit = u64::from(AUTH_RETENTION_BATCH);
+        if batch.sessions < limit && batch.guest_parents < limit && batch.auth_states < limit {
+            break;
+        }
+    }
+    Ok(total)
 }
 
 pub struct PostgresAuthStore {
@@ -372,6 +426,16 @@ impl AuthStore for PostgresAuthStore {
     fn rollback_child_profile(&self, parent_id: &str, profile_id: &str) -> Result<(), Error> {
         self.connect()?
             .rollback_child_profile(parent_id, profile_id)
+            .map_err(map_repo_error)
+    }
+
+    fn purge_expired_auth(
+        &self,
+        retention_seconds: u64,
+        batch_size: u32,
+    ) -> Result<AuthRetentionPurge, Error> {
+        self.connect()?
+            .purge_expired_auth(retention_seconds, batch_size)
             .map_err(map_repo_error)
     }
 }
@@ -681,6 +745,7 @@ struct AnonymousSessionRequest {
 pub(crate) async fn anonymous(
     State(state): State<AppState>,
     headers: HeaderMap,
+    extensions: axum::http::Extensions,
     body: axum::body::Bytes,
 ) -> Result<Response, Error> {
     if body.len() > 256 {
@@ -698,24 +763,37 @@ pub(crate) async fn anonymous(
         }
         parsed.age
     };
-    let origin = headers
-        .get("origin")
-        .and_then(|v| v.to_str().ok())
-        .map(str::to_string);
+    let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+    if !allowed_configured_origin(&state.auth_service.origin)
+        || origin != Some(state.auth_service.origin.as_str())
+    {
+        return Err(Error::Forbidden);
+    }
+    let client = state.permits.client_address(
+        &headers,
+        extensions
+            .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
+            .map(|info| info.0.ip()),
+    );
+    if !state
+        .guest_signup_limiter
+        .try_acquire(client, std::time::Instant::now())
+    {
+        return Err(Error::RateLimited);
+    }
     let previous_session = extract_cookie(&headers, SESSION_COOKIE)
         .filter(|v| (32..=256).contains(&v.len()))
         .map(str::to_string);
-    let permit = state.permits.acquire().await?;
+    let permit = state
+        .auth_permits
+        .clone()
+        .try_acquire_owned()
+        .map_err(|_| Error::RateLimited)?;
     let auth_service = state.auth_service.clone();
     let mission_learning = state.mission_learning_repository.clone();
     let presence = state.presence.clone();
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        if !allowed_configured_origin(&auth_service.origin)
-            || origin.as_deref() != Some(auth_service.origin.as_str())
-        {
-            return Err(Error::Forbidden);
-        }
         let workos_enabled = auth_service.workos.is_some();
         let now = now_seconds()?;
         let subject = format!("anon-{}", random_hex_token()?);
@@ -1949,6 +2027,44 @@ mod tests {
         assert_eq!(body["authenticated"], false);
 
         server.abort();
+    }
+
+    #[tokio::test]
+    async fn anonymous_session_creation_is_rate_limited_per_forwarded_client() {
+        let origin = "http://127.0.0.1:5173".to_string();
+        let mut state = AppState::development(None, origin.clone()).unwrap();
+        state.auth_service = AuthService {
+            workos: None,
+            store: Arc::new(MemoryAuthStore::default()),
+            origin: origin.clone(),
+        };
+        state.guest_signup_limiter = Arc::new(
+            crate::identity::rate_limit::GuestSignupLimiter::new(2, Duration::from_secs(3600), 100),
+        );
+        state.permits = crate::admission::Admission::new(crate::admission::Limits::default(), true);
+        let app = crate::game::http::router(state);
+        let request = |forwarded: &str| {
+            Request::builder()
+                .method("POST")
+                .uri("/api/v1/auth/anonymous")
+                .header("origin", &origin)
+                .header("x-forwarded-for", forwarded)
+                .body(Body::empty())
+                .unwrap()
+        };
+        for _ in 0..2 {
+            let res = app.clone().oneshot(request("198.51.100.20")).await.unwrap();
+            assert_eq!(res.status(), StatusCode::OK);
+        }
+        // A spoofed left-most entry does not change the CloudFront-appended client.
+        let res = app
+            .clone()
+            .oneshot(request("203.0.113.1, 198.51.100.20"))
+            .await
+            .unwrap();
+        assert_eq!(res.status(), StatusCode::TOO_MANY_REQUESTS);
+        let res = app.clone().oneshot(request("198.51.100.21")).await.unwrap();
+        assert_eq!(res.status(), StatusCode::OK);
     }
 
     #[tokio::test]

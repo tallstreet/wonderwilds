@@ -66,6 +66,8 @@ fn app() -> (Router, Arc<MemoryRepository>) {
         story_explorer: None,
         content,
         permits: crate::admission::Admission::default(),
+        auth_permits: Arc::new(tokio::sync::Semaphore::new(4)),
+        guest_signup_limiter: Arc::default(),
         configured: true,
     };
     (router(state), repo)

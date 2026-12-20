@@ -171,37 +171,108 @@ resource "aws_wafv2_ip_set" "testers" {
   addresses          = var.staging_ipv4_cidrs
 }
 
-resource "aws_wafv2_web_acl" "staging" {
-  count    = length(var.staging_ipv4_cidrs) > 0 ? 1 : 0
+resource "aws_wafv2_web_acl" "site" {
   provider = aws.edge
-  name     = "${var.name}-staging"
+  name     = "${var.name}-edge"
   scope    = "CLOUDFRONT"
 
   default_action {
-    block {}
+    dynamic "allow" {
+      for_each = length(var.staging_ipv4_cidrs) > 0 ? [] : [1]
+      content {}
+    }
+    dynamic "block" {
+      for_each = length(var.staging_ipv4_cidrs) > 0 ? [1] : []
+      content {}
+    }
   }
 
+  custom_response_body {
+    key          = "rate-limited"
+    content_type = "APPLICATION_JSON"
+    content      = jsonencode({ schemaVersion = "1.0", code = "RATE_LIMITED", correlationId = "edge" })
+  }
+
+  # Guest sign-up creates a household per call; cap it per viewer IP at the edge.
   rule {
-    name     = "allow-testers"
-    priority = 1
+    name     = "limit-guest-signup"
+    priority = 0
     action {
-      allow {}
+      block {
+        custom_response {
+          response_code            = 429
+          custom_response_body_key = "rate-limited"
+        }
+      }
     }
     statement {
-      ip_set_reference_statement {
-        arn = aws_wafv2_ip_set.testers[0].arn
+      rate_based_statement {
+        limit                 = var.guest_signup_rate_limit
+        evaluation_window_sec = 300
+        aggregate_key_type    = "IP"
+        scope_down_statement {
+          and_statement {
+            statement {
+              byte_match_statement {
+                search_string         = "/api/v1/auth/anonymous"
+                positional_constraint = "EXACTLY"
+                field_to_match {
+                  uri_path {}
+                }
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+            statement {
+              byte_match_statement {
+                search_string         = "POST"
+                positional_constraint = "EXACTLY"
+                field_to_match {
+                  method {}
+                }
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+          }
+        }
       }
     }
     visibility_config {
       cloudwatch_metrics_enabled = true
-      metric_name                = "allow-testers"
+      metric_name                = "limit-guest-signup"
       sampled_requests_enabled   = false
+    }
+  }
+
+  dynamic "rule" {
+    for_each = length(var.staging_ipv4_cidrs) > 0 ? [1] : []
+    content {
+      name     = "allow-testers"
+      priority = 1
+      action {
+        allow {}
+      }
+      statement {
+        ip_set_reference_statement {
+          arn = aws_wafv2_ip_set.testers[0].arn
+        }
+      }
+      visibility_config {
+        cloudwatch_metrics_enabled = true
+        metric_name                = "allow-testers"
+        sampled_requests_enabled   = false
+      }
     }
   }
 
   visibility_config {
     cloudwatch_metrics_enabled = true
-    metric_name                = "${var.name}-staging"
+    metric_name                = "${var.name}-edge"
     sampled_requests_enabled   = false
   }
 }
@@ -211,7 +282,7 @@ resource "aws_cloudfront_distribution" "site" {
   aliases             = [local.site_hostname]
   default_root_object = "index.html"
   http_version        = "http2"
-  web_acl_id          = length(var.staging_ipv4_cidrs) > 0 ? aws_wafv2_web_acl.staging[0].arn : null
+  web_acl_id          = aws_wafv2_web_acl.site.arn
 
   origin {
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name

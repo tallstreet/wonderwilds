@@ -171,7 +171,11 @@ impl Admission {
         .ok()
     }
 
-    fn client_address(&self, headers: &HeaderMap, peer: Option<IpAddr>) -> Option<IpAddr> {
+    pub(crate) fn client_address(
+        &self,
+        headers: &HeaderMap,
+        peer: Option<IpAddr>,
+    ) -> Option<IpAddr> {
         let forwarded = self
             .inner
             .trust_forwarded_for
