@@ -245,7 +245,7 @@ resource "aws_wafv2_web_acl" "site" {
     visibility_config {
       cloudwatch_metrics_enabled = true
       metric_name                = "limit-guest-signup"
-      sampled_requests_enabled   = true
+      sampled_requests_enabled   = false
     }
   }
 
