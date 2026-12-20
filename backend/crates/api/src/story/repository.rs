@@ -513,9 +513,11 @@ fn compact_receipts(
     }
     let mut state = history_start(tx, identity)?;
     let start = state.revision() as i64;
-    let target = (current - RETAINED_STORY_RECEIPTS)
-        .min(start + MAX_COMPACTION_STEP)
-        .max(start);
+    let target = (current - RETAINED_STORY_RECEIPTS).min(start + MAX_COMPACTION_STEP);
+    // A converted legacy origin may already sit inside the retained retry window.
+    if target <= start {
+        return Ok(());
+    }
     replay(tx, identity, &mut state, target, |_| {})?;
     if state.revision() as i64 != target {
         return Err(Error::Unavailable);
