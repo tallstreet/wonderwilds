@@ -16,8 +16,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
     wonderwilds.game_outbox,
     wonderwilds.story_progress,
     wonderwilds.story_command_receipts,
-    wonderwilds.story_mission_plans
+    wonderwilds.story_mission_plans,
+    wonderwilds.story_history_bases
     TO ww_demo_runtime;
+GRANT SELECT, INSERT, UPDATE ON wonderwilds.household_command_windows TO ww_demo_runtime;
 GRANT SELECT, INSERT ON wonderwilds.deletion_tombstones, wonderwilds.deletion_outbox TO ww_demo_runtime;
 GRANT EXECUTE ON FUNCTION
     wonderwilds.current_parent(),
@@ -28,7 +30,9 @@ GRANT EXECUTE ON FUNCTION
     wonderwilds.export_profile_v7(uuid),
     wonderwilds.export_profile_v8(uuid),
     wonderwilds.export_profile_v9(uuid),
-    wonderwilds.export_profile_v10(uuid)
+    wonderwilds.export_profile_v10(uuid),
+    wonderwilds.export_profile_v11(uuid),
+    wonderwilds.export_profile_v12(uuid)
     TO ww_demo_runtime;
 
 GRANT USAGE ON SCHEMA wonderwilds TO ww_deletion_worker;

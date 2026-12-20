@@ -176,7 +176,7 @@ pub(crate) fn complete_inline_step(
     let digest = crate::persistence::receipt(&request, &response, &command);
     tx.execute("INSERT INTO wonderwilds.story_command_receipts(profile_id,command_id,revision,request,response,domain_command,digest) VALUES($1::text::uuid,$2,$3,$4,$5,$6,$7)",
         &[&identity.profile_id,&id,&(next.revision() as i64),&request,&response,&command,&digest]).map_err(|_| Error::Unavailable)?;
-    Ok(())
+    compact_receipts(tx, identity, next.revision())
 }
 
 pub trait Repository: Send + Sync {
@@ -220,7 +220,7 @@ impl PostgresRepository {
         }
     }
 
-    /// Offline replay from the original compatible checkpoint and durable log.
+    /// Offline replay from the trusted history base and the retained durable log.
     pub fn verify_history(&self, identity: &Identity) -> Result<Value, Error> {
         let mut client = self.connect()?;
         let mut tx = client.transaction().map_err(|_| Error::Unavailable)?;
@@ -384,9 +384,36 @@ fn load(tx: &mut Transaction<'_>, identity: &Identity) -> Result<State, Error> {
     Ok(state)
 }
 
-fn rebuild(tx: &mut Transaction<'_>, identity: &Identity, restore: bool) -> Result<State, Error> {
+/// Exact retries stay available for this many recent story commands. Older
+/// receipts fold into a verified replay base once a full batch has accumulated,
+/// so a profile keeps fewer than `RETAINED + BATCH` receipt rows.
+pub(crate) const RETAINED_STORY_RECEIPTS: i64 = 128;
+pub(crate) const STORY_RECEIPT_COMPACTION_BATCH: i64 = 32;
+/// Bounds one transaction's work when a long pre-compaction archive catches up.
+const MAX_COMPACTION_STEP: i64 = 256;
+
+/// The trusted replay start: the verified compaction base, or the original
+/// compatible checkpoint whose recorded commands must match their receipts.
+fn history_start(tx: &mut Transaction<'_>, identity: &Identity) -> Result<State, Error> {
+    if let Some(row) = tx
+        .query_opt(
+            "SELECT revision,snapshot,digest FROM wonderwilds.story_history_bases WHERE profile_id=$1::text::uuid",
+            &[&identity.profile_id],
+        )
+        .map_err(|_| Error::Unavailable)?
+    {
+        let value: Value = row.get(1);
+        if row.get::<_, String>(2) != crate::persistence::digest(&value) {
+            return Err(Error::Unavailable);
+        }
+        let state = restored(&value)?;
+        if row.get::<_, i64>(0) != state.revision() as i64 {
+            return Err(Error::Unavailable);
+        }
+        return Ok(state);
+    }
     let original = crate::persistence::original(tx, &identity.profile_id, "story")?;
-    let mut state = State::from_checkpoint(&original)
+    let state = State::from_checkpoint(&original)
         .map_err(|_| Error::Unavailable)?
         .compact();
     for (index, command) in original["commands"]
@@ -403,9 +430,19 @@ fn rebuild(tx: &mut Transaction<'_>, identity: &Identity, restore: bool) -> Resu
             return Err(Error::Unavailable);
         }
     }
-    let mut verified = vec![(state.revision(), persisted(&state))];
-    loop {
-        let rows=tx.query("SELECT revision,domain_command,request,response,digest FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid AND revision>$2 ORDER BY revision LIMIT 256", &[&identity.profile_id,&(state.revision() as i64)]).map_err(|_|Error::Unavailable)?;
+    Ok(state)
+}
+
+/// Apply verified, contiguous receipts after `state` up to `until`.
+fn replay(
+    tx: &mut Transaction<'_>,
+    identity: &Identity,
+    state: &mut State,
+    until: i64,
+    mut verified: impl FnMut(&State),
+) -> Result<(), Error> {
+    while (state.revision() as i64) < until {
+        let rows=tx.query("SELECT revision,domain_command,request,response,digest FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid AND revision>$2 AND revision<=$3 ORDER BY revision LIMIT 256", &[&identity.profile_id,&(state.revision() as i64),&until]).map_err(|_|Error::Unavailable)?;
         if rows.is_empty() {
             break;
         }
@@ -422,13 +459,22 @@ fn rebuild(tx: &mut Transaction<'_>, identity: &Identity, restore: bool) -> Resu
             state
                 .apply(&serde_json::from_value(command).map_err(|_| Error::Unavailable)?)
                 .map_err(|_| Error::Unavailable)?;
-            state = state.compact();
-            verified.push((state.revision(), persisted(&state)));
-            if verified.len() > 2 {
-                verified.remove(0);
-            }
+            *state = state.compact();
+            verified(state);
         }
     }
+    Ok(())
+}
+
+fn rebuild(tx: &mut Transaction<'_>, identity: &Identity, restore: bool) -> Result<State, Error> {
+    let mut state = history_start(tx, identity)?;
+    let mut verified = vec![(state.revision(), persisted(&state))];
+    replay(tx, identity, &mut state, i64::MAX, |state| {
+        verified.push((state.revision(), persisted(state)));
+        if verified.len() > 2 {
+            verified.remove(0);
+        }
+    })?;
     let row = tx
         .query_opt(
             "SELECT revision FROM wonderwilds.story_progress WHERE profile_id=$1::text::uuid",
@@ -442,6 +488,50 @@ fn rebuild(tx: &mut Transaction<'_>, identity: &Identity, restore: bool) -> Resu
         crate::persistence::replace(tx, &identity.profile_id, "story", &verified)?;
     }
     Ok(state)
+}
+
+/// Fold receipts older than the retained retry window into the verified replay
+/// base, so stored history stays bounded while audit/recovery still replay.
+fn compact_receipts(
+    tx: &mut Transaction<'_>,
+    identity: &Identity,
+    current: u64,
+) -> Result<(), Error> {
+    let current = i64::try_from(current).map_err(|_| Error::Unavailable)?;
+    let oldest: Option<i64> = tx
+        .query_one(
+            "SELECT min(revision) FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid",
+            &[&identity.profile_id],
+        )
+        .map_err(|_| Error::Unavailable)?
+        .get(0);
+    let Some(oldest) = oldest else {
+        return Ok(());
+    };
+    if current - (oldest - 1) < RETAINED_STORY_RECEIPTS + STORY_RECEIPT_COMPACTION_BATCH {
+        return Ok(());
+    }
+    let mut state = history_start(tx, identity)?;
+    let start = state.revision() as i64;
+    let target = (current - RETAINED_STORY_RECEIPTS)
+        .min(start + MAX_COMPACTION_STEP)
+        .max(start);
+    replay(tx, identity, &mut state, target, |_| {})?;
+    if state.revision() as i64 != target {
+        return Err(Error::Unavailable);
+    }
+    let value = persisted(&state);
+    tx.execute(
+        "INSERT INTO wonderwilds.story_history_bases(profile_id,revision,snapshot,digest) VALUES($1::text::uuid,$2,$3,$4) ON CONFLICT(profile_id) DO UPDATE SET revision=EXCLUDED.revision,snapshot=EXCLUDED.snapshot,digest=EXCLUDED.digest",
+        &[&identity.profile_id, &target, &value, &crate::persistence::digest(&value)],
+    )
+    .map_err(|_| Error::Unavailable)?;
+    tx.execute(
+        "DELETE FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid AND revision<=$2",
+        &[&identity.profile_id, &target],
+    )
+    .map_err(|_| Error::Unavailable)?;
+    Ok(())
 }
 
 fn saved_snapshot(
@@ -477,7 +567,7 @@ impl Repository for PostgresRepository {
         let mut client = self.connect()?;
         let present: bool = client
             .query_one(
-                "SELECT to_regclass('wonderwilds.story_progress') IS NOT NULL AND to_regclass('wonderwilds.story_command_receipts') IS NOT NULL AND to_regclass('wonderwilds.story_mission_plans') IS NOT NULL AND to_regclass('wonderwilds.story_checkpoints') IS NOT NULL AND to_regclass('wonderwilds.persistence_origins') IS NOT NULL AND to_regclass('wonderwilds.command_windows') IS NOT NULL",
+                "SELECT to_regclass('wonderwilds.story_progress') IS NOT NULL AND to_regclass('wonderwilds.story_command_receipts') IS NOT NULL AND to_regclass('wonderwilds.story_mission_plans') IS NOT NULL AND to_regclass('wonderwilds.story_checkpoints') IS NOT NULL AND to_regclass('wonderwilds.persistence_origins') IS NOT NULL AND to_regclass('wonderwilds.command_windows') IS NOT NULL AND to_regclass('wonderwilds.household_command_windows') IS NOT NULL AND to_regclass('wonderwilds.story_history_bases') IS NOT NULL",
                 &[],
             )
             .map_err(|_| Error::Unavailable)?
@@ -620,6 +710,7 @@ impl Repository for PostgresRepository {
             "INSERT INTO wonderwilds.story_command_receipts(profile_id,command_id,revision,request,response,domain_command,digest) VALUES($1::text::uuid,$2,$3,$4,$5,$6,$7)",
             &[&identity.profile_id, &id, &revision, request, &response, &domain_command,&crate::persistence::receipt(request,&response,&domain_command)],
         ).map_err(|_| Error::Unavailable)?;
+        compact_receipts(&mut tx, identity, next.revision())?;
         #[cfg(test)]
         if self.fail_before_commit {
             return Err(Error::Unavailable);

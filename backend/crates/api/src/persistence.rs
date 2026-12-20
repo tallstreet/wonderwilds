@@ -119,14 +119,44 @@ pub(crate) fn replace(
 pub(crate) fn receipt(request: &Value, response: &Value, replay: &Value) -> String {
     digest(&json!([request, response, replay]))
 }
-/// A renewable per-profile, per-mode budget, independent of lifetime history.
-/// The profile row lock serializes updates. Exact retries do not consume it.
+/// Commands committed per minute for one profile and for its whole household.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct CommandBudget {
+    pub profile: i32,
+    pub household: i32,
+}
+
+/// Story commands are single human choices, so the budget sits close to a child's
+/// play rate. Other modes keep their per-profile rate but share a household cap.
+pub(crate) fn command_budget(kind: &str) -> CommandBudget {
+    match kind {
+        "story" => CommandBudget {
+            profile: 60,
+            household: 180,
+        },
+        _ => CommandBudget {
+            profile: 4096,
+            household: 4096,
+        },
+    }
+}
+
+/// A renewable per-profile, per-mode budget, independent of lifetime history,
+/// plus a household-wide cap so adding profiles does not multiply it. The
+/// profile row lock serializes profile updates; the household row lock taken by
+/// the upsert serializes siblings. Exact retries do not consume it, and a
+/// rejected command rolls back both counters with its transaction.
 pub(crate) fn take_budget(
     tx: &mut Transaction<'_>,
     profile: &str,
     kind: &str,
 ) -> Result<(), Error> {
-    let row=tx.query_opt("INSERT INTO wonderwilds.command_windows(profile_id,kind,window_minute,commands) VALUES($1::text::uuid,$2,floor(extract(epoch FROM clock_timestamp())/60)::bigint,1) ON CONFLICT(profile_id,kind) DO UPDATE SET window_minute=EXCLUDED.window_minute,commands=CASE WHEN command_windows.window_minute=EXCLUDED.window_minute THEN command_windows.commands+1 ELSE 1 END WHERE command_windows.window_minute<>EXCLUDED.window_minute OR command_windows.commands<4096 RETURNING commands", &[&profile,&kind]).map_err(|_|Error::Unavailable)?;
+    let budget = command_budget(kind);
+    let row=tx.query_opt("INSERT INTO wonderwilds.command_windows(profile_id,kind,window_minute,commands) VALUES($1::text::uuid,$2,floor(extract(epoch FROM clock_timestamp())/60)::bigint,1) ON CONFLICT(profile_id,kind) DO UPDATE SET window_minute=EXCLUDED.window_minute,commands=CASE WHEN command_windows.window_minute=EXCLUDED.window_minute THEN command_windows.commands+1 ELSE 1 END WHERE command_windows.window_minute<>EXCLUDED.window_minute OR command_windows.commands<$3 RETURNING commands", &[&profile,&kind,&budget.profile]).map_err(|_|Error::Unavailable)?;
+    if row.is_none() {
+        return Err(Error::RateLimited);
+    }
+    let row=tx.query_opt("INSERT INTO wonderwilds.household_command_windows(parent_id,kind,window_minute,commands) SELECT p.parent_id,$2,floor(extract(epoch FROM clock_timestamp())/60)::bigint,1 FROM wonderwilds.profiles p WHERE p.id=$1::text::uuid ON CONFLICT(parent_id,kind) DO UPDATE SET window_minute=EXCLUDED.window_minute,commands=CASE WHEN household_command_windows.window_minute=EXCLUDED.window_minute THEN household_command_windows.commands+1 ELSE 1 END WHERE household_command_windows.window_minute<>EXCLUDED.window_minute OR household_command_windows.commands<$3 RETURNING commands", &[&profile,&kind,&budget.household]).map_err(|_|Error::Unavailable)?;
     if row.is_none() {
         return Err(Error::RateLimited);
     }
