@@ -82,7 +82,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map_err(|_| "Invalid authored API development configuration")?
         .with_modal_story()?
         .with_workos_from_env()?
-        .with_client_address_source_from_env()?
+        .with_admission_from_env()?
         .with_presence_sns_from_env()
         .await?;
     let addr = bind_addr(

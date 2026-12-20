@@ -925,6 +925,8 @@ from retained evidence. The incremental projection is restricted to the current
 no-transfer authored policy, with golden comparisons across support and sessions.
 New records participate in forced RLS, export and deletion. A renewable committed
 command budget and 64 KiB current-snapshot bound replace lifetime play budgets.
+Campaign, Rescue Club and Link Cable commands take the same per-profile budget
+(migration `0019_command_budget_campaign_club.sql`).
 
 Verification: `bash scripts/check.sh` passed, including 123 shared contract
 fixtures, frontend build/tests and legacy guest-save checks. Final API regression
@@ -2147,11 +2149,11 @@ database or provider behavior changed; persistent demo progress was not modified
 `POST /api/v1/auth/anonymous` now draws from a separate four-permit auth pool
 and a per-client token bucket (burst 10, one new guest per minute) before any
 household is created; excess requests return `RATE_LIMITED`. The client key is
-the TCP peer by default, or the right-most `X-Forwarded-For` entry (the viewer
-address CloudFront appends) when `WONDERWILDS_CLIENT_ADDRESS_SOURCE=x-forwarded-for`,
-which the EC2 host sets. IPv6 clients are grouped by /64. CloudFront WAF also
+the admission client address (non-loopback TCP peer, or the right-most
+`X-Forwarded-For` entry when `WONDERWILDS_TRUST_FORWARDED_FOR=1`; IPv6 grouped
+by /64). CloudFront WAF also
 rate limits the route per viewer IP (`guest_signup_rate_limit` per 5 minutes).
-Migration `0019_auth_retention.sql` adds `wonderwilds.purge_expired_auth`, which
+Migration `0020_auth_retention.sql` adds `wonderwilds.purge_expired_auth`, which
 the API runs hourly: sessions and sign-in states that ended more than seven days
 ago are deleted, and guest households with no session active within that window
 are deleted through `delete_profile`, keeping tombstones and export deletion.

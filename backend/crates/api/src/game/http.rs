@@ -22,40 +22,65 @@ use std::sync::{
 
 pub trait Authenticator: Send + Sync {
     fn authenticate(&self, headers: &HeaderMap, write: bool, now: u64) -> Result<Identity, Error>;
+    /// Cheap, storage-free rejection of malformed credentials, run before a
+    /// request takes a shared permit.
+    fn precheck(&self, _headers: &HeaderMap, _write: bool) -> Result<(), Error> {
+        Ok(())
+    }
 }
 struct DatabaseAuth {
     connection: String,
     origin: String,
 }
-impl Authenticator for DatabaseAuth {
-    fn authenticate(&self, headers: &HeaderMap, write: bool, now: u64) -> Result<Identity, Error> {
-        let cookies = headers
-            .get("cookie")
+struct Credentials<'a> {
+    token: &'a str,
+    profile: &'a str,
+    csrf: Option<[u8; 32]>,
+}
+fn parse_credentials(headers: &HeaderMap, write: bool) -> Result<Credentials<'_>, Error> {
+    let cookies = headers
+        .get("cookie")
+        .and_then(|v| v.to_str().ok())
+        .ok_or(Error::Unauthenticated)?;
+    let tokens: Vec<_> = cookies
+        .split(';')
+        .filter_map(|part| part.trim().strip_prefix("wonderwilds_session="))
+        .collect();
+    if tokens.len() != 1 || tokens[0].len() < 32 || tokens[0].len() > 256 {
+        return Err(Error::Unauthenticated);
+    }
+    let profile = headers
+        .get("x-wonderwilds-profile")
+        .and_then(|v| v.to_str().ok())
+        .filter(|v| v.len() == 36)
+        .ok_or(Error::Forbidden)?;
+    let csrf = if write {
+        let raw = headers
+            .get("x-csrf-token")
             .and_then(|v| v.to_str().ok())
-            .ok_or(Error::Unauthenticated)?;
-        let tokens: Vec<_> = cookies
-            .split(';')
-            .filter_map(|part| part.trim().strip_prefix("wonderwilds_session="))
-            .collect();
-        if tokens.len() != 1 || tokens[0].len() < 32 || tokens[0].len() > 256 {
-            return Err(Error::Unauthenticated);
-        }
-        let token: [u8; 32] = Sha256::digest(tokens[0].as_bytes()).into();
-        let profile = headers
-            .get("x-wonderwilds-profile")
-            .and_then(|v| v.to_str().ok())
-            .filter(|v| v.len() == 36)
+            .filter(|v| v.len() >= 32 && v.len() <= 256)
             .ok_or(Error::Forbidden)?;
-        let csrf = if write {
-            let raw = headers
-                .get("x-csrf-token")
-                .and_then(|v| v.to_str().ok())
-                .filter(|v| v.len() >= 32 && v.len() <= 256)
-                .ok_or(Error::Forbidden)?;
-            Some(<[u8; 32]>::from(Sha256::digest(raw.as_bytes())))
-        } else {
-            None
-        };
+        Some(<[u8; 32]>::from(Sha256::digest(raw.as_bytes())))
+    } else {
+        None
+    };
+    Ok(Credentials {
+        token: tokens[0],
+        profile,
+        csrf,
+    })
+}
+impl Authenticator for DatabaseAuth {
+    fn precheck(&self, headers: &HeaderMap, write: bool) -> Result<(), Error> {
+        parse_credentials(headers, write).map(|_| ())
+    }
+    fn authenticate(&self, headers: &HeaderMap, write: bool, now: u64) -> Result<Identity, Error> {
+        let Credentials {
+            token: raw_token,
+            profile,
+            csrf,
+        } = parse_credentials(headers, write)?;
+        let token: [u8; 32] = Sha256::digest(raw_token.as_bytes()).into();
         let origin = headers.get("origin").and_then(|v| v.to_str().ok());
         let client = crate::db::connect(&self.connection).map_err(|_| Error::Unavailable)?;
         let verified = PostgresIdentity::new(client)
@@ -71,7 +96,7 @@ impl Authenticator for DatabaseAuth {
         Ok(Identity {
             parent_id: verified.parent_id,
             profile_id: verified.profile_id,
-            session_id: format!("session-{}", digest_id(tokens[0])),
+            session_id: format!("session-{}", digest_id(raw_token)),
         })
     }
 }
@@ -128,14 +153,29 @@ pub struct AppState {
     pub(crate) mission_learning_repository:
         Arc<dyn crate::mission_learning::repository::Repository>,
     content: Content,
-    pub(crate) permits: Arc<tokio::sync::Semaphore>,
+    pub(crate) permits: crate::admission::Admission,
     /// Separate pool so unauthenticated guest sign-up cannot starve game routes.
     pub(crate) auth_permits: Arc<tokio::sync::Semaphore>,
     pub(crate) guest_signup_limiter: Arc<crate::identity::rate_limit::GuestSignupLimiter>,
-    pub(crate) client_address_source: crate::identity::rate_limit::ClientAddressSource,
     configured: bool,
 }
 impl AppState {
+    /// `WONDERWILDS_TRUST_FORWARDED_FOR=1` keys per-client limits on the last
+    /// `X-Forwarded-For` entry; set it only behind CloudFront or another proxy
+    /// that appends the viewer address.
+    pub fn with_admission_from_env(mut self) -> Result<Self, &'static str> {
+        let trust = match std::env::var("WONDERWILDS_TRUST_FORWARDED_FOR")
+            .ok()
+            .as_deref()
+            .map(str::trim)
+        {
+            None | Some("" | "0" | "false") => false,
+            Some("1" | "true") => true,
+            Some(_) => return Err("Invalid WONDERWILDS_TRUST_FORWARDED_FOR"),
+        };
+        self.permits = crate::admission::Admission::new(crate::admission::Limits::default(), trust);
+        Ok(self)
+    }
     /// Credentials select generation for all story providers; keys stay backend-only.
     pub fn with_modal_story(mut self) -> Result<Self, &'static str> {
         self.story_provider =
@@ -167,13 +207,6 @@ impl AppState {
         if self.auth_service.workos.is_some() {
             eprintln!("WorkOS AuthKit authentication enabled");
         }
-        Ok(self)
-    }
-
-    /// Selects how guest sign-up rate limiting identifies a client
-    /// (`WONDERWILDS_CLIENT_ADDRESS_SOURCE=peer|x-forwarded-for`).
-    pub fn with_client_address_source_from_env(mut self) -> Result<Self, &'static str> {
-        self.client_address_source = crate::identity::rate_limit::ClientAddressSource::from_env()?;
         Ok(self)
     }
 
@@ -311,10 +344,9 @@ impl AppState {
             story_planner: None,
             story_explorer: None,
             content,
-            permits: Arc::new(tokio::sync::Semaphore::new(16)),
+            permits: crate::admission::Admission::default(),
             auth_permits: Arc::new(tokio::sync::Semaphore::new(4)),
             guest_signup_limiter: Arc::default(),
-            client_address_source: Default::default(),
             configured,
         })
     }
@@ -410,17 +442,17 @@ pub fn router(state: AppState) -> Router {
         .route("/api/v1/encounters/{id}/hints", post(hint))
         .fallback(|| async { Error::NotFound })
         .layer(DefaultBodyLimit::max(32768))
+        .layer(axum::middleware::from_fn_with_state(
+            state.permits.clone(),
+            crate::admission::limit_clients,
+        ))
         .with_state(state)
 }
 async fn ready(App(state): App<AppState>) -> Result<Json<Value>, Error> {
     if !state.configured {
         return Err(Error::Unavailable);
     }
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    let permit = state.permits.acquire().await?;
     tokio::task::spawn_blocking(move||{let _permit=permit;state.repository.readiness()?;state.story_repository.readiness()?;state.campaign_repository.readiness()?;state.paired_repository.readiness()?;state.mission_learning_repository.readiness()?;Ok(Json(json!({"status":"ready","mode":"authored-development","releaseReady":false,"contentReview":"pending"}))) }).await.map_err(|_|Error::Unavailable)?
 }
 fn now() -> Result<u64, Error> {
@@ -436,11 +468,8 @@ async fn run(
     request: Option<Value>,
     encounter_id: Option<String>,
 ) -> Result<Json<Value>, Error> {
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    state.auth.precheck(&headers, write)?;
+    let permit = state.permits.acquire().await?;
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let timestamp = now()?;

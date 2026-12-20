@@ -65,10 +65,9 @@ fn app() -> (Router, Arc<MemoryRepository>) {
         story_planner: None,
         story_explorer: None,
         content,
-        permits: Arc::new(tokio::sync::Semaphore::new(16)),
+        permits: crate::admission::Admission::default(),
         auth_permits: Arc::new(tokio::sync::Semaphore::new(4)),
         guest_signup_limiter: Arc::default(),
-        client_address_source: Default::default(),
         configured: true,
     };
     (router(state), repo)
@@ -1408,4 +1407,43 @@ async fn combined_scene_provider_receives_saved_plan_and_cannot_change_retry_rec
         );
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
+}
+#[tokio::test]
+async fn malformed_sessions_are_rejected_before_taking_a_shared_permit() {
+    let mut state = AppState::development(None, "https://game.example".into()).unwrap();
+    state.auth = Arc::new(DatabaseAuth {
+        connection: "host=/nonexistent dbname=wonderwilds".into(),
+        origin: "https://game.example".into(),
+    });
+    state.permits = crate::admission::Admission::new(
+        crate::admission::Limits {
+            general: 1,
+            permit_wait: std::time::Duration::from_millis(20),
+            ..crate::admission::Limits::default()
+        },
+        false,
+    );
+    let _flood = state.permits.acquire().await.unwrap();
+    let app = router(state);
+    let request = |cookie: Option<&str>| {
+        let mut builder = Request::builder().uri("/api/v1/game").header(
+            "x-wonderwilds-profile",
+            "11111111-1111-4111-8111-111111111111",
+        );
+        if let Some(cookie) = cookie {
+            builder = builder.header("cookie", cookie);
+        }
+        builder.body(Body::empty()).unwrap()
+    };
+    let missing = app.clone().oneshot(request(None)).await.unwrap();
+    assert_eq!(missing.status(), StatusCode::UNAUTHORIZED);
+    let short = app
+        .clone()
+        .oneshot(request(Some("wonderwilds_session=short")))
+        .await
+        .unwrap();
+    assert_eq!(short.status(), StatusCode::UNAUTHORIZED);
+    let well_formed = format!("wonderwilds_session={}", "a".repeat(40));
+    let queued = app.oneshot(request(Some(&well_formed))).await.unwrap();
+    assert_eq!(queued.status(), StatusCode::TOO_MANY_REQUESTS);
 }

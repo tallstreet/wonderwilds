@@ -6,11 +6,8 @@ async fn run(
     headers: HeaderMap,
     request: Option<Value>,
 ) -> Result<Json<Value>, Error> {
-    let permit = state
-        .permits
-        .clone()
-        .try_acquire_owned()
-        .map_err(|_| Error::RateLimited)?;
+    state.auth.precheck(&headers, request.is_some())?;
+    let permit = state.permits.acquire().await?;
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
         let now = std::time::SystemTime::now()
