@@ -130,7 +130,9 @@ resource "aws_instance" "api" {
     encrypted   = true
   }
 
-  user_data = templatefile("${path.module}/ec2-userdata.sh.tftpl", {
+  # Gzipped to stay well under the 16 KB EC2 user data limit; cloud-init and
+  # release.sh both decompress it.
+  user_data_base64 = base64gzip(templatefile("${path.module}/ec2-userdata.sh.tftpl", {
     region                    = local.region
     api_port                  = local.api_port
     site_url                  = local.site_url
@@ -152,7 +154,7 @@ resource "aws_instance" "api" {
     workos_ssm_param          = var.workos_api_key_ssm_parameter_name != null ? var.workos_api_key_ssm_parameter_name : ""
     workos_secret_arn         = var.workos_api_key_secret_arn != null ? var.workos_api_key_secret_arn : ""
     workos_secret_json_key    = var.workos_api_key_secret_json_key != null ? var.workos_api_key_secret_json_key : ""
-  })
+  }))
 
   tags = {
     Name = "${var.name}-api"

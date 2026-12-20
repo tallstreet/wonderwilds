@@ -29,9 +29,11 @@ WORKOS_SECRET_JSON_KEY='${replace(workos_secret_json_key, "'", "'\"'\"'")}'
 EOF
 chmod 0644 /etc/wonderwilds/config.env
 
-# Containers cannot reach IMDS (hop limit 1). This host-only endpoint gives each
-# container narrow assumed-role credentials through the AWS SDK container
-# credentials provider, gated by a per-container token.
+# Containers cannot reach IMDS (hop limit 1). This host-only endpoint gives the
+# long-running API container narrow assumed-role credentials through the AWS SDK
+# container credentials provider, gated by a token. This script is idempotent:
+# release.sh re-runs it so existing instances pick up changes.
+rm -f /usr/local/bin/wonderwilds-run-migrations
 install -d -m 0755 /usr/local/lib/wonderwilds
 cat > /usr/local/lib/wonderwilds/credential_endpoint.py <<'WW_CREDENTIAL_ENDPOINT_PY'
 ${credential_endpoint_py}
@@ -196,7 +198,15 @@ trap 'rm -f "$env_file"' EXIT
   printf 'PGSSLROOTCERT=/etc/ssl/certs/rds-global-bundle.pem\n'
   printf 'BATCH_SIZE=100\n'
   printf 'TIME_BUDGET_SECONDS=120\n'
-  /usr/local/bin/wonderwilds-container-credentials deletion-worker
+  # The worker runs for minutes, so it gets a one-hour session for its own role
+  # rather than access to the API container's credential endpoint.
+  aws sts assume-role --region "$AWS_REGION" \
+    --role-arn "$DELETION_WORKER_ROLE_ARN" \
+    --role-session-name wonderwilds-deletion-worker \
+    --duration-seconds 3600 --query Credentials --output json \
+    | jq -er '"AWS_ACCESS_KEY_ID=\(.AccessKeyId)",
+              "AWS_SECRET_ACCESS_KEY=\(.SecretAccessKey)",
+              "AWS_SESSION_TOKEN=\(.SessionToken)"'
 } > "$env_file"
 
 stream="deletion-worker-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -235,5 +245,6 @@ WantedBy=timers.target
 EOF
 
 systemctl daemon-reload
-systemctl enable --now wonderwilds-credential-endpoint.service
+systemctl enable wonderwilds-credential-endpoint.service
+systemctl restart wonderwilds-credential-endpoint.service
 systemctl enable --now wonderwilds-deletion-worker.timer

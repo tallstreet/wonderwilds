@@ -102,11 +102,11 @@ subnets and requires verified PostgreSQL TLS.
 
 Containers never receive the EC2 instance role: the instance metadata hop
 limit is 1, so only host processes can reach IMDS. A host-only service
-(`wonderwilds-credential-endpoint`, on `169.254.170.2`) gives each container a
-bearer token and short-lived credentials for its own role through the AWS SDK
-container credentials provider. The API container can only publish to the
-presence SNS topic. The deletion worker can only read its database parameter
-and delete export objects. The instance role cannot read the Aurora master
+(`wonderwilds-credential-endpoint`, on `169.254.170.2`) gives the API container
+a bearer token and short-lived credentials for its own role through the AWS SDK
+container credentials provider; that role can only publish to the presence SNS
+topic. Each deletion-worker run receives a one-hour session for a role that can
+only read its database parameter and delete export objects. The instance role cannot read the Aurora master
 secret or the deletion-worker parameter. Only the ECS execution role of the
 one-off migration task can read the master secret.
 
@@ -212,11 +212,11 @@ allowlist, run it from an allowed network. Use the `/wonderwilds/api`,
 `/wonderwilds/migration`, and `/wonderwilds/deletion-worker` CloudWatch log
 groups (14-day retention) to diagnose a failed release.
 
-Stacks whose EC2 instance predates the container credential endpoint must
-replace the instance after applying, because user data only runs at first
-boot: `terraform -chdir=infra/aws apply -replace=aws_instance.api`, then run
-`bash infra/aws/release.sh` to restore the API container and deletion-worker
-image tag.
+Before restarting the API, the script re-runs the instance's current user data
+through SSM, so host scripts and the credential endpoint follow Terraform
+without replacing the instance (CloudFront's VPC origin is bound to it). When
+`terraform apply` changes user data, AWS stops and starts the instance in place
+to update it; run the release script afterwards to restore the API container.
 
 ## 5. Reconnect GitHub Actions and hosted sign-in
 

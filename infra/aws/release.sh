@@ -135,7 +135,17 @@ run_migration_task() {
   fi
 }
 
+# Re-run the instance's current user data (idempotent) so host scripts and the
+# credential endpoint stay in sync with Terraform without replacing the instance,
+# which CloudFront's VPC origin is bound to.
+apply_host_config='set -eu
+token=$(curl -sf -X PUT http://169.254.169.254/latest/api/token -H "X-aws-ec2-metadata-token-ttl-seconds: 60")
+curl -sf -H "X-aws-ec2-metadata-token: $token" -o /run/wonderwilds-user-data http://169.254.169.254/latest/user-data
+trap "rm -f /run/wonderwilds-user-data" EXIT
+zcat -f /run/wonderwilds-user-data | bash -s'
+
 run_migration_task
+run_ssm_step "host configuration" "$apply_host_config"
 run_ssm_step "API rollout ($commit)" "/usr/local/bin/wonderwilds-run-api $commit"
 run_ssm_step "deletion worker image update ($commit)" "/usr/local/bin/wonderwilds-run-deletion-worker --configure-only $commit"
 

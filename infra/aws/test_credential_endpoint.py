@@ -3,6 +3,7 @@
 import datetime
 import json
 import os
+import socket
 import stat
 import tempfile
 import threading
@@ -132,6 +133,37 @@ class HandlerTest(unittest.TestCase):
 
     def test_hides_assume_role_errors(self):
         self.assertEqual(self.request("/v1/credentials", "c" * 64), (500, {"message": "credentials unavailable"}))
+
+
+class BoundedServerTest(unittest.TestCase):
+    def test_rejects_connections_over_the_cap_and_recovers(self):
+        clients = [("a" * 64, FakeCache("api"))]
+        server = credential_endpoint.BoundedHTTPServer(
+            ("127.0.0.1", 0), credential_endpoint.make_handler(clients), max_connections=1
+        )
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        url = f"http://127.0.0.1:{server.server_address[1]}/v1/credentials"
+        request = urllib.request.Request(url, headers={"Authorization": "a" * 64})
+
+        idle = socket.create_connection(server.server_address)
+        try:
+            with self.assertRaises((urllib.error.URLError, ConnectionError, OSError)):
+                for _ in range(20):
+                    urllib.request.urlopen(request, timeout=2).close()
+                    threading.Event().wait(0.05)
+        finally:
+            idle.close()
+
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(request, timeout=2) as response:
+                    self.assertEqual(json.loads(response.read()), {"role": "api"})
+                    return
+            except (urllib.error.URLError, ConnectionError, OSError):
+                threading.Event().wait(0.05)
+        self.fail("server did not recover after the idle connection closed")
 
 
 if __name__ == "__main__":

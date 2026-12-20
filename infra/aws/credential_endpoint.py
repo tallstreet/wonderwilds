@@ -4,7 +4,9 @@ Containers cannot reach the instance metadata service (hop limit 1), so they
 never receive the instance role. Each container instead gets a bearer token and
 uses the AWS SDK container credentials provider
 (AWS_CONTAINER_CREDENTIALS_FULL_URI + AWS_CONTAINER_AUTHORIZATION_TOKEN) to
-fetch short-lived credentials for its own least-privilege role.
+fetch short-lived credentials for its own least-privilege role. Each listener
+caps concurrent connections and times out idle sockets so a misbehaving
+container cannot exhaust the host process.
 """
 
 import datetime
@@ -22,6 +24,8 @@ LOGGER = logging.getLogger("wonderwilds.credential_endpoint")
 CREDENTIALS_PATH = "/v1/credentials"
 SESSION_SECONDS = 3600
 REFRESH_MARGIN = datetime.timedelta(minutes=15)
+MAX_CONNECTIONS = 8
+REQUEST_TIMEOUT_SECONDS = 5
 
 
 def utc_now():
@@ -107,10 +111,35 @@ def find_client(clients, authorization):
     return match
 
 
+class BoundedHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def __init__(self, address, handler, max_connections=MAX_CONNECTIONS):
+        self._slots = threading.BoundedSemaphore(max_connections)
+        super().__init__(address, handler)
+
+    def process_request(self, request, client_address):
+        if not self._slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._slots.release()
+
+
 def make_handler(clients):
     class Handler(BaseHTTPRequestHandler):
         server_version = "wonderwilds-credentials"
         sys_version = ""
+        timeout = REQUEST_TIMEOUT_SECONDS
 
         def _send(self, status, body):
             payload = json.dumps(body).encode()
@@ -145,10 +174,7 @@ def make_handler(clients):
 def main():
     logging.basicConfig(level=logging.INFO)
     token_dir = os.environ.get("CREDENTIAL_TOKEN_DIR", "/etc/wonderwilds/credential-tokens")
-    roles = {
-        "api": os.environ["API_ROLE_ARN"],
-        "deletion-worker": os.environ["DELETION_WORKER_ROLE_ARN"],
-    }
+    roles = {"api": os.environ["API_ROLE_ARN"]}
     clients = [
         (
             load_or_create_token(os.path.join(token_dir, name)),
@@ -160,7 +186,7 @@ def main():
         os.environ.get("CREDENTIAL_ENDPOINT_ADDRESS", "169.254.170.2"),
         int(os.environ.get("CREDENTIAL_ENDPOINT_PORT", "80")),
     )
-    server = ThreadingHTTPServer(address, make_handler(clients))
+    server = BoundedHTTPServer(address, make_handler(clients))
     LOGGER.info("Serving container credentials on %s:%s", *address)
     server.serve_forever()
 
