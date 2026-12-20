@@ -18,9 +18,11 @@ CLI and in-memory test executors keep their original limits.
 | `game_events`, `reward_grants`, `game_outbox` | Original events, unique reward keys and delivery records | Existing lifecycle unchanged |
 | `game_checkpoints`, `story_checkpoints` | Format/version, current state and SHA-256 digest | Current and previous revision only |
 | `persistence_origins` | Original validated pre-conversion save and digest; adventure content fingerprint | Until profile deletion |
-| `story_command_receipts` | Original wire request/response and revision, resolved domain command, integrity digest | Until profile deletion |
+| `story_command_receipts` | Original wire request/response and revision, resolved domain command, integrity digest | Latest 128–159 commands; older ones fold into `story_history_bases` |
+| `story_history_bases` | Verified compact story replay base (migration 0019), revision and SHA-256 digest | One row per profile |
 | `story_mission_plans` | Original versioned accepted mission briefs | Existing lifecycle unchanged |
 | `command_windows` | Per-profile/per-mode minute and committed command count | One renewable row per mode |
+| `household_command_windows` | Per-parent/per-mode minute and committed command count | One renewable row per mode |
 
 Every new profile-owned table has cascading foreign keys, enabled **and forced**
 RLS, the existing parent ownership predicate, and no public table grants. Existing
@@ -39,9 +41,15 @@ a checkpoint is written on **every** successful command. This trades a second
 small indexed write for a simpler verified boundary. Each current snapshot is
 limited to 64 KiB; current and previous checkpoints are retained.
 
-Archived receipts, encounters, evidence and events continue to grow. Storage
+Story receipt history is bounded: once 160 receipts accumulate, the oldest
+batch is replayed and verified, saved as the compact `story_history_bases`
+checkpoint, and deleted. Exact retries remain available for the latest 128 story
+commands; an older command ID is treated as new and conflicts on revision.
+`verify_history` and `recover_current` replay from that base, or from the
+original checkpoint before the first compaction. Adventure receipts, encounters,
+evidence and events continue to grow. Storage
 monitoring, quotas, backup operations and an approved retention policy remain
-separate operational work. No records are evicted to make an old retry disappear.
+separate operational work. Outside story receipt compaction, no records are evicted to make an old retry disappear.
 The wire revision ceiling is 1,000,000,000, shared with the existing adventure
 contract; it is an integer compatibility boundary, not the old play budget.
 
@@ -59,15 +67,18 @@ contract; it is an integer compatibility boundary, not the old play budget.
    Equal parsed JSON returns the original response after digest/schema checks;
    changed JSON returns conflict. Current corruption still fails closed, including
    for retries. Old responses are never regenerated with a new model or plan.
-4. New commands consume a renewable budget of 4,096 committed commands per minute
-   per profile/mode. Retries are exempt. Rollback does not consume the budget.
+4. New commands consume a renewable per-minute budget per profile/mode and a
+   shared per-parent/mode cap (`persistence::command_budget`): story allows 60
+   per profile and 180 per household; other modes allow 4,096 for each.
+   Retries are exempt. Rollback does not consume the budget.
    Existing HTTP concurrency/body limits remain in force.
 5. Apply authoritative assessment/domain transitions, then atomically commit the
    response receipt, resolved domain input/context, encounter/evidence/events,
    unique rewards/outbox, new current state and checkpoint. Failure rolls all of
    them back. Sequence counters come from persisted high-water marks.
-6. Retain the latest two verified checkpoints. No receipt, evidence, grant or
-   pending binding is deleted at this boundary. Publish only after commit.
+6. Retain the latest two verified checkpoints and compact old story receipts
+   into the verified replay base. No other receipt, evidence, grant or pending
+   binding is deleted at this boundary. Publish only after commit.
 
 `engine::apply_checkpointed` is the explicit executor for callers that own durable
 receipt lookup/insertion. The original `engine::apply` retains standalone

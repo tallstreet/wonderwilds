@@ -249,6 +249,7 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
 
     let initial_size:i32=admin.query_one("SELECT octet_length(checkpoint::text) FROM wonderwilds.story_progress WHERE profile_id=$1::text::uuid", &[&profile]).unwrap().get(0);
     let timer = std::time::Instant::now();
+    let mut recent = (accept.clone(), first.clone());
     for n in 0..300 {
         let destination = if current["locationId"] == "bridge_bank" {
             "workshop"
@@ -261,9 +262,21 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
             "travel",
             Some(destination),
         );
+        renew_budget(&mut admin, profile);
         current = repo.execute(&identity, &request).unwrap();
-        if n == 0 || n == 299 {
+        recent = (request, current.clone());
+        if n == 0 {
             assert_eq!(repo.execute(&identity, &accept).unwrap(), first);
+        }
+        if n == 299 {
+            // The first command has been folded into the trusted replay base.
+            assert_eq!(
+                repo.execute(&identity, &accept),
+                Err(Error::RevisionConflict)
+            );
+            assert_eq!(repo.execute(&identity, &recent.0).unwrap(), recent.1);
+        }
+        if n == 0 || n == 299 {
             assert_eq!(
                 PostgresRepository::new(restricted.clone())
                     .read(&identity)
@@ -280,6 +293,26 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
         "Hot checkpoint grew with history"
     );
     assert_eq!(count(&mut admin, "story_checkpoints", profile), 2);
+    let retained = admin.query_one("SELECT count(*),coalesce(sum(octet_length(request::text)+octet_length(response::text)+octet_length(domain_command::text)),0)::bigint,min(revision) FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid", &[&profile]).unwrap();
+    let base: i64 = admin
+        .query_one(
+            "SELECT revision FROM wonderwilds.story_history_bases WHERE profile_id=$1::text::uuid",
+            &[&profile],
+        )
+        .unwrap()
+        .get(0);
+    assert!(retained.get::<_, i64>(0) >= super::RETAINED_STORY_RECEIPTS);
+    assert!(
+        retained.get::<_, i64>(0)
+            < super::RETAINED_STORY_RECEIPTS + super::STORY_RECEIPT_COMPACTION_BATCH,
+        "Story receipt history is unbounded"
+    );
+    assert_eq!(retained.get::<_, i64>(2), base + 1);
+    assert!(
+        retained.get::<_, i64>(1)
+            < (super::RETAINED_STORY_RECEIPTS + super::STORY_RECEIPT_COMPACTION_BATCH) * 65536,
+        "Story receipt bytes are unbounded"
+    );
     eprintln!(
         "long-play story: {} commands; hot bytes {initial_size}->{size}; 300 writes {:?}",
         current["revision"],
@@ -297,10 +330,13 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
     assert_eq!(repo.read(&identity), Err(Error::Unavailable));
     assert_eq!(repo.recover_current(&identity).unwrap(), current);
     assert_eq!(repo.read(&identity).unwrap(), current);
-    assert_eq!(repo.execute(&identity, &accept).unwrap(), first);
+    assert_eq!(repo.execute(&identity, &recent.0).unwrap(), recent.1);
+    let budget = crate::persistence::command_budget("story");
+    assert!(budget.profile <= 60 && budget.household > budget.profile);
+    renew_budget(&mut admin, profile);
     let mut rate_limited = false;
     for attempt in 0..3 {
-        let minute: i64 = admin.query_one("UPDATE wonderwilds.command_windows SET window_minute=floor(extract(epoch FROM clock_timestamp())/60)::bigint,commands=4096 WHERE profile_id=$1::text::uuid AND kind='story' RETURNING window_minute", &[&profile]).unwrap().get(0);
+        let minute: i64 = admin.query_one("UPDATE wonderwilds.command_windows SET window_minute=floor(extract(epoch FROM clock_timestamp())/60)::bigint,commands=$2 WHERE profile_id=$1::text::uuid AND kind='story' RETURNING window_minute", &[&profile,&budget.profile]).unwrap().get(0);
         let limited = choose(&current, &format!("limited-{attempt}"), "travel", None);
         match repo.execute(&identity, &limited) {
             Err(Error::RateLimited) => {
@@ -320,8 +356,28 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
         }
     }
     assert!(rate_limited, "No same-minute rate-limit check completed");
-    assert_eq!(repo.execute(&identity, &accept).unwrap(), first);
-    assert_eq!(admin.execute("UPDATE wonderwilds.command_windows SET window_minute=floor(extract(epoch FROM clock_timestamp())/60)::bigint-1,commands=4096 WHERE profile_id=$1::text::uuid AND kind='story'", &[&profile]).unwrap(), 1);
+    assert_eq!(repo.execute(&identity, &recent.0).unwrap(), recent.1);
+    // Sibling profiles share one household cap, so more profiles do not multiply it.
+    let mut household_limited = false;
+    for attempt in 0..3 {
+        renew_budget(&mut admin, profile);
+        admin.execute("UPDATE wonderwilds.household_command_windows SET window_minute=floor(extract(epoch FROM clock_timestamp())/60)::bigint,commands=$2 WHERE parent_id=$1::text::uuid AND kind='story'", &[&parent,&budget.household]).unwrap();
+        let limited = choose(&current, &format!("household-{attempt}"), "travel", None);
+        match repo.execute(&identity, &limited) {
+            Err(Error::RateLimited) => {
+                household_limited = true;
+                break;
+            }
+            Ok(next) => current = next,
+            Err(error) => panic!("Expected household rate limit, got {error:?}"),
+        }
+    }
+    assert!(
+        household_limited,
+        "No same-minute household cap check completed"
+    );
+    renew_budget(&mut admin, profile);
+    assert_eq!(admin.execute("UPDATE wonderwilds.command_windows SET window_minute=floor(extract(epoch FROM clock_timestamp())/60)::bigint-1,commands=$2 WHERE profile_id=$1::text::uuid AND kind='story'", &[&profile,&budget.profile]).unwrap(), 1);
     let renewed = choose(&current, "renewed", "travel", None);
     let next = repo.execute(&identity, &renewed).unwrap();
     assert_eq!(
@@ -331,11 +387,29 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
     current = next;
     assert_eq!(repo.execute(&identity, &renewed).unwrap(), current);
     assert_eq!(admin.query_one("SELECT commands FROM wonderwilds.command_windows WHERE profile_id=$1::text::uuid AND kind='story'", &[&profile]).unwrap().get::<_, i32>(0), 1);
-    let archived:Value=admin.query_one("SELECT domain_command FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid AND revision=200", &[&profile]).unwrap().get(0);
-    admin.execute("UPDATE wonderwilds.story_command_receipts SET domain_command='{}' WHERE profile_id=$1::text::uuid AND revision=200", &[&profile]).unwrap();
+    let archived_revision = current["revision"].as_i64().unwrap() - 10;
+    let archived:Value=admin.query_one("SELECT domain_command FROM wonderwilds.story_command_receipts WHERE profile_id=$1::text::uuid AND revision=$2", &[&profile,&archived_revision]).unwrap().get(0);
+    admin.execute("UPDATE wonderwilds.story_command_receipts SET domain_command='{}' WHERE profile_id=$1::text::uuid AND revision=$2", &[&profile,&archived_revision]).unwrap();
     assert_eq!(repo.verify_history(&identity), Err(Error::Unavailable));
     assert_eq!(repo.recover_current(&identity), Err(Error::Unavailable));
-    admin.execute("UPDATE wonderwilds.story_command_receipts SET domain_command=$2 WHERE profile_id=$1::text::uuid AND revision=200", &[&profile,&archived]).unwrap();
+    admin.execute("UPDATE wonderwilds.story_command_receipts SET domain_command=$2 WHERE profile_id=$1::text::uuid AND revision=$3", &[&profile,&archived,&archived_revision]).unwrap();
+    // A tampered replay base fails closed instead of being trusted.
+    let digest: String = admin
+        .query_one(
+            "SELECT digest FROM wonderwilds.story_history_bases WHERE profile_id=$1::text::uuid",
+            &[&profile],
+        )
+        .unwrap()
+        .get(0);
+    admin.execute("UPDATE wonderwilds.story_history_bases SET digest=repeat('0',64) WHERE profile_id=$1::text::uuid", &[&profile]).unwrap();
+    assert_eq!(repo.verify_history(&identity), Err(Error::Unavailable));
+    admin
+        .execute(
+            "UPDATE wonderwilds.story_history_bases SET digest=$2 WHERE profile_id=$1::text::uuid",
+            &[&profile, &digest],
+        )
+        .unwrap();
+    assert_eq!(repo.verify_history(&identity).unwrap(), current);
     // New tables enforce the same ownership predicate even for direct SQL.
     let mut outsider = Client::connect(&restricted, NoTls).unwrap();
     outsider
@@ -352,6 +426,7 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
         "story_checkpoints",
         "persistence_origins",
         "command_windows",
+        "story_history_bases",
     ] {
         assert_eq!(
             outsider
@@ -376,10 +451,15 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
         );
         assert!(admin.query_one("SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid=$1::text::regclass", &[&format!("wonderwilds.{table}")]).unwrap().get::<_,bool>(0));
     }
+    assert_eq!(outsider.query_one("SELECT count(*) FROM wonderwilds.household_command_windows WHERE parent_id=$1::text::uuid", &[&parent]).unwrap().get::<_, i64>(0), 0);
+    assert!(admin.query_one("SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid='wonderwilds.household_command_windows'::regclass", &[]).unwrap().get::<_,bool>(0));
+    renew_budget(&mut admin, other_profile);
     legacy_series_upgrade(&mut admin, &repo, &other);
+    renew_budget(&mut admin, other_profile);
     v2_series_upgrade(&mut admin, &repo, &other);
+    renew_budget(&mut admin, other_profile);
     exhausted_upgrade(&mut admin, &repo, &other);
-    generated_neighbourhood_replay(&repo, &other);
+    generated_neighbourhood_replay(&mut admin, &repo, &other);
 
     let mut lifecycle = PostgresIdentity::new(Client::connect(&restricted, NoTls).unwrap());
     let verified = VerifiedContext {
@@ -392,16 +472,18 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
         export["storyProgress"]["state"]["state"]["mission_status"],
         "completed"
     );
+    let base = export["storyHistoryBase"]["revision"].as_u64().unwrap();
+    assert!(base > 0);
     assert_eq!(
-        export["storyCommandReceipts"].as_array().unwrap().len(),
-        current["revision"].as_u64().unwrap() as usize
+        export["storyCommandReceipts"].as_array().unwrap().len() as u64,
+        current["revision"].as_u64().unwrap() - base
     );
     assert_eq!(export["learningEvents"], json!([]));
     assert_eq!(export["story_checkpoints"].as_array().unwrap().len(), 2);
     assert_eq!(export["persistence_origins"].as_array().unwrap().len(), 1);
     assert_eq!(
-        export["storyReplay"].as_array().unwrap().len(),
-        current["revision"].as_u64().unwrap() as usize
+        export["storyReplay"].as_array().unwrap().len() as u64,
+        current["revision"].as_u64().unwrap() - base
     );
     assert_eq!(export["storyMissionPlans"][0]["plan"], plan);
     assert_eq!(
@@ -422,6 +504,7 @@ fn postgres_story_atomicity_retry_ownership_export_and_delete() {
         "story_checkpoints",
         "persistence_origins",
         "command_windows",
+        "story_history_bases",
     ] {
         assert_eq!(count(&mut admin, table, profile), 0);
     }
@@ -759,10 +842,20 @@ fn exhausted_upgrade(admin: &mut Client, repo: &PostgresRepository, identity: &I
     let next = choose(&resumed, "beyond-old-cap", "travel", None);
     let current = repo.execute(identity, &next).unwrap();
     assert_eq!(current["revision"], 257);
+    // Legacy receipts inside the retry window survive the first compaction check.
+    assert_eq!(repo.execute(identity, &request).unwrap(), terminal);
+    assert_eq!(
+        count(admin, "story_command_receipts", &identity.profile_id),
+        257
+    );
     assert_eq!(repo.verify_history(identity).unwrap(), current);
 }
 
-fn generated_neighbourhood_replay(repo: &PostgresRepository, identity: &Identity) {
+fn generated_neighbourhood_replay(
+    admin: &mut Client,
+    repo: &PostgresRepository,
+    identity: &Identity,
+) {
     let mut current = repo.read(identity).unwrap();
     if current["locationId"] == "far_bank" {
         current = repo
@@ -781,6 +874,7 @@ fn generated_neighbourhood_replay(repo: &PostgresRepository, identity: &Identity
             .unwrap();
     }
     for cycle in 0..8 {
+        renew_budget(admin, &identity.profile_id);
         let travel = choose(
             &current,
             &format!("gen-travel-{cycle}"),
@@ -849,4 +943,10 @@ fn generated_neighbourhood_replay(repo: &PostgresRepository, identity: &Identity
             )
             .unwrap();
     }
+}
+
+/// Move a profile's and its household's story budget into the previous minute.
+fn renew_budget(admin: &mut Client, profile: &str) {
+    admin.execute("UPDATE wonderwilds.command_windows SET window_minute=window_minute-1 WHERE profile_id=$1::text::uuid", &[&profile]).unwrap();
+    admin.execute("UPDATE wonderwilds.household_command_windows h SET window_minute=h.window_minute-1 FROM wonderwilds.profiles p WHERE p.id=$1::text::uuid AND h.parent_id=p.parent_id", &[&profile]).unwrap();
 }
