@@ -37,9 +37,10 @@ const AUTH_STATE_TTL_SECONDS: u64 = 600;
 const SESSION_TTL_SECONDS: u64 = 24 * 60 * 60;
 /// Expired sessions and unreachable guest households are kept this long.
 pub const AUTH_RETENTION_SECONDS: u64 = 7 * 24 * 60 * 60;
-pub const AUTH_RETENTION_INTERVAL: Duration = Duration::from_secs(60 * 60);
+/// Daily, like the deletion worker, so an idle Aurora cluster can stay paused.
+pub const AUTH_RETENTION_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 const AUTH_RETENTION_BATCH: u32 = 500;
-const AUTH_RETENTION_MAX_BATCHES: u32 = 40;
+const AUTH_RETENTION_MAX_BATCHES: u32 = 200;
 const DEFAULT_WORKOS_API_BASE: &str = "https://api.workos.com";
 const DEFAULT_WORKOS_PROVIDER: &str = "authkit";
 

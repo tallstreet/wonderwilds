@@ -2154,7 +2154,7 @@ the admission client address (non-loopback TCP peer, or the right-most
 by /64). CloudFront WAF also
 rate limits the route per viewer IP (`guest_signup_rate_limit` per 5 minutes).
 Migration `0020_auth_retention.sql` adds `wonderwilds.purge_expired_auth`, which
-the API runs hourly: sessions and sign-in states that ended more than seven days
+the API runs daily: sessions and sign-in states that ended more than seven days
 ago are deleted, and guest households with no session active within that window
 are deleted through `delete_profile`, keeping tombstones and export deletion.
 
