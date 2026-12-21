@@ -202,6 +202,15 @@ const patchColors: Record<string, PatchPalette> = {
     mark: '#48ab6c',
     accent: '#ffd45c',
   },
+  'sound-swap': {
+    edge: '#7a3b2a',
+    ribbon: '#f36c3d',
+    stitch: '#fff2e4',
+    ring: '#f7a072',
+    face: '#fbf8f2',
+    mark: '#f36c3d',
+    accent: '#6fa8e8',
+  },
   bellkeeper: {
     edge: '#7c5328',
     ribbon: '#e8a246',
@@ -330,6 +339,14 @@ function patchEmblem(id: string, colors: PatchPalette) {
     <circle cx="22.5" cy="26" r="4.6" fill="${mark}"/>
     <circle cx="33.5" cy="26" r="4.6" fill="${mark}"/>
     <path d="m28 11.8 1.5 3.4 3.4 1.5-3.4 1.5-1.5 3.4-1.5-3.4-3.4-1.5 3.4-1.5Z" fill="${accent}"/>
+  </g>`;
+  if (id === 'sound-swap')
+    return `<g stroke="${edge}" stroke-width="1.4" stroke-linejoin="round">
+    <rect x="17.5" y="18" width="11" height="14" rx="2.6" fill="${accent}"/>
+    <rect x="27.5" y="21" width="11" height="14" rx="2.6" fill="${face}"/>
+    <ellipse cx="28" cy="17.5" rx="5.5" ry="3.6" fill="${mark}"/>
+    <circle cx="25.5" cy="14" r="1.7" fill="#fff"/>
+    <circle cx="30.5" cy="14" r="1.7" fill="#fff"/>
   </g>`;
   if (id === 'bellkeeper')
     return `<g stroke="${edge}" stroke-width="1.5">

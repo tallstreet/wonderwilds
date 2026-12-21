@@ -37,6 +37,7 @@ import {
   sceneShortcuts,
 } from './hm-world.ts';
 import { clubStepPayload } from './learning.ts';
+import { mountSoundSwapActivity, type SoundSwapController } from './sound-swap.ts';
 import { renderTrustEncounter } from './trust-encounter.ts';
 import {
   artImage,
@@ -190,6 +191,7 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   let presencePopupTimer = 0;
   let presenceClient: MeadowPresenceClient | null = null;
   let learningActivity: { destroy(): void; focus(): void } | null = null;
+  let soundSwapActivity: SoundSwapController | null = null;
   let selectedEncounterTreat: string | undefined;
   let lastMove: { x: number; y: number } | null = null;
   let positionSavedAt = 0;
@@ -589,6 +591,8 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
   function closePanel(focusWorld = false) {
     learningActivity?.destroy();
     learningActivity = null;
+    soundSwapActivity?.destroy();
+    soundSwapActivity = null;
     relayQuestionControl?.destroy();
     relayQuestionControl = null;
     relayQuestionActivityId = null;
@@ -688,6 +692,52 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     if (noticeText) toast(noticeText, 'heart');
   }
 
+  function openSoundSwapPanel(completed = false) {
+    if (!snapshot?.club) return;
+    const active = snapshot.club.activeSoundSwap ?? null;
+    if (!active && !completed) return;
+    const missionId = active?.missionId ?? 'sound-swap';
+    if (panel.dataset.screen === 'sound-swap' && soundSwapActivity && panel.open) {
+      soundSwapActivity.update({ state: active, completed, busy: session.busy });
+      return;
+    }
+    soundSwapActivity?.destroy();
+    soundSwapActivity = null;
+    world?.setPaused(true);
+    if (!panel.open) returnFocus = document.activeElement;
+    panel.dataset.screen = 'sound-swap';
+    panel.innerHTML = `<div id="sound-swap-host"></div>`;
+    const host = panel.querySelector<HTMLElement>('#sound-swap-host')!;
+    soundSwapActivity = mountSoundSwapActivity({
+      host,
+      state: active,
+      completed,
+      busy: session.busy,
+      onSubmitSpoken: (spoken) => {
+        const currentMissionId = snapshot?.club?.activeSoundSwap?.missionId ?? missionId;
+        soundSwapActivity?.update({
+          state: snapshot?.club?.activeSoundSwap ?? null,
+          completed: false,
+          busy: true,
+        });
+        void command(clubCommands.soundSwapAction(currentMissionId, 'answer', spoken));
+      },
+      onReplay: () => {
+        void command(clubCommands.soundSwapAction(missionId, 'replay'));
+      },
+      onClose: () => {
+        if (snapshot?.club?.activeSoundSwap) {
+          void command(
+            clubCommands.soundSwapAction(snapshot.club.activeSoundSwap.missionId, 'close'),
+          );
+        } else {
+          closePanel(true);
+        }
+      },
+    });
+    if (!panel.open) panel.showModal();
+  }
+
   const secretTracker = new SecretTracker();
   let lastRegion = '';
 
@@ -717,6 +767,16 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
     renderHud();
     if (effect.type === 'learning') {
       void beginLearning(effect);
+      return;
+    }
+    if (effect.type === 'sound_swap') {
+      if (effect.resolved) {
+        playSound('reward');
+        openSoundSwapPanel(true);
+      } else {
+        if (!effect.missed) playSound('select');
+        openSoundSwapPanel(false);
+      }
       return;
     }
     if (effect.type === 'encounter') {
@@ -759,6 +819,9 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
       playSound('select');
       toast(effect.title);
       if (panel.dataset.screen === 'encounter' && !snapshot?.club?.activeEncounter) {
+        closePanel(true);
+      }
+      if (panel.dataset.screen === 'sound-swap' && !snapshot?.club?.activeSoundSwap) {
         closePanel(true);
       }
     }

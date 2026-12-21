@@ -63,6 +63,7 @@ pub fn adopt_with_starter(
         unlocked_forms: BTreeMap::new(),
         equipped_forms: BTreeMap::new(),
         active_encounter: None,
+        active_sound_swap: None,
         unlocked_shortcuts: BTreeSet::new(),
         secrets_found: BTreeSet::new(),
         curios: BTreeSet::new(),

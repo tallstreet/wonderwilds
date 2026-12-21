@@ -2053,6 +2053,17 @@
           "dialogue": "My unicorn plant power can grow any tiny sprout into a shady tree — and Cloverbrook Garden’s berries are juicy and bright again!"
         },
         {
+          "id": "scuttle",
+          "kind": "person",
+          "x": 274,
+          "y": 134,
+          "label": "Play with Scuttle",
+          "name": "Scuttle",
+          "role": "Sound-swap crab",
+          "sprite": "scuttle",
+          "dialogue": "Click-clack! Change one sound tile at a time and every word opens up!"
+        },
+        {
           "id": "berry1",
           "kind": "berry",
           "x": 92,
@@ -2299,6 +2310,33 @@
         "patch": "berries",
         "patchName": "Garden patch",
         "gift": "sunberry"
+      }
+    },
+    {
+      "id": "sound-swap",
+      "kind": "errand",
+      "order": 12,
+      "title": "Scuttle’s Sound-Swap",
+      "area": "village",
+      "resident": "scuttle",
+      "description": "Scuttle the river crab swaps one sound tile at a time. Read each word out loud as a single sound changes: shop, hop, hot, shot, shut!",
+      "steps": [
+        "Meet Scuttle the crab by the village riverbank",
+        "Read each word out loud as Scuttle swaps one sound tile",
+        "Finish the whole sound-swap chain with Scuttle"
+      ],
+      "dialogue": {
+        "intro": "Click-clack, scout! I’m Scuttle — I scuttled up the river from Starfall Cove with my sound tiles! I’ll swap just one sound tile at a time while you read each word out loud. Talk to me again when you’re ready to play!",
+        "completeTitle": "Sound-Swap Patch earned!",
+        "complete": "Click-clack hooray! You trusted your own eyes and read every single swap — shop, hop, hot, shot, shut! {friend} does a proud little hop. Take the Sound-Swap Patch and a Star Shell I brought from the cove!",
+        "after": "Click-clack! Want to read another sound-swap chain by the river? Talk to me anytime!",
+        "finishedObjective": "Sound-swap word chain complete"
+      },
+      "reward": {
+        "xp": 18,
+        "patch": "sound-swap",
+        "patchName": "Sound-Swap Patch",
+        "gift": "shell"
       }
     },
     {

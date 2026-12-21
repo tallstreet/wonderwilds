@@ -187,6 +187,17 @@
       "dialogue": "My unicorn plant power can grow any tiny sprout into a shady tree — and Cloverbrook Garden’s berries are juicy and bright again!"
     },
     {
+      "id": "scuttle",
+      "kind": "person",
+      "x": 274,
+      "y": 134,
+      "label": "Play with Scuttle",
+      "name": "Scuttle",
+      "role": "Sound-swap crab",
+      "sprite": "scuttle",
+      "dialogue": "Click-clack! Change one sound tile at a time and every word opens up!"
+    },
+    {
       "id": "berry1",
       "kind": "berry",
       "x": 92,

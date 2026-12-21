@@ -138,6 +138,16 @@ export const clubCommands = {
     ...(options?.itemId ? { item_id: options.itemId } : {}),
     ...(options?.abilityFriendId ? { ability_friend_id: options.abilityFriendId } : {}),
   }),
+  soundSwapAction: (
+    missionId: string,
+    action: 'answer' | 'close' | 'replay',
+    spoken?: string,
+  ): ClubPayload => ({
+    type: 'sound_swap_action',
+    mission_id: missionId,
+    action,
+    ...(spoken ? { spoken } : {}),
+  }),
   unlockShortcut: (scene: string, shortcutId: string): ClubPayload => ({
     type: 'unlock_shortcut',
     scene,

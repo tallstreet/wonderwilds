@@ -17,6 +17,7 @@ pub mod hm_world;
 pub mod link_cable;
 pub mod secrets;
 pub mod social;
+pub mod sound_swap;
 pub mod starter;
 pub mod tricks;
 
@@ -462,6 +463,8 @@ pub struct ClubState {
     pub equipped_forms: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub active_encounter: Option<TrustEncounterState>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_sound_swap: Option<sound_swap::SoundSwapState>,
     #[serde(default)]
     pub unlocked_shortcuts: BTreeSet<String>,
     #[serde(default)]
@@ -514,6 +517,12 @@ pub enum ClubCommand {
         item_id: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         ability_friend_id: Option<String>,
+    },
+    SoundSwapAction {
+        mission_id: String,
+        action: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        spoken: Option<String>,
     },
     UnlockShortcut {
         scene: String,
@@ -602,6 +611,19 @@ pub enum ClubEffect {
         #[serde(default)]
         resolved: bool,
     },
+    SoundSwap {
+        mission_id: String,
+        step: u32,
+        total: u32,
+        #[serde(default)]
+        missed: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        highlight_index: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        sound_hint: Option<String>,
+        #[serde(default)]
+        resolved: bool,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -666,6 +688,7 @@ pub fn adopt(def: &ClubDefinition) -> ClubState {
         unlocked_forms: BTreeMap::new(),
         equipped_forms: BTreeMap::new(),
         active_encounter: None,
+        active_sound_swap: None,
         unlocked_shortcuts: BTreeSet::new(),
         secrets_found: BTreeSet::new(),
         curios: BTreeSet::new(),
@@ -1160,6 +1183,13 @@ fn visit_resident(
             .iter()
             .find(|mission| !done(state, &mission.id) && mission.dialogue.blocked.is_some());
         let last = hosted.iter().rev().find(|mission| done(state, &mission.id));
+        if let Some(done_mission) = last
+            && sound_swap::is_sound_swap_mission(&done_mission.id)
+        {
+            let (active, effect) = sound_swap::start(&done_mission.id, &state.scene)?;
+            state.active_sound_swap = Some(active);
+            return Ok(effect);
+        }
         let text = secrets::append_rumor(
             blocked
                 .and_then(|mission| mission.dialogue.blocked.clone())
@@ -1248,6 +1278,11 @@ fn visit_resident(
             text: substitute(text, solved_clues, mission.clues.len(), friend),
             portrait: entity.sprite.clone(),
         });
+    }
+    if sound_swap::is_sound_swap_mission(&mission.id) {
+        let (active, effect) = sound_swap::start(&mission.id, &state.scene)?;
+        state.active_sound_swap = Some(active);
+        return Ok(effect);
     }
     // The finish of every errand and the finale is gated on server-assessed
     // curriculum practice. No client answer or puzzle move can commit it.
@@ -1694,6 +1729,7 @@ pub fn apply(
                 s.arrival_from = Some(from.clone());
                 s.position = None;
                 s.active_encounter = None;
+                s.active_sound_swap = None;
                 ClubEffect::Travel {
                     area: to.clone(),
                     from,
@@ -1819,6 +1855,11 @@ pub fn apply(
                 item_id.as_deref(),
                 ability_friend_id.as_deref(),
             )?,
+            ClubCommand::SoundSwapAction {
+                mission_id,
+                action,
+                spoken,
+            } => sound_swap::apply_action(def, &mut s, mission_id, action, spoken.as_deref())?,
             ClubCommand::UnlockShortcut { scene, shortcut_id } => {
                 exploration::unlock_shortcut(def, &mut s, scene, shortcut_id)?
             }
@@ -2137,6 +2178,7 @@ pub struct ClubProjection {
     pub unlocked_forms: BTreeMap<String, BTreeSet<String>>,
     pub equipped_forms: BTreeMap<String, String>,
     pub active_encounter: Option<TrustEncounterState>,
+    pub active_sound_swap: Option<sound_swap::SoundSwapProjection>,
     pub unlocked_shortcuts: BTreeSet<String>,
     pub secrets_found: BTreeSet<String>,
     pub curios: BTreeSet<String>,
@@ -2201,6 +2243,10 @@ pub fn upgrade_compatible(def: &ClubDefinition, state: &ClubState) -> Result<Clu
         || state.active_encounter.as_ref().is_some_and(|enc| {
             !def.companions.contains_key(&enc.companion_id) || !def.scenes.contains_key(&enc.scene)
         })
+        || state
+            .active_sound_swap
+            .as_ref()
+            .is_some_and(|ss| !has_mission(&ss.mission_id) || !def.scenes.contains_key(&ss.scene))
         || state.completed.iter().any(|id| !has_mission(id))
         || state.started.iter().any(|id| !has_mission(id))
         || state.clues.iter().any(|id| !has_clue(id))
@@ -2344,6 +2390,10 @@ pub fn snapshot(def: &ClubDefinition, state: &ClubState) -> Result<ClubProjectio
         unlocked_forms: state.unlocked_forms.clone(),
         equipped_forms: state.equipped_forms.clone(),
         active_encounter: state.active_encounter.clone(),
+        active_sound_swap: state
+            .active_sound_swap
+            .as_ref()
+            .and_then(sound_swap::project),
         unlocked_shortcuts: state.unlocked_shortcuts.clone(),
         secrets_found: state.secrets_found.clone(),
         curios: state.curios.clone(),
