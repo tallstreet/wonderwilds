@@ -1,5 +1,21 @@
-output "dns_name_servers" {
-  value = local.parallel_site ? aws_route53_zone.parallel[0].name_servers : aws_route53_zone.site.name_servers
+output "acm_validation_record" {
+  description = "Add this DNS-only (grey-cloud) CNAME record in Cloudflare to validate and auto-renew the CloudFront ACM certificate."
+  value = {
+    name    = one(local.parallel_site ? aws_acm_certificate.parallel_viewer[0].domain_validation_options : aws_acm_certificate.viewer.domain_validation_options).resource_record_name
+    type    = one(local.parallel_site ? aws_acm_certificate.parallel_viewer[0].domain_validation_options : aws_acm_certificate.viewer.domain_validation_options).resource_record_type
+    value   = one(local.parallel_site ? aws_acm_certificate.parallel_viewer[0].domain_validation_options : aws_acm_certificate.viewer.domain_validation_options).resource_record_value
+    proxied = false
+  }
+}
+
+output "site_dns_record" {
+  description = "Add this DNS-only (grey-cloud) CNAME record in Cloudflare to point the site hostname at CloudFront."
+  value = {
+    name    = local.site_hostname
+    type    = "CNAME"
+    value   = aws_cloudfront_distribution.site.domain_name
+    proxied = false
+  }
 }
 
 output "site_url" {
