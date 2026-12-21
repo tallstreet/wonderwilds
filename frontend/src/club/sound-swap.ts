@@ -467,10 +467,9 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
     const focusIndex = missed
       ? (highlightIndex ?? changedIndex ?? 0)
       : (changedIndex ?? Math.floor(tiles.length / 2));
-    const offsetPct = tiles.length <= 1 ? 0 : ((focusIndex / (tiles.length - 1)) * 2 - 1) * 30;
-    crab.style.setProperty('--crab-offset', `${offsetPct.toFixed(1)}%`);
 
     tilesRow.replaceChildren();
+    let focusBtn: HTMLButtonElement | null = null;
     tiles.forEach((tile, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -483,8 +482,25 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
       btn.setAttribute('aria-label', `Sound tile ${tile}. Tap to hear this sound.`);
       btn.textContent = tile;
       btn.addEventListener('click', () => playTileSound(tile));
+      if (idx === focusIndex) focusBtn = btn;
       tilesRow.append(btn);
     });
+
+    const alignCrabToTile = () => {
+      if (destroyed) return;
+      const trackRect = crabTrack.getBoundingClientRect();
+      const tileRect = focusBtn?.getBoundingClientRect();
+      if (trackRect.width > 0 && tileRect && tileRect.width > 0) {
+        const trackCenter = trackRect.left + trackRect.width / 2;
+        const tileCenter = tileRect.left + tileRect.width / 2;
+        crab.style.setProperty('--crab-offset', `${(tileCenter - trackCenter).toFixed(1)}px`);
+      } else {
+        const fallbackPx = tiles.length <= 1 ? 0 : ((focusIndex / (tiles.length - 1)) * 2 - 1) * 92;
+        crab.style.setProperty('--crab-offset', `${fallbackPx.toFixed(1)}px`);
+      }
+    };
+    alignCrabToTile();
+    requestAnimationFrame(alignCrabToTile);
 
     if (missed && soundHint) {
       hintBanner.textContent = `Listen to the changed sound: “${soundHint}” — tap the glowing tile to hear it again.`;
