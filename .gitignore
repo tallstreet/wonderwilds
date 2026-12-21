@@ -12,3 +12,4 @@ qa/story-eval/experiments/
 .env
 .env.*
 .model.env
+frontend/public/assets/models/earlybird/
