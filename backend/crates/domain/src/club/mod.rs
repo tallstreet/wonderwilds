@@ -1186,9 +1186,7 @@ fn visit_resident(
         if let Some(done_mission) = last
             && sound_swap::is_sound_swap_mission(&done_mission.id)
         {
-            let (active, effect) = sound_swap::start(&done_mission.id, &state.scene)?;
-            state.active_sound_swap = Some(active);
-            return Ok(effect);
+            return sound_swap::resume_or_start(state, &done_mission.id);
         }
         let text = secrets::append_rumor(
             blocked
@@ -1280,9 +1278,7 @@ fn visit_resident(
         });
     }
     if sound_swap::is_sound_swap_mission(&mission.id) {
-        let (active, effect) = sound_swap::start(&mission.id, &state.scene)?;
-        state.active_sound_swap = Some(active);
-        return Ok(effect);
+        return sound_swap::resume_or_start(state, &mission.id);
     }
     // The finish of every errand and the finale is gated on server-assessed
     // curriculum practice. No client answer or puzzle move can commit it.

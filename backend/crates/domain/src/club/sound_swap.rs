@@ -131,6 +131,29 @@ pub fn start(mission_id: &str, scene: &str) -> Result<(SoundSwapState, ClubEffec
     Ok((active, effect))
 }
 
+pub fn resume_or_start(state: &mut ClubState, mission_id: &str) -> Result<ClubEffect, ClubError> {
+    if let Some(existing) = state
+        .active_sound_swap
+        .as_ref()
+        .filter(|a| a.mission_id == mission_id && a.scene == state.scene)
+        && let Some(chain) = chain_for(mission_id)
+        && (existing.step as usize) < chain.len()
+    {
+        return Ok(ClubEffect::SoundSwap {
+            mission_id: existing.mission_id.clone(),
+            step: existing.step,
+            total: chain.len() as u32,
+            missed: existing.missed,
+            highlight_index: existing.highlight_index,
+            sound_hint: existing.sound_hint.clone(),
+            resolved: false,
+        });
+    }
+    let (active, effect) = start(mission_id, &state.scene)?;
+    state.active_sound_swap = Some(active);
+    Ok(effect)
+}
+
 pub fn project(active: &SoundSwapState) -> Option<SoundSwapProjection> {
     let chain = chain_for(&active.mission_id)?;
     let step_def = chain.get(active.step as usize)?;
@@ -364,6 +387,29 @@ mod tests {
             }
         ));
         state = s1.state;
+
+        // Talking to Scuttle again after a reload mid-chain resumes at step 1 without discarding progress.
+        let resumed = super::super::apply(
+            &def,
+            &state,
+            &super::super::ClubCommand::Interact {
+                entity_id: "scuttle".into(),
+                position: None,
+            },
+        )
+        .expect("resume mid-chain");
+        assert!(matches!(
+            resumed.effect,
+            ClubEffect::SoundSwap {
+                step: 1,
+                total: 5,
+                missed: false,
+                resolved: false,
+                ..
+            }
+        ));
+        state = resumed.state;
+        assert_eq!(state.active_sound_swap.as_ref().unwrap().step, 1);
 
         // Missing "hop" by reading "shop" highlights ONLY tile 0 with sound hint "h" and does not advance.
         let miss = super::super::apply(
