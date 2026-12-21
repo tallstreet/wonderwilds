@@ -720,7 +720,22 @@ export function startClubApp(options: ClubAppOptions): ClubApp {
           completed: false,
           busy: true,
         });
-        void command(clubCommands.soundSwapAction(currentMissionId, 'answer', spoken));
+        void command(clubCommands.soundSwapAction(currentMissionId, 'answer', spoken)).finally(
+          () => {
+            if (
+              panel.dataset.screen === 'sound-swap' &&
+              soundSwapActivity &&
+              panel.open &&
+              snapshot?.club?.activeSoundSwap
+            ) {
+              soundSwapActivity.update({
+                state: snapshot.club.activeSoundSwap,
+                completed: false,
+                busy: session.busy,
+              });
+            }
+          },
+        );
       },
       onReplay: () => {
         void command(clubCommands.soundSwapAction(missionId, 'replay'));
