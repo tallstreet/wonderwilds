@@ -1260,7 +1260,7 @@
           }
         }
       },
-      "description": "Adopt the Wonderwilds Rescue Club (with an optional starter_friend: pip, mochi, or skipper) or execute a revision-bound club command (travel, interact, select_friend, select_partner, rest_at_camp, equip_tricks, equip_form, encounter_action, unlock_shortcut, record_secret, feed, track, set_position). Mission, practice, and encounter learning completions require server-assessed learning and commit atomically with it. An exact command ID and body retry returns the original response, including after later progress."
+      "description": "Adopt the Wonderwilds Rescue Club (with an optional starter_friend: pip, mochi, or skipper) or execute a revision-bound club command (travel, interact, select_friend, select_partner, rest_at_camp, equip_tricks, equip_form, encounter_action, sound_swap_action, unlock_shortcut, record_secret, feed, track, set_position). Mission, practice, and encounter learning completions require server-assessed learning and commit atomically with it. An exact command ID and body retry returns the original response, including after later progress."
     }
   },
   "/api/v1/paired": {

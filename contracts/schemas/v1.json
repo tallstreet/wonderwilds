@@ -7190,6 +7190,36 @@
        "properties": {
         "type": {
          "type": "string",
+         "const": "sound_swap_action"
+        },
+        "mission_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "action": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "spoken": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 200
+        }
+       },
+       "required": [
+        "type",
+        "mission_id",
+        "action"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
          "const": "unlock_shortcut"
         },
         "scene": {
@@ -7861,6 +7891,75 @@
         "trustGoal"
        ]
       },
+      "activeSoundSwap": {
+       "type": [
+        "object",
+        "null"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "missionId": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "scene": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "step": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "total": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 100
+        },
+        "tiles": {
+         "type": "array",
+         "minItems": 1,
+         "maxItems": 16,
+         "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+         }
+        },
+        "changedIndex": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 16
+        },
+        "previousTile": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 16
+        },
+        "missed": {
+         "type": "boolean"
+        },
+        "highlightIndex": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 16
+        },
+        "soundHint": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 16
+        }
+       },
+       "required": [
+        "missionId",
+        "scene",
+        "step",
+        "total",
+        "tiles"
+       ]
+      },
       "unlockedShortcuts": {
        "type": "array",
        "maxItems": 128,
@@ -8222,6 +8321,53 @@
         "text",
         "trust",
         "trust_goal"
+       ]
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "type": {
+         "type": "string",
+         "const": "sound_swap"
+        },
+        "mission_id": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 120
+        },
+        "step": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100
+        },
+        "total": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 100
+        },
+        "missed": {
+         "type": "boolean"
+        },
+        "highlight_index": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 16
+        },
+        "sound_hint": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 16
+        },
+        "resolved": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "type",
+        "mission_id",
+        "step",
+        "total"
        ]
       }
      ]

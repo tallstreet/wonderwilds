@@ -3564,6 +3564,365 @@ body.club-page {
   font-weight: 700;
   color: #4f3a66;
 }
+
+/* ---- Sound-Swap Crab activity ------------------------------------------- */
+.club .field-panel[data-screen='sound-swap'] {
+  width: min(540px, calc(100vw - 24px));
+  max-width: 540px;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  background: #fbf8f2;
+  border: 2px solid #e7dccb;
+  border-radius: 26px;
+  box-shadow: 0 24px 60px rgba(45, 32, 24, 0.24);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.club .ss-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px 28px;
+  background: #fbf8f2;
+  color: #2f241f;
+  font-family: inherit;
+}
+.club .ss-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.club .ss-dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.club .ss-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: #e1d7c8;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.club .ss-dot--done {
+  background: #f36c3d;
+}
+.club .ss-dot--now {
+  background: #f7a072;
+  transform: scale(1.22);
+}
+.club .ss-close {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid #e4d9c8;
+  background: #fffdf9;
+  color: #6b584d;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.club .ss-close:hover {
+  background: #f5ede0;
+}
+.club .ss-stage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 6px;
+}
+.club .ss-crab-track {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  height: 70px;
+}
+.club .ss-crab {
+  transform: translateX(var(--crab-offset, 0%));
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: ss-crab-idle 2.4s ease-in-out infinite;
+}
+.club .ss-crab--celebrate {
+  animation: ss-crab-hop 0.7s ease-in-out infinite;
+}
+.club .ss-tiles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 108px;
+}
+.club .ss-tile {
+  min-width: 78px;
+  height: 96px;
+  padding: 0 18px;
+  border-radius: 20px;
+  border: 2px solid #e6ddd0;
+  background: #ffffff;
+  color: #2b211d;
+  font-size: 46px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  box-shadow:
+    0 6px 0 #e6ddd0,
+    0 12px 22px rgba(45, 32, 24, 0.08);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.club .ss-tile:hover {
+  transform: translateY(-2px);
+}
+.club .ss-tile:active {
+  transform: translateY(2px);
+}
+.club .ss-tile--digraph {
+  background: #eaf3fd;
+  border-color: #9ec3ee;
+  color: #214975;
+  box-shadow:
+    0 6px 0 #bfd9f6,
+    0 12px 22px rgba(44, 92, 148, 0.1);
+}
+.club .ss-tile--changed {
+  animation: ss-tile-swap 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.club .ss-tile--hint {
+  background: #fff4cc;
+  border-color: #f0b429;
+  color: #5b3b00;
+  box-shadow:
+    0 0 0 6px rgba(246, 196, 69, 0.32),
+    0 6px 0 #e3b243;
+  animation: ss-tile-glow 1.3s ease-in-out infinite;
+}
+.club .ss-hint {
+  margin: 0;
+  min-height: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #6c5a4f;
+  text-align: center;
+}
+.club .ss-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.club .ss-mic {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: none;
+  background: #f36c3d;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(243, 108, 61, 0.34);
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.club .ss-mic:hover:not(:disabled) {
+  background: #e85f30;
+  transform: scale(1.04);
+}
+.club .ss-mic--listening {
+  background: #e85f30;
+  box-shadow:
+    0 0 0 10px rgba(243, 108, 61, 0.2),
+    0 6px 18px rgba(243, 108, 61, 0.4);
+  animation: ss-mic-pulse 1.2s ease-in-out infinite;
+}
+.club .ss-mic:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.club .ss-mic-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #7c695d;
+  text-align: center;
+}
+.club .ss-fallback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(320px, 100%);
+  margin-top: 4px;
+}
+.club .ss-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #dfd4c3;
+  background: #ffffff;
+  color: #2f241f;
+  font-size: 14px;
+  font-family: inherit;
+}
+.club .ss-input:focus {
+  outline: 2px solid #f7a072;
+  border-color: #f36c3d;
+}
+.club .ss-submit {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #df6639;
+  background: #fff3ec;
+  color: #9e3d19;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.club .ss-submit:hover:not(:disabled) {
+  background: #ffe6d8;
+}
+.club .ss-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 8px;
+}
+.club .ss-done-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  color: #2b211d;
+}
+.club .ss-done-sub {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #7a665a;
+}
+.club .ss-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.club .ss-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #dfd4c3;
+  background: #ffffff;
+  color: #4b3a31;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.club .ss-btn--primary {
+  background: #f36c3d;
+  border-color: #dd5728;
+  color: #ffffff;
+}
+@keyframes ss-crab-idle {
+  0%,
+  100% {
+    margin-top: 0;
+  }
+  50% {
+    margin-top: -4px;
+  }
+}
+@keyframes ss-crab-hop {
+  0%,
+  100% {
+    margin-top: 0;
+  }
+  50% {
+    margin-top: -10px;
+  }
+}
+@keyframes ss-tile-swap {
+  0% {
+    transform: translateY(-10px) scale(0.92);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ss-tile-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 5px rgba(246, 196, 69, 0.28),
+      0 6px 0 #e3b243;
+  }
+  50% {
+    box-shadow:
+      0 0 0 10px rgba(246, 196, 69, 0.44),
+      0 6px 0 #e3b243;
+  }
+}
+@keyframes ss-mic-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 8px rgba(243, 108, 61, 0.18),
+      0 6px 18px rgba(243, 108, 61, 0.36);
+  }
+  50% {
+    box-shadow:
+      0 0 0 15px rgba(243, 108, 61, 0.28),
+      0 6px 18px rgba(243, 108, 61, 0.44);
+  }
+}
+@media (max-width: 520px) {
+  .club .ss-tile {
+    min-width: 64px;
+    height: 82px;
+    font-size: 38px;
+    padding: 0 12px;
+  }
+}
+@media (max-height: 520px) {
+  .club .ss-card {
+    gap: 10px;
+    padding: 14px 18px 18px;
+  }
+  .club .ss-crab-track {
+    height: 54px;
+  }
+  .club .ss-tiles {
+    min-height: 80px;
+  }
+  .club .ss-tile {
+    min-width: 62px;
+    height: 76px;
+    font-size: 36px;
+    padding: 0 12px;
+  }
+  .club .ss-mic {
+    width: 56px;
+    height: 56px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .club *,
   .club *::before,

@@ -14549,6 +14549,22 @@
   }
  },
  {
+  "name": "club-sound-swap-action-valid",
+  "contract": "ClubCommand",
+  "valid": true,
+  "value": {
+   "schemaVersion": "1.0",
+   "commandId": "club-sound-swap-1",
+   "expectedRevision": 1,
+   "payload": {
+    "type": "sound_swap_action",
+    "mission_id": "sound-swap",
+    "action": "answer",
+    "spoken": "hop"
+   }
+  }
+ },
+ {
   "name": "club-unlock-shortcut-valid",
   "contract": "ClubCommand",
   "valid": true,
