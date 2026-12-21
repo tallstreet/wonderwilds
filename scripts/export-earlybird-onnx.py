@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import sys
 import tempfile
 from pathlib import Path
 
@@ -27,8 +26,19 @@ import torch.nn as nn
 import torch.nn.functional as F
 from huggingface_hub import snapshot_download
 from onnxruntime.quantization import QuantType, quantize_dynamic
+from safetensors import safe_open
+from safetensors.torch import load_file
+from transformers import AutoConfig, AutoTokenizer, MoonshineStreamingForConditionalGeneration
 
 DEFAULT_MODEL_ID = "sahilmahendrakar/Earlybird-29M"
+DEFAULT_REVISION = "b24d6bd6b92ab2a0ef31e438b775662d495c0860"
+MODEL_DATA_FILES = [
+    "config.json",
+    "generation_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "earlybird.safetensors",
+]
 DEFAULT_OUT_DIR = Path("frontend/public/assets/models/earlybird")
 SAMPLE_RATE = 16000
 MAX_DECODER_LEN = 128
@@ -185,15 +195,56 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def export_models(model_id: str, out_dir: Path) -> None:
-    out_dir.mkdir(parents=True, exist_ok=True)
-    local_dir = snapshot_download(model_id)
-    sys.path.insert(0, local_dir)
-    from earlybird import Earlybird  # type: ignore[import-not-found]
+def unpack_earlybird_safetensors(path: Path) -> dict[str, torch.Tensor]:
+    """Unpack Earlybird's 4-bit group-quantized safetensors into a float state dict."""
+    with safe_open(str(path), framework="pt") as f:
+        metadata = f.metadata() or {}
+        meta = json.loads(metadata["earlybird"])
+    tensors = load_file(str(path))
+    state_dict: dict[str, torch.Tensor] = {}
+    for name, info in meta.items():
+        if info["bits"] == 16:
+            state_dict[name] = tensors[name].float()
+            continue
+        q = tensors[name + ".q"]
+        if info["bits"] == 4:
+            codes = torch.empty(q.numel() * 2, dtype=torch.uint8)
+            codes[0::2] = q & 15
+            codes[1::2] = q >> 4
+            codes = codes[: info["codes"]]
+        else:
+            codes = q
+        scale = tensors[name + ".s"].float()
+        zero = tensors[name + ".z"].float()
+        cols = codes.reshape(scale.shape[0], info["n"]).float()
+        pad = scale.shape[1] * info["group"] - info["n"]
+        if pad:
+            cols = torch.cat([cols, cols[:, -1:].expand(-1, pad)], dim=1)
+        grouped = cols.reshape(scale.shape[0], scale.shape[1], info["group"]) * scale[..., None] + zero[..., None]
+        state_dict[name] = grouped.reshape(scale.shape[0], -1)[:, : info["n"]].reshape(info["shape"])
+    return state_dict
 
-    eb = Earlybird.from_pretrained(local_dir)
-    model = eb.model.eval()
-    cfg = model.config
+
+def export_models(model_id: str, revision: str, out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    local_dir = Path(
+        snapshot_download(
+            model_id,
+            revision=revision,
+            allow_patterns=MODEL_DATA_FILES,
+        )
+    )
+
+    cfg = AutoConfig.from_pretrained(str(local_dir), local_files_only=True)
+    model = MoonshineStreamingForConditionalGeneration(cfg).eval()
+    state_dict = unpack_earlybird_safetensors(local_dir / "earlybird.safetensors")
+    missing, unexpected = model.load_state_dict(state_dict, strict=False)
+    model.tie_weights()
+    bad_missing = [k for k in missing if not k.endswith("proj_out.weight")]
+    if bad_missing or unexpected:
+        raise RuntimeError(f"Unexpected Earlybird weights mismatch: missing={bad_missing}, unexpected={unexpected}")
+    tokenizer = AutoTokenizer.from_pretrained(str(local_dir), local_files_only=True)
+
     enc_mod = EarlybirdEncoderOnnx(model.model.encoder, model.model.decoder, cfg).eval()
     dec_mod = EarlybirdDecoderOnnx(model.model.decoder, model.proj_out, cfg).eval()
 
@@ -239,7 +290,7 @@ def export_models(model_id: str, out_dir: Path) -> None:
             onnx.save_model(proto, str(single_path), save_as_external_data=False)
             quantize_dynamic(str(single_path), str(quant_path), weight_type=QuantType.QUInt8)
 
-    vocab = [eb.tok.convert_ids_to_tokens(i) for i in range(len(eb.tok))]
+    vocab = [tokenizer.convert_ids_to_tokens(i) for i in range(len(tokenizer))]
     vocab_path = out_dir / "vocab.json"
     vocab_path.write_text(json.dumps(vocab, ensure_ascii=False), encoding="utf-8")
 
@@ -299,9 +350,10 @@ def export_models(model_id: str, out_dir: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-id", default=DEFAULT_MODEL_ID)
+    parser.add_argument("--revision", default=DEFAULT_REVISION)
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     args = parser.parse_args()
-    export_models(args.model_id, args.out_dir)
+    export_models(args.model_id, args.revision, args.out_dir)
 
 
 if __name__ == "__main__":
