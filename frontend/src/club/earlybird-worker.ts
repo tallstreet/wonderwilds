@@ -41,23 +41,60 @@ function joinBase(baseUrl: string, relPath: string): string {
   return `${cleanBase}/${cleanRel}`;
 }
 
-async function fetchCachedArrayBuffer(url: string): Promise<ArrayBuffer> {
+async function sha256Hex(buffer: ArrayBuffer): Promise<string | null> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    hex += bytes[i]!.toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function buildCacheKey(url: string, sha256: string): string {
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}sha256=${encodeURIComponent(sha256)}`;
+}
+
+async function fetchCachedArrayBuffer(url: string, expectedSha256: string): Promise<ArrayBuffer> {
+  const cacheKey = buildCacheKey(url, expectedSha256);
   if (typeof caches !== 'undefined') {
     try {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(url);
-      if (cached?.ok) return await cached.arrayBuffer();
-      const res = await fetch(url);
+      const cached = await cache.match(cacheKey);
+      if (cached?.ok) {
+        const cachedBuf = await cached.arrayBuffer();
+        const actual = await sha256Hex(cachedBuf);
+        if (actual === null || actual === expectedSha256) {
+          return cachedBuf;
+        }
+        await cache.delete(cacheKey);
+      }
+      const res = await fetch(url, { cache: 'no-cache' });
       if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
-      void cache.put(url, res.clone());
-      return await res.arrayBuffer();
-    } catch {
+      const buf = await res.arrayBuffer();
+      const actual = await sha256Hex(buf);
+      if (actual !== null && actual !== expectedSha256) {
+        throw new Error(`SHA-256 mismatch for ${url}`);
+      }
+      void cache.put(cacheKey, new Response(buf.slice(0), { status: 200 }));
+      return buf;
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith('SHA-256 mismatch')) {
+        throw err;
+      }
       // Fall through to plain fetch if Cache API is blocked (e.g. private browsing).
     }
   }
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
-  return await res.arrayBuffer();
+  const buf = await res.arrayBuffer();
+  const actual = await sha256Hex(buf);
+  if (actual !== null && actual !== expectedSha256) {
+    throw new Error(`SHA-256 mismatch for ${url}`);
+  }
+  return buf;
 }
 
 async function ensureModel(modelBaseUrl: string): Promise<LoadedModel> {
@@ -65,7 +102,7 @@ async function ensureModel(modelBaseUrl: string): Promise<LoadedModel> {
   if (loadingPromise) return loadingPromise;
 
   loadingPromise = (async () => {
-    const manifestRes = await fetch(joinBase(modelBaseUrl, 'manifest.json'));
+    const manifestRes = await fetch(joinBase(modelBaseUrl, 'manifest.json'), { cache: 'no-cache' });
     if (!manifestRes.ok) {
       throw new Error(`Earlybird manifest unavailable (HTTP ${manifestRes.status})`);
     }
@@ -75,9 +112,18 @@ async function ensureModel(modelBaseUrl: string): Promise<LoadedModel> {
     }
 
     const [vocabBuf, encBuf, decBuf] = await Promise.all([
-      fetchCachedArrayBuffer(joinBase(modelBaseUrl, manifestJson.files.vocab.path)),
-      fetchCachedArrayBuffer(joinBase(modelBaseUrl, manifestJson.files.encoder.path)),
-      fetchCachedArrayBuffer(joinBase(modelBaseUrl, manifestJson.files.decoder.path)),
+      fetchCachedArrayBuffer(
+        joinBase(modelBaseUrl, manifestJson.files.vocab.path),
+        manifestJson.files.vocab.sha256,
+      ),
+      fetchCachedArrayBuffer(
+        joinBase(modelBaseUrl, manifestJson.files.encoder.path),
+        manifestJson.files.encoder.sha256,
+      ),
+      fetchCachedArrayBuffer(
+        joinBase(modelBaseUrl, manifestJson.files.decoder.path),
+        manifestJson.files.decoder.sha256,
+      ),
     ]);
 
     const vocabJson: unknown = JSON.parse(new TextDecoder().decode(vocabBuf));
