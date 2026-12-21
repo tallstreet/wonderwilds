@@ -69,32 +69,28 @@ Keep a protected copy of the small state stack's local state outside the
 account. Keep Terraform state, plans and local configuration out of Git.
 Leave the GitHub publishing role without access to the state bucket.
 
-## 3. Delegate DNS, then provision AWS
+## 3. Configure Cloudflare DNS, then provision AWS
 
 ```sh
 terraform -chdir=infra/aws init
-terraform -chdir=infra/aws apply -target=aws_route53_zone.site
-terraform -chdir=infra/aws output -json dns_name_servers
+terraform -chdir=infra/aws apply -target=aws_acm_certificate.viewer
+terraform -chdir=infra/aws output -json acm_validation_record
 ```
 
-In the parent DNS zone, delegate the site hostname to the four returned
-nameservers. For `wonderwilds.tallstreet.com` with Cloudflare managing
-`tallstreet.com`, add four NS records named `wonderwilds` in Cloudflare. Remove an
-old conflicting A, AAAA or CNAME record only as part of the intended cutover.
-If using the same hostname as a still-active distribution, separately move the
-CloudFront alternate domain name or use a different hostname for the recovery
-test. Terraform cannot claim a hostname that another distribution still owns.
+In Cloudflare, add the returned ACM validation CNAME with **Proxy status = DNS only (grey cloud)** so AWS ACM can validate and auto-renew the certificate. If you previously delegated the subdomain to Route 53, remove those NS records in Cloudflare before adding the CNAMEs.
 
-The targeted apply is only the bootstrap step that gives you the delegation
-values. After the parent DNS delegation is active, run the full apply:
+Once the validation CNAME is active in Cloudflare, run the full apply and point the site hostname at CloudFront:
 
 ```sh
 terraform -chdir=infra/aws plan
 terraform -chdir=infra/aws apply
+terraform -chdir=infra/aws output -json site_dns_record
 ```
 
+Add the returned `site_dns_record` CNAME in Cloudflare with **Proxy status = DNS only (grey cloud)** (CloudFront already provides CDN, WAF, and TLS; proxying through Cloudflare requires SSL mode **Full (strict)** and masks the client IP from CloudFront WAF). If using the same hostname as a still-active distribution, separately move the CloudFront alternate domain name or use `parallel_domain_name` for the recovery test. Terraform cannot claim a hostname that another distribution still owns.
+
 This requests a CloudFront viewer certificate in US East (N. Virginia),
-validates it through the delegated zone, and sets up the S3 and EC2 VPC
+validates it through Cloudflare DNS, and sets up the S3 and EC2 VPC
 origins. CloudFront VPC Origin connects privately to the EC2 instance on HTTP
 port 3001; security groups reject all inbound traffic except CloudFront on 3001
 (no SSH port is open — administration and releases use AWS Systems Manager).
@@ -164,12 +160,11 @@ use an unused `ecr_repository_name` and a separate
 retains that zone and certificate validation record.
 
 ```sh
-terraform -chdir=infra/aws apply -target='aws_route53_zone.parallel[0]'
-terraform -chdir=infra/aws output -json dns_name_servers
+terraform -chdir=infra/aws apply -target='aws_acm_certificate.parallel_viewer[0]'
+terraform -chdir=infra/aws output -json acm_validation_record
 ```
 
-Delegate only the parallel hostname to those nameservers in the parent DNS
-zone. Then review a fresh full plan and apply it against the same state. If
+Add the validation CNAME for the parallel hostname in Cloudflare (DNS only). Then review a fresh full plan and apply it against the same state, and add the returned `site_dns_record` CNAME in Cloudflare. If
 WorkOS is enabled, also register the callback on the parallel hostname. Leave
 the live GitHub Actions variables pointed at the live site during this test.
 
@@ -177,17 +172,16 @@ the live GitHub Actions variables pointed at the live site during this test.
 
 If the parallel distribution was never created, unset `parallel_domain_name`
 and keep the API ECR repository already shown in Terraform state. The next
-plan should remove the parallel hosted zone and certificates and create the
-distribution with `domain_name`. Remove the parallel hostname's parent NS
-delegation if you added one.
+plan should remove the parallel certificate and create the
+distribution with `domain_name`. Remove the parallel hostname's Cloudflare
+CNAME records if you added them.
 
 Before creating a distribution with the live hostname, free that exact
 alternate domain name on the old CloudFront distribution. Removing the alias
 before the new distribution is ready creates an outage. Once the new
-distribution is deployed, update the alias in the publicly delegated Route 53
-zone, or copy any needed records and delegate to the Terraform-managed zone.
-Do not delete a zone while public DNS still delegates to it. Retire the old
-distribution and backend only after verifying the cutover.
+distribution is deployed, update the CNAME in Cloudflare to point to the new
+CloudFront domain name, and retire the old distribution and backend only after
+verifying the cutover.
 
 ## 4. Release the first version
 

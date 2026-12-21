@@ -1,7 +1,3 @@
-resource "aws_route53_zone" "site" {
-  name = var.domain_name
-}
-
 resource "aws_acm_certificate" "viewer" {
   provider          = aws.edge
   domain_name       = var.domain_name
@@ -12,23 +8,9 @@ resource "aws_acm_certificate" "viewer" {
   }
 }
 
-resource "aws_route53_record" "certificate" {
-  zone_id = aws_route53_zone.site.zone_id
-  name    = one(aws_acm_certificate.viewer.domain_validation_options).resource_record_name
-  type    = one(aws_acm_certificate.viewer.domain_validation_options).resource_record_type
-  records = [one(aws_acm_certificate.viewer.domain_validation_options).resource_record_value]
-  ttl     = 60
-}
-
 resource "aws_acm_certificate_validation" "viewer" {
-  provider                = aws.edge
-  certificate_arn         = aws_acm_certificate.viewer.arn
-  validation_record_fqdns = [aws_route53_record.certificate.fqdn]
-}
-
-resource "aws_route53_zone" "parallel" {
-  count = local.parallel_site ? 1 : 0
-  name  = var.parallel_domain_name
+  provider        = aws.edge
+  certificate_arn = aws_acm_certificate.viewer.arn
 }
 
 resource "aws_acm_certificate" "parallel_viewer" {
@@ -42,20 +24,10 @@ resource "aws_acm_certificate" "parallel_viewer" {
   }
 }
 
-resource "aws_route53_record" "parallel_certificate" {
-  count   = local.parallel_site ? 1 : 0
-  zone_id = aws_route53_zone.parallel[0].zone_id
-  name    = one(aws_acm_certificate.parallel_viewer[0].domain_validation_options).resource_record_name
-  type    = one(aws_acm_certificate.parallel_viewer[0].domain_validation_options).resource_record_type
-  records = [one(aws_acm_certificate.parallel_viewer[0].domain_validation_options).resource_record_value]
-  ttl     = 60
-}
-
 resource "aws_acm_certificate_validation" "parallel_viewer" {
-  count                   = local.parallel_site ? 1 : 0
-  provider                = aws.edge
-  certificate_arn         = aws_acm_certificate.parallel_viewer[0].arn
-  validation_record_fqdns = [aws_route53_record.parallel_certificate[0].fqdn]
+  count           = local.parallel_site ? 1 : 0
+  provider        = aws.edge
+  certificate_arn = aws_acm_certificate.parallel_viewer[0].arn
 }
 
 resource "aws_s3_bucket" "frontend" {
@@ -344,15 +316,4 @@ resource "aws_s3_bucket_policy" "frontend" {
   })
 
   depends_on = [aws_s3_bucket_public_access_block.frontend]
-}
-
-resource "aws_route53_record" "site" {
-  zone_id = local.parallel_site ? aws_route53_zone.parallel[0].zone_id : aws_route53_zone.site.zone_id
-  name    = local.site_hostname
-  type    = "A"
-  alias {
-    name                   = aws_cloudfront_distribution.site.domain_name
-    zone_id                = aws_cloudfront_distribution.site.hosted_zone_id
-    evaluate_target_health = false
-  }
 }
