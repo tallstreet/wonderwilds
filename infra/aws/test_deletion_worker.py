@@ -294,6 +294,15 @@ class DeletionWorkerTests(unittest.TestCase):
                 "Deletion worker",
             )
 
+    def test_migrate_connection_env_allows_aurora_autopause_wakeup(self):
+        env = migrate.connection_env(
+            {"username": "postgres", "password": "secret"},
+            "cluster.example.rds.amazonaws.com",
+            "wonderwilds",
+        )
+        self.assertGreaterEqual(int(env["PGCONNECT_TIMEOUT"]), 60)
+        self.assertEqual(env["PGSSLMODE"], "verify-full")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -206,7 +206,7 @@ def handler(event, context):
         password=secret["password"],
         sslmode="verify-full",
         sslrootcert=ssl_root_cert,
-        connect_timeout=10,
+        connect_timeout=60,
         autocommit=False,
     ) as conn:
         result = process_outbox(

@@ -21,7 +21,7 @@ def connection_env(secret, host, database):
         "PGPASSWORD": secret["password"],
         "PGSSLMODE": "verify-full",
         "PGSSLROOTCERT": "/etc/ssl/certs/rds-global-bundle.pem",
-        "PGCONNECT_TIMEOUT": "10",
+        "PGCONNECT_TIMEOUT": "60",
     }
 
 
