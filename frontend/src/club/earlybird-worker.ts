@@ -58,7 +58,8 @@ function buildCacheKey(url: string, sha256: string): string {
 }
 
 async function fetchCachedArrayBuffer(url: string, expectedSha256: string): Promise<ArrayBuffer> {
-  const cacheKey = buildCacheKey(url, expectedSha256);
+  const normalizedSha256 = expectedSha256.toLowerCase();
+  const cacheKey = buildCacheKey(url, normalizedSha256);
   if (typeof caches !== 'undefined') {
     try {
       const cache = await caches.open(CACHE_NAME);
@@ -66,7 +67,7 @@ async function fetchCachedArrayBuffer(url: string, expectedSha256: string): Prom
       if (cached?.ok) {
         const cachedBuf = await cached.arrayBuffer();
         const actual = await sha256Hex(cachedBuf);
-        if (actual === null || actual === expectedSha256) {
+        if (actual === null || actual === normalizedSha256) {
           return cachedBuf;
         }
         await cache.delete(cacheKey);
@@ -75,7 +76,7 @@ async function fetchCachedArrayBuffer(url: string, expectedSha256: string): Prom
       if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
       const buf = await res.arrayBuffer();
       const actual = await sha256Hex(buf);
-      if (actual !== null && actual !== expectedSha256) {
+      if (actual !== null && actual !== normalizedSha256) {
         throw new Error(`SHA-256 mismatch for ${url}`);
       }
       void cache.put(cacheKey, new Response(buf.slice(0), { status: 200 }));
@@ -91,7 +92,7 @@ async function fetchCachedArrayBuffer(url: string, expectedSha256: string): Prom
   if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`);
   const buf = await res.arrayBuffer();
   const actual = await sha256Hex(buf);
-  if (actual !== null && actual !== expectedSha256) {
+  if (actual !== null && actual !== normalizedSha256) {
     throw new Error(`SHA-256 mismatch for ${url}`);
   }
   return buf;
