@@ -143,28 +143,81 @@ export function createWebSpeechRecognizer(): SoundSwapRecognizer {
   };
 }
 
-const PHONEME_SPEECH: Record<string, string> = {
-  sh: 'shhh',
-  h: 'huh',
+const UNVOICED_CONSONANTS: Record<
+  string,
+  { freq: number; q: number; duration: number; gain: number; attack: number }
+> = {
+  sh: { freq: 2700, q: 1.6, duration: 0.24, gain: 0.22, attack: 0.03 },
+  h: { freq: 1350, q: 0.9, duration: 0.14, gain: 0.18, attack: 0.02 },
+  p: { freq: 900, q: 1.1, duration: 0.055, gain: 0.24, attack: 0.004 },
+  t: { freq: 4400, q: 2.2, duration: 0.05, gain: 0.22, attack: 0.003 },
+};
+
+const VOWEL_SPEECH: Record<string, string> = {
   o: 'ah',
-  p: 'puh',
-  t: 'tuh',
   u: 'uh',
 };
 
+let phonemeAudioCtx: AudioContext | null = null;
+
+function synthesizeConsonantPhoneme(key: string): boolean {
+  const spec = UNVOICED_CONSONANTS[key];
+  if (!spec) return false;
+  const AudioCtx =
+    globalThis.AudioContext ??
+    (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioCtx) return false;
+  try {
+    phonemeAudioCtx ??= new AudioCtx();
+    const ctx = phonemeAudioCtx;
+    if (ctx.state === 'suspended') void ctx.resume();
+    const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * spec.duration));
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i += 1) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = spec.freq;
+    filter.Q.value = spec.q;
+
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(spec.gain, now + spec.attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + spec.duration);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(now);
+    source.stop(now + spec.duration + 0.01);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function phonemeCueFor(tile: string): string {
   const key = tile.trim().toLowerCase();
-  return PHONEME_SPEECH[key] ?? key;
+  if (key in UNVOICED_CONSONANTS) return key;
+  return VOWEL_SPEECH[key] ?? key;
 }
 
 export function playTileSound(tile: string) {
   if (!soundEnabled()) return;
+  const key = tile.trim().toLowerCase();
   playSound('select');
+  if (synthesizeConsonantPhoneme(key)) return;
   try {
     const synth = globalThis.speechSynthesis;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
     synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(phonemeCueFor(tile));
+    const utterance = new SpeechSynthesisUtterance(phonemeCueFor(key));
     utterance.lang = 'en-US';
     utterance.rate = 0.78;
     utterance.pitch = 1.08;

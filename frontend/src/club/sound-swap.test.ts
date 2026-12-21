@@ -39,12 +39,12 @@ test('soundSwapAction produces schema-valid ClubCommand payloads', () => {
   assert.equal(isClubCommand(closeCmd), true);
 });
 
-test('phonemeCueFor maps chain tiles to gentle spoken sounds and patchIcon renders sound-swap art', () => {
-  assert.equal(phonemeCueFor('sh'), 'shhh');
-  assert.equal(phonemeCueFor('h'), 'huh');
+test('phonemeCueFor avoids schwa vowels on consonants and patchIcon renders sound-swap art', () => {
+  assert.equal(phonemeCueFor('sh'), 'sh');
+  assert.equal(phonemeCueFor('h'), 'h');
   assert.equal(phonemeCueFor('o'), 'ah');
-  assert.equal(phonemeCueFor('p'), 'puh');
-  assert.equal(phonemeCueFor('t'), 'tuh');
+  assert.equal(phonemeCueFor('p'), 'p');
+  assert.equal(phonemeCueFor('t'), 't');
   assert.equal(phonemeCueFor('u'), 'uh');
 
   const svg = patchIcon('sound-swap', true);
