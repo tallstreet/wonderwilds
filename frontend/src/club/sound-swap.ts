@@ -274,6 +274,7 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
   let destroyed = false;
   let heardText = '';
   let statusNote = '';
+  let submissionSeq = 0;
   let lastHintKey = '';
 
   const card = document.createElement('div');
@@ -484,10 +485,12 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
 
     if (missed && soundHint) {
       hintBanner.textContent = `Listen to the changed sound: “${soundHint}” — tap the glowing tile to hear it again.`;
-      const hintKey = `${step}:${highlightIndex ?? 0}:${soundHint}:${heardText}`;
-      if (hintKey !== lastHintKey) {
-        lastHintKey = hintKey;
-        playTileSound(soundHint);
+      if (!busy) {
+        const hintKey = `${step}:${highlightIndex ?? 0}:${soundHint}:${submissionSeq}`;
+        if (hintKey !== lastHintKey) {
+          lastHintKey = hintKey;
+          playTileSound(soundHint);
+        }
       }
     } else if (changedIndex !== undefined && currentState.previousTile) {
       hintBanner.textContent = 'Scuttle swapped one sound tile. Read the new word out loud!';
@@ -528,9 +531,11 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
 
   return {
     update(next) {
+      const nextBusy = Boolean(next.busy);
+      if (nextBusy && !busy) submissionSeq += 1;
       currentState = next.state;
       completed = Boolean(next.completed);
-      busy = Boolean(next.busy);
+      busy = nextBusy;
       if (!next.state?.missed) {
         heardText = '';
         statusNote = '';
