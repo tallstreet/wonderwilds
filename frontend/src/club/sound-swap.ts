@@ -67,7 +67,6 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 export function createWebSpeechRecognizer(): SoundSwapRecognizer {
   const Ctor = getSpeechRecognitionCtor();
   let recognition: SpeechRecognitionLike | null = null;
-  let active = false;
 
   return {
     get supported() {
@@ -93,15 +92,12 @@ export function createWebSpeechRecognizer(): SoundSwapRecognizer {
       rec.maxAlternatives = 3;
       recognition = rec;
       rec.onstart = () => {
-        active = true;
         callbacks.onStateChange(true);
       };
       rec.onend = () => {
-        active = false;
         callbacks.onStateChange(false);
       };
       rec.onerror = (event) => {
-        active = false;
         callbacks.onStateChange(false);
         const code = event.error ?? 'error';
         if (code === 'not-allowed' || code === 'service-not-allowed') {
@@ -128,19 +124,21 @@ export function createWebSpeechRecognizer(): SoundSwapRecognizer {
       try {
         rec.start();
       } catch {
-        active = false;
         callbacks.onStateChange(false);
         callbacks.onError('Could not start microphone. Type the word below instead.');
       }
     },
     stop() {
       if (!recognition) return;
-      try {
-        if (active) recognition.stop();
-        else recognition.abort();
-      } catch {}
+      const rec = recognition;
       recognition = null;
-      active = false;
+      rec.onstart = null;
+      rec.onend = null;
+      rec.onerror = null;
+      rec.onresult = null;
+      try {
+        rec.abort();
+      } catch {}
     },
   };
 }
@@ -220,6 +218,7 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
   let completed = Boolean(options.completed);
   let busy = Boolean(options.busy);
   let listening = false;
+  let destroyed = false;
   let heardText = '';
   let statusNote = '';
   let lastHintKey = '';
@@ -300,7 +299,7 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (busy || completed) return;
+    if (destroyed || busy || completed) return;
     const value = input.value.trim();
     if (!value) return;
     recognizer.stop();
@@ -311,27 +310,33 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
   });
 
   micBtn.addEventListener('click', () => {
-    if (busy || completed) return;
+    if (destroyed || busy || completed) return;
     if (listening) {
       recognizer.stop();
+      listening = false;
+      renderControls();
       return;
     }
     statusNote = '';
     heardText = '';
     recognizer.start({
       onStateChange(nextListening) {
+        if (destroyed) return;
         listening = nextListening;
         renderControls();
       },
       onTranscript(spoken, isFinal) {
+        if (destroyed) return;
         heardText = spoken;
         renderControls();
         if (isFinal && !busy && !completed) {
           recognizer.stop();
+          listening = false;
           options.onSubmitSpoken(spoken);
         }
       },
       onError(message) {
+        if (destroyed) return;
         statusNote = message;
         renderControls();
       },
@@ -480,6 +485,8 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
       renderAll();
     },
     destroy() {
+      destroyed = true;
+      listening = false;
       recognizer.stop();
       options.host.replaceChildren();
     },
