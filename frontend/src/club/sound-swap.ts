@@ -1,3 +1,4 @@
+import { createEarlybirdRecognizer } from './earlybird-recognizer.ts';
 import { playSound, soundEnabled } from './sound.ts';
 
 export interface SoundSwapStateView {
@@ -28,6 +29,7 @@ export interface SoundSwapRecognizer {
   readonly supported: boolean;
   start(callbacks: SoundSwapRecognizerCallbacks): void;
   stop(): void;
+  dispose?(): void;
 }
 
 interface SpeechRecognitionEventLike {
@@ -266,7 +268,8 @@ export interface SoundSwapController {
 }
 
 export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwapController {
-  const recognizer = options.recognizer ?? createWebSpeechRecognizer();
+  const recognizer =
+    options.recognizer ?? createEarlybirdRecognizer({ fallback: createWebSpeechRecognizer() });
   let currentState = options.state;
   let completed = Boolean(options.completed);
   let busy = Boolean(options.busy);
@@ -565,6 +568,7 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
       destroyed = true;
       listening = false;
       recognizer.stop();
+      recognizer.dispose?.();
       options.host.replaceChildren();
     },
   };
