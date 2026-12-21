@@ -297,6 +297,7 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
   closeBtn.textContent = '×';
   closeBtn.addEventListener('click', () => {
     recognizer.stop();
+    listening = false;
     options.onClose();
   });
 
@@ -357,9 +358,11 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
     const value = input.value.trim();
     if (!value) return;
     recognizer.stop();
+    listening = false;
     heardText = value;
     statusNote = '';
     input.value = '';
+    renderControls();
     options.onSubmitSpoken(value);
   });
 
