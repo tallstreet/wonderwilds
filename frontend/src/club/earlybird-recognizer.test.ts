@@ -10,7 +10,7 @@ import {
   resampleTo16kMono,
   trimSilence,
 } from './earlybird-decode.ts';
-import { createEarlybirdRecognizer } from './earlybird-recognizer.ts';
+import { createEarlybirdRecognizer, resolveEarlybirdModelUrl } from './earlybird-recognizer.ts';
 import type { SoundSwapRecognizer } from './sound-swap.ts';
 
 test('decodeEarlybirdTokens strips special tokens and restores SentencePiece word boundaries', () => {
@@ -109,4 +109,20 @@ test('createEarlybirdRecognizer falls back cleanly when browser audio APIs are a
 
   recognizer.stop();
   assert.equal(stopped, true);
+});
+
+test('resolveEarlybirdModelUrl respects Vite subpath BASE_URL and explicit overrides', () => {
+  assert.equal(resolveEarlybirdModelUrl(undefined, '/'), '/assets/models/earlybird');
+  assert.equal(
+    resolveEarlybirdModelUrl(undefined, '/wonderwilds/'),
+    '/wonderwilds/assets/models/earlybird',
+  );
+  assert.equal(
+    resolveEarlybirdModelUrl(undefined, '/wonderwilds'),
+    '/wonderwilds/assets/models/earlybird',
+  );
+  assert.equal(
+    resolveEarlybirdModelUrl('https://cdn.example.com/earlybird', '/wonderwilds/'),
+    'https://cdn.example.com/earlybird',
+  );
 });

@@ -31,12 +31,15 @@ type WorkerResponse =
   | { id: number; type: 'result'; text: string; confidence: number; durationMs: number }
   | { id: number; type: 'error'; message: string };
 
-export function resolveEarlybirdModelUrl(override?: string): string {
+export function resolveEarlybirdModelUrl(override?: string, baseUrl?: string): string {
   if (override && override.trim().length > 0) return override.trim();
-  const envUrl = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
-    ?.VITE_EARLYBIRD_MODEL_URL;
+  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const envUrl = env?.VITE_EARLYBIRD_MODEL_URL;
   if (envUrl && envUrl.trim().length > 0) return envUrl.trim();
-  return DEFAULT_EARLYBIRD_MODEL_URL;
+  const base = baseUrl ?? env?.BASE_URL ?? '/';
+  const cleanBase = base.trim() || '/';
+  const prefix = cleanBase.endsWith('/') ? cleanBase : `${cleanBase}/`;
+  return `${prefix}assets/models/earlybird`;
 }
 
 export function createEarlybirdWorkerClient(
