@@ -3566,14 +3566,18 @@ body.club-page {
 }
 
 /* ---- Sound-Swap Crab activity ------------------------------------------- */
-.club dialog.panel[data-screen='sound-swap'] {
+.club .field-panel[data-screen='sound-swap'] {
+  width: min(540px, calc(100vw - 24px));
   max-width: 540px;
+  max-height: calc(100dvh - 24px);
   padding: 0;
   background: #fbf8f2;
   border: 2px solid #e7dccb;
   border-radius: 26px;
   box-shadow: 0 24px 60px rgba(45, 32, 24, 0.24);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .club .ss-card {
   display: flex;
@@ -3895,6 +3899,28 @@ body.club-page {
     height: 82px;
     font-size: 38px;
     padding: 0 12px;
+  }
+}
+@media (max-height: 520px) {
+  .club .ss-card {
+    gap: 10px;
+    padding: 14px 18px 18px;
+  }
+  .club .ss-crab-track {
+    height: 54px;
+  }
+  .club .ss-tiles {
+    min-height: 80px;
+  }
+  .club .ss-tile {
+    min-width: 62px;
+    height: 76px;
+    font-size: 36px;
+    padding: 0 12px;
+  }
+  .club .ss-mic {
+    width: 56px;
+    height: 56px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
