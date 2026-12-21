@@ -155,8 +155,8 @@ export function createEarlybirdRecognizer(
 ): SoundSwapRecognizer {
   const modelBaseUrl = resolveEarlybirdModelUrl(options.modelBaseUrl);
   const fallback = options.fallback;
-  const ownsClient = !options.client;
-  const client =
+  let ownsClient = !options.client;
+  let client =
     options.client ?? (canCaptureAudio() ? createEarlybirdWorkerClient(modelBaseUrl) : null);
 
   let captureGen = 0;
@@ -211,7 +211,8 @@ export function createEarlybirdRecognizer(
         usingFallback = false;
       }
 
-      if (modelUnavailable || !canCaptureAudio() || !client) {
+      const activeClient = client;
+      if (modelUnavailable || !canCaptureAudio() || !activeClient) {
         if (fallback?.supported) {
           usingFallback = true;
           fallback.start(callbacks);
@@ -226,7 +227,7 @@ export function createEarlybirdRecognizer(
       void (async () => {
         try {
           callbacks.onStateChange(true);
-          await client.init();
+          await activeClient.init();
           if (gen !== captureGen) return;
         } catch {
           if (gen !== captureGen) return;
@@ -299,7 +300,7 @@ export function createEarlybirdRecognizer(
             return;
           }
 
-          void client
+          void activeClient
             .transcribe(pcm16k, 16)
             .then((result) => {
               if (gen !== captureGen) return;
@@ -353,6 +354,23 @@ export function createEarlybirdRecognizer(
       }
       if (ownsClient && modelUnavailable) {
         client?.dispose();
+        client = null;
+        ownsClient = false;
+      }
+    },
+
+    dispose() {
+      captureGen += 1;
+      teardownCapture();
+      if (usingFallback) {
+        fallback?.stop();
+        usingFallback = false;
+      }
+      fallback?.dispose?.();
+      if (ownsClient) {
+        client?.dispose();
+        client = null;
+        ownsClient = false;
       }
     },
   };

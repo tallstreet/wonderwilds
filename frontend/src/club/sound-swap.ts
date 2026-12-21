@@ -29,6 +29,7 @@ export interface SoundSwapRecognizer {
   readonly supported: boolean;
   start(callbacks: SoundSwapRecognizerCallbacks): void;
   stop(): void;
+  dispose?(): void;
 }
 
 interface SpeechRecognitionEventLike {
@@ -567,6 +568,7 @@ export function mountSoundSwapActivity(options: SoundSwapMountOptions): SoundSwa
       destroyed = true;
       listening = false;
       recognizer.stop();
+      recognizer.dispose?.();
       options.host.replaceChildren();
     },
   };
