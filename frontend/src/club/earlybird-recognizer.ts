@@ -4,10 +4,13 @@ import {
   concatFloat32,
   resampleTo16kMono,
   trimSilence,
-} from './earlybird-decode';
-import type { SoundSwapRecognizer, SoundSwapRecognizerCallbacks } from './sound-swap';
+} from "./earlybird-decode";
+import type {
+  SoundSwapRecognizer,
+  SoundSwapRecognizerCallbacks,
+} from "./sound-swap";
 
-export const DEFAULT_EARLYBIRD_MODEL_URL = '/assets/models/earlybird';
+export const DEFAULT_EARLYBIRD_MODEL_URL = "/assets/models/earlybird";
 
 const SPEECH_RMS_THRESHOLD = 0.015;
 const SILENCE_HANGOVER_MS = 550;
@@ -22,24 +25,38 @@ export interface EarlybirdTranscriptResult {
 
 export interface EarlybirdWorkerClient {
   init(): Promise<string>;
-  transcribe(pcm16k: Float32Array, maxTokens?: number): Promise<EarlybirdTranscriptResult>;
+  transcribe(
+    pcm16k: Float32Array,
+    maxTokens?: number,
+  ): Promise<EarlybirdTranscriptResult>;
   dispose(): void;
 }
 
 type WorkerResponse =
-  | { id: number; type: 'ready'; modelId: string }
-  | { id: number; type: 'result'; text: string; confidence: number; durationMs: number }
-  | { id: number; type: 'error'; message: string };
+  | { id: number; type: "ready"; modelId: string }
+  | {
+      id: number;
+      type: "result";
+      text: string;
+      confidence: number;
+      durationMs: number;
+    }
+  | { id: number; type: "error"; message: string };
 
-export function resolveEarlybirdModelUrl(override?: string, baseUrl?: string): string {
+export function resolveEarlybirdModelUrl(
+  override?: string,
+  baseUrl?: string,
+): string {
   if (override && override.trim().length > 0) return override.trim();
-  const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const env = (
+    import.meta as unknown as { env?: Record<string, string | undefined> }
+  ).env;
   const envUrl = env?.VITE_EARLYBIRD_MODEL_URL;
   if (envUrl && envUrl.trim().length > 0) return envUrl.trim();
-  const base = baseUrl ?? env?.BASE_URL ?? '/';
-  const cleanBase = base.trim() || '/';
-  const prefix = cleanBase.endsWith('/') ? cleanBase : `${cleanBase}/`;
-  return `${prefix}assets/models/earlybird`;
+  const base = baseUrl ?? env?.BASE_URL ?? "/";
+  const cleanBase = base.trim() || "/";
+  const prefix = cleanBase.endsWith("/") ? cleanBase : `${cleanBase}/`;
+  return `${prefix}/models/earlybird`;
 }
 
 export function createEarlybirdWorkerClient(
@@ -55,20 +72,22 @@ export function createEarlybirdWorkerClient(
 
   function ensureWorker(): Worker {
     if (worker) return worker;
-    const w = new Worker(new URL('./earlybird-worker.ts', import.meta.url), { type: 'module' });
+    const w = new Worker(new URL("./earlybird-worker.ts", import.meta.url), {
+      type: "module",
+    });
     w.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const msg = event.data;
       const entry = pending.get(msg.id);
       if (!entry) return;
       pending.delete(msg.id);
-      if (msg.type === 'error') {
+      if (msg.type === "error") {
         entry.reject(new Error(msg.message));
       } else {
         entry.resolve(msg);
       }
     };
     w.onerror = (event) => {
-      const err = new Error(event.message || 'Earlybird worker failed');
+      const err = new Error(event.message || "Earlybird worker failed");
       for (const entry of pending.values()) entry.reject(err);
       pending.clear();
       readyPromise = null;
@@ -97,9 +116,10 @@ export function createEarlybirdWorkerClient(
   return {
     init() {
       if (readyPromise) return readyPromise;
-      readyPromise = send({ type: 'init', modelBaseUrl })
+      readyPromise = send({ type: "init", modelBaseUrl })
         .then((res) => {
-          if (res.type !== 'ready') throw new Error('Unexpected Earlybird init response');
+          if (res.type !== "ready")
+            throw new Error("Unexpected Earlybird init response");
           return res.modelId;
         })
         .catch((err) => {
@@ -111,8 +131,11 @@ export function createEarlybirdWorkerClient(
     async transcribe(pcm16k: Float32Array, maxTokens = 16) {
       await this.init();
       const copy = pcm16k.slice();
-      const res = await send({ type: 'transcribe', pcm: copy, maxTokens }, [copy.buffer]);
-      if (res.type !== 'result') throw new Error('Unexpected Earlybird transcription response');
+      const res = await send({ type: "transcribe", pcm: copy, maxTokens }, [
+        copy.buffer,
+      ]);
+      if (res.type !== "result")
+        throw new Error("Unexpected Earlybird transcription response");
       return {
         text: res.text,
         confidence: res.confidence,
@@ -125,7 +148,7 @@ export function createEarlybirdWorkerClient(
         worker = null;
       }
       for (const entry of pending.values()) {
-        entry.reject(new Error('Earlybird worker disposed'));
+        entry.reject(new Error("Earlybird worker disposed"));
       }
       pending.clear();
       readyPromise = null;
@@ -135,10 +158,10 @@ export function createEarlybirdWorkerClient(
 
 function canCaptureAudio(): boolean {
   return (
-    typeof Worker !== 'undefined' &&
-    typeof navigator !== 'undefined' &&
-    typeof navigator.mediaDevices?.getUserMedia === 'function' &&
-    typeof AudioContext !== 'undefined'
+    typeof Worker !== "undefined" &&
+    typeof navigator !== "undefined" &&
+    typeof navigator.mediaDevices?.getUserMedia === "function" &&
+    typeof AudioContext !== "undefined"
   );
 }
 
@@ -160,7 +183,8 @@ export function createEarlybirdRecognizer(
   const fallback = options.fallback;
   let ownsClient = !options.client;
   let client =
-    options.client ?? (canCaptureAudio() ? createEarlybirdWorkerClient(modelBaseUrl) : null);
+    options.client ??
+    (canCaptureAudio() ? createEarlybirdWorkerClient(modelBaseUrl) : null);
 
   let captureGen = 0;
   let activeStream: MediaStream | null = null;
@@ -201,7 +225,8 @@ export function createEarlybirdRecognizer(
 
   return {
     get supported() {
-      if (!modelUnavailable && canCaptureAudio() && client !== null) return true;
+      if (!modelUnavailable && canCaptureAudio() && client !== null)
+        return true;
       return Boolean(fallback?.supported);
     },
 
@@ -221,7 +246,7 @@ export function createEarlybirdRecognizer(
           fallback.start(callbacks);
         } else {
           callbacks.onError(
-            'Microphone listening is not available in this browser. Type the word below.',
+            "Microphone listening is not available in this browser. Type the word below.",
           );
         }
         return;
@@ -241,7 +266,7 @@ export function createEarlybirdRecognizer(
             fallback.start(callbacks);
           } else {
             callbacks.onError(
-              'On-device voice model is not installed yet. Type the word below instead.',
+              "On-device voice model is not installed yet. Type the word below instead.",
             );
           }
           return;
@@ -261,7 +286,7 @@ export function createEarlybirdRecognizer(
           if (gen !== captureGen) return;
           callbacks.onStateChange(false);
           callbacks.onError(
-            'Microphone permission was blocked. You can type the word below instead.',
+            "Microphone permission was blocked. You can type the word below instead.",
           );
           return;
         }
@@ -299,7 +324,9 @@ export function createEarlybirdRecognizer(
             EARLYBIRD_SAMPLE_RATE,
           );
           if (pcm16k.length < 1280) {
-            callbacks.onError('Did not hear a word — tap the mic again or type below.');
+            callbacks.onError(
+              "Did not hear a word — tap the mic again or type below.",
+            );
             return;
           }
 
@@ -310,12 +337,16 @@ export function createEarlybirdRecognizer(
               if (result.text) {
                 callbacks.onTranscript(result.text, true);
               } else {
-                callbacks.onError('Could not hear clearly — tap the mic again or type below.');
+                callbacks.onError(
+                  "Could not hear clearly — tap the mic again or type below.",
+                );
               }
             })
             .catch(() => {
               if (gen !== captureGen) return;
-              callbacks.onError('Could not decode audio — tap the mic again or type below.');
+              callbacks.onError(
+                "Could not decode audio — tap the mic again or type below.",
+              );
             });
         };
 
